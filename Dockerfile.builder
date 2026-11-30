@@ -38,7 +38,7 @@ Debug::Acquire::https "true";\
 ENV ANDROID_HOME=/opt/android-sdk
 ENV PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools
 
-# Build tools / platform / NDK matching Expo SDK 57 (React Native 0.86).
+# Build tools / platform / NDK matching Expo SDK 58 (React Native 0.88).
 RUN mkdir -p $ANDROID_HOME/cmdline-tools && \
     curl -o /tmp/commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip && \
     unzip /tmp/commandlinetools.zip -d $ANDROID_HOME/cmdline-tools && \
@@ -48,11 +48,11 @@ RUN mkdir -p $ANDROID_HOME/cmdline-tools && \
     yes | sdkmanager --licenses > /dev/null && \
     sdkmanager --install \
         "build-tools;35.0.0" \
-        "build-tools;36.0.0" \
+        "build-tools;37.0.0" \
         "ndk;27.0.12077973" \
         "ndk;27.1.12297006" \
         "cmake;3.22.1" \
-        "platforms;android-36" \
+        "platforms;android-37" \
         "platform-tools" \
         "cmdline-tools;latest" && \
     git config --global --add safe.directory /builder && \

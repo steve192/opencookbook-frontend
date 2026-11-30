@@ -1,6 +1,6 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, View, ViewInstance} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 import {ShoppingRegular} from '../../api/types/shopping';
 import {ShoppingItemTile} from '../../components/shopping/ShoppingItemTile';
@@ -9,7 +9,7 @@ import {TileGrid} from './TileGrid';
 interface Props {
   suggested: ShoppingRegular[];
   isMoving: (regular: ShoppingRegular) => boolean;
-  register: (regular: ShoppingRegular) => (view: View | null) => void;
+  register: (regular: ShoppingRegular) => (view: ViewInstance | null) => void;
   onAdd: (regular: ShoppingRegular) => void;
   onAddAll: () => void;
   onLongPress: (regular: ShoppingRegular) => void;

@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {Animated, Easing, GestureResponderEvent, GestureResponderHandlers, Image, ImageStyle, NativeTouchEvent, PanResponder, PanResponderGestureState, StyleProp} from 'react-native';
+import {Animated, Easing, GestureResponderEvent, GestureResponderHandlers, ImageInstance, ImageStyle, NativeTouchEvent, PanResponder, PanResponderGestureState, StyleProp} from 'react-native';
 
 const SCALE_MULTIPLIER = 1;
 
@@ -7,7 +7,7 @@ function pow2abs(a: number, b: number) {
   return Math.pow(Math.abs(a - b), 2);
 }
 
-function getDistanceBetween2Touches(touches: NativeTouchEvent[]) {
+function getDistanceBetween2Touches(touches: ReadonlyArray<NativeTouchEvent>) {
   const [a, b] = touches;
   if (a == null || b == null) {
     return 0;
@@ -15,7 +15,7 @@ function getDistanceBetween2Touches(touches: NativeTouchEvent[]) {
   return Math.sqrt(pow2abs(a.pageX, b.pageX) + pow2abs(a.pageY, b.pageY));
 }
 
-function getMiddleBetween2Touches(touches: NativeTouchEvent[]) {
+function getMiddleBetween2Touches(touches: ReadonlyArray<NativeTouchEvent>) {
   const [a, b] = touches;
   if (a == null || b == null) {
     return {x: 0, y: 0};
@@ -31,7 +31,7 @@ function calculateScale(currentDistance: number, initialDistance: number) {
   return (currentDistance / initialDistance) * SCALE_MULTIPLIER;
 }
 
-function calculateScaleFromTouches(touches: NativeTouchEvent[], initialTouches: NativeTouchEvent[]) {
+function calculateScaleFromTouches(touches: ReadonlyArray<NativeTouchEvent>, initialTouches: ReadonlyArray<NativeTouchEvent>) {
   const distanceBetweenFingers = getDistanceBetween2Touches(touches);
   const initialDistanceBetweenFingers = getDistanceBetween2Touches(initialTouches);
   return calculateScale(distanceBetweenFingers, initialDistanceBetweenFingers);
@@ -40,7 +40,7 @@ function calculateScaleFromTouches(touches: NativeTouchEvent[], initialTouches: 
 /** What a picture needs to take part in being pinched. */
 export interface PinchToZoom {
   /** Belongs on the picture: where it sits on screen is where the zoomed copy starts from. */
-  imageRef: React.RefObject<Image | null>;
+  imageRef: React.RefObject<ImageInstance | null>;
   /** Spread onto the view wrapping the picture. */
   panHandlers: GestureResponderHandlers;
   /** The picture itself fades out while the zoomed copy stands in for it. */
@@ -63,9 +63,9 @@ export const usePinchToZoom = (): PinchToZoom => {
   const [isDragging, setIsDragging] = useState(false);
 
   const gestureInProgress = useRef<number | undefined>(undefined);
-  const initialTouches = useRef<NativeTouchEvent[] | undefined>(undefined);
+  const initialTouches = useRef<ReadonlyArray<NativeTouchEvent> | undefined>(undefined);
   const initialImageSize = useRef<{width: number, height: number} | undefined>(undefined);
-  const imageRef = useRef<Image>(null);
+  const imageRef = useRef<ImageInstance>(null);
 
   const pinchImagePosition = useRef(new Animated.ValueXY());
   const scaleValue = useRef(new Animated.Value(1));

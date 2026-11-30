@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react';
 import {Trans, useTranslation} from 'react-i18next';
-import {TextInput as RNTextInput, View} from 'react-native';
+import {TextInputInstance, View} from 'react-native';
 import {Button, Checkbox, MD3Colors, Text} from 'react-native-paper';
 import Spacer from 'react-spacer';
 import {useSignUpMutation} from '../api/endpoints/account';
@@ -37,7 +37,7 @@ export const SignupForm = (props: Props) => {
   const [passwordOk, setPasswordOk] = useState(false);
   const [signUp, {isLoading: registerPending}] = useSignUpMutation();
 
-  const emailRef = useRef<RNTextInput>(null);
+  const emailRef = useRef<TextInputInstance>(null);
   const passwordSectionRef = useRef<{focus:() => void}>(null);
 
   const {t} = useTranslation('translation');

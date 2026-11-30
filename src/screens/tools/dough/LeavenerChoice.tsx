@@ -18,7 +18,11 @@ export const LeavenerChoice = <T extends DoughLeavener>(props: Props<T>) => {
   const leaveners = props.leaveners ?? (DOUGH_LEAVENERS as readonly T[]);
   return (
     <OptionList title={props.title ?? t('tools.dough.leavener')} chosen={props.chosen} onChoose={props.onChoose}
-      options={leaveners.map((leavener) => ({value: leavener, title: t(`tools.dough.leaveners.${leavener}`),
-        description: t(`tools.dough.leavenerDescriptions.${leavener}`), image: LEAVENER_PHOTOS[leavener]}))} />
+      options={leaveners.map((leavener) => {
+        // i18next types cannot resolve a key built from a type parameter, only from the union itself.
+        const kind: DoughLeavener = leavener;
+        return {value: leavener, title: t(`tools.dough.leaveners.${kind}`),
+          description: t(`tools.dough.leavenerDescriptions.${kind}`), image: LEAVENER_PHOTOS[kind]};
+      })} />
   );
 };

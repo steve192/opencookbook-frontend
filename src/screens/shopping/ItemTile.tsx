@@ -1,5 +1,5 @@
 import React from 'react';
-import {View} from 'react-native';
+import {ViewInstance} from 'react-native';
 import {ShoppingItemTile} from '../../components/shopping/ShoppingItemTile';
 import {ShoppingItem} from '../../api/types/shopping';
 
@@ -9,7 +9,7 @@ interface Props {
   muted?: boolean;
   selected?: boolean;
   hidden: boolean;
-  viewRef: (view: View | null) => void;
+  viewRef: (view: ViewInstance | null) => void;
   onPress: (item: ShoppingItem) => void;
   onLongPress: (item: ShoppingItem) => void;
 }

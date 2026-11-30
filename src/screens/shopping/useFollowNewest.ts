@@ -1,5 +1,5 @@
 import {useRef} from 'react';
-import {LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView, View} from 'react-native';
+import {LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, ViewInstance} from 'react-native';
 import {Reveal} from '../../components/shopping/useTileFlights';
 import {measureView, PageRect} from '../../helper/measureView';
 
@@ -11,8 +11,8 @@ import {measureView, PageRect} from '../../helper/measureView';
  * @return {object} the area's ref, props for the ScrollView, and reveal for a tile flying into the list
  */
 export const useFollowNewest = (following: boolean, endPadding: number) => {
-  const listRef = useRef<ScrollView>(null);
-  const areaRef = useRef<View>(null);
+  const listRef = useRef<ScrollViewInstance>(null);
+  const areaRef = useRef<ViewInstance>(null);
   const scroll = useRef({y: 0, contentHeight: 0, viewportHeight: 0});
 
   const scrollTo = (y: number) => {

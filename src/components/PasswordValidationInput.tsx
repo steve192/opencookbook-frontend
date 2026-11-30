@@ -1,6 +1,6 @@
 import React, {forwardRef, useEffect, useImperativeHandle, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {TextInput as RNTextInput, TextInputSubmitEditingEvent} from 'react-native';
+import {TextInputInstance, TextInputSubmitEditingEvent} from 'react-native';
 import {HelperText} from 'react-native-paper';
 import Spacer from 'react-spacer';
 import {PasswordInput} from './PasswordInput';
@@ -16,8 +16,8 @@ interface Props {
 // Expose `.focus()` so a parent (e.g. SignupScreen's email field) can move focus
 // here on Enter without having to know about the two underlying inputs.
 export const PasswordValidationInput = forwardRef<{focus:() => void}, Props>((props, ref) => {
-  const passwordRef = useRef<RNTextInput>(null);
-  const confirmRef = useRef<RNTextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+  const confirmRef = useRef<TextInputInstance>(null);
 
   useImperativeHandle(ref, () => ({
     focus: () => passwordRef.current?.focus(),

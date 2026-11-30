@@ -17,6 +17,8 @@ console.debug('Detected locale', deviceLanguage);
 
 void i18n.use(initReactI18next).init({
   lng: deviceLanguage,
+  // Devices in a language without translations get English instead of the raw keys.
+  fallbackLng: 'en',
   interpolation: {
     escapeValue: false, // not needed for react as it escapes by default
   },

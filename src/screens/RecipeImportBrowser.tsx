@@ -36,7 +36,8 @@ export const RecipeImportBrowser = (props: Props) => {
   });
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
-  const webViewRef = useRef<WebView>(null);
+  // react-native-webview 14 defaults the props parameter to undefined, which leaves a bare WebView no props.
+  const webViewRef = useRef<WebView<object>>(null);
 
   const availableImportHosts = useGetAvailableImportHostsQuery().data ?? NO_HOSTS;
   const [currentURL, setCurrentURL] = useState('');

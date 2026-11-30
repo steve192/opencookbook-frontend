@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, View, ViewInstance} from 'react-native';
 import {Icon, Text, TouchableRipple} from 'react-native-paper';
 import {Aisle} from '../../api/aisles';
 import {useAppTheme} from '../../styles/CentralStyles';
@@ -22,7 +22,7 @@ interface Props {
   onPress?: () => void;
   onLongPress?: () => void;
   /** For measuring the tile's position. */
-  viewRef?: React.Ref<View>;
+  viewRef?: React.Ref<ViewInstance>;
   /** Keeps its place while a copy flies there. */
   hidden?: boolean;
 }

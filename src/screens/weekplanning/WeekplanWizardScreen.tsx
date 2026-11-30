@@ -1,7 +1,7 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollViewInstance, StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Button, List, Surface, Text} from 'react-native-paper';
 import {
   useGeneratePlanDraftMutation, useGetPlanningProfilesQuery, useSavePlanningProfileMutation,
@@ -56,7 +56,7 @@ export const WeekplanWizardScreen = (props: Props) => {
   const {t} = useTranslation('translation');
   const ingredients = useOwnIngredients();
   const period = usePlanPeriod(props.route.params.weekOffset);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const [profile, setProfile] = useState<PlanningProfile>();
   const [guidedStep, setGuidedStep] = useState<number>();

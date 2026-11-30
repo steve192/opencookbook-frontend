@@ -21,7 +21,7 @@ export const downloadToCache = async (request: ImageRequest): Promise<string> =>
   const directory = new Directory(root(), request.size);
   directory.create({intermediates: true, idempotent: true});
   const file = fileOf(request);
-  file.write(new Uint8Array(bytes));
+  await file.write(bytes);
   if (request.size === 'full') {
     keepNewest(directory);
   }

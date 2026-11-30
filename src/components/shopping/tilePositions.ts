@@ -1,5 +1,5 @@
 import {useCallback} from 'react';
-import {View} from 'react-native';
+import {ViewInstance} from 'react-native';
 import {measureView} from '../../helper/measureView';
 import {useKeyedRefs} from '../../helper/useKeyedRefs';
 
@@ -9,7 +9,7 @@ import {useKeyedRefs} from '../../helper/useKeyedRefs';
  * @return {object} register, whose result goes to a tile's viewRef, and measure
  */
 export const useTilePositions = () => {
-  const {register, values: views} = useKeyedRefs<View>();
+  const {register, values: views} = useKeyedRefs<ViewInstance>();
   const measure = useCallback((key: string) => measureView(views.get(key)), [views]);
   return {register, measure};
 };

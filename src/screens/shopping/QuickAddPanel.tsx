@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, ViewInstance} from 'react-native';
 import {ShoppingItemTile} from '../../components/shopping/ShoppingItemTile';
 import {ShoppingItem} from '../../api/types/shopping';
 import {nameKey} from '../../helper/shopping/names';
@@ -20,7 +20,7 @@ interface Props {
   active: ShoppingItem[];
   /** @param spec the amount typed with the name */
   onAdd: (offer: Offer, spec: string | null) => void;
-  registerSource: (key: string) => (view: View | null) => void;
+  registerSource: (key: string) => (view: ViewInstance | null) => void;
 }
 
 // With nothing typed, every tile by aisle; while typing, the typed name first, then earlier entries, then tiles.

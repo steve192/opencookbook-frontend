@@ -1,5 +1,5 @@
 import React, {useImperativeHandle, useState} from 'react';
-import {View} from 'react-native';
+import {ViewInstance} from 'react-native';
 import {ShoppingItem} from '../../api/types/shopping';
 import {IndexedTile, KnownName, Offer, offersFor} from '../../helper/shopping/tiles';
 import {FieldHandle, QuickAddField} from './QuickAddField';
@@ -23,7 +23,7 @@ interface Props {
   active: ShoppingItem[];
   /** @param spec the amount typed with the name */
   onAdd: (offer: Offer, spec: string | null) => void;
-  registerSource: (key: string) => (view: View | null) => void;
+  registerSource: (key: string) => (view: ViewInstance | null) => void;
 }
 
 // The field and the offers for what is typed. The typed text is kept here, so a keystroke renders these

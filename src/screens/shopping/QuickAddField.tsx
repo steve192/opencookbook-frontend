@@ -1,9 +1,9 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, TextInputInstance} from 'react-native';
 import {Button, Searchbar, Surface} from 'react-native-paper';
 
-export type FieldHandle = React.ComponentRef<typeof Searchbar>;
+export type FieldHandle = TextInputInstance;
 
 interface Props {
   inputRef: React.RefObject<FieldHandle | null>;
