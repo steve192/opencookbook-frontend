@@ -37,20 +37,26 @@ ${fragment}
 </body>
 </html>`;
 
+/** What heads a printed page, beside the brand. */
+export interface PrintHeading {
+  title: string;
+  subtitle?: string;
+}
+
 /**
  * Wraps a fragment into a document for printing on A4, dark on white.
  *
- * @param {string} title the document title, escaped here
+ * @param {PrintHeading} heading heads the page and names the document, escaped here
  * @param {string} style the document's own rules, after the shared page setup
  * @param {string} body trusted HTML fragment, inserted as is
  * @return {string} the complete HTML document
  */
-export const toPrintDocument = (title: string, style: string, body: string): string => `<!DOCTYPE html>
+export const toPrintDocument = (heading: PrintHeading, style: string, body: string): string => `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${escapeHtml(title)}</title>
+<title>${escapeHtml([heading.title, heading.subtitle].filter(Boolean).join(' '))}</title>
 <style>
   @page { size: A4 portrait; margin: 14mm; }
   * { box-sizing: border-box; }
@@ -67,13 +73,30 @@ export const toPrintDocument = (title: string, style: string, body: string): str
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .brand { display: flex; align-items: center; gap: 2.5mm; margin: 0 0 6mm; font-size: 13pt; font-weight: 700; }
-  .brand img { width: 8mm; height: 8mm; border-radius: 1.5mm; }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6mm;
+    border-bottom: 1.5pt solid #111;
+    padding-bottom: 3mm;
+    margin-bottom: 4mm;
+  }
+  h1 { font-size: 20pt; line-height: 1.15; margin: 0; }
+  .subtitle { font-size: 10.5pt; color: #555; margin: 1mm 0 0; }
+  .brand { display: flex; align-items: center; gap: 2mm; flex-shrink: 0; font-size: 11pt; font-weight: 700; }
+  .brand img { width: 7mm; height: 7mm; border-radius: 1.2mm; }
 ${style}
 </style>
 </head>
 <body>
-<div class="brand"><img src="${PRINT_LOGO}" alt="" />${PRINT_BRAND_NAME}</div>
+<header class="page-header">
+  <div>
+    <h1>${escapeHtml(heading.title)}</h1>${heading.subtitle ? `
+    <p class="subtitle">${escapeHtml(heading.subtitle)}</p>` : ''}
+  </div>
+  <div class="brand"><img src="${PRINT_LOGO}" alt="" />${PRINT_BRAND_NAME}</div>
+</header>
 ${body}
 </body>
 </html>`;

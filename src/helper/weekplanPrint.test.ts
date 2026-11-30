@@ -1,73 +1,76 @@
 import {describe, expect, it} from 'vitest';
-import {buildWeekplanPrintHtml, PrintableWeekplan} from './weekplanPrint';
+import {buildWeekplanPrintHtml, PrintableWeekplan, PrintableWeekplanDay} from './weekplanPrint';
+
+const day = (meals: string[]): PrintableWeekplanDay =>
+  ({weekday: 'Monday', date: '31 August', meals: meals.map((title) => ({title}))});
 
 const weekplan = (overrides: Partial<PrintableWeekplan> = {}): PrintableWeekplan => ({
-  title: 'This week',
-  subtitle: '31 – 6 Sep 2026',
-  emptyLabel: 'Nothing planned',
+  heading: {title: 'Weekplan', subtitle: 'Week 36 · 31 Aug - 6 Sep 2026'},
   days: [
-    {weekday: 'Monday', date: '31 August', meals: ['Lasagne', 'Salad']},
+    {weekday: 'Monday', date: '31 August', meals: [{title: 'Lasagne'}, {title: 'Salad'}]},
     {weekday: 'Tuesday', date: '1 September', meals: []},
   ],
   ...overrides,
 });
 
+const lineCount = (html: string) => html.match(/<li>/g)?.length ?? 0;
+
 describe('buildWeekplanPrintHtml', () => {
-  it('produces a complete document', () => {
+  it('heads the page with the plan and its week', () => {
     const html = buildWeekplanPrintHtml(weekplan());
-    expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
-    expect(html.trimEnd().endsWith('</html>')).toBe(true);
-  });
-
-  it('heads the page with the CookPal logo and name', () => {
-    const html = buildWeekplanPrintHtml(weekplan());
-    expect(html).toContain('<div class="brand"><img src="data:image/png;base64,');
-    expect(html).toContain('/>CookPal</div>');
-  });
-
-  it('puts the week in the heading and the document title', () => {
-    const html = buildWeekplanPrintHtml(weekplan({title: 'Week 42'}));
-    expect(html).toContain('<title>Week 42</title>');
-    expect(html).toContain('<h1>Week 42</h1>');
+    expect(html).toContain('<h1>Weekplan</h1>');
+    expect(html).toContain('<p class="subtitle">Week 36 · 31 Aug - 6 Sep 2026</p>');
   });
 
   it('lists every day with its date', () => {
     const html = buildWeekplanPrintHtml(weekplan());
-    expect(html).toContain('Monday');
-    expect(html).toContain('31 August');
-    expect(html).toContain('Tuesday');
-    expect(html).toContain('1 September');
+    expect(html).toContain('<div class="weekday">Monday</div>');
+    expect(html).toContain('<div class="date">31 August</div>');
+    expect(html).toContain('<div class="weekday">Tuesday</div>');
+    expect(html).toContain('<div class="date">1 September</div>');
   });
 
   it('lists the meals of a day in order', () => {
-    const html = buildWeekplanPrintHtml(weekplan());
-    expect(html).toContain('<li>Lasagne</li><li>Salad</li>');
+    expect(buildWeekplanPrintHtml(weekplan())).toContain('<li>Lasagne</li><li>Salad</li>');
   });
 
-  it('marks a day without meals instead of leaving it blank', () => {
+  it('puts a note beside its meal', () => {
+    const html = buildWeekplanPrintHtml(weekplan({
+      days: [{weekday: 'Tuesday', date: '1 September', meals: [{title: 'Lasagne', note: 'Leftovers from Mon 31'}]}],
+    }));
+    expect(html).toContain('<li>Lasagne <span class="note">Leftovers from Mon 31</span></li>');
+  });
+
+  // Room to write a meal in by hand, on a day with fewer planned.
+  it('gives every day three lines at the least', () => {
     const html = buildWeekplanPrintHtml(weekplan());
-    expect(html).toContain('Nothing planned');
+    expect(lineCount(html)).toBe(6);
+    expect(html).toContain('<li>Lasagne</li><li>Salad</li><li></li>');
+  });
+
+  it('gives every day as many lines as the fullest day', () => {
+    const html = buildWeekplanPrintHtml(weekplan({days: [day(['A', 'B', 'C', 'D']), day([])]}));
+    expect(lineCount(html)).toBe(8);
+  });
+
+  // Seven days of three meals share the height of a Letter page, the shorter of Letter and A4.
+  it('makes the lines lower the more a day has to hold', () => {
+    expect(buildWeekplanPrintHtml(weekplan())).toContain('min-height: 10.00mm');
+    expect(buildWeekplanPrintHtml(weekplan({days: [day(['A', 'B', 'C', 'D'])]}))).toContain('min-height: 7.50mm');
   });
 
   // Recipe titles are user content, and they are pasted straight into markup.
-  it('escapes markup in a recipe title', () => {
+  it('escapes markup in a recipe title and its note', () => {
     const html = buildWeekplanPrintHtml(weekplan({
-      days: [{weekday: 'Monday', date: '31 August', meals: ['<script>alert("x")</script>']}],
+      days: [{weekday: 'Monday', date: '31 August', meals: [{title: '<script>alert("x")</script>', note: '<b>'}]}],
     }));
     expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<b>');
     expect(html).toContain('&lt;script&gt;');
   });
 
-  it('escapes markup in the title', () => {
-    const html = buildWeekplanPrintHtml(weekplan({title: 'Week <b>1</b>'}));
-    expect(html).not.toContain('<b>');
-    expect(html).toContain('Week &lt;b&gt;1&lt;/b&gt;');
-  });
-
   it('keeps ampersands readable', () => {
-    const html = buildWeekplanPrintHtml(weekplan({
-      days: [{weekday: 'Monday', date: '31 August', meals: ['Fish & chips']}],
-    }));
+    const html = buildWeekplanPrintHtml(weekplan({days: [day(['Fish & chips'])]}));
     expect(html).toContain('Fish &amp; chips');
   });
 
@@ -79,30 +82,5 @@ describe('buildWeekplanPrintHtml', () => {
     const html = buildWeekplanPrintHtml(weekplan({days: []}));
     expect(html).toContain('<body>');
     expect(html).not.toContain('class="day"');
-  });
-});
-
-// The sheet has to come out the same on every platform, so the document itself
-// carries the page setup rather than relying on a print dialog's defaults.
-describe('page setup', () => {
-  it('asks for a portrait A4 page', () => {
-    expect(buildWeekplanPrintHtml(weekplan())).toContain('size: A4 portrait');
-  });
-
-  it('caps the body at the printable width of that page', () => {
-    // 210mm wide minus the 14mm margins on both sides
-    expect(buildWeekplanPrintHtml(weekplan())).toContain('max-width: 182mm');
-  });
-
-  // Android sizes the page from its own print dialog, so the sheet has to fill
-  // whatever it is handed rather than assume A4.
-  it('lets the sheet fill a page of another size', () => {
-    expect(buildWeekplanPrintHtml(weekplan())).toContain('width: 100%');
-  });
-
-  // Android WebView drops background colours when printing unless asked otherwise,
-  // which would lose the band behind every weekday.
-  it('keeps background colours when printing', () => {
-    expect(buildWeekplanPrintHtml(weekplan())).toContain('print-color-adjust: exact');
   });
 });

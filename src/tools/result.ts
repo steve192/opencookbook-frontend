@@ -61,8 +61,7 @@ const sectionHtml = (section: ResultSection) => {
  * @param {string} footer closes the page in small print, such as a disclaimer
  * @return {string} a complete html document
  */
-export const resultHtml = (title: string, sections: ResultSection[], footer: string): string => toPrintDocument(title, `
-  h1 { font-size: 20pt; margin: 0 0 12pt; }
+export const resultHtml = (title: string, sections: ResultSection[], footer: string): string => toPrintDocument({title}, `
   h2 { font-size: 13pt; margin: 14pt 0 4pt; }
   table { border-collapse: collapse; width: 100%; }
   tbody { border-bottom: 0.5pt solid #ccc; }
@@ -72,6 +71,5 @@ export const resultHtml = (title: string, sections: ResultSection[], footer: str
   tr.detail td:first-child { padding-left: 6mm; }
   ol { margin: 4pt 0 0; padding-left: 6mm; font-size: 12pt; }
   li { margin: 0 0 4pt; }
-  .footer { margin-top: 14pt; font-size: 9pt; color: #555; }`, `<h1>${escapeHtml(title)}</h1>
-${sections.map(sectionHtml).join('\n')}
+  .footer { margin-top: 14pt; font-size: 9pt; color: #555; }`, `${sections.map(sectionHtml).join('\n')}
 <p class="footer">${escapeHtml(footer)}</p>`);

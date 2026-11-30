@@ -16,6 +16,7 @@ import {
   formatDayAndMonth,
   formatWeekdayAndDate,
   formatWeekRange,
+  isoWeekNumber,
   isSameDay,
   plannableDays,
   weekOffsetLabel,
@@ -34,7 +35,8 @@ import {
   withRecipeAdded,
   withSimpleMealAdded,
 } from '../../helper/weekplanDay';
-import {buildWeekplanPrintHtml} from '../../helper/weekplanPrint';
+import {buildWeekplanPrintHtml, PrintableMeal} from '../../helper/weekplanPrint';
+import {useLeftoversLabel} from '../../helper/leftovers';
 import {useWeekplanWeek} from '../../helper/useWeekplanWeek';
 import {usePlanTarget} from '../../components/PlanTargetDialog';
 import {useHouseholds} from '../households/useHouseholds';
@@ -58,16 +60,21 @@ type Props =
  * Every meal of a day, across the plans it may be spread over.
  *
  * @param {WeekplanDay[]} dayPlans the plans that day appears on
- * @return {string[]} the meals, in the order they are planned
+ * @param {Function} leftoversLabel names the day a meal of leftovers was cooked
+ * @return {PrintableMeal[]} the meals, in the order they are planned
  */
-const mealTitles = (dayPlans: WeekplanDay[]): string[] =>
-  dayPlans.flatMap((plan) => plan.recipes.map((meal) => meal.title));
+const printableMeals = (dayPlans: WeekplanDay[], leftoversLabel: (cookedOn: string) => string): PrintableMeal[] =>
+  dayPlans.flatMap((plan) => plan.recipes.map((meal) => ({
+    title: meal.title,
+    note: meal.leftoverOf ? leftoversLabel(meal.leftoverOf) : undefined,
+  })));
 
 export const WeeklyRecipeListScreen = (props: Props) => {
   const {t} = useTranslation('translation');
   const theme = useAppTheme();
   const online = useIsOnline();
   const [setWeekplanDay] = useSetWeekplanDayMutation();
+  const leftoversLabel = useLeftoversLabel();
 
   // Which week is on screen, relative to the week containing today. Negative
   // values are weeks in the past, which the plan simply could not reach before.
@@ -100,14 +107,16 @@ export const WeeklyRecipeListScreen = (props: Props) => {
   const weekTitle = useCallback(() => weekOffsetLabel(t, weekOffset, weekStart), [weekOffset, weekStartKey, t]);
 
   const printWeek = useCallback(() => {
+    // A sheet outlives the week it was printed in, so it names the week by its dates rather than as "next week".
     const html = buildWeekplanPrintHtml({
-      title: weekTitle(),
-      subtitle: formatWeekRange(weekStart),
-      emptyLabel: t('screens.weekplan.noMealsPlanned'),
+      heading: {
+        title: t('screens.weekplan.screenTitle'),
+        subtitle: `${t('screens.weekplan.weekNumber', {number: isoWeekNumber(weekStart)})} · ${formatWeekRange(weekStart)}`,
+      },
       days: week.map(({date, dayPlans, weekdayName}) => ({
         weekday: weekdayName,
         date: formatDayAndMonth(date),
-        meals: mealTitles(dayPlans),
+        meals: printableMeals(dayPlans, leftoversLabel),
       })),
     });
 
@@ -119,7 +128,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
       }
       SnackbarUtil.show({message: t('screens.weekplan.printFailed')});
     });
-  }, [week, weekStartKey, weekTitle, t]);
+  }, [week, weekStartKey, leftoversLabel, t]);
 
   useEffect(() => {
     const applyHeaderOptions = () => {

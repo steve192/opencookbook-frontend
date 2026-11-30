@@ -1,3 +1,4 @@
+import {useCallback} from 'react';
 import {useTranslation} from 'react-i18next';
 import XDate from 'xdate';
 import {formatShortWeekday} from './weekplan';
@@ -12,6 +13,6 @@ export const LEFTOVERS_ICON_ACTIVE = 'food-takeout-box';
  */
 export const useLeftoversLabel = () => {
   const {t, i18n} = useTranslation('translation');
-  return (cookedOn: string): string =>
-    t('common.leftoversFrom', {day: formatShortWeekday(new XDate(cookedOn), i18n.language)});
+  return useCallback((cookedOn: string): string =>
+    t('common.leftoversFrom', {day: formatShortWeekday(new XDate(cookedOn), i18n.language)}), [t, i18n]);
 };
