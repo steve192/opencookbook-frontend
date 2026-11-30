@@ -91,7 +91,6 @@ export const RecipeList = (props: Props) => {
 
   const createRecipeListItem = (recipe: RecipeRow) => (
     <RecipeTile
-      key={recipe.id}
       title={recipe.title}
       coverImageUuid={recipe.coverImageUuid}
       subtitle={ownCookbook ? undefined : ownerOf(recipe)}
@@ -108,7 +107,6 @@ export const RecipeList = (props: Props) => {
     return (
       <Pressable
         testID='recipeGroupListItem'
-        key={'rg' + recipeGroup.id}
         style={[
           styles.recipeCard,
           {
@@ -149,6 +147,8 @@ export const RecipeList = (props: Props) => {
     );
   };
 
+  // Rows carry no key: RecyclerListView reuses a cell for another row, and a key that follows the row
+  // would unmount and mount the whole tile again on every reuse, which is what recycling avoids.
   const renderItem = (type: string | number, data: ListRow): React.JSX.Element => {
     if (data.type === 'Recipe') {
       return createRecipeListItem(data);
