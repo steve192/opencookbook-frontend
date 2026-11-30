@@ -1,5 +1,5 @@
 import React from 'react';
-import {ImageBackground, StyleSheet, View} from 'react-native';
+import {Image, StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 import {KeyboardAvoidingScreen} from '../../components/KeyboardAvoidingScreen';
@@ -9,9 +9,8 @@ import CentralStyles from '../../styles/CentralStyles';
 export const LoginBackdrop = (props: {children:React.ReactNode}) => {
   return (
     <KeyboardAvoidingScreen>
-      <ImageBackground
-        style={styles.container}
-        source={require('../../../assets/login-screen.jpg')}>
+      <View style={styles.container}>
+        <Image style={StyleSheet.absoluteFill} source={require('../../../assets/login-screen.jpg')} />
         <View style={{backgroundColor: 'rgba(0, 0, 0, 0.45)', position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}}>
           <>
             <SafeAreaInsetsContext.Consumer>
@@ -20,7 +19,7 @@ export const LoginBackdrop = (props: {children:React.ReactNode}) => {
             {props.children}
           </>
         </View>
-      </ImageBackground>
+      </View>
     </KeyboardAvoidingScreen>
   );
 };

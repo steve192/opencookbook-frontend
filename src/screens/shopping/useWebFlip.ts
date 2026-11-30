@@ -1,8 +1,8 @@
 import {useLayoutEffect, useRef} from 'react';
-import {Platform, View} from 'react-native';
+import {Platform, ViewInstance} from 'react-native';
 import {useKeyedRefs} from '../../helper/useKeyedRefs';
 
-type CellRef = (view: View | null) => void;
+type CellRef = (view: ViewInstance | null) => void;
 
 const TRANSITION = 'transform 250ms ease-in-out';
 
@@ -16,7 +16,7 @@ const TRANSITION = 'transform 250ms ease-in-out';
  */
 export const useWebFlip = (enabled: boolean, still: ReadonlySet<string>): (key: string) => CellRef => {
   const active = enabled && Platform.OS === 'web';
-  const {register, values: views} = useKeyedRefs<View>();
+  const {register, values: views} = useKeyedRefs<ViewInstance>();
   const positions = useRef(new Map<string, {x: number, y: number}>());
 
   useLayoutEffect(() => {

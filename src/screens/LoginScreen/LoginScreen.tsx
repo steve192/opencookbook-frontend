@@ -1,7 +1,7 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Linking, StyleSheet, TextInput as RNTextInput, View} from 'react-native';
+import {Linking, StyleSheet, TextInputInstance, View} from 'react-native';
 import {Button, Card, IconButton, Modal, Text, TextInput} from 'react-native-paper';
 import Spacer from 'react-spacer';
 import {useGetInstanceInfoQuery, useSignInMutation} from '../../api/endpoints/account';
@@ -37,7 +37,7 @@ const LoginScreen = ({route, navigation}: Props) => {
   // The administrator finishes the setup in another window; the notice goes away on its own.
   useGetInstanceInfoQuery(undefined, {pollingInterval: setupRequired ? SETUP_POLL_INTERVAL_MS : 0});
 
-  const passwordInputRef = useRef<RNTextInput>(null);
+  const passwordInputRef = useRef<TextInputInstance>(null);
 
   const dispatch = useAppDispatch();
 

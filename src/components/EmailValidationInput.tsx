@@ -1,6 +1,6 @@
 import React, {forwardRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {TextInput as RNTextInput, TextInputSubmitEditingEvent} from 'react-native';
+import {TextInputInstance, TextInputSubmitEditingEvent} from 'react-native';
 import {TextInput} from 'react-native-paper';
 
 interface Props {
@@ -18,7 +18,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 const isEmailValid = (email: string): boolean => EMAIL_PATTERN.test(email.toLowerCase());
 
-export const EmailValidationInput = forwardRef<RNTextInput, Props>((props, ref) => {
+export const EmailValidationInput = forwardRef<TextInputInstance, Props>((props, ref) => {
   const {t} = useTranslation('translation');
   // Tracks whether the current value parses as an email. Notify the parent only
   // when validity flips, so they don't re-render on every keystroke.

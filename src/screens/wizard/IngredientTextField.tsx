@@ -1,6 +1,6 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, TextInputInstance, View} from 'react-native';
 import {Text, TextInput} from 'react-native-paper';
 import {IngredientNote} from '../../components/IngredientNote';
 import {INGREDIENT_LINE_MAX_LENGTH} from '../../helper/nameLimits';
@@ -9,7 +9,7 @@ import {amountLabel} from '../../helper/servings';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {RowActions} from './RowActions';
 
-export type IngredientInput = React.ComponentRef<typeof TextInput>;
+export type IngredientInput = TextInputInstance;
 
 interface Props {
   ingredient: EditedIngredient;

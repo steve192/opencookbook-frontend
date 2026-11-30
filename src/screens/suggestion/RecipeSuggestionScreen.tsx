@@ -1,7 +1,7 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {ScrollView, StyleSheet, View} from 'react-native';
+import {ScrollViewInstance, StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Button, List, Surface, Switch, Text} from 'react-native-paper';
 import XDate from 'xdate';
 import {ChoiceChips} from '../../components/ChoiceChips';
@@ -66,7 +66,7 @@ export const RecipeSuggestionScreen = (props: Props) => {
   const [suggestions, setSuggestions] = useState<RecipeSuggestions>();
   const [asking, setAsking] = useState(true);
   const [addedRecipeIds, setAddedRecipeIds] = useState(new Set<number>());
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const search = async () => {
     const asked = forNewDraw(request);

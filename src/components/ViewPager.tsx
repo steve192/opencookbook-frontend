@@ -42,7 +42,7 @@ export const ViewPager = (props: Props) => {
   // CSSStyleDeclaration, which throws. Flattening first is what bridges the two
   // style models -- and it collapses `undefined` entries, so callers that pass
   // no style are handled too.
-  const containerStyle = StyleSheet.flatten<ViewStyle>([
+  const containerStyle = StyleSheet.flatten([
     {height: '100%', width: '100%', zIndex: -1},
     props.style,
   ]) as React.CSSProperties;

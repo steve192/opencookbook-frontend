@@ -1,6 +1,6 @@
 import React, {useRef, useState} from 'react';
 import {Image, View} from 'react-native';
-import {Gesture, GestureDetector} from 'react-native-gesture-handler';
+import {GestureDetector, usePanGesture} from 'react-native-gesture-handler';
 import {fractionInImage} from '../helper/imageFit';
 import {cornerAt} from '../helper/quadEdges';
 import {Crop} from '../helper/recipeScanCrop';
@@ -32,22 +32,22 @@ export const QuadCropper = (props: QuadCropperProps) => {
   // On the picture rather than on the handles: a handle moves as it is dragged, and a gesture
   // reports positions relative to the view it is attached to, so a moving target would feed
   // back into itself. The picture stays where it is.
-  // eslint-disable-next-line new-cap -- Gesture.Pan is a factory, not a constructor
-  const pan = Gesture.Pan()
-      .onBegin((event) => {
-        held.current = cornerAt(event.x, event.y, props.crop, imageRect, TOUCH_TARGET_SIZE / 2);
-        setDragging(held.current);
-      })
-      .onUpdate((event) => {
-        if (held.current !== undefined) {
-          moveCorner(held.current, event.x, event.y);
-        }
-      })
-      .onFinalize(() => {
-        held.current = undefined;
-        setDragging(undefined);
-      })
-      .runOnJS(true);
+  const pan = usePanGesture({
+    runOnJS: true,
+    onBegin: (event) => {
+      held.current = cornerAt(event.x, event.y, props.crop, imageRect, TOUCH_TARGET_SIZE / 2);
+      setDragging(held.current);
+    },
+    onUpdate: (event) => {
+      if (held.current !== undefined) {
+        moveCorner(held.current, event.x, event.y);
+      }
+    },
+    onFinalize: () => {
+      held.current = undefined;
+      setDragging(undefined);
+    },
+  });
 
   return (
     <GestureDetector gesture={pan}>

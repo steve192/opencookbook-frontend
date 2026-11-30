@@ -40,7 +40,7 @@ export const ShoppingHistoryScreen = ({route}: Props) => {
             left={shoppingIconSide(event.icon, event.aisle)} />
         )}
         ListEmptyComponent={<Text variant="bodyMedium" style={styles.empty}>{t('screens.shopping.history.empty')}</Text>}
-        ListFooterComponent={history.isFetchingNextPage ? <ActivityIndicator style={styles.more} /> : null}
+        ListFooterComponent={history.isFetchingNextPage ? <ActivityIndicator style={styles.more} /> : undefined}
         onEndReached={() => {
           if (history.hasNextPage && !history.isFetchingNextPage) {
             void history.fetchNextPage();

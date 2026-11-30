@@ -1,5 +1,5 @@
 import React, {forwardRef, useEffect} from 'react';
-import {Platform, ScrollView, ScrollViewProps} from 'react-native';
+import {Platform, ScrollView, ScrollViewInstance, ScrollViewProps} from 'react-native';
 import {useAppTheme} from '../styles/CentralStyles';
 
 const STYLE_ID = 'app-scrollbars';
@@ -37,7 +37,7 @@ const useScrollbarStyles = (thumb: string, hover: string) => {
 };
 
 // The scroll view every screen uses, so scrollbars are styled in one place. Native apps keep the platform's indicator.
-export const AppScrollView = forwardRef<ScrollView, ScrollViewProps>((props, ref) => {
+export const AppScrollView = forwardRef<ScrollViewInstance, ScrollViewProps>((props, ref) => {
   const theme = useAppTheme();
   useScrollbarStyles(theme.colors.outlineVariant, theme.colors.outline);
   // dataSet is React Native Web's way to set data attributes; native ignores it.

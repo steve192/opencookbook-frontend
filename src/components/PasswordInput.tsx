@@ -1,5 +1,5 @@
 import React, {forwardRef, useCallback, useMemo, useState} from 'react';
-import {TextInput as RNTextInput, TextInputSubmitEditingEvent} from 'react-native';
+import {TextInputInstance, TextInputSubmitEditingEvent} from 'react-native';
 import {TextInput} from 'react-native-paper';
 
 interface Props {
@@ -17,7 +17,7 @@ const ICON_INPUT_VISIBLE = 'eye';
 
 // forwardRef so callers can imperatively focus this field (e.g. the email
 // field's onSubmitEditing handler tabs into the password field on Enter).
-export const PasswordInput = forwardRef<RNTextInput, Props>((props, ref) => {
+export const PasswordInput = forwardRef<TextInputInstance, Props>((props, ref) => {
   const [inputHidden, setInputHidden] = useState<boolean>(true);
 
   const toggleInputHidden = useCallback(

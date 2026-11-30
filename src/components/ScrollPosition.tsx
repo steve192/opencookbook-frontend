@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useMemo, useRef} from 'react';
-import {ScrollView, ScrollViewProps, View} from 'react-native';
+import {ScrollViewInstance, ScrollViewProps, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppScrollView} from './AppScrollView';
 
@@ -18,7 +18,7 @@ export const useScrollPosition = () => useContext(ScrollPositionContext);
 // A scrolling page that tells its content how far it is scrolled, so something that folds away can bring the reader
 // back to where they were. Its end scrolls clear of the system navigation bar, which Android draws over the app.
 export const ScrollViewWithPosition = ({children, onScroll, ...props}: ScrollViewProps) => {
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const insets = useSafeAreaInsets();
   const offset = useRef(0);
   const position = useMemo<ScrollPosition>(() => ({
