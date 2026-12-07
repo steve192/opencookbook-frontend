@@ -365,7 +365,7 @@ jobs:
             production-apk "cookpal-${RELEASE_VERSION}.apk"
 
       - name: Attach AAB and APK to GitHub release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ needs.semantic-preview.outputs.tag }}
           files: |
@@ -383,7 +383,7 @@ jobs:
       contents: write
     steps:
       - name: Append note to GitHub release
-        uses: softprops/action-gh-release@v3.0.4
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: ${{ needs.semantic-preview.outputs.tag }}
           append_body: true
