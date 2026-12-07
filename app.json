@@ -3,7 +3,7 @@
     "name": "CookPal",
     "slug": "opencookbook",
     "scheme": "cookpal",
-    "version": "1.27.54",
+    "version": "1.27.55",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "runtimeVersion": "69.0.0",
