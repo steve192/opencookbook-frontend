@@ -1,4 +1,4 @@
-FROM node:26.13.1-bookworm-slim AS node
+FROM node:26.14.0-bookworm-slim AS node
 
 # The Expo web export, served under /app.
 FROM node AS app
