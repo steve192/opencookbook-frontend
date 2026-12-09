@@ -6,7 +6,7 @@ import XDate from 'xdate';
 import {ShoppingIcon} from '../../components/shopping/ShoppingIcon';
 import {PRIORITY_ICON} from '../../components/shopping/ShoppingItemTile';
 import {Aisle, AISLES} from '../../api/aisles';
-import {ShoppingItem, ShoppingItemSource, ShoppingOp} from '../../api/types/shopping';
+import {MealLabel, ShoppingItem, ShoppingOp} from '../../api/types/shopping';
 import {formatShortWeekday} from '../../helper/weekplan';
 import {withPortal} from '../../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../../styles/CentralStyles';
@@ -34,7 +34,7 @@ export const ShoppingItemDialog = withPortal(function ShoppingItemDialog({item, 
   const [aisleMenuOpen, setAisleMenuOpen] = useState(false);
   const aisleName = (shown: Aisle) => t(`aisles.${shown}`);
 
-  const sourceLabel = (source: ShoppingItemSource) => source.planDate ?
+  const sourceLabel = (source: MealLabel) => source.planDate ?
     `${source.title} (${formatShortWeekday(new XDate(source.planDate), i18n.language)})` : source.title;
 
   const save = () => {

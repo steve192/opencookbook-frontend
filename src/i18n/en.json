@@ -403,6 +403,14 @@
       "addMeal": "Add meal",
       "removeMeal": "Remove from plan",
       "mealRemoved": "Removed from the plan",
+      "mealAndItemsRemoved_one": "Removed from the plan, and 1 item from the shopping list",
+      "mealAndItemsRemoved_other": "Removed from the plan, and {{count}} items from the shopping list",
+      "mealItems": {
+        "title": "Remove from the shopping list too?",
+        "text": "{{meal}} still has unticked items on your shopping list:",
+        "keep": "Keep",
+        "remove": "Remove"
+      },
       "noMealsPlanned": "Nothing planned",
       "mealsPlanned_one": "{{count}} meal",
       "mealsPlanned_other": "{{count}} meals",

@@ -5,10 +5,10 @@ import {api} from '../api';
 import {householdScope} from '../queryString';
 import {WeekplanDay, WeekplanDayRecipeInfo, WeekplanDayRecipeRequest} from '../types/weekplan';
 
-// A saved recipe is referenced by id alone; a spontaneous meal carries its own title.
+// A saved recipe is referenced by its recipe id; a spontaneous meal carries its own title.
 const toRequestMeal = (meal: WeekplanDayRecipeInfo): WeekplanDayRecipeRequest =>
   meal.type === 'NORMAL_RECIPE' ?
-    {id: meal.id, type: meal.type, servings: meal.servings, leftoverOf: meal.leftoverOf} :
+    {id: meal.id, type: meal.type, recipeId: meal.recipeId, servings: meal.servings, leftoverOf: meal.leftoverOf} :
     {id: meal.id, type: meal.type, title: meal.title};
 
 // The saved day replaces the cached one in place, so the day's plans keep their order.

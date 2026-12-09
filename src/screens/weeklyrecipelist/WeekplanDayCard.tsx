@@ -43,7 +43,7 @@ export const WeekplanDayCard = (props: Props) => {
       return {active: true, onToggle: change(null)};
     }
     const source = meal.type === 'NORMAL_RECIPE' ?
-      props.leftoverSourcesOf(plan).find((each) => each.recipeId === meal.id) : undefined;
+      props.leftoverSourcesOf(plan).find((each) => each.recipeId === meal.recipeId) : undefined;
     return source && {active: false, onToggle: change(source.cookedOn)};
   };
 

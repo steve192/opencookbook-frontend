@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {ShoppingItem, ShoppingOp} from '../../api/types/shopping';
+import {ShoppingItem, ShoppingItemSource, ShoppingOp} from '../../api/types/shopping';
 import {
   activeItems,
   copyOf,
@@ -9,6 +9,7 @@ import {
   visibleItems,
   withChanges,
   withOp,
+  withoutMeal,
 } from './listItems';
 
 const NOW = '2026-10-05T10:00:00Z';
@@ -111,7 +112,8 @@ describe('listItems', () => {
   });
 
   it('copies an item for another list with as many meals as an add carries', () => {
-    const sources = Array.from({length: MAX_SOURCES_PER_ADD + 2}, (_, index) => ({title: `Meal ${index}`, planDate: null}));
+    const sources = Array.from({length: MAX_SOURCES_PER_ADD + 2},
+        (_, index) => ({title: `Meal ${index}`, planDate: null, mealId: null, spec: null}));
     const copy = copyOf(item('a', 'Mehl', {spec: '1 kg', aisle: 'BAKING', prioritized: true, sources}), 'b');
 
     expect(copy).toMatchObject({type: 'ADD', itemId: 'b', name: 'Mehl', spec: '1 kg', aisle: 'BAKING', prioritized: true});
@@ -122,5 +124,71 @@ describe('listItems', () => {
     const shown = visibleItems({server: {}, version: 1, pending: [
       {op: add('a', 'Brot'), at: '2026-10-05T10:00:00Z'}, {op: add('b', 'Butter'), at: '2026-10-05T10:00:01Z'}]});
     expect(activeItems(shown).map((each) => each.name)).toEqual(['Brot', 'Butter']);
+  });
+});
+
+describe('withoutMeal', () => {
+  const LASAGNE = 'lasagne';
+  const meal = (mealId: string, spec: string | null): ShoppingItemSource =>
+    ({title: mealId, planDate: '2026-12-01', mealId, spec});
+  const forMeals = (spec: string | null, ...sources: ShoppingItemSource[]) => item('a', 'Mehl', {spec, sources});
+
+  it('leaves nothing of an item for the meal alone', () => {
+    expect(withoutMeal(forMeals('500 g', meal(LASAGNE, '500 g')), LASAGNE))
+        .toEqual({spec: null, sources: [], taken: '500 g'});
+  });
+
+  it('keeps what another meal asked for', () => {
+    expect(withoutMeal(forMeals('200 g + 500 g', meal(LASAGNE, '200 g'), meal('pizza', '500 g')), LASAGNE))
+        .toEqual({spec: '500 g', sources: [meal('pizza', '500 g')], taken: '200 g'});
+  });
+
+  it('leaves a sum and an amount edited by hand untouched', () => {
+    expect(withoutMeal(forMeals('700 g', meal(LASAGNE, '200 g'), meal('pizza', '500 g')), LASAGNE)).toBeNull();
+    expect(withoutMeal(forMeals('300 g', meal(LASAGNE, '200 g')), LASAGNE)).toBeNull();
+  });
+
+  it('keeps what was added by hand', () => {
+    expect(withoutMeal(forMeals('200 ml + 1 l', meal(LASAGNE, '200 ml')), LASAGNE))
+        .toEqual({spec: '1 l', sources: [], taken: '200 ml'});
+  });
+
+  it('takes a meal imported twice back twice, and one without an amount only from the sources', () => {
+    expect(withoutMeal(forMeals('2 + 2', meal(LASAGNE, '2'), meal(LASAGNE, '2')), LASAGNE))
+        .toEqual({spec: null, sources: [], taken: '2 + 2'});
+    expect(withoutMeal(forMeals('1 TL', meal(LASAGNE, null), meal('pizza', '1 TL')), LASAGNE))
+        .toEqual({spec: '1 TL', sources: [meal('pizza', '1 TL')], taken: null});
+  });
+
+  it('is nothing for an item of another meal', () => {
+    expect(withoutMeal(forMeals('500 g', meal('pizza', '500 g')), LASAGNE)).toBeNull();
+  });
+
+  it('applies on the device: deletes, reduces, and leaves what was bought', () => {
+    const remove = (itemId: string): ShoppingOp => ({opId: `rm-${itemId}`, type: 'REMOVE_MEAL', itemId, mealId: LASAGNE});
+    const items = listOf(
+        item('alone', 'Hackfleisch', {spec: '500 g', sources: [meal(LASAGNE, '500 g')]}),
+        item('shared', 'Mehl', {spec: '200 g + 500 g', sources: [meal(LASAGNE, '200 g'), meal('pizza', '500 g')]}),
+        item('bought', 'Parmesan', {status: 'BOUGHT', boughtAt: NOW, spec: '100 g', sources: [meal(LASAGNE, '100 g')]}));
+
+    const after = [remove('alone'), remove('shared'), remove('bought')].reduce((list, op) => withOp(list, op, NOW), items);
+
+    expect(Object.keys(after)).toEqual(['shared', 'bought']);
+    expect(after.shared).toMatchObject({spec: '500 g', sources: [meal('pizza', '500 g')]});
+    expect(after.bought).toEqual(items.bought);
+  });
+
+  it('brings back a tick undone at once as it was, and an item put back later only for what is asked now', () => {
+    const bought = listOf(item('a', 'Mehl', {status: 'BOUGHT', boughtAt: NOW, spec: '500 g', sources: [meal(LASAGNE, '500 g')]}));
+    const restore: ShoppingOp = {opId: '1', type: 'RESTORE', itemId: 'a', spec: '500 g'};
+
+    expect(withOp(bought, restore, '2026-10-05T10:01:00Z').a)
+        .toMatchObject({status: 'ACTIVE', spec: '500 g', sources: [meal(LASAGNE, '500 g')]});
+    expect(withOp(bought, restore, '2026-10-05T10:05:00Z').a).toMatchObject({spec: '500 g', sources: []});
+
+    const add: ShoppingOp = {opId: '2', type: 'ADD', itemId: 'b', name: 'Mehl', spec: '300 g', sources: [meal('pizza', '300 g')]};
+    expect(withOp(bought, add, '2026-10-05T10:01:00Z').a)
+        .toMatchObject({spec: '500 g + 300 g', sources: [meal(LASAGNE, '500 g'), meal('pizza', '300 g')]});
+    expect(withOp(bought, add, '2026-10-05T10:05:00Z').a).toMatchObject({spec: '300 g', sources: [meal('pizza', '300 g')]});
   });
 });

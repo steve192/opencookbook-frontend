@@ -1,6 +1,8 @@
 export interface WeekplanDayRecipeInfo {
-    // A meal that has not been sent to the server yet has neither an id nor an image
-    id?: number | string;
+    /** The meal's id, kept across edits of its day; absent until the server has saved the meal. */
+    id?: string;
+    /** The planned recipe; absent for a spontaneous meal. */
+    recipeId?: number;
     title: string;
     type: 'SIMPLE_RECIPE' | 'NORMAL_RECIPE'
     titleImageUuid?: string;
@@ -16,8 +18,9 @@ export interface WeekplanDayRecipeInfo {
  * only a spontaneous meal carries one of its own.
  */
 export interface WeekplanDayRecipeRequest {
-    id?: number | string;
+    id?: string;
     type: 'SIMPLE_RECIPE' | 'NORMAL_RECIPE'
+    recipeId?: number;
     title?: string;
     servings?: number | null;
     leftoverOf?: string | null;

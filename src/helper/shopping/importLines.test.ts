@@ -10,7 +10,7 @@ const line = (name: string, amount: number | null, unit: string, mergeUnit: stri
 });
 
 const meal = (title: string, recipeServings: number, lines: PreviewLine[], date = '2026-10-05'): PreviewMeal => ({
-  entryId: title, date, title, recipeId: lines.length ? 1 : null, spontaneous: lines.length === 0,
+  mealId: `meal-${title}`, date, title, recipeId: lines.length ? 1 : null, spontaneous: lines.length === 0,
   recipeServings, defaultServings: recipeServings, leftoverOf: null, lines,
 });
 
@@ -62,13 +62,24 @@ describe('sheetLines', () => {
     expect(sheetLines([skipped], 'en', UNITS)).toEqual([]);
   });
 
-  it('remembers every meal a line is for, once each', () => {
+  it('remembers every meal a line is for, once each, with its own part', () => {
     const [flour] = sheetLines([
       choose(meal('Pancakes', 2, [line('Flour', 200, 'g', 'g'), line('Flour', 100, 'g', 'g')], '2026-10-05')),
       choose(meal('Bread', 2, [line('Flour', 300, 'g', 'g')], '2026-10-06')),
     ], 'en', UNITS);
+    expect(flour.spec).toBe('600 g');
     expect(flour.sources).toEqual([
-      {title: 'Pancakes', planDate: '2026-10-05'}, {title: 'Bread', planDate: '2026-10-06'}]);
+      {title: 'Pancakes', planDate: '2026-10-05', mealId: 'meal-Pancakes', spec: '300 g'},
+      {title: 'Bread', planDate: '2026-10-06', mealId: 'meal-Bread', spec: '300 g'}]);
+  });
+
+  it('gives a meal without a recipe the part typed for it', () => {
+    const [flour] = sheetLines([
+      choose(meal('Pancakes', 2, [line('Flour', 200, 'g', 'g')])),
+      choose(meal('Pizza', 0, []), 0, ['Flour 1 kg']),
+    ], 'en', UNITS);
+    expect(flour.spec).toBe('200 g + 1 kg');
+    expect(flour.sources.map((source) => source.spec)).toEqual(['200 g', '1 kg']);
   });
 
   // The note is for the person shopping; nothing of it goes onto the list or to Bring

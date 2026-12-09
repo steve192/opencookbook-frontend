@@ -31,7 +31,6 @@ import {
   withLeftoverOf,
   withLeftoversAdded,
   withMealMoved,
-  withMealRemoved,
   withRecipeAdded,
   withSimpleMealAdded,
 } from '../../helper/weekplanDay';
@@ -46,6 +45,7 @@ import {MainNavigationProps, OverviewNavigationProps} from '../../navigation/Nav
 import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {RecipeSelectionPopup} from './RecipeSelectionPopup';
+import {useMealRemoval} from './useMealRemoval';
 import {WeekplanDayCard} from './WeekplanDayCard';
 import {AppScrollView} from '../../components/AppScrollView';
 
@@ -174,8 +174,11 @@ export const WeeklyRecipeListScreen = (props: Props) => {
   }, [props.navigation, t, theme, reload, printWeek, plannable, weekOffset, households, shoppingImport.provider, online]);
 
   // Every change goes through the same path: build the new day, then persist it.
-  const persist = (day: WeekplanDay) => setWeekplanDay(day).unwrap()
-      .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
+  const persist = (day: WeekplanDay): Promise<WeekplanDay | undefined> => setWeekplanDay(day).unwrap()
+      .catch((error) => {
+        SnackbarUtil.show({message: t(errorMessageKey(error))});
+        return undefined;
+      });
 
   const openRecipeSelection = (day: WeekplanDay) => {
     setSelectedWeekplanDay(day);
@@ -237,23 +240,14 @@ export const WeeklyRecipeListScreen = (props: Props) => {
     setRecipeSelectionVisible(false);
   };
 
-  const removeMeal = (day: WeekplanDay, index: number) => {
-    void persist(withMealRemoved(day, index));
-
-    // Removing is a single tap now, so it has to be undoable
-    SnackbarUtil.show({
-      message: t('screens.weekplan.mealRemoved'),
-      action: t('common.undo'),
-      onAction: () => persist(day),
-    });
-  };
+  const removeMeal = useMealRemoval(persist);
 
   const moveMeal = (day: WeekplanDay, fromIndex: number, toIndex: number) => {
     void persist(withMealMoved(day, fromIndex, toIndex));
   };
 
   const openRecipe = (meal: WeekplanDayRecipeInfo) => {
-    typeof meal.id === 'number' && props.navigation.navigate('RecipeScreen', {recipeId: meal.id});
+    meal.recipeId !== undefined && props.navigation.navigate('RecipeScreen', {recipeId: meal.recipeId});
   };
 
   return (
@@ -303,7 +297,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
             onAddPress={() => chooseTargetPlan(dayPlans)}
             onMealPress={openRecipe}
             onMealMove={moveMeal}
-            onMealRemovePress={removeMeal}
+            onMealRemovePress={(day, index) => void removeMeal(day, index)}
             leftoverSourcesOf={leftoverSourcesOf}
             onLeftoverChange={changeLeftover} />
         ))}

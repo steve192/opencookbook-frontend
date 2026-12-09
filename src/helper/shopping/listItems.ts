@@ -1,6 +1,6 @@
-import {ShoppingChanges, ShoppingItem, ShoppingOp} from '../../api/types/shopping';
+import {ShoppingChanges, ShoppingItem, ShoppingItemSource, ShoppingOp} from '../../api/types/shopping';
 import {nameKey} from './names';
-import {joinSpecs} from './specs';
+import {joinSpecs, specOfParts, specParts} from './specs';
 
 /** A list's items by id. */
 export type ItemMap = Record<string, ShoppingItem>;
@@ -46,6 +46,23 @@ export const withChanges = (items: ItemMap, changes: ShoppingChanges): ItemMap =
 const withNameKey = (items: ItemMap, key: string): ShoppingItem | undefined =>
   Object.values(items).find((item) => nameKey(item.name) === key);
 
+/** Put back within this long, a tick was a slip and the item has been on the list all along, as the server sees it. */
+const SLIP_MILLIS = 2 * 60 * 1000;
+
+const wasJustBought = (item: ShoppingItem, now: string): boolean => {
+  const since = timeOf(now) - timeOf(item.boughtAt);
+  return item.status === 'BOUGHT' && !!item.boughtAt && since >= 0 && since < SLIP_MILLIS;
+};
+
+// A slip has been on the list all along, so what is asked now comes on top; put back later, it is only for that.
+const broughtBack = (item: ShoppingItem, now: string, spec: string | null | undefined,
+    sources: ShoppingItemSource[]): ShoppingItem => {
+  const back = {...item, status: 'ACTIVE' as const, boughtAt: null, addedAt: now};
+  return wasJustBought(item, now) ?
+    {...back, spec: joinSpecs(item.spec, spec), sources: [...item.sources, ...sources]} :
+    {...back, spec: joinSpecs(null, spec), sources};
+};
+
 const added = (items: ItemMap, op: Extract<ShoppingOp, {type: 'ADD'}>, now: string,
     addedBy: string | null): ShoppingItem => {
   const existing = withNameKey(items, nameKey(op.name));
@@ -55,8 +72,7 @@ const added = (items: ItemMap, op: Extract<ShoppingOp, {type: 'ADD'}>, now: stri
       prioritized: !!existing.prioritized || prioritized, addedAt: now};
   }
   if (existing) {
-    return {...existing, status: 'ACTIVE', boughtAt: null, spec: joinSpecs(null, op.spec), sources: op.sources ?? [],
-      prioritized, addedAt: now};
+    return {...broughtBack(existing, now, op.spec, op.sources ?? []), prioritized};
   }
   return {
     id: op.itemId, name: op.name.trim(), spec: joinSpecs(null, op.spec), aisle: op.aisle ?? 'OTHER', aisleManual: false,
@@ -75,6 +91,58 @@ const updated = (items: ItemMap, item: ShoppingItem, op: Extract<ShoppingOp, {ty
     aisleManual: item.aisleManual || op.aisle !== undefined,
     prioritized: op.prioritized ?? item.prioritized,
   };
+};
+
+/** What an item is still for once a meal is taken back. */
+export interface MealRemainder {
+  spec: string | null;
+  sources: ShoppingItemSource[];
+  /** The parts of the spec the meal asked for; null when it asked for no amount. */
+  taken: string | null;
+}
+
+const indexOfRun = (parts: string[], run: string[]): number => {
+  for (let at = 0; at + run.length <= parts.length; at++) {
+    if (run.every((part, offset) => parts[at + offset] === part)) {
+      return at;
+    }
+  }
+  return -1;
+};
+
+/**
+ * What is left once a meal's sources and their parts of the spec are taken back, as the server does it.
+ *
+ * @param {ShoppingItem} item the item
+ * @param {string} mealId the meal off the plan
+ * @return {MealRemainder | null} null when the item is not for that meal, or when one of its parts is no longer in
+ *   the spec: summed with another meal's in one import, or edited by hand
+ */
+export const withoutMeal = (item: ShoppingItem, mealId: string): MealRemainder | null => {
+  const taken = item.sources.filter((source) => source.mealId === mealId);
+  if (taken.length === 0) {
+    return null;
+  }
+  const parts = specParts(item.spec);
+  const takenParts: string[] = [];
+  for (const source of taken) {
+    const part = specParts(source.spec);
+    const at = indexOfRun(parts, part);
+    if (at < 0) {
+      return null;
+    }
+    takenParts.push(...parts.splice(at, part.length));
+  }
+  return {spec: specOfParts(parts), sources: item.sources.filter((source) => source.mealId !== mealId),
+    taken: specOfParts(takenParts)};
+};
+
+export const isNothingLeft = (rest: MealRemainder): boolean => rest.spec === null && rest.sources.length === 0;
+
+const withoutItem = (items: ItemMap, itemId: string): ItemMap => {
+  const rest = {...items};
+  delete rest[itemId];
+  return rest;
 };
 
 /**
@@ -103,13 +171,18 @@ export const withOp = (items: ItemMap, op: ShoppingOp, now: string, addedBy: str
       return item.status === 'ACTIVE' ? {...items, [item.id]: {...item, status: 'BOUGHT', boughtAt: now, prioritized: false}} : items;
     case 'RESTORE':
       return item.status === 'BOUGHT' ?
-        {...items, [item.id]: {...item, status: 'ACTIVE', boughtAt: null, addedAt: now, spec: joinSpecs(null, op.spec),
-          sources: []}} :
+        // A slip still has its spec; the one sent is for an item bought again.
+        {...items, [item.id]: broughtBack(item, now, wasJustBought(item, now) ? null : op.spec, [])} :
         items;
-    case 'DELETE': {
-      const rest = {...items};
-      delete rest[item.id];
-      return rest;
+    case 'DELETE':
+      return withoutItem(items, item.id);
+    case 'REMOVE_MEAL': {
+      const rest = item.status === 'ACTIVE' ? withoutMeal(item, op.mealId) : null;
+      if (!rest) {
+        return items;
+      }
+      return isNothingLeft(rest) ? withoutItem(items, item.id) :
+        {...items, [item.id]: {...item, spec: rest.spec, sources: rest.sources}};
     }
   }
 };
