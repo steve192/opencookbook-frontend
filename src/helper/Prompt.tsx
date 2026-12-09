@@ -1,11 +1,15 @@
 import React, {useState} from 'react';
+import {StyleSheet} from 'react-native';
 import {Button, Dialog, Portal, Text} from 'react-native-paper';
+import {AppScrollView} from '../components/AppScrollView';
 import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
 import {createGlobalOverlay} from './globalOverlay';
 
 interface Options {
   title: string;
   message: string;
+  /** Listed one per line under the message, scrolling when long. */
+  items?: string[];
   /** Goes ahead with what was asked. Rendered last, as the filled button. */
   confirm?: string;
   onConfirm?: () => void;
@@ -45,6 +49,13 @@ export const Prompt = () => {
         <Dialog.Content>
           <Text variant="bodyMedium">{options.message}</Text>
         </Dialog.Content>
+        {options.items &&
+          <Dialog.ScrollArea>
+            <AppScrollView contentContainerStyle={styles.items}>
+              {options.items.map((item, index) => <Text key={index} variant="bodyMedium" style={styles.item}>{item}</Text>)}
+            </AppScrollView>
+          </Dialog.ScrollArea>
+        }
         <Dialog.Actions style={overlayStyles.dialogActions}>
           {options.cancel !== undefined &&
             <Button onPress={() => answer(options.onCancel)}>{options.cancel}</Button>
@@ -67,3 +78,8 @@ export const Prompt = () => {
 export const PromptUtil = {
   show: overlay.show,
 };
+
+const styles = StyleSheet.create({
+  items: {gap: 4, paddingVertical: 12},
+  item: {fontWeight: 'bold'},
+});

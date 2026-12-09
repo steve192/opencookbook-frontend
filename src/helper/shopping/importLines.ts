@@ -1,6 +1,6 @@
 import {Aisle} from '../../api/aisles';
 import {PreviewLine, PreviewMeal, ShoppingItemSource} from '../../api/types/shopping';
-import {uniqueBy} from '../arrays';
+import {groupBy, uniqueBy} from '../arrays';
 import {formatAmount, servingFactor} from '../servings';
 import {nameKey} from './names';
 import {parseQuickAdd} from './quickAdd';
@@ -45,7 +45,8 @@ interface Need {
   mergeFactor: number;
   typedSpec: string | null;
   line?: PreviewLine;
-  source: ShoppingItemSource;
+  /** The meal, without its part of the line, which depends on the line. */
+  source: Omit<ShoppingItemSource, 'spec'>;
 }
 
 /** Metric units are shown in the larger one from a thousand up: 1.5 kg rather than 1500 g. */
@@ -53,7 +54,7 @@ const LARGER_UNITS: Record<string, string> = {g: 'kg', ml: 'l'};
 const THOUSAND = 1000;
 
 const needsOf = (choice: MealChoice, unitWords: ReadonlySet<string>): Need[] => {
-  const source = {title: choice.meal.title, planDate: choice.meal.date};
+  const source = {title: choice.meal.title, planDate: choice.meal.date, mealId: choice.meal.mealId};
   const factor = servingFactor(choice.meal.recipeServings, choice.servings);
   const fromRecipe = choice.meal.lines.map((line): Need => ({
     nameKey: line.nameKey,
@@ -91,20 +92,25 @@ const amountSpec = (needs: Need[], locale: string): string | null => {
     `${formatAmount(total, locale)} ${mergeUnit}`.trim();
 };
 
-const uniqueSources = (needs: Need[]): ShoppingItemSource[] =>
-  uniqueBy(needs.map((need) => need.source), (source) => `${source.planDate}:${source.title}`);
+const specOf = (needs: Need[], locale: string): string | null =>
+  [amountSpec(needs, locale), ...needs.map((need) => need.typedSpec)]
+      .reduce<string | null>((joined, spec) => joinSpecs(joined, spec), null);
+
+// Each meal with its own part of the line, so removing the meal from the plan can take that part back.
+const sourcesOf = (needs: Need[], locale: string): ShoppingItemSource[] =>
+  [...groupBy(needs, (need) => need.source.mealId).values()]
+      .map((mealNeeds) => ({...mealNeeds[0].source, spec: specOf(mealNeeds, locale)}));
 
 const lineOf = (key: string, needs: Need[], locale: string): SheetLine => {
   const placed = needs.find((need) => need.line)?.line;
-  const typedSpecs = needs.map((need) => need.typedSpec).filter((spec): spec is string => spec !== null);
   return {
     key,
     name: needs[0].name,
-    spec: [amountSpec(needs, locale), ...typedSpecs].reduce<string | null>((joined, spec) => joinSpecs(joined, spec), null),
+    spec: specOf(needs, locale),
     aisle: placed?.aisle ?? 'OTHER',
     icon: placed?.icon ?? null,
     staple: needs.some((need) => need.line?.staple),
-    sources: uniqueSources(needs),
+    sources: sourcesOf(needs, locale),
     recipeNotes: uniqueBy(
         needs.flatMap((need) => need.line?.note ? [{title: need.source.title, note: need.line.note}] : []),
         (recipeNote) => `${recipeNote.title}:${recipeNote.note}`),
@@ -121,11 +127,8 @@ const lineOf = (key: string, needs: Need[], locale: string): SheetLine => {
  * @return {SheetLine[]} in the order the foods first appear
  */
 export const sheetLines = (choices: MealChoice[], locale: string, unitWords: ReadonlySet<string>): SheetLine[] => {
-  const byFood = new Map<string, Need[]>();
-  choices.filter((choice) => choice.included).flatMap((choice) => needsOf(choice, unitWords)).forEach((need) => {
-    byFood.set(need.nameKey, [...(byFood.get(need.nameKey) ?? []), need]);
-  });
-  return [...byFood.entries()].flatMap(([food, needs]) => {
+  const allNeeds = choices.filter((choice) => choice.included).flatMap((choice) => needsOf(choice, unitWords));
+  return [...groupBy(allNeeds, (need) => need.nameKey).entries()].flatMap(([food, needs]) => {
     const units = [...new Set(needs.filter((need) => need.amount !== null).map((need) => need.mergeUnit))];
     if (units.length <= 1) {
       return [lineOf(food, needs, locale)];

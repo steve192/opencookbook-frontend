@@ -4,7 +4,7 @@ import {SheetLine} from './importLines';
 import {dueLines, importRequest, initialChoices, isShoppedFor} from './importSheet';
 
 const meal = (date: string | null, defaultServings = 2): PreviewMeal => ({
-  entryId: date ?? 'recipe', date, title: 'Meal', recipeId: 1, spontaneous: false, recipeServings: 4, defaultServings,
+  mealId: date, date, title: 'Meal', recipeId: 1, spontaneous: false, recipeServings: 4, defaultServings,
   leftoverOf: null,
   lines: [],
 });

@@ -403,6 +403,14 @@
       "addMeal": "Essen hinzufügen",
       "removeMeal": "Aus dem Plan entfernen",
       "mealRemoved": "Aus dem Plan entfernt",
+      "mealAndItemsRemoved_one": "Aus dem Plan entfernt, dazu 1 Artikel von der Einkaufsliste",
+      "mealAndItemsRemoved_other": "Aus dem Plan entfernt, dazu {{count}} Artikel von der Einkaufsliste",
+      "mealItems": {
+        "title": "Auch von der Einkaufsliste nehmen?",
+        "text": "Für {{meal}} steht noch etwas auf der Einkaufsliste:",
+        "keep": "Behalten",
+        "remove": "Entfernen"
+      },
       "noMealsPlanned": "Nichts geplant",
       "mealsPlanned_one": "{{count}} Essen",
       "mealsPlanned_other": "{{count}} Essen",

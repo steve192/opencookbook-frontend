@@ -15,7 +15,7 @@ import {
 
 const dayWith = (...titles: string[]): WeekplanDay => ({
   day: '2026-08-31',
-  recipes: titles.map((title, index) => ({id: index, title, type: 'NORMAL_RECIPE' as const})),
+  recipes: titles.map((title, index) => ({id: `meal-${index}`, recipeId: index, title, type: 'NORMAL_RECIPE' as const})),
 });
 
 const titlesOf = (day: WeekplanDay) => day.recipes.map((meal) => meal.title);
@@ -34,7 +34,7 @@ describe('weekplanDay', () => {
     it('appends the recipe as a normal meal', () => {
       const day = withRecipeAdded(dayWith('first'), recipe(7, 'second'));
       expect(titlesOf(day)).toEqual(['first', 'second']);
-      expect(day.recipes[1]).toMatchObject({id: 7, type: 'NORMAL_RECIPE'});
+      expect(day.recipes[1]).toMatchObject({recipeId: 7, type: 'NORMAL_RECIPE'});
     });
 
     it('leaves the day it was given untouched', () => {
@@ -118,8 +118,8 @@ describe('weekplanDay', () => {
 });
 
 describe('leftovers', () => {
-  const cooked = (day: string, id: number, title: string, extra: Partial<WeekplanDay['recipes'][0]> = {},
-      householdId?: string): WeekplanDay => ({day, householdId, recipes: [{id, title, type: 'NORMAL_RECIPE', ...extra}]});
+  const cooked = (day: string, recipeId: number, title: string, extra: Partial<WeekplanDay['recipes'][0]> = {},
+      householdId?: string): WeekplanDay => ({day, householdId, recipes: [{recipeId, title, type: 'NORMAL_RECIPE', ...extra}]});
   const thursday = emptyWeekplanDay('2026-09-24');
 
   it('offers the recipes cooked in the same plan during the week before, the latest first', () => {
@@ -137,7 +137,7 @@ describe('leftovers', () => {
 
   it('plans leftovers as the recipe, eaten from the day it was cooked', () => {
     const day = withLeftoversAdded(thursday, {recipeId: 3, title: 'Couscous', cookedOn: '2026-09-23'});
-    expect(day.recipes).toEqual([{id: 3, title: 'Couscous', type: 'NORMAL_RECIPE', leftoverOf: '2026-09-23'}]);
+    expect(day.recipes).toEqual([{recipeId: 3, title: 'Couscous', type: 'NORMAL_RECIPE', leftoverOf: '2026-09-23'}]);
   });
 
   it('turns a meal into leftovers and back, dropping what it was cooked for', () => {

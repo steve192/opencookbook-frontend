@@ -120,7 +120,7 @@ export const ShoppingImportScreen = ({route, navigation}: Props) => {
   const ahead = (choices ?? []).filter((choice) => !earlier.includes(choice));
 
   const changeChoice = (changed: MealChoice) =>
-    setChoices((current) => current?.map((choice) => choice.meal.entryId === changed.meal.entryId ? changed : choice));
+    setChoices((current) => current?.map((choice) => choice.meal.mealId === changed.meal.mealId ? changed : choice));
 
   const toggle = (key: string, ticked: boolean) => setTicks((current) => ({...current, [key]: !ticked}));
 
@@ -166,9 +166,9 @@ export const ShoppingImportScreen = ({route, navigation}: Props) => {
             title={t('screens.shopping.import.earlierDays', {count: earlier.length})}
             expanded={showEarlier}
             onPress={() => setShowEarlier(!showEarlier)}>
-            {earlier.map((choice) => <MealChoiceRow key={choice.meal.entryId} choice={choice} onChange={changeChoice} />)}
+            {earlier.map((choice) => <MealChoiceRow key={choice.meal.mealId ?? 'recipe'} choice={choice} onChange={changeChoice} />)}
           </List.Accordion>}
-        {ahead.map((choice) => <MealChoiceRow key={choice.meal.entryId} choice={choice} onChange={changeChoice} />)}
+        {ahead.map((choice) => <MealChoiceRow key={choice.meal.mealId ?? 'recipe'} choice={choice} onChange={changeChoice} />)}
 
         {lines.length > 0 && <SectionTitle>{t('screens.shopping.import.ingredients')}</SectionTitle>}
         <AisleSections items={lines} renderItems={(aisleLines) => aisleLines.map((line) => {

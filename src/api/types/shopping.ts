@@ -13,10 +13,18 @@ export interface ShoppingList {
   version: number;
 }
 
-export interface ShoppingItemSource {
+/** A meal something was put on a list for, as shown. */
+export interface MealLabel {
   title: string;
   /** Null for a recipe added from the recipe screen. */
   planDate: string | null;
+}
+
+export interface ShoppingItemSource extends MealLabel {
+  /** The weekplan meal; null for a recipe added from the recipe screen. */
+  mealId: string | null;
+  /** This meal's part of the item's spec; null when it asked for no amount. */
+  spec: string | null;
 }
 
 export interface ShoppingItem {
@@ -60,7 +68,9 @@ export type ShoppingOp =
   | ShoppingOpBase & {type: 'UPDATE', name?: string, spec?: string, aisle?: Aisle, prioritized?: boolean}
   | ShoppingOpBase & {type: 'BUY'}
   | ShoppingOpBase & {type: 'RESTORE', spec?: string | null}
-  | ShoppingOpBase & {type: 'DELETE'};
+  | ShoppingOpBase & {type: 'DELETE'}
+  /** The meal is off the plan: what it asked for goes, what else the item is for stays. */
+  | ShoppingOpBase & {type: 'REMOVE_MEAL', mealId: string};
 
 /** As sent: with when it was made, by this device's clock, which dates the list's history. */
 export type DatedShoppingOp = ShoppingOp & {at: string};
@@ -98,7 +108,8 @@ export interface PreviewLine {
 }
 
 export interface PreviewMeal {
-  entryId: string;
+  /** The weekplan meal; null for a recipe from the recipe screen. */
+  mealId: string | null;
   date: string | null;
   title: string;
   recipeId: number | null;
@@ -172,7 +183,7 @@ export interface ShoppingListEvent {
   /** Made by whoever is looking. */
   byViewer: boolean;
   /** The meals an addition was imported for. */
-  sources: ShoppingItemSource[];
+  sources: MealLabel[];
 }
 
 export interface ShoppingHistoryPage {

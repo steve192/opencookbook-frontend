@@ -30,7 +30,7 @@ export const emptyWeekplanDay = (dayKey: string): WeekplanDay => ({day: dayKey, 
  */
 export const withRecipeAdded = (day: WeekplanDay, recipe: Pick<Recipe, 'id' | 'title'>): WeekplanDay => ({
   ...day,
-  recipes: [...day.recipes, {id: recipe.id, title: recipe.title, type: 'NORMAL_RECIPE'}],
+  recipes: [...day.recipes, {recipeId: recipe.id, title: recipe.title, type: 'NORMAL_RECIPE'}],
 });
 
 /**
@@ -103,10 +103,10 @@ export interface LeftoverSource {
 
 export const LEFTOVER_DAYS = 7;
 
-type CookedMeal = WeekplanDayRecipeInfo & {id: number};
+type CookedMeal = WeekplanDayRecipeInfo & {recipeId: number};
 
 const isCooked = (meal: WeekplanDayRecipeInfo): meal is CookedMeal =>
-  meal.type === 'NORMAL_RECIPE' && !meal.leftoverOf && typeof meal.id === 'number';
+  meal.type === 'NORMAL_RECIPE' && !meal.leftoverOf && typeof meal.recipeId === 'number';
 
 /**
  * Recipes cooked in the same plan during the week before the day, the latest first.
@@ -121,7 +121,7 @@ export const leftoverSources = (days: WeekplanDay[], plan: WeekplanDay): Leftove
       .filter((day) => isPlanOf(day, plan.householdId) && day.day >= since && day.day < plan.day)
       .sort((first, second) => second.day.localeCompare(first.day))
       .flatMap((day) => day.recipes.filter(isCooked).map((meal) => ({
-        recipeId: meal.id, title: meal.title, titleImageUuid: meal.titleImageUuid, cookedOn: day.day,
+        recipeId: meal.recipeId, title: meal.title, titleImageUuid: meal.titleImageUuid, cookedOn: day.day,
       })));
   return uniqueBy(sources, (source) => `${source.cookedOn}:${source.recipeId}`);
 };
@@ -129,7 +129,7 @@ export const leftoverSources = (days: WeekplanDay[], plan: WeekplanDay): Leftove
 export const withLeftoversAdded = (day: WeekplanDay, source: LeftoverSource): WeekplanDay => ({
   ...day,
   recipes: [...day.recipes, {
-    id: source.recipeId, title: source.title, titleImageUuid: source.titleImageUuid, type: 'NORMAL_RECIPE',
+    recipeId: source.recipeId, title: source.title, titleImageUuid: source.titleImageUuid, type: 'NORMAL_RECIPE',
     leftoverOf: source.cookedOn,
   }],
 });
