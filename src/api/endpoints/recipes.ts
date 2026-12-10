@@ -5,7 +5,7 @@ import {ownRecipesOf, recipeInListing, recipesShownIn} from '../recipeSelection'
 import {imageForm, uploadRequest} from '../upload';
 import {RecipeSuggestionRequest, RecipeSuggestions} from '../types/planning';
 import {
-  Ingredient, IngredientUse, Recipe, RecipeDeletionImpact, RecipeDiet, RecipeGroup, RecipeImport,
+  Ingredient, IngredientUse, Recipe, RecipeDeletionImpact, RecipeDiet, RecipeGroup, RecipeImport, RecipeWrite,
 } from '../types/recipes';
 
 export const asRecipe = (recipe: Recipe): Recipe => ({...recipe, type: 'Recipe'});
@@ -22,12 +22,12 @@ const recipesApi = api.injectEndpoints({
       transformResponse: (recipes: Recipe[]) => recipes.map(asRecipe),
       providesTags: ['Recipe'],
     }),
-    createRecipe: builder.mutation<Recipe, Recipe>({
+    createRecipe: builder.mutation<Recipe, RecipeWrite>({
       query: (recipe) => ({url: '/recipes', method: 'POST', body: recipe}),
       transformResponse: asRecipe,
       invalidatesTags: [...RECIPE_CHANGED],
     }),
-    updateRecipe: builder.mutation<Recipe, Recipe>({
+    updateRecipe: builder.mutation<Recipe, RecipeWrite>({
       query: (recipe) => ({url: `/recipes/${recipe.id}`, method: 'PUT', body: recipe}),
       transformResponse: asRecipe,
       invalidatesTags: [...RECIPE_CHANGED],

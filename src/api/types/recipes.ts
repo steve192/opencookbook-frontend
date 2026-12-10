@@ -54,6 +54,11 @@ export interface Recipe {
     householdIds?: string[];
 }
 
+/** A recipe as written back; only the editor says how its ingredients were typed. */
+export interface RecipeWrite extends Recipe {
+  ingredientEntry?: 'TEXT' | 'FIELDS';
+}
+
 /** A recipe website is saved; text and Instagram posts come back as an unsaved draft. */
 export interface RecipeImport {
     recipe: Recipe;

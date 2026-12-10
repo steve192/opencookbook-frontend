@@ -41,13 +41,15 @@ export const importRequest = (lines: SheetLine[], ticks: Ticks): {lines: ImportL
   shown: lines.map((line) => ({name: line.name, ticked: isTicked(line, ticks)})),
 });
 
-export const importLineOf = (line: SheetLine): ImportLine =>
+const importLineOf = (line: SheetLine): ImportLine =>
   ({name: line.name, spec: line.spec, aisle: line.aisle, icon: line.icon, sources: line.sources});
 
 /** A regular item of the target list offered beside the meals' ingredients. */
 export interface DueLine extends SheetLine {
   everyDays: number;
 }
+
+export const dueImportLineOf = (line: DueLine): ImportLine => ({...importLineOf(line), fromSuggestion: true});
 
 /**
  * What the target list buys regularly and is due by the end of the imported week, unless it is among the meals'

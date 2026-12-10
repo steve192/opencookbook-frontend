@@ -64,7 +64,7 @@ interface ShoppingOpBase {
 /** One change made on the device, possibly offline, applied by the server in the order made. */
 export type ShoppingOp =
   | ShoppingOpBase & {type: 'ADD', name: string, spec?: string | null, aisle?: Aisle | null, icon?: string | null,
-      sources?: ShoppingItemSource[], prioritized?: boolean}
+      sources?: ShoppingItemSource[], prioritized?: boolean, fromSuggestion?: boolean}
   | ShoppingOpBase & {type: 'UPDATE', name?: string, spec?: string, aisle?: Aisle, prioritized?: boolean}
   | ShoppingOpBase & {type: 'BUY'}
   | ShoppingOpBase & {type: 'RESTORE', spec?: string | null}
@@ -128,6 +128,8 @@ export interface ImportLine {
   aisle?: Aisle | null;
   icon?: string | null;
   sources: ShoppingItemSource[];
+  /** One of the target list's regular items the sheet offered as due. */
+  fromSuggestion?: boolean;
 }
 
 /** A line an import offered, and whether it was taken; how staples are learned. */

@@ -3,6 +3,7 @@ import {ShoppingItem, ShoppingRegular} from '../../api/types/shopping';
 import {toDayKey} from '../weekplan';
 import {timeOf} from './listItems';
 import {nameKey} from './names';
+import type {ShoppingChange} from './shoppingSync';
 
 // Not muted, not on the list, and not bought after lastBoughtAt, as a tick on this device is until the regular
 // items are asked for again.
@@ -38,3 +39,7 @@ export const suggestedNow = (regulars: ShoppingRegular[], items: ShoppingItem[],
 export const dueBy = (regulars: ShoppingRegular[], items: ShoppingItem[], now: Date, lastDay: string): ShoppingRegular[] =>
   regulars.filter((regular) => stillWanted(regular, items) && regular.windows.some((window) =>
     now.getTime() < timeOf(window.until) && toDayKey(new XDate(window.from)) <= lastDay)).sort(byName);
+
+export const additionOf = (regular: ShoppingRegular, itemId: string): ShoppingChange =>
+  ({type: 'ADD', itemId, name: regular.name, aisle: regular.aisle, icon: regular.icon,
+    fromSuggestion: true});

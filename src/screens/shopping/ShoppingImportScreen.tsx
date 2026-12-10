@@ -18,7 +18,7 @@ import {openBringImport} from '../../helper/bringExport';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {bringLine, MealChoice, sheetLines} from '../../helper/shopping/importLines';
 import {
-  dueLines, importLineOf, importRequest, initialChoices, isShoppedFor, isTicked, Ticks,
+  dueImportLineOf, dueLines, importRequest, initialChoices, isShoppedFor, isTicked, Ticks,
 } from '../../helper/shopping/importSheet';
 import {preselectedList} from '../../helper/shopping/lists';
 import {activeItems, visibleItems} from '../../helper/shopping/listItems';
@@ -137,7 +137,7 @@ export const ShoppingImportScreen = ({route, navigation}: Props) => {
         await openBringImport(await createBringExportOfLines({title: bringTitle(), servings,
           lines: tickedLines.map(bringLine), shown: request.shown}).unwrap());
       } else if (targetList) {
-        await importToShoppingList({list: targetList, lines: [...request.lines, ...tickedDue.map(importLineOf)],
+        await importToShoppingList({list: targetList, lines: [...request.lines, ...tickedDue.map(dueImportLineOf)],
           shown: request.shown}).unwrap();
         dispatch(shoppingListChosen(targetList.id));
         void dispatch(syncShoppingList(targetList.id));
