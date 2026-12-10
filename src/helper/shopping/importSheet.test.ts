@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {PreviewMeal, ShoppingItem, ShoppingRegular} from '../../api/types/shopping';
 import {SheetLine} from './importLines';
-import {dueLines, importRequest, initialChoices, isShoppedFor} from './importSheet';
+import {dueImportLineOf, dueLines, importRequest, initialChoices, isShoppedFor} from './importSheet';
 
 const meal = (date: string | null, defaultServings = 2): PreviewMeal => ({
   mealId: date, date, title: 'Meal', recipeId: 1, spontaneous: false, recipeServings: 4, defaultServings,
@@ -28,6 +28,11 @@ describe('importSheet', () => {
     expect(request.lines.map((sent) => sent.name)).toEqual(['Mehl']);
     expect(request.shown).toEqual([
       {name: 'Mehl', ticked: true}, {name: 'Salz', ticked: false}, {name: 'Öl', ticked: false}]);
+  });
+
+  it('marks a due regular item as taken from the suggestions, and the meals\' lines not', () => {
+    expect(dueImportLineOf({...line('Milch'), everyDays: 7}).fromSuggestion).toBe(true);
+    expect(importRequest([line('Mehl')], {}).lines[0].fromSuggestion).toBeUndefined();
   });
 });
 

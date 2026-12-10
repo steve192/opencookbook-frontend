@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {ShoppingItem, ShoppingRegular} from '../../api/types/shopping';
-import {suggestedNow} from './suggestions';
+import {additionOf, suggestedNow} from './suggestions';
 
 const NOW = new Date('2026-10-07T12:00:00Z');
 const OPEN = {from: '2026-10-07T08:00:00Z', until: '2026-10-10T20:00:00Z'};
@@ -33,5 +33,10 @@ describe('suggestions', () => {
   it('leaves out what was ticked since the rhythm was learned, until the regular items are asked for again', () => {
     expect(names(suggestedNow([regular('Milch')], [item('milch', {boughtAt: '2026-10-07T11:00:00Z'})], NOW))).toEqual([]);
     expect(names(suggestedNow([regular('Milch')], [item('Milch', {})], NOW))).toEqual(['Milch']);
+  });
+
+  it('adds a suggestion as one taken from the suggestions', () => {
+    expect(additionOf(regular('Milch'), 'new-item')).toEqual(
+        {type: 'ADD', itemId: 'new-item', name: 'Milch', aisle: 'DAIRY_EGGS', icon: null, fromSuggestion: true});
   });
 });

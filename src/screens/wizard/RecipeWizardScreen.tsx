@@ -10,7 +10,7 @@ import {
   useCreateRecipeMutation, useDeleteRecipeMutation, useGetIngredientsQuery, useLazyGetRecipeDeletionImpactQuery,
   useOwnRecipes, useUpdateRecipeMutation,
 } from '../../api/endpoints/recipes';
-import {Ingredient, IngredientUse, Recipe, RecipeDiet} from '../../api/types/recipes';
+import {Ingredient, IngredientUse, Recipe, RecipeDiet, RecipeWrite} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {missesPlanningDetails, missingDetails} from '../../helper/recipeCompleteness';
@@ -62,6 +62,7 @@ import {AppScrollView} from '../../components/AppScrollView';
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeWizardScreen'>;
 
 const NO_INGREDIENTS: Ingredient[] = [];
+const SAVED_ENTRY: Record<IngredientEntry, RecipeWrite['ingredientEntry']> = {text: 'TEXT', fields: 'FIELDS'};
 
 const RecipeWizardScreen = (props: Props) => {
   const theme = useAppTheme();
@@ -238,7 +239,7 @@ const RecipeWizardScreen = (props: Props) => {
         setSaving(false);
         return;
       }
-      const toSave = forSaving(read);
+      const toSave: RecipeWrite = {...forSaving(read), ingredientEntry: SAVED_ENTRY[ingredientEntry]};
       await (props.route.params.editing ? updateRecipe(toSave) : createRecipe(toSave)).unwrap();
       savedOrDiscarded.current = true;
       props.navigation.goBack();

@@ -13,6 +13,7 @@ import {ShoppingItem, ShoppingList, ShoppingRegular} from '../../api/types/shopp
 import {newClientId} from '../../helper/clientId';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {activeItems, recentlyBought, visibleItems} from '../../helper/shopping/listItems';
+import {additionOf} from '../../helper/shopping/suggestions';
 import {
   changeShoppingList,
   loadShoppingLists,
@@ -181,14 +182,11 @@ export const ShoppingListScreen = (props: Props) => {
       aisle: offer.placed ? offer.aisle : null, icon: offer.placed ? offer.icon : null,
     });
 
-  const additionOf = (regular: ShoppingRegular): ShoppingChange =>
-    ({type: 'ADD', itemId: newClientId(), name: regular.name, aisle: regular.aisle, icon: regular.icon});
-
   const addSuggestion = (regular: ShoppingRegular) =>
     flights.launch(suggestedKey(regular.name), listKey(regular.name),
-        {name: regular.name, spec: null, icon: regular.icon, aisle: regular.aisle}, () => change(additionOf(regular)));
+        {name: regular.name, spec: null, icon: regular.icon, aisle: regular.aisle}, () => change(additionOf(regular, newClientId())));
 
-  const addAllSuggestions = () => suggestions.suggested.forEach((regular) => change(additionOf(regular)));
+  const addAllSuggestions = () => suggestions.suggested.forEach((regular) => change(additionOf(regular, newClientId())));
 
   const tick = (item: ShoppingItem) => {
     void flights.launch(listKey(item.name), boughtKey(item.name), lookOf(item),
