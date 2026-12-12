@@ -114,7 +114,7 @@ const LoginScreen = ({route, navigation}: Props) => {
         style={CentralStyles.elementSpacing}
         loading={loginPending}
         disabled={loginPending || !email || !password}
-        onPress={doLogin}>Login</Button>
+        onPress={doLogin}>{t('screens.login.signIn')}</Button>
       <FormErrorMessage testID='loginError' message={apiErrorMessage} />
       <GoogleSignIn />
       {signupMode === 'OPEN' &&
@@ -175,7 +175,7 @@ const ServerAddressModal = withPortal(function ServerAddressModal(props: {visibl
       // `style` is the full screen wrapper, the card belongs in the content style
       contentContainerStyle={CentralStyles.smallContentContainer}>
       <Card>
-        <TextInput label="Server URL" value={serverUrl} onChangeText={setServerUrl} />
+        <TextInput label={t('screens.login.serverAddress')} value={serverUrl} onChangeText={setServerUrl} />
         <Button onPress={() => {
           dispatch(switchServer(serverUrl))
               .then(props.onDismiss)

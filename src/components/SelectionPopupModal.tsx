@@ -59,7 +59,7 @@ export const SelectionPopupModal = withPortal(function SelectionPopupModal(props
 
     const offersCreate = (props.allowCreate ?? true) && value.length > 0;
     let listItems: ListItemData[] = offersCreate ?
-      [{option: {key: '', value: t('common.createImperative') + ' ' + value, newlyCreated: true}}] : [];
+      [{option: {key: '', value: t('common.createNamed', {name: value}), newlyCreated: true}}] : [];
     if (filteredItems.length > 0) {
       filteredItems.forEach((item) => {
         listItems.push({option: item});

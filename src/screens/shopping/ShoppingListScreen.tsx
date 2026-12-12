@@ -138,7 +138,7 @@ export const ShoppingListScreen = (props: Props) => {
   });
 
   const selectingHeader = (): AppbarOptions => ({
-    title: `${selection.selected.size} ${t('common.selected')}`,
+    title: t('common.selected', {count: selection.selected.size}),
     leading: <Appbar.Action icon="close" color={theme.colors.onPrimary} accessibilityLabel={t('common.cancel')}
       onPress={selection.stop} />,
     actions: (

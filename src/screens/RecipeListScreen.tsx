@@ -71,7 +71,7 @@ const RecipeListScreen = (props: Props) => {
     const adjustActionbar = () => {
       if (multiSelectionModeActive) {
         setAppbarOptions(mainStackNav, {
-          title: selectedRecipes.size + ' ' + t('common.selected'),
+          title: t('common.selected', {count: selectedRecipes.size}),
           actions: (
             <Appbar.Action
               icon="group"
