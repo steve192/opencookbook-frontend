@@ -1,4 +1,4 @@
-/** Waiting for a photographed recipe to be read, and saying what went wrong when it is not. */
+/** Waiting for photos to be read, and saying what went wrong when they are not. */
 
 import {ErrorMessageKey, messageKeyForCode} from './apiErrorMessage';
 import {
@@ -76,12 +76,13 @@ export const failureFromError = (error?: ScanError): ScanFailure => ({
 /** What the app should do once it has asked after a scan. */
 export type ScanOutcome =
   | {next: 'keepWaiting'}
-  | {next: 'confirm'}
+  | {next: 'done'}
   | {next: 'giveUp'; failure: ScanFailure};
 
 export const outcomeOf = (job: {
   status: ScanStatus;
   recipe?: unknown;
+  ingredients?: unknown;
   photo?: {usable: boolean; problem?: string | null};
   error?: ScanError;
 }): ScanOutcome => {
@@ -97,8 +98,8 @@ export const outcomeOf = (job: {
     return {next: 'giveUp', failure: {messageKey: photoProblemMessageKey(problem),
       retryable: false}};
   }
-  if (job.status === 'COMPLETED' && job.recipe) {
-    return {next: 'confirm'};
+  if (job.status === 'COMPLETED' && (job.recipe || job.ingredients)) {
+    return {next: 'done'};
   }
   return {next: 'giveUp', failure: failureFromError(job.error)};
 };

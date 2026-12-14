@@ -4,7 +4,7 @@ import {instanceFeatures} from './instanceFeatures';
 describe('instanceFeatures', () => {
   it('assumes sharing and households but neither scanning nor api keys before the instance said', () => {
     expect(instanceFeatures()).toMatchObject(
-        {sharingEnabled: true, householdsEnabled: true, ocrImportEnabled: false, apiKeysEnabled: false});
+        {sharingEnabled: true, householdsEnabled: true, ocrImportEnabled: false, ingredientScanEnabled: false, apiKeysEnabled: false});
   });
 
   it('assumes an instance that is set up, open for sign ups and able to send mail before it said', () => {
@@ -19,9 +19,10 @@ describe('instanceFeatures', () => {
 
   it.each([true, false])('takes what the instance offers: %s', (enabled) => {
     expect(instanceFeatures({sharingEnabled: enabled, householdsEnabled: enabled,
-      ocrImportEnabled: enabled, apiKeysEnabled: enabled, setupRequired: false, signupMode: 'OPEN',
+      ocrImportEnabled: enabled, ingredientScanEnabled: enabled, apiKeysEnabled: enabled, setupRequired: false, signupMode: 'OPEN',
       mailEnabled: true, googleSignIn: null, toolsPublic: false})).toMatchObject(
-        {sharingEnabled: enabled, householdsEnabled: enabled, ocrImportEnabled: enabled, apiKeysEnabled: enabled});
+        {sharingEnabled: enabled, householdsEnabled: enabled, ocrImportEnabled: enabled,
+          ingredientScanEnabled: enabled, apiKeysEnabled: enabled});
   });
 
   it('keeps the kitchen tools private until the instance says they are public', () => {

@@ -101,7 +101,6 @@ export const IngredientFormField = React.memo(function IngredientFormField(props
           value={fields.name}
           options={props.ingredientOptions}
           onValueChanged={(selectedOption) => update({name: selectedOption.value})}
-          allowCreate={true}
         />
         {noteShown ?
           <TextInput

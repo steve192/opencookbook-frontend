@@ -1,8 +1,8 @@
 import {InstanceInfo} from '../api/types/account';
 
-export type InstanceFeatures = Pick<InstanceInfo, 'sharingEnabled' | 'householdsEnabled' | 'ocrImportEnabled' |
-  'apiKeysEnabled' |
-  'setupRequired' | 'signupMode' | 'mailEnabled' | 'googleSignIn' | 'toolsPublic'>;
+export type InstanceFeatures = Required<Pick<InstanceInfo, 'sharingEnabled' | 'householdsEnabled' | 'ocrImportEnabled' |
+  'ingredientScanEnabled' | 'apiKeysEnabled' |
+  'setupRequired' | 'signupMode' | 'mailEnabled' | 'googleSignIn' | 'toolsPublic'>>;
 
 /**
  * What an instance offers, with what to assume until it has said.
@@ -16,6 +16,7 @@ export const instanceFeatures = (info?: InstanceInfo): InstanceFeatures => ({
   householdsEnabled: info?.householdsEnabled ?? true,
   // Assumed off: most instances have no scanning, and offering one that cannot work is worse.
   ocrImportEnabled: info?.ocrImportEnabled ?? false,
+  ingredientScanEnabled: info?.ingredientScanEnabled ?? false,
   apiKeysEnabled: info?.apiKeysEnabled ?? false,
   // Assumed set up, open and mailing: what the forms did before the instance said otherwise.
   setupRequired: info?.setupRequired ?? false,

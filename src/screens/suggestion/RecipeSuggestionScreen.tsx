@@ -12,6 +12,7 @@ import {HintText, QuestionSection} from '../../components/QuestionSection';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {SectionTitle} from '../../components/SectionTitle';
 import {useSuggestRecipesMutation} from '../../api/endpoints/recipes';
+import {useScanIngredientsMutation} from '../../api/endpoints/scan';
 import {useGetWeekplanWeekQuery, useSetWeekplanDayMutation} from '../../api/endpoints/weekplan';
 import {RecipeSuggestionRequest, RecipeSuggestions, SuggestedRecipe} from '../../api/types/planning';
 import {Recipe} from '../../api/types/recipes';
@@ -20,6 +21,10 @@ import {withToggled} from '../../helper/choices';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {MACRO_STYLES, macroStyleLabel} from '../../helper/macroStyles';
 import {MEAL_TYPES, mealTypeLabel} from '../../helper/mealTypes';
+import {
+  NO_PHOTO_INGREDIENTS, withDecidedByHand, withNewPhoto, withoutLatestPhoto, withRecognised,
+} from '../../helper/photoIngredients';
+import {PhotoSource, pickPhoto} from '../../helper/pickPhoto';
 import {RECIPE_DIETS, dietLabel} from '../../helper/recipeDiet';
 import {
   TIME_LIMITS,
@@ -41,13 +46,18 @@ import {
   withHouseholdRecipes,
   withTargetKcal,
 } from '../../helper/recipeSuggestion';
+import {shrinkPhoto} from '../../helper/shrinkPhoto';
+import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {useOwnIngredients} from '../../helper/useOwnIngredients';
+import {useScanJob} from '../../helper/useScanJob';
 import {useHouseholds} from '../households/useHouseholds';
 import {toDayKey, weekKeyOf} from '../../helper/weekplan';
 import {emptyWeekplanDay, withRecipeAdded} from '../../helper/weekplanDay';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles from '../../styles/CentralStyles';
+import {IngredientPhotoCard} from './IngredientPhotoCard';
+import {PhotoChip} from './PhotoChip';
 import {SuggestionResultCard} from './SuggestionResultCard';
 import {AppScrollView} from '../../components/AppScrollView';
 
@@ -63,12 +73,51 @@ export const RecipeSuggestionScreen = (props: Props) => {
   const [setWeekplanDay] = useSetWeekplanDayMutation();
   const ingredients = useOwnIngredients();
   const {households} = useHouseholds();
+  const {ingredientScanEnabled} = useInstanceFeatures();
+  const [scanIngredients] = useScanIngredientsMutation();
+  const {scan, start: startScan, cancel: cancelScan} = useScanJob();
 
-  const [request, setRequest] = useState(() => initialSuggestionRequest(new XDate().getHours()));
+  const [{request, fromPhotos}, setAnswers] = useState(() =>
+    ({request: initialSuggestionRequest(new XDate().getHours()), fromPhotos: NO_PHOTO_INGREDIENTS}));
+  const [photoUri, setPhotoUri] = useState<string>();
   const [suggestions, setSuggestions] = useState<RecipeSuggestions>();
   const [asking, setAsking] = useState(true);
   const [addedRecipeIds, setAddedRecipeIds] = useState(new Set<number>());
   const scrollRef = useRef<ScrollViewInstance>(null);
+
+  const setRequest = (changed: RecipeSuggestionRequest) => setAnswers((answers) => ({...answers, request: changed}));
+
+  const toggleIngredient = (id: number) => setAnswers((answers) => ({
+    request: withIngredientToggled(answers.request, id),
+    fromPhotos: withDecidedByHand(answers.fromPhotos, id),
+  }));
+
+  const readPhoto = async (uri: string) => {
+    setPhotoUri(uri);
+    setAnswers(withNewPhoto);
+    const job = await startScan(() => scanIngredients(uri).unwrap());
+    if (job) {
+      setAnswers((answers) => withRecognised(answers, (job.ingredients ?? []).map((ingredient) => ingredient.id)));
+    }
+  };
+
+  const addPhoto = async (source: PhotoSource) => {
+    const picked = await pickPhoto(t, source);
+    if (!picked) {
+      return;
+    }
+    try {
+      await readPhoto(await shrinkPhoto(picked));
+    } catch {
+      SnackbarUtil.show({message: t('screens.recipeScan.errors.badImage')});
+    }
+  };
+
+  const removePhoto = () => {
+    cancelScan();
+    setPhotoUri(undefined);
+    setAnswers(withoutLatestPhoto);
+  };
 
   const draw = async (asked: RecipeSuggestionRequest) => {
     setRequest(asked);
@@ -93,6 +142,8 @@ export const RecipeSuggestionScreen = (props: Props) => {
     }
   };
 
+  const readingPhoto = scan.state === 'running';
+
   const chosenIngredientNames = () => ingredients
       .filter((ingredient) => request.ingredientIds?.includes(ingredient.id))
       .map((ingredient) => ingredient.name);
@@ -107,11 +158,19 @@ export const RecipeSuggestionScreen = (props: Props) => {
         label={(meal) => mealTypeLabel(t, meal)}
         onToggle={(meal) => setRequest(withMealTypeWanted(request, meal))} />
       <QuestionSection title={t('screens.suggestion.cookWith')} hint={t('screens.suggestion.cookWithHint')}>
+        {photoUri &&
+          <IngredientPhotoCard photoUri={photoUri} scan={scan} canRetry={online}
+            onRetry={() => readPhoto(photoUri)} onRemove={removePhoto} />}
         <IngredientChips
           ingredients={ingredients}
           chosenIds={request.ingredientIds ?? []}
-          addLabel={t('screens.suggestion.addIngredient')}
-          onToggle={(id) => setRequest(withIngredientToggled(request, id))} />
+          photoIds={fromPhotos.all}
+          addLabel={t('screens.suggestion.addIngredients')}
+          onToggle={toggleIngredient}>
+          {ingredientScanEnabled && !readingPhoto &&
+            <PhotoChip disabled={!online} onChoose={addPhoto}
+              label={t(photoUri ? 'screens.suggestion.photo.another' : 'screens.suggestion.photo.add')} />}
+        </IngredientChips>
         {offersMode(request) &&
           <View style={styles.switchRow}>
             <View style={styles.switchText}>
@@ -235,7 +294,8 @@ export const RecipeSuggestionScreen = (props: Props) => {
 
   const showingResults = !asking && suggestions !== undefined;
   const unaskedLabel = hasAnswers(request) ? 'screens.suggestion.search' : 'screens.suggestion.surpriseMe';
-  const searchLabel = showingResults ? 'screens.suggestion.searchAgain' : unaskedLabel;
+  const askingLabel = readingPhoto ? 'screens.suggestion.photo.waiting' : unaskedLabel;
+  const searchLabel = showingResults ? 'screens.suggestion.searchAgain' : askingLabel;
 
   return (
     <Surface style={styles.screen}>
@@ -248,7 +308,7 @@ export const RecipeSuggestionScreen = (props: Props) => {
       <ScreenFooter>
         <Button mode="contained" icon={showingResults ? 'dice-multiple-outline' : 'chef-hat'}
           onPress={showingResults ? () => draw(forNextDraw(request, suggestions)) : search}
-          disabled={searching || !online}>
+          disabled={searching || readingPhoto || !online}>
           {t(searchLabel)}
         </Button>
       </ScreenFooter>

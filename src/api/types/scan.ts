@@ -1,3 +1,4 @@
+import {OwnIngredient} from '../../helper/ownIngredients';
 import {Recipe} from './recipes';
 
 /** One area of a photograph holding a kind of content, as fractions of the picture. */
@@ -16,13 +17,15 @@ export interface DetectedPage {
   detected: boolean;
 }
 
-/** What the server says about a recipe being read from photographs. */
-export interface RecipeScanJob {
+/** What the server says about photographs being read. */
+export interface ScanJob {
   id: string;
   jobType: string;
   status: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
-  /** The recipe that was read, once it is done. Not saved anywhere until somebody says so. */
+  /** The recipe that was read, once a recipe scan is done. Not saved anywhere until somebody says so. */
   recipe?: Recipe;
+  /** Those of the cook's own ingredients that were recognised, once an ingredient scan is done. May be none. */
+  ingredients?: OwnIngredient[];
   /** Where each kind of content was found. Either half may be null: none found is an answer. */
   blocks?: {
     ingredients?: RecipeScanBlock[] | null;

@@ -37,7 +37,8 @@
     "retry": "Try again",
     "change": "Change",
     "moreAbout": "More about {{topic}}",
-    "createNamed": "Create \"{{name}}\""
+    "createNamed": "Create \"{{name}}\"",
+    "removeNamed": "Remove {{name}}"
   },
   "navigation": {
     "screenTitleImportBrowser": "Import from a website",
@@ -443,7 +444,7 @@
       "errors": {
         "dailyLimit": "You've reached today's scan limit. You can scan again tomorrow.",
         "busy": "Recognition is busy right now. Try again in a few minutes.",
-        "unavailable": "Scanning recipes isn't available on this server right now.",
+        "unavailable": "Scanning isn't available on this server right now.",
         "imageTooLarge": "That photo is too large. Take a smaller one, or crop closer.",
         "unsupportedImage": "That file format can't be read.",
         "tooManyPages": "That's more photos than can be read at once.",
@@ -492,7 +493,7 @@
     "suggestion": {
       "screenTitle": "What should I cook?",
       "cookWith": "What do you have?",
-      "addIngredient": "Add ingredient",
+      "addIngredients": "Add ingredients",
       "modeMustContain": "Must contain all",
       "modeAnyRankedHint": "Recipes using more of them come first",
       "modeMustContainHint": "Only recipes containing every one of them",
@@ -534,7 +535,20 @@
       "cookbooks": "Cookbooks",
       "includeHouseholds": "Suggest household recipes too",
       "includeHouseholdsHint": "As well as your own: {{names}}.",
-      "summaryWithHouseholds": "with household recipes"
+      "summaryWithHouseholds": "with household recipes",
+      "photo": {
+        "add": "From a photo",
+        "another": "Another photo",
+        "waiting": "Waiting for your photo",
+        "reading": "Reading your photo",
+        "readingHint": "This takes about half a minute. Carry on with the questions below.",
+        "recognised_one": "{{count}} ingredient recognised",
+        "recognised_other": "{{count}} ingredients recognised",
+        "recognisedHint": "Remove what's wrong, add what's missing.",
+        "nothing": "None of your ingredients recognised",
+        "nothingHint": "Try it closer up and with more light, or pick your ingredients yourself.",
+        "remove": "Remove photo and its ingredients"
+      }
     },
     "planning": {
       "wizardTitle": "Plan your week",
@@ -558,7 +572,7 @@
       "pantryHint": "Planned once, not all week long.",
       "pantryGrams": "Grams, if you know",
       "avoid": "Never plan",
-      "addIngredient": "Add ingredient",
+      "addIngredients": "Add ingredients",
       "cooldownWeeks": "Weeks before a recipe comes up again",
       "leftovers": "Eat leftovers the next day",
       "spreadVariety": "Something different each day",
@@ -1975,5 +1989,10 @@
     "more": "More",
     "recommendedSettings": "Recommended settings",
     "recommendedSettingsActive": "Recommended settings in use"
+  },
+  "ingredientPicker": {
+    "search": "Search your ingredients",
+    "nothingFound": "None of your ingredients match.",
+    "doneCount": "Done ({{count}})"
   }
 }

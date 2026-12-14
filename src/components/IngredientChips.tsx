@@ -1,18 +1,29 @@
 import React, {useMemo, useState} from 'react';
 import {View} from 'react-native';
-import {Chip} from 'react-native-paper';
+import {Chip, Icon} from 'react-native-paper';
 import {OwnIngredient} from '../helper/ownIngredients';
-import CentralStyles from '../styles/CentralStyles';
-import {Option, SelectionPopupModal} from './SelectionPopupModal';
+import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
+import {IngredientPicker} from './IngredientPicker';
+import {RemovableChip} from './RemovableChip';
+
+// In the colour of the name: it says where the ingredient came from and offers nothing to tap.
+const PhotoMark = ({size}: {size: number}) => {
+  const theme = useAppTheme();
+  return <Icon source="camera-outline" size={size} color={theme.colors.onSecondaryContainer} />;
+};
 
 interface Props {
   ingredients: OwnIngredient[];
   chosenIds: number[];
+  /** Which of the chosen ones were recognised in a photo. */
+  photoIds?: number[];
   addLabel: string;
   onToggle: (ingredientId: number) => void;
+  /** Further ways to add ingredients, beside picking them. */
+  children?: React.ReactNode;
 }
 
-// Picked ingredients as removable chips, and one more chip to pick another.
+// Picked ingredients as removable chips, and one more chip to pick others.
 export const IngredientChips = (props: Props) => {
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -20,31 +31,22 @@ export const IngredientChips = (props: Props) => {
       () => props.ingredients.filter((ingredient) => props.chosenIds.includes(ingredient.id)),
       [props.ingredients, props.chosenIds],
   );
-  const options: Option[] = useMemo(
-      () => props.ingredients
-          .filter((ingredient) => !props.chosenIds.includes(ingredient.id))
-          .map((ingredient) => ({key: String(ingredient.id), value: ingredient.name})),
-      [props.ingredients, props.chosenIds],
-  );
+  const chips = chosen.map((ingredient) => (
+    <RemovableChip key={ingredient.id} name={ingredient.name} onRemove={() => props.onToggle(ingredient.id)}
+      icon={props.photoIds?.includes(ingredient.id) ? PhotoMark : undefined} />
+  ));
 
   return (
     <View style={CentralStyles.chipRow}>
-      {chosen.map((ingredient) => (
-        <Chip key={ingredient.id} closeIcon="close" onClose={() => props.onToggle(ingredient.id)}>
-          {ingredient.name}
-        </Chip>
-      ))}
+      {chips}
       <Chip icon="plus" onPress={() => setPickerOpen(true)}>{props.addLabel}</Chip>
-      {pickerOpen && <SelectionPopupModal
-        modalVisible={pickerOpen}
-        options={options}
-        placeholder={props.addLabel}
-        allowCreate={false}
-        onClose={() => setPickerOpen(false)}
-        onSelection={(option) => {
-          props.onToggle(Number(option.key));
-          setPickerOpen(false);
-        }} />}
+      {props.children}
+      {pickerOpen && <IngredientPicker
+        ingredients={props.ingredients}
+        chosenIds={props.chosenIds}
+        chosenChips={<View style={CentralStyles.chipRow}>{chips}</View>}
+        onToggle={props.onToggle}
+        onClose={() => setPickerOpen(false)} />}
     </View>
   );
 };

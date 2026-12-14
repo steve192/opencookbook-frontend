@@ -10,7 +10,7 @@ import {
   outcomeOf,
   progressMessageKey,
   scanErrorMessageKey,
-} from './recipeScanJob';
+} from './scanJob';
 
 const error = (code: string, retryable = false): ScanError => ({code, retryable});
 
@@ -127,7 +127,11 @@ describe('outcomeOf', () => {
   });
 
   it('moves on to the questions once a recipe has been read', () => {
-    expect(outcomeOf(job()).next).toBe('confirm');
+    expect(outcomeOf(job()).next).toBe('done');
+  });
+
+  it('is done with a photo in which none of the cook\'s ingredients are', () => {
+    expect(outcomeOf(job({recipe: undefined, ingredients: []})).next).toBe('done');
   });
 
   it('gives up with the reason when the photo could not be read', () => {
@@ -144,7 +148,7 @@ describe('outcomeOf', () => {
   });
 
   it('goes on to the questions when the photo was fine', () => {
-    expect(outcomeOf(job({photo: {usable: true}})).next).toBe('confirm');
+    expect(outcomeOf(job({photo: {usable: true}})).next).toBe('done');
   });
 
   it('gives up with the failure when the scan failed', () => {
@@ -160,7 +164,7 @@ describe('outcomeOf', () => {
     });
   });
 
-  it('gives up when a finished scan somehow carries no recipe', () => {
+  it('gives up when a finished scan somehow carries no result', () => {
     expect(outcomeOf(job({recipe: undefined})).next).toBe('giveUp');
   });
 

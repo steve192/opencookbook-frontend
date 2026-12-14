@@ -24,6 +24,8 @@ export interface InstanceInfo {
    * machine learning subsystem, switched scanning off, or has one that is unreachable.
    */
   ocrImportEnabled: boolean;
+  /** Whether this instance can recognise ingredients in a photograph. Absent on servers before API level 2. */
+  ingredientScanEnabled?: boolean;
   /** Whether accounts may create api keys. */
   apiKeysEnabled: boolean;
   /** True until an administrator exists; sign ups are refused until then. */

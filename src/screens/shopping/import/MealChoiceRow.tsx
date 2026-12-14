@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Checkbox, Chip, Icon, Text, TextInput} from 'react-native-paper';
+import {Checkbox, Icon, Text, TextInput} from 'react-native-paper';
 import XDate from 'xdate';
 import {CountStepper} from '../../../components/CountStepper';
+import {RemovableChip} from '../../../components/RemovableChip';
 import {LEFTOVERS_ICON, useLeftoversLabel} from '../../../helper/leftovers';
 import {MealChoice} from '../../../helper/shopping/importLines';
 import {formatWeekdayAndDate} from '../../../helper/weekplan';
@@ -74,10 +75,8 @@ export const MealChoiceRow = ({choice, onChange}: Props) => {
           <Text variant="bodySmall">{t('screens.shopping.import.spontaneous')}</Text>
           <View style={styles.chips}>
             {choice.typedItems.map((item, index) => (
-              <Chip key={`${item}-${index}`} compact
-                onClose={() => onChange({...choice, typedItems: choice.typedItems.filter((_, other) => other !== index)})}>
-                {item}
-              </Chip>
+              <RemovableChip key={`${item}-${index}`} compact name={item}
+                onRemove={() => onChange({...choice, typedItems: choice.typedItems.filter((_, other) => other !== index)})} />
             ))}
           </View>
           <TextInput

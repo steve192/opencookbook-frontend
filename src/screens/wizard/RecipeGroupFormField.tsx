@@ -34,7 +34,6 @@ export const RecipeGroupFormField = (props: Props) => {
       value={props.recipeGroup ? props.recipeGroup.title : ''}
       onValueChanged={setRecipeGroup}
       options={toRecipeGroupOptions(availableGroups, t('common.noRecipeGroup'))}
-      allowCreate={true}
     />
   );
 };
