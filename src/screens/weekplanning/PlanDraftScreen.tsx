@@ -14,7 +14,8 @@ import {
   useSetPlanSlotLockedMutation,
   useTogglePlanSlotGapMutation,
 } from '../../api/endpoints/planning';
-import {PlanSlot, RerollReason} from '../../api/types/planning';
+import {toApiError} from '../../api/ApiError';
+import {PlanSlot, RerollReason, SeenRecipeIdsByMeal} from '../../api/types/planning';
 import {askForPlanningDetails} from '../../components/PlanningDetailsPrompt';
 import {QueryFallback} from '../../components/QueryFallback';
 import {HintText} from '../../components/QuestionSection';
@@ -22,7 +23,8 @@ import {ScreenFooter} from '../../components/ScreenFooter';
 import {SectionTitle} from '../../components/SectionTitle';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
-import {draftDays, draftSummary, leftoverSource} from '../../helper/planDraft';
+import {PromptUtil} from '../../helper/Prompt';
+import {draftDays, draftSummary, leftoverSource, withShownRecipes} from '../../helper/planDraft';
 import {concerns} from '../../helper/scoreReasons';
 import {formatWeekdayAndDate} from '../../helper/weekplan';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
@@ -51,6 +53,14 @@ export const PlanDraftScreen = (props: Props) => {
   const [changing, setChanging] = useState(false);
   const controlsDisabled = changing || !online;
   const accepted = useRef(false);
+  // The server keeps no history: drawing again leaves out what each meal showed on this screen.
+  const seen = useRef<SeenRecipeIdsByMeal>({});
+
+  useEffect(() => {
+    if (draft) {
+      seen.current = withShownRecipes(seen.current, draft);
+    }
+  }, [draft]);
 
   useEffect(() => props.navigation.addListener('beforeRemove', () => {
     if (!accepted.current) {
@@ -59,19 +69,38 @@ export const PlanDraftScreen = (props: Props) => {
   }), [props.navigation, ref]);
 
   // Every change answers with the whole week, because one change can move others; it replaces the cached one.
-  const change = async (request: () => Promise<unknown>) => {
+  const change = async <T extends unknown>(request: () => Promise<T>): Promise<T | undefined> => {
     setChanging(true);
     try {
-      await request();
+      return await request();
     } catch (e) {
       SnackbarUtil.show({message: t(errorMessageKey(e, 'screens.planning.changeFailed'))});
+      return undefined;
     } finally {
       setChanging(false);
     }
   };
 
+  const draw = async (request: (allowSeen: boolean) => Promise<unknown>) => {
+    const nothingNew = await change(() => request(false).then(() => false, (e) => {
+      if (toApiError(e).code !== 'NOTHING_NEW') {
+        throw e;
+      }
+      return true;
+    }));
+    if (nothingNew && await PromptUtil.ask({
+      title: t('screens.planning.nothingNewTitle'),
+      message: t('screens.planning.nothingNewMessage'),
+      cancel: t('common.cancel'),
+      confirm: t('screens.planning.useSeen'),
+    })) {
+      await change(() => request(true));
+    }
+  };
+
   const reroll = async (slot: PlanSlot, reason?: RerollReason) => {
-    await change(() => rerollPlanSlot({...ref, slotId: slot.id, reason}).unwrap());
+    await draw((allowSeen) =>
+      rerollPlanSlot({...ref, slotId: slot.id, reason, seenRecipeIds: seen.current, allowSeen}).unwrap());
     // The cook just said what the recipe is; ask them to write it down so it is not planned as a meal again
     if (reason === 'NOT_A_FULL_MEAL' && slot.recipe) {
       askForPlanningDetails(slot.recipe, {always: true});
@@ -123,7 +152,8 @@ export const PlanDraftScreen = (props: Props) => {
         </View>
       </AppScrollView>
       <ScreenFooter>
-        <Button mode="outlined" disabled={controlsDisabled} onPress={() => change(() => rerollPlanDraft(ref).unwrap())}>
+        <Button mode="outlined" disabled={controlsDisabled}
+          onPress={() => draw((allowSeen) => rerollPlanDraft({...ref, seenRecipeIds: seen.current, allowSeen}).unwrap())}>
           {t('screens.planning.rerollAll')}
         </Button>
         <Button mode="contained" disabled={controlsDisabled} loading={changing} onPress={accept}>

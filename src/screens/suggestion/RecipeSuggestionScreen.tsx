@@ -13,7 +13,7 @@ import {ScreenFooter} from '../../components/ScreenFooter';
 import {SectionTitle} from '../../components/SectionTitle';
 import {useSuggestRecipesMutation} from '../../api/endpoints/recipes';
 import {useGetWeekplanWeekQuery, useSetWeekplanDayMutation} from '../../api/endpoints/weekplan';
-import {RecipeSuggestions, SuggestedRecipe} from '../../api/types/planning';
+import {RecipeSuggestionRequest, RecipeSuggestions, SuggestedRecipe} from '../../api/types/planning';
 import {Recipe} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {withToggled} from '../../helper/choices';
@@ -26,7 +26,9 @@ import {
   answersSummary,
   emptyMessage,
   forNewDraw,
+  forNextDraw,
   hasAnswers,
+  hasSeenAll,
   initialSuggestionRequest,
   modeHint,
   moreFilterCount,
@@ -68,8 +70,7 @@ export const RecipeSuggestionScreen = (props: Props) => {
   const [addedRecipeIds, setAddedRecipeIds] = useState(new Set<number>());
   const scrollRef = useRef<ScrollViewInstance>(null);
 
-  const search = async () => {
-    const asked = forNewDraw(request);
+  const draw = async (asked: RecipeSuggestionRequest) => {
     setRequest(asked);
     try {
       setSuggestions(await suggestRecipes(asked).unwrap());
@@ -79,6 +80,8 @@ export const RecipeSuggestionScreen = (props: Props) => {
       SnackbarUtil.show({message: t(errorMessageKey(e, 'screens.suggestion.failed'))});
     }
   };
+
+  const search = () => draw(forNewDraw(request));
 
   const addToToday = async (recipe: Recipe) => {
     const planned = thisWeek?.find((day) => day.day === todayKey && !day.householdId);
@@ -182,26 +185,39 @@ export const RecipeSuggestionScreen = (props: Props) => {
         <Text variant="bodyMedium" style={styles.summaryText}>{answersSummary(t, request, chosenIngredientNames())}</Text>
         <Button compact icon="pencil-outline" onPress={() => setAsking(true)}>{t('screens.suggestion.change')}</Button>
       </Surface>
-      {found.results.length === 0 && found.nearMisses.length === 0 ?
-        <QuestionSection title={t('screens.suggestion.emptyTitle')}>
-          <Text variant="bodyMedium">{emptyMessage(t, found.poolStats)}</Text>
-          <Button mode="outlined" style={styles.inlineButton} onPress={() => setAsking(true)}>
-            {t('screens.suggestion.changeAnswers')}
-          </Button>
-        </QuestionSection> :
-        <>
-          <HintText>{poolSummary(t, found.poolStats)}</HintText>
-          {found.results.map(renderCard)}
-          {found.nearMisses.length > 0 &&
-            <>
-              {/* Kept apart so "must contain all" still means what it said */}
-              <SectionTitle>{t('screens.suggestion.nearMissesTitle')}</SectionTitle>
-              {found.nearMisses.map(renderCard)}
-            </>
-          }
-        </>
-      }
+      {renderFound(found)}
     </>
+  );
+
+  const renderFound = (found: RecipeSuggestions) => {
+    if (hasSeenAll(found)) {
+      return renderNothingToShow(t('screens.suggestion.seenAllTitle'), t('screens.suggestion.seenAllMessage'),
+          t('screens.suggestion.showSeenAgain'), search);
+    }
+    if (found.results.length === 0 && found.nearMisses.length === 0) {
+      return renderNothingToShow(t('screens.suggestion.emptyTitle'), emptyMessage(t, found.poolStats),
+          t('screens.suggestion.changeAnswers'), () => setAsking(true));
+    }
+    return (
+      <>
+        <HintText>{poolSummary(t, found.poolStats)}</HintText>
+        {found.results.map(renderCard)}
+        {found.nearMisses.length > 0 &&
+          <>
+            {/* Kept apart so "must contain all" still means what it said */}
+            <SectionTitle>{t('screens.suggestion.nearMissesTitle')}</SectionTitle>
+            {found.nearMisses.map(renderCard)}
+          </>
+        }
+      </>
+    );
+  };
+
+  const renderNothingToShow = (title: string, message: string, action: string, onAction: () => void) => (
+    <QuestionSection title={title}>
+      <Text variant="bodyMedium">{message}</Text>
+      <Button mode="outlined" style={styles.inlineButton} onPress={onAction}>{action}</Button>
+    </QuestionSection>
   );
 
   const renderCard = (suggestion: SuggestedRecipe) => {
@@ -230,7 +246,8 @@ export const RecipeSuggestionScreen = (props: Props) => {
         </View>
       </AppScrollView>
       <ScreenFooter>
-        <Button mode="contained" icon={showingResults ? 'dice-multiple-outline' : 'chef-hat'} onPress={search}
+        <Button mode="contained" icon={showingResults ? 'dice-multiple-outline' : 'chef-hat'}
+          onPress={showingResults ? () => draw(forNextDraw(request, suggestions)) : search}
           disabled={searching || !online}>
           {t(searchLabel)}
         </Button>

@@ -44,6 +44,7 @@ export const MESSAGE_KEYS = {
   TOO_MANY_HOUSEHOLDS: 'screens.households.tooMany',
   TOO_MANY_SHOPPING_LISTS: 'screens.shopping.tooManyLists',
   TOO_MANY_API_KEYS: 'screens.apiKeys.tooMany',
+  NOTHING_NEW: 'screens.planning.nothingNewTitle',
   TOO_MANY_INVITES: 'screens.households.tooManyInvites',
   INVITE_INVALID: 'screens.households.inviteInvalid',
   ALREADY_A_MEMBER: 'screens.households.alreadyMember',

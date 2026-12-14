@@ -1,5 +1,5 @@
 import {TFunction} from 'i18next';
-import {RecipeSuggestionRequest, SuggestionMatchMode, SuggestionPoolStats} from '../api/types/planning';
+import {RecipeSuggestionRequest, RecipeSuggestions, SuggestionMatchMode, SuggestionPoolStats} from '../api/types/planning';
 import {MealType} from '../api/types/recipes';
 import {toggledIn, typedNumber} from './choices';
 import {macroStyleLabel} from './macroStyles';
@@ -92,14 +92,34 @@ export const moreFilterCount = (request: RecipeSuggestionRequest): number => [
 export const offersMode = (request: RecipeSuggestionRequest): boolean => (request.ingredientIds?.length ?? 0) > 1;
 
 /**
- * Asking again is a deliberate new draw, so the seed that ordered the last set is dropped
- * rather than reused.
+ * A search from the questions starts over: the seed that ordered the last set is dropped rather
+ * than reused, and nothing counts as shown.
  *
  * @param {RecipeSuggestionRequest} request the answers so far
  * @return {RecipeSuggestionRequest} the same answers, to be ordered afresh
  */
 export const forNewDraw = (request: RecipeSuggestionRequest): RecipeSuggestionRequest =>
-  ({...request, seed: null});
+  ({...request, seed: null, seenRecipeIds: []});
+
+/**
+ * @param {RecipeSuggestionRequest} request the answers that drew what is shown
+ * @param {RecipeSuggestions} shown the recipes on screen
+ * @return {RecipeSuggestionRequest} the same answers, drawn afresh without anything shown so far
+ */
+export const forNextDraw = (request: RecipeSuggestionRequest, shown: RecipeSuggestions): RecipeSuggestionRequest => ({
+  ...forNewDraw(request),
+  seenRecipeIds: [...new Set([
+    ...(request.seenRecipeIds ?? []),
+    ...[...shown.results, ...shown.nearMisses].map((suggestion) => suggestion.recipe.id!),
+  ])],
+});
+
+/**
+ * @param {RecipeSuggestions} found what came back
+ * @return {boolean} whether every recipe for these answers was shown before, so nothing new is left
+ */
+export const hasSeenAll = (found: RecipeSuggestions): boolean =>
+  found.results.length === 0 && found.nearMisses.length === 0 && found.poolStats.seen > 0;
 
 /**
  * Whether this search also draws on the household cookbooks you may read.

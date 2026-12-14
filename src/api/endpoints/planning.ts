@@ -1,6 +1,6 @@
 import {api} from '../api';
-import {householdScope} from '../queryString';
-import {PlanDraft, PlanningProfile, RerollReason} from '../types/planning';
+import {householdScope, queryString} from '../queryString';
+import {PlanDraft, PlanningProfile, RerollReason, SeenRecipeIdsByMeal} from '../types/planning';
 
 /** Your own plan when the household is null. */
 export interface DraftRef {
@@ -17,8 +17,14 @@ interface DraftRequest {
   householdId: string | null;
 }
 
-const draftUrl = ({draftId, householdId}: DraftRef, action = '') =>
-  `/planning/drafts/${draftId}${action}${householdScope(householdId)}`;
+/** A draw without allowSeen fails with NOTHING_NEW where a meal could only get back a recipe it has seen. */
+interface Draw {
+  seenRecipeIds: SeenRecipeIdsByMeal;
+  allowSeen: boolean;
+}
+
+const draftUrl = ({draftId, householdId}: DraftRef, action = '', allowSeen?: boolean) =>
+  `/planning/drafts/${draftId}${action}${queryString({household: householdId, allowSeen})}`;
 
 const planningApi = api.injectEndpoints({
   endpoints: (builder) => {
@@ -50,15 +56,18 @@ const planningApi = api.injectEndpoints({
       getPlanDraft: builder.query<PlanDraft, DraftRef>({
         query: (draft) => ({url: draftUrl(draft)}),
       }),
-      // Something else for one meal, never the recipe it had; the reason steers the replacement.
-      rerollPlanSlot: draftChange((arg: DraftRef & {slotId: number, reason?: RerollReason}) =>
-        ({url: draftUrl(arg, `/slots/${arg.slotId}/reroll`), body: {reason: arg.reason}})),
+      // Something else for one meal, never one it or its leftovers have shown; the reason steers the replacement.
+      rerollPlanSlot: draftChange((arg: DraftRef & Draw & {slotId: number, reason?: RerollReason}) => ({
+        url: draftUrl(arg, `/slots/${arg.slotId}/reroll`, arg.allowSeen),
+        body: {reason: arg.reason, seenRecipeIds: arg.seenRecipeIds},
+      })),
       setPlanSlotLocked: draftChange((arg: DraftRef & {slotId: number, locked: boolean}) =>
         ({url: draftUrl(arg, `/slots/${arg.slotId}/lock`), body: {locked: arg.locked}})),
       togglePlanSlotGap: draftChange((arg: DraftRef & {slotId: number}) =>
         ({url: draftUrl(arg, `/slots/${arg.slotId}/toggle-gap`), body: {}})),
-      // A new draw for every meal that is not locked.
-      rerollPlanDraft: draftChange((arg: DraftRef) => ({url: draftUrl(arg, '/reroll'), body: {}})),
+      // A new draw for every meal that is not locked, without the week's recipes and those each meal has shown.
+      rerollPlanDraft: draftChange((arg: DraftRef & Draw) =>
+        ({url: draftUrl(arg, '/reroll', arg.allowSeen), body: {seenRecipeIds: arg.seenRecipeIds}})),
       // Adds the week's meals to the weekplan; meals planned by hand stay.
       acceptPlanDraft: builder.mutation<PlanDraft, DraftRef>({
         query: (draft) => ({url: draftUrl(draft, '/accept'), method: 'POST', body: {}}),

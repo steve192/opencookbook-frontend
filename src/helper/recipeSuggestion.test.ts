@@ -1,11 +1,14 @@
 import {TFunction} from 'i18next';
 import {describe, expect, it} from 'vitest';
+import {RecipeSuggestions, SuggestedRecipe} from '../api/types/planning';
 import {withToggled} from './choices';
 import {
   answersSummary,
   emptySuggestionRequest,
   forNewDraw,
+  forNextDraw,
   hasAnswers,
+  hasSeenAll,
   initialSuggestionRequest,
   moreFilterCount,
   offersMode,
@@ -132,6 +135,44 @@ describe('forNewDraw', () => {
 
     expect(forNewDraw(asked).seed).toBeNull();
     expect(forNewDraw(asked).diet).toBe('VEGAN');
+  });
+
+  it('starts over with nothing counted as shown', () => {
+    expect(forNewDraw({...emptySuggestionRequest(), seenRecipeIds: [1, 2]}).seenRecipeIds).toEqual([]);
+  });
+});
+
+const suggested = (id: number) => ({recipe: {id}} as SuggestedRecipe);
+
+const found = (results: number[], nearMisses: number[], seen = 0): RecipeSuggestions => ({
+  seed: 1,
+  results: results.map(suggested),
+  nearMisses: nearMisses.map(suggested),
+  poolStats: {owned: 20, afterFilters: 20, matched: 20, returned: results.length, seen},
+});
+
+describe('forNextDraw', () => {
+  it('leaves out everything shown so far, near misses included, with a new seed', () => {
+    const before = {...emptySuggestionRequest(), seed: 42, seenRecipeIds: [1, 2]};
+
+    const next = forNextDraw(before, found([3, 4], [5]));
+
+    expect(next.seenRecipeIds).toEqual([1, 2, 3, 4, 5]);
+    expect(next.seed).toBeNull();
+  });
+
+  it('lists a recipe once, even when it is shown again', () => {
+    expect(forNextDraw({...emptySuggestionRequest(), seenRecipeIds: [1, 2]}, found([2, 3], [])).seenRecipeIds)
+        .toEqual([1, 2, 3]);
+  });
+});
+
+describe('hasSeenAll', () => {
+  it('is true only when nothing came back because everything was shown', () => {
+    expect(hasSeenAll(found([], [], 12))).toBe(true);
+    expect(hasSeenAll(found([], [], 0))).toBe(false);
+    expect(hasSeenAll(found([3], [], 12))).toBe(false);
+    expect(hasSeenAll(found([], [4], 12))).toBe(false);
   });
 });
 
