@@ -1,18 +1,23 @@
+import {BaseQueryApi} from '@reduxjs/toolkit/query';
 import {OpenSourceSection} from '../../legal/openSourceComponents';
+import {serverApiLevelRead} from '../../redux/features/serverApiLevelSlice';
 import {api} from '../api';
 import {ApiError} from '../ApiError';
 import {queryString} from '../queryString';
-import {IssuedTokens, storeTokens} from '../session';
+import {IssuedTokens, readServerApiLevel, storeTokens} from '../session';
 import {
   ApiKey, ApiScope, InstanceInfo, IssuedApiKey, ShoppingSettings, SignupRequest, SignupState, UserInfo,
 } from '../types/account';
 
-// Tokens are stored before the call resolves, so whatever the caller does next is signed in.
-const signedIn = async (result: {data?: unknown, error?: ApiError}): Promise<{data: void} | {error: ApiError}> => {
+// Tokens and the server's API level are stored before the call resolves, so whatever the caller does next is
+// signed in and suits the server. A level that cannot be read leaves the server counted as speaking the app's.
+const signedIn = async (result: {data?: unknown, error?: ApiError}, dispatch: BaseQueryApi['dispatch']):
+    Promise<{data: void} | {error: ApiError}> => {
   if (result.error) {
     return {error: result.error};
   }
   await storeTokens(result.data as IssuedTokens);
+  await readServerApiLevel().then((server) => dispatch(serverApiLevelRead(server)), () => undefined);
   return {data: undefined};
 };
 
@@ -37,17 +42,19 @@ const accountApi = api.injectEndpoints({
         providesTags: ['InstanceInfo'],
       }),
       signIn: builder.mutation<void, {emailAddress: string, password: string}>({
-        queryFn: async (credentials, _api, _extra, baseQuery) =>
-          signedIn(await baseQuery({url: '/users/login', method: 'POST', body: credentials, anonymous: true})),
+        queryFn: async (credentials, {dispatch}, _extra, baseQuery) =>
+          signedIn(await baseQuery({url: '/users/login', method: 'POST', body: credentials, anonymous: true}),
+              dispatch),
       }),
       signInWithGoogle: builder.mutation<void, {idToken: string, invitation?: string}>({
-        queryFn: async (request, _api, _extra, baseQuery) =>
-          signedIn(await baseQuery({url: '/users/login/google', method: 'POST', body: request, anonymous: true})),
+        queryFn: async (request, {dispatch}, _extra, baseQuery) =>
+          signedIn(await baseQuery({url: '/users/login/google', method: 'POST', body: request, anonymous: true}),
+              dispatch),
       }),
       activateAccount: builder.mutation<void, string>({
-        queryFn: async (activationId, _api, _extra, baseQuery) =>
-          signedIn(await baseQuery({url: '/users/activate' + queryString({activationId}),
-            anonymous: true})),
+        queryFn: async (activationId, {dispatch}, _extra, baseQuery) =>
+          signedIn(await baseQuery({url: '/users/activate' + queryString({activationId}), anonymous: true}),
+              dispatch),
       }),
       signUp: builder.mutation<{state: SignupState}, SignupRequest>({
         query: (request) => ({url: '/users/signup', method: 'POST', body: request, anonymous: true}),

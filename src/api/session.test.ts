@@ -2,7 +2,8 @@ import {AxiosError, AxiosResponse} from 'axios';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {secrets} from './__mocks__/secureStorage';
 import {client} from './client';
-import {sendRequest} from './session';
+import {PRE_HANDSHAKE_SERVER} from './apiLevel';
+import {readServerApiLevel, sendRequest} from './session';
 
 vi.mock('./client');
 vi.mock('./secureStorage');
@@ -38,5 +39,31 @@ describe('session', () => {
 
     expect((await sendRequest({url: '/x'})).data).toBe('Bearer access-from-the-other-tab');
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+describe('readServerApiLevel', () => {
+  beforeEach(() => {
+    request.mockReset();
+    secrets.clear();
+    secrets.set('authToken', 'access');
+  });
+
+  it('reads the levels the server serves', async () => {
+    request.mockResolvedValue({data: {level: 3, minClientLevel: 2}});
+
+    expect(await readServerApiLevel()).toEqual({level: 3, minClientLevel: 2});
+  });
+
+  it('takes a server without the endpoint for one from before API levels', async () => {
+    request.mockRejectedValue(new AxiosError('missing', undefined, undefined, undefined, {status: 404} as AxiosResponse));
+
+    expect(await readServerApiLevel()).toEqual(PRE_HANDSHAKE_SERVER);
+  });
+
+  it('passes on any other failure', async () => {
+    request.mockRejectedValue(new AxiosError('down', undefined, undefined, undefined, {status: 503} as AxiosResponse));
+
+    await expect(readServerApiLevel()).rejects.toThrow('down');
   });
 });

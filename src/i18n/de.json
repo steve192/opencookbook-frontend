@@ -1027,6 +1027,11 @@
     "syncing": "Wird abgeglichen",
     "storageUsed": "{{size, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} MB belegt, einschließlich der App"
   },
+  "apiLevel": {
+    "appOutdated": "App veraltet",
+    "serverOutdated": "Server veraltet",
+    "update": "Aktualisieren"
+  },
   "pwa": {
     "install": {
       "title": "CookPal installieren",

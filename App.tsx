@@ -7,6 +7,7 @@ import {Provider as PaperProvider} from 'react-native-paper';
 import {enableScreens} from 'react-native-screens';
 import {Provider, useSelector} from 'react-redux';
 import {PersistGate} from 'redux-persist/integration/react';
+import {ApiLevelCheck} from './src/components/ApiLevelCheck';
 import {PlanningDetailsPrompt} from './src/components/PlanningDetailsPrompt';
 import {Prompt} from './src/helper/Prompt';
 import {TextPrompt} from './src/helper/TextPrompt';
@@ -71,6 +72,8 @@ const ReduxWrappedApp = () => {
       <TextPrompt />
       <PlanningDetailsPrompt />
       <GlobalSnackbar />
+      {/* After the snackbar: a mismatch restored at start is shown at once, and the snackbar must be ready */}
+      <ApiLevelCheck />
       {/* Cooking timers announce themselves from anywhere in the app, not just from the
           step that started them, and tapping one goes back to the step it came from */}
       <CookingTimerWatcher />
