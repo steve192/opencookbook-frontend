@@ -1,7 +1,9 @@
 import {AxiosError, AxiosRequestConfig, AxiosResponse} from 'axios';
 import {withTabLock} from '../helper/tabLock';
-import {apiUrl, bearer, client, WRITE_TIMEOUT_MILLIS} from './client';
+import {PRE_HANDSHAKE_SERVER} from './apiLevel';
+import {apiUrl, bearer, client, READ_TIMEOUT_MILLIS, WRITE_TIMEOUT_MILLIS} from './client';
 import {readSecure, removeSecure, writeSecure} from './secureStorage';
+import {ServerApiLevel} from './types/account';
 
 export interface IssuedTokens {
   token: string;
@@ -96,6 +98,19 @@ export const sendRequest = <T>(config: AxiosRequestConfig, anonymous = false): P
   anonymous ? client.request<T>(config) : sendAuthorized<T>(config);
 
 export const currentAccessToken = (): Promise<string | null> => readSecure('authToken');
+
+/** Which API levels the server serves; signed in only. A server from before API levels has no endpoint for it. */
+export const readServerApiLevel = async (): Promise<ServerApiLevel> => {
+  try {
+    return (await sendRequest<ServerApiLevel>({url: await apiUrl('/instance/api-level'),
+      timeout: READ_TIMEOUT_MILLIS})).data;
+  } catch (error) {
+    if ((error as AxiosError).response?.status === 404) {
+      return PRE_HANDSHAKE_SERVER;
+    }
+    throw error;
+  }
+};
 
 /** Ends the sign in on the server too. Not waited for: an unreachable server lets it run out on its own. */
 export const endSignInOnServer = async () => {

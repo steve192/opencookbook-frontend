@@ -1027,6 +1027,11 @@
     "syncing": "Syncing",
     "storageUsed": "{{size, number(minimumFractionDigits: 1; maximumFractionDigits: 1)}} MB used, including the app"
   },
+  "apiLevel": {
+    "appOutdated": "App outdated",
+    "serverOutdated": "Server outdated",
+    "update": "Update"
+  },
   "pwa": {
     "install": {
       "title": "Install CookPal",

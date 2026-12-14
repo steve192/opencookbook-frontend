@@ -34,13 +34,15 @@ const start = async () => {
   const {login, logout} = await import('./features/authSlice');
   const {shoppingListsLoaded} = await import('./features/shoppingSlice');
   const {ingredientEntryChosen} = await import('./features/settingsSlice');
+  const {serverApiLevelRead, apiLevelMismatchShown} = await import('./features/serverApiLevelSlice');
   await new Promise<void>((resolve) => {
     const check = () => persistor.getState().bootstrapped && resolve();
     persistor.subscribe(check);
     check();
   });
   const cachedRecipes = () => recipeEndpoints.getRecipes.select()(store.getState()).data;
-  return {store, persistor, recipeEndpoints, login, logout, shoppingListsLoaded, ingredientEntryChosen, cachedRecipes};
+  return {store, persistor, recipeEndpoints, login, logout, shoppingListsLoaded, ingredientEntryChosen, serverApiLevelRead,
+    apiLevelMismatchShown, cachedRecipes};
 };
 
 const list = {id: 7, name: null, defaultList: true, householdId: null, householdName: null, version: 0};
@@ -74,6 +76,18 @@ describe('store persistence', () => {
 
     expect(second.cachedRecipes()).toBeUndefined();
     expect(second.store.getState().shopping.lists).toEqual([list]);
+  });
+
+  it('keeps the server\'s API level across an app update, but warns again', async () => {
+    const first = await start();
+    first.store.dispatch(first.serverApiLevelRead({level: 3, minClientLevel: 1}));
+    first.store.dispatch(first.apiLevelMismatchShown());
+    await first.persistor.flush();
+
+    appVersion = '1.20.0';
+    const second = await start();
+
+    expect(second.store.getState().serverApiLevel).toMatchObject({server: {level: 3}, warned: false});
   });
 
   it('remembers how ingredients are entered', async () => {

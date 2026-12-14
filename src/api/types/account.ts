@@ -37,6 +37,13 @@ export interface InstanceInfo {
   toolsPublic: boolean;
 }
 
+/** The API levels a server serves; signed in only. */
+export interface ServerApiLevel {
+  level: number;
+  /** The oldest app level it still serves. */
+  minClientLevel: number;
+}
+
 /** OAuth client ids; public by design. */
 export interface GoogleClients {
   clientId: string;
