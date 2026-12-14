@@ -157,15 +157,11 @@ export const RecipeScanScreen = (props: Props) => {
     if (stored !== undefined) {
       return stored;
     }
-    const answer = await new Promise<boolean>((decided) => {
-      PromptUtil.show({
-        title: t('screens.recipeScan.consent.title'),
-        message: t('screens.recipeScan.consent.message'),
-        confirm: t('screens.recipeScan.consent.yes'),
-        onConfirm: () => decided(true),
-        cancel: t('screens.recipeScan.consent.no'),
-        onCancel: () => decided(false),
-      });
+    const answer = await PromptUtil.ask({
+      title: t('screens.recipeScan.consent.title'),
+      message: t('screens.recipeScan.consent.message'),
+      confirm: t('screens.recipeScan.consent.yes'),
+      cancel: t('screens.recipeScan.consent.no'),
     });
     await AppPersistence.setScanTrainingConsent(answer);
     return answer;

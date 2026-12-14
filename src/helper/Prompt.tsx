@@ -77,6 +77,12 @@ export const Prompt = () => {
 
 export const PromptUtil = {
   show: overlay.show,
+  /**
+   * @param {Options} question what to ask, without the callbacks
+   * @return {Promise<boolean>} whether the answer was to go ahead
+   */
+  ask: (question: Omit<Options, 'onConfirm' | 'onCancel'>) => new Promise<boolean>((answered) =>
+    overlay.show({...question, onConfirm: () => answered(true), onCancel: () => answered(false)})),
 };
 
 const styles = StyleSheet.create({

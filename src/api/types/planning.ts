@@ -21,6 +21,8 @@ export interface RecipeSuggestionRequest {
   limit?: number;
   /** Repeat a seed to get that result set back; leave it out for a new draw. */
   seed?: number | null;
+  /** Recipes already shown for these answers, left out so asking again brings new ones. */
+  seenRecipeIds?: number[];
 }
 
 /** Why a recipe was chosen: a key and its weight. The app writes the sentence; the server never sends prose. */
@@ -47,6 +49,8 @@ export interface SuggestionPoolStats {
   afterFilters: number;
   matched: number;
   returned: number;
+  /** Matching recipes and near misses left out because they were already shown. */
+  seen: number;
 }
 
 export interface RecipeSuggestions {
@@ -102,6 +106,9 @@ export type PlanSlotKind = 'COOKED' | 'LEFTOVER' | 'GAP';
 
 /** Why a cook passed over a planned recipe; each steers the replacement away from what put them off. */
 export type RerollReason = 'HAD_RECENTLY' | 'TOO_MUCH_WORK' | 'MISSING_INGREDIENTS' | 'NOT_A_FULL_MEAL';
+
+/** Per meal id, the recipes it has shown; drawing again leaves them out. */
+export type SeenRecipeIdsByMeal = Record<number, number[]>;
 
 /** One meal of a proposed week. */
 export interface PlanSlot {

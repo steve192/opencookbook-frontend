@@ -1,5 +1,5 @@
 import {TFunction} from 'i18next';
-import {PlanDraft, PlanSlot, RerollReason} from '../api/types/planning';
+import {PlanDraft, PlanSlot, RerollReason, SeenRecipeIdsByMeal} from '../api/types/planning';
 import {inDayOrder} from './mealTypes';
 
 /** Reading a proposed week: by day, and what each of its meals is. */
@@ -52,6 +52,18 @@ export const draftSummary = (t: TFunction, draft: PlanDraft): string => t('scree
   leftovers: draft.slots.filter((slot) => slot.kind === 'LEFTOVER').length,
   gaps: draft.slots.filter((slot) => slot.kind === 'GAP').length,
 });
+
+/**
+ * @param {SeenRecipeIdsByMeal} seen what the meals have shown so far
+ * @param {PlanDraft} draft the proposed week as it is shown now
+ * @return {SeenRecipeIdsByMeal} that and what each meal shows now, for the meals of this week only
+ */
+export const withShownRecipes = (seen: SeenRecipeIdsByMeal, draft: PlanDraft): SeenRecipeIdsByMeal =>
+  Object.fromEntries(draft.slots.map((slot) => {
+    const shown = seen[slot.id] ?? [];
+    const current = slot.recipe?.id;
+    return [slot.id, current === undefined || shown.includes(current) ? shown : [...shown, current]];
+  }));
 
 /** The reasons offered when passing over a recipe, most common first. */
 export const REROLL_REASONS: RerollReason[] = ['HAD_RECENTLY', 'TOO_MUCH_WORK', 'MISSING_INGREDIENTS', 'NOT_A_FULL_MEAL'];

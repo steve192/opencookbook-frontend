@@ -1,7 +1,9 @@
 import {TFunction} from 'i18next';
 import {describe, expect, it} from 'vitest';
 import {PlanDraft, PlanSlot} from '../api/types/planning';
-import {REROLL_REASONS, draftDays, isUnfilled, leftoverSource, rerollReasonLabel} from './planDraft';
+import {
+  REROLL_REASONS, draftDays, isUnfilled, leftoverSource, rerollReasonLabel, withShownRecipes,
+} from './planDraft';
 
 const slot = (id: number, date: string, mealType: PlanSlot['mealType'], kind: PlanSlot['kind'] = 'COOKED',
     leftoverOf: number | null = null): PlanSlot => ({
@@ -52,5 +54,21 @@ describe('rerollReasonLabel', () => {
       'screens.planning.rerollMissingIngredients',
       'screens.planning.rerollNotAFullMeal',
     ]);
+  });
+});
+
+describe('withShownRecipes', () => {
+  it('adds the recipe each meal holds now, once', () => {
+    const week = draft([slot(1, '2026-09-21', 'DINNER'), slot(2, '2026-09-22', 'DINNER')]);
+
+    expect(withShownRecipes({1: [7, 1]}, week)).toEqual({1: [7, 1], 2: [2]});
+  });
+
+  it('remembers nothing for a gap', () => {
+    expect(withShownRecipes({}, draft([slot(1, '2026-09-21', 'DINNER', 'GAP')]))).toEqual({1: []});
+  });
+
+  it('forgets meals that are no longer in the week', () => {
+    expect(withShownRecipes({9: [3]}, draft([slot(1, '2026-09-21', 'DINNER')]))).toEqual({1: [1]});
   });
 });
