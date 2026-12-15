@@ -1,6 +1,6 @@
 {
   "main": "node_modules/expo/AppEntry.js",
-  "version": "1.31.1",
+  "version": "1.31.2",
   "scripts": {
     "start": "expo start --tunnel",
     "android": "expo start --tunnel --android",
