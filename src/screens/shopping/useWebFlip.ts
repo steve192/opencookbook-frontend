@@ -5,16 +5,17 @@ import {useKeyedRefs} from '../../helper/useKeyedRefs';
 type CellRef = (view: ViewInstance | null) => void;
 
 const TRANSITION = 'transform 250ms ease-in-out';
+const NOTHING_STILL: ReadonlySet<string> = new Set();
 
 /**
  * Slides moved cells to their new place on the web. Reanimated's layout animations measure each view between
  * writes, laying the page out once per tile; here all positions are read in one go after a render (FLIP).
  *
  * @param {boolean} enabled whether to animate at all; on native, reanimated's layout animations do it
- * @param {Set} still keys of cells to place at once, e.g. while a copy flies there
+ * @param {Set} [still] keys of cells to place at once, e.g. while a copy flies there
  * @return {Function} register, whose result goes to the ref of a cell's content
  */
-export const useWebFlip = (enabled: boolean, still: ReadonlySet<string>): (key: string) => CellRef => {
+export const useWebFlip = (enabled: boolean, still: ReadonlySet<string> = NOTHING_STILL): (key: string) => CellRef => {
   const active = enabled && Platform.OS === 'web';
   const {register, values: views} = useKeyedRefs<ViewInstance>();
   const positions = useRef(new Map<string, {x: number, y: number}>());
@@ -29,7 +30,8 @@ export const useWebFlip = (enabled: boolean, still: ReadonlySet<string>): (key: 
     const next = new Map<string, {x: number, y: number}>();
     elements.forEach((element, key) => {
       const cell = element.parentElement;
-      if (cell) {
+      // A hidden cell has no place, so once shown it appears where it is instead of sliding.
+      if (cell?.offsetParent) {
         next.set(key, {x: cell.offsetLeft, y: cell.offsetTop});
       }
     });

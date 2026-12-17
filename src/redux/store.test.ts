@@ -33,7 +33,7 @@ const start = async () => {
   const {recipeEndpoints} = await import('../api/endpoints/recipes');
   const {login, logout} = await import('./features/authSlice');
   const {shoppingListsLoaded} = await import('./features/shoppingSlice');
-  const {ingredientEntryChosen} = await import('./features/settingsSlice');
+  const {ingredientEntryChosen, recentlyBoughtToggled} = await import('./features/settingsSlice');
   const {serverApiLevelRead, apiLevelMismatchShown} = await import('./features/serverApiLevelSlice');
   await new Promise<void>((resolve) => {
     const check = () => persistor.getState().bootstrapped && resolve();
@@ -41,8 +41,8 @@ const start = async () => {
     check();
   });
   const cachedRecipes = () => recipeEndpoints.getRecipes.select()(store.getState()).data;
-  return {store, persistor, recipeEndpoints, login, logout, shoppingListsLoaded, ingredientEntryChosen, serverApiLevelRead,
-    apiLevelMismatchShown, cachedRecipes};
+  return {store, persistor, recipeEndpoints, login, logout, shoppingListsLoaded, ingredientEntryChosen,
+    recentlyBoughtToggled, serverApiLevelRead, apiLevelMismatchShown, cachedRecipes};
 };
 
 const list = {id: 7, name: null, defaultList: true, householdId: null, householdName: null, version: 0};
@@ -98,6 +98,16 @@ describe('store persistence', () => {
     const second = await start();
 
     expect(second.store.getState().settings.ingredientEntry).toBe('fields');
+  });
+
+  it('remembers whether recently bought is collapsed', async () => {
+    const first = await start();
+    first.store.dispatch(first.recentlyBoughtToggled());
+    await first.persistor.flush();
+
+    const second = await start();
+
+    expect(second.store.getState().settings.recentlyBoughtCollapsed).toBe(true);
   });
 
   it('keeps nothing of an account that signed out', async () => {

@@ -10,6 +10,7 @@ import {searchByTitle} from '../helper/titleSearch';
 import {cookbookRows, ListRow, listRowHasChanged, RecipeGroupRow, RecipeRow} from '../helper/recipeListRows';
 import {columnsFor, RECIPE_TILE_HEIGHT} from '../helper/recipeGrid';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
+import {EmptyNotice} from './EmptyNotice';
 import {QueryFallback} from './QueryFallback';
 import {RecipeImageComponent} from './RecipeImageComponent';
 import {RECIPE_SEARCHBAR_SPACE, RecipeSearchbar} from './RecipeSearchbar';
@@ -159,12 +160,8 @@ export const RecipeList = (props: Props) => {
   };
 
   const renderNoItemsNotice = () => (
-    <View style={{width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', flex: 1, position: 'absolute'}}>
-      <MaterialIcons name="no-food" size={64} color={theme.colors.onSurfaceDisabled} />
-      <Text variant="headlineSmall" style={{padding: 64, color: theme.colors.onSurfaceDisabled}}>
-        {ownCookbook ? t('screens.overview.noRecipesMessage') : t('screens.households.recipeCount', {count: 0})}
-      </Text>
-    </View>
+    <EmptyNotice style={styles.noItems} icon={NO_FOOD_ICON}
+      text={ownCookbook ? t('screens.overview.noRecipesMessage') : t('screens.households.recipeCount', {count: 0})} />
   );
 
 
@@ -225,7 +222,11 @@ export const RecipeList = (props: Props) => {
   );
 };
 
+const NO_FOOD_ICON = ({size, color}: {size: number, color: string}) =>
+  <MaterialIcons name="no-food" size={size} color={color} />;
+
 const styles = StyleSheet.create({
+  noItems: {width: '100%', height: '100%', flex: 1, position: 'absolute'},
   container: {
     alignContent: 'flex-start',
     flexDirection: 'column',

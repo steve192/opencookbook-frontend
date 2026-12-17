@@ -1,7 +1,7 @@
 # CookPal's own food icons
 
 Produce that Fluent Emoji has no icon for, drawn for CookPal in the style of Fluent Emoji Flat: a 32 x 32 grid,
-flat fills, no outlines, Fluent's palette. `scripts/shopping-icons.mjs` renders them with the Fluent icons; a name
+flat fills, no outlines, Fluent's palette. `scripts/icons.mjs` renders them with the Fluent icons; a name
 here must not be a Fluent name, and the catalogue lists the same names in `catalogue-data/curation/own-icons.txt`.
 
 Some start from a Fluent Emoji Flat icon (MIT, Microsoft Corporation) with new colours or parts:

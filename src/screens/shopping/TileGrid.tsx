@@ -22,12 +22,11 @@ interface Props<T> {
 
 type CellAnimations = Pick<React.ComponentProps<typeof Animated.View>, 'entering' | 'exiting' | 'layout'>;
 
-export const TILE_LAYOUT = LinearTransition.duration(250);
-// On the web, moves are animated by useWebFlip instead.
-const CELL_LAYOUT = Platform.OS === 'web' ? undefined : TILE_LAYOUT;
-const TILE_ANIMATIONS: CellAnimations = {entering: ZoomIn.duration(250), exiting: ZoomOut.duration(200), layout: CELL_LAYOUT};
+// On the web, reanimated animates a change of size by scaling the content; moves are animated by useWebFlip instead.
+export const TILE_LAYOUT = Platform.OS === 'web' ? undefined : LinearTransition.duration(250);
+const TILE_ANIMATIONS: CellAnimations = {entering: ZoomIn.duration(250), exiting: ZoomOut.duration(200), layout: TILE_LAYOUT};
 const STILL_ANIMATIONS: CellAnimations = {};
-const HEADING_ANIMATIONS: CellAnimations = {entering: FadeIn, exiting: FadeOut, layout: CELL_LAYOUT};
+const HEADING_ANIMATIONS: CellAnimations = {entering: FadeIn, exiting: FadeOut, layout: TILE_LAYOUT};
 
 // Rows filling the width. Headings are cells of the same grid, so a tile keeps its view when the order changes.
 export const TileGrid = <T extends {aisle: Aisle}>(props: Props<T>) => {
