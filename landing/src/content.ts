@@ -99,6 +99,19 @@ const de: Content = {
   },
   features: [
     {
+      id: 'use-up',
+      shots: ['ingredient-scan'],
+      eyebrow: 'Inspiration',
+      title: 'Kochen mit dem, was da ist',
+      body: 'Kühlschrank auf, aber keine Idee? Mach ein Foto, und CookPal schlägt dir Rezepte aus deiner eigenen Sammlung vor, die genau dazu passen.',
+      points: [
+        'Fotografiere deinen Kühlschrank, den Vorratsschrank oder was gerade auf der Arbeitsplatte liegt.',
+        'CookPal erkennt deine Zutaten und findet die Rezepte, die dazu passen.',
+        'So landet weniger im Müll, und das Abendessen ist schnell entschieden.',
+        'Ein Vorschlag gefällt dir? Mit einem Tipp steht er auf dem heutigen Plan.',
+      ],
+    },
+    {
       id: 'collect',
       shots: ['recipe-import', 'recipe-scan'],
       eyebrow: 'Sammeln',
@@ -190,6 +203,7 @@ const de: Content = {
     household: 'CookPal: Haushalt, der Kochbuch, Wochenplan und Einkaufsliste teilt',
     nutrition: 'CookPal: Kalorien und Nährwerte pro Portion',
     'week-suggestion': 'CookPal: Vorschlag für eine Woche mit Einstellungen zum Planen',
+    'ingredient-scan': 'CookPal: Zutaten auf einem Foto vom Kühlschrank erkannt',
   },
   platforms: {
     title: 'Auf Handy, Tablet und Desktop',
@@ -230,6 +244,11 @@ const de: Content = {
         question: 'Ist CookPal kostenlos?',
         answer:
           `Ja. Die Anmeldung auf ${hostedSite} ist offen und kostenlos. Wenn du CookPal selbst hostest, kostet dich nur dein Server etwas.`,
+      },
+      {
+        question: 'Kann CookPal Rezepte zu dem vorschlagen, was in meinem Kühlschrank ist?',
+        answer:
+          `Ja, auf ${hostedSite}: Fotografiere deinen Kühlschrank oder Vorrat, und CookPal schlägt dir Rezepte aus deiner Sammlung vor, die dazu passen.`,
       },
       {
         question: 'Von welchen Seiten kann ich Rezepte importieren?',
@@ -320,6 +339,19 @@ const en: Content = {
     facts: ['Free', 'Android & web', wording.en.selfHostable],
   },
   features: [
+    {
+      id: 'use-up',
+      shots: ['ingredient-scan'],
+      eyebrow: 'Inspiration',
+      title: 'Cook with what you have',
+      body: 'Fridge open, no idea what to cook? Take a photo, and CookPal suggests recipes from your own collection that fit.',
+      points: [
+        'Snap your fridge, your pantry or whatever is on the counter.',
+        'CookPal spots your ingredients and finds the recipes that go with them.',
+        'Less ends up in the bin, and dinner is sorted.',
+        "Like a suggestion? Put it on today's plan with one tap.",
+      ],
+    },
     {
       id: 'collect',
       shots: ['recipe-import', 'recipe-scan'],
@@ -412,6 +444,7 @@ const en: Content = {
     household: 'CookPal: A household sharing cookbook, week plan and shopping list',
     nutrition: 'CookPal: Calories and nutrients per serving',
     'week-suggestion': 'CookPal: A suggested week with the planning settings',
+    'ingredient-scan': 'CookPal: Ingredients recognised in a photo of the fridge',
   },
   platforms: {
     title: 'On phone, tablet and desktop',
@@ -452,6 +485,11 @@ const en: Content = {
         question: 'Is CookPal free?',
         answer:
           `Yes. Signup on ${hostedSite} is open and free. If you host CookPal yourself, only your server costs anything.`,
+      },
+      {
+        question: "Can CookPal suggest recipes from what's in my fridge?",
+        answer:
+          `Yes, on ${hostedSite}: take a photo of your fridge or pantry, and CookPal suggests recipes from your collection that go with what you have.`,
       },
       {
         question: 'Which sites can I import recipes from?',

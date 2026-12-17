@@ -41,7 +41,7 @@ export const WeekSection = ({profile, onChange, period, ingredients}: Props) => 
         <IngredientChips
           ingredients={ingredients}
           chosenIds={pantry.map((item) => item.ingredientId)}
-          addLabel={t('screens.planning.addIngredient')}
+          addLabel={t('screens.planning.addIngredients')}
           onToggle={(id) => onChange(withPantryToggled(profile, id))} />
         {pantry.map((item) => (
           <View key={item.ingredientId} style={styles.pantryRow}>

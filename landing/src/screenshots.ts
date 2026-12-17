@@ -12,6 +12,7 @@ export const screenshotNames = [
   'household',
   'nutrition',
   'week-suggestion',
+  'ingredient-scan',
 ] as const;
 
 export type ScreenshotName = (typeof screenshotNames)[number];

@@ -1,5 +1,5 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollViewInstance, StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Button, List, Surface, Switch, Text} from 'react-native-paper';
@@ -12,6 +12,7 @@ import {HintText, QuestionSection} from '../../components/QuestionSection';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {SectionTitle} from '../../components/SectionTitle';
 import {useSuggestRecipesMutation} from '../../api/endpoints/recipes';
+import {useScanIngredientsMutation} from '../../api/endpoints/scan';
 import {useGetWeekplanWeekQuery, useSetWeekplanDayMutation} from '../../api/endpoints/weekplan';
 import {RecipeSuggestionRequest, RecipeSuggestions, SuggestedRecipe} from '../../api/types/planning';
 import {Recipe} from '../../api/types/recipes';
@@ -20,6 +21,10 @@ import {withToggled} from '../../helper/choices';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {MACRO_STYLES, macroStyleLabel} from '../../helper/macroStyles';
 import {MEAL_TYPES, mealTypeLabel} from '../../helper/mealTypes';
+import {
+  NO_PHOTO_INGREDIENTS, withDecidedByHand, withNewPhoto, withoutLatestPhoto, withRecognised,
+} from '../../helper/photoIngredients';
+import {PhotoSource, pickPhoto} from '../../helper/pickPhoto';
 import {RECIPE_DIETS, dietLabel} from '../../helper/recipeDiet';
 import {
   TIME_LIMITS,
@@ -30,6 +35,7 @@ import {
   hasAnswers,
   hasSeenAll,
   initialSuggestionRequest,
+  maxSuggestionIngredients,
   modeHint,
   moreFilterCount,
   offersMode,
@@ -41,13 +47,21 @@ import {
   withHouseholdRecipes,
   withTargetKcal,
 } from '../../helper/recipeSuggestion';
+import {shrinkPhoto} from '../../helper/shrinkPhoto';
+import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {useOwnIngredients} from '../../helper/useOwnIngredients';
+import {useScanJob} from '../../helper/useScanJob';
 import {useHouseholds} from '../households/useHouseholds';
 import {toDayKey, weekKeyOf} from '../../helper/weekplan';
 import {emptyWeekplanDay, withRecipeAdded} from '../../helper/weekplanDay';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
+import {selectServerAtMost} from '../../redux/features/serverApiLevelSlice';
+import {useAppSelector} from '../../redux/hooks';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles from '../../styles/CentralStyles';
+import {IngredientPhotoCard} from './IngredientPhotoCard';
+import {PhotoChip} from './PhotoChip';
+import {PhotoInviteCard} from './PhotoInviteCard';
 import {SuggestionResultCard} from './SuggestionResultCard';
 import {AppScrollView} from '../../components/AppScrollView';
 
@@ -63,12 +77,77 @@ export const RecipeSuggestionScreen = (props: Props) => {
   const [setWeekplanDay] = useSetWeekplanDayMutation();
   const ingredients = useOwnIngredients();
   const {households} = useHouseholds();
+  const {ingredientScanEnabled} = useInstanceFeatures();
+  const maxIngredients = maxSuggestionIngredients(useAppSelector(selectServerAtMost(1)));
+  const [scanIngredients] = useScanIngredientsMutation();
+  const {scan, start: startScan, cancel: cancelScan} = useScanJob();
 
-  const [request, setRequest] = useState(() => initialSuggestionRequest(new XDate().getHours()));
+  const [{request, fromPhotos}, setAnswers] = useState(() =>
+    ({request: initialSuggestionRequest(new XDate().getHours()), fromPhotos: NO_PHOTO_INGREDIENTS}));
+  const [photoUri, setPhotoUri] = useState<string>();
   const [suggestions, setSuggestions] = useState<RecipeSuggestions>();
   const [asking, setAsking] = useState(true);
   const [addedRecipeIds, setAddedRecipeIds] = useState(new Set<number>());
   const scrollRef = useRef<ScrollViewInstance>(null);
+
+  const setRequest = (changed: RecipeSuggestionRequest) => setAnswers((answers) => ({...answers, request: changed}));
+
+  const toggleIngredient = (id: number) => setAnswers((answers) => ({
+    request: withIngredientToggled(answers.request, id),
+    fromPhotos: withDecidedByHand(answers.fromPhotos, id),
+  }));
+
+  const readPhoto = async (uri: string) => {
+    setPhotoUri(uri);
+    setAnswers(withNewPhoto);
+    const job = await startScan(() => scanIngredients(uri).unwrap());
+    if (job) {
+      const recognised = (job.ingredients ?? []).map((ingredient) => ingredient.id);
+      setAnswers((answers) => withRecognised(answers, recognised, maxIngredients));
+    }
+  };
+
+  const addPhoto = async (source: PhotoSource) => {
+    const picked = await pickPhoto(t, source);
+    if (!picked) {
+      return;
+    }
+    let shrunk: string;
+    try {
+      shrunk = await shrinkPhoto(picked);
+    } catch {
+      SnackbarUtil.show({message: t('screens.suggestion.photo.openFailed')});
+      return;
+    }
+    await readPhoto(shrunk);
+  };
+
+  const showingResults = !asking && suggestions !== undefined;
+
+  // The results replace the questions on this screen, so going back returns to them first.
+  useEffect(() => props.navigation.addListener('beforeRemove', (event) => {
+    if (showingResults && ['GO_BACK', 'POP'].includes(event.data.action.type)) {
+      event.preventDefault();
+      setAsking(true);
+    }
+  }), [props.navigation, showingResults]);
+
+  const takePhoto = props.route.params?.takePhoto ?? false;
+  useEffect(() => {
+    if (takePhoto) {
+      // Taken out first, so going back or reloading does not open the camera again.
+      props.navigation.setParams({takePhoto: undefined});
+      if (ingredientScanEnabled && online) {
+        void addPhoto('camera');
+      }
+    }
+  }, [takePhoto]);
+
+  const removePhoto = () => {
+    cancelScan();
+    setPhotoUri(undefined);
+    setAnswers(withoutLatestPhoto);
+  };
 
   const draw = async (asked: RecipeSuggestionRequest) => {
     setRequest(asked);
@@ -93,8 +172,12 @@ export const RecipeSuggestionScreen = (props: Props) => {
     }
   };
 
+  const readingPhoto = scan.state === 'running';
+  const chosenIds = request.ingredientIds ?? [];
+  const invitingPhoto = ingredientScanEnabled && !photoUri && chosenIds.length === 0;
+
   const chosenIngredientNames = () => ingredients
-      .filter((ingredient) => request.ingredientIds?.includes(ingredient.id))
+      .filter((ingredient) => chosenIds.includes(ingredient.id))
       .map((ingredient) => ingredient.name);
 
   const renderQuestions = () => (
@@ -107,11 +190,21 @@ export const RecipeSuggestionScreen = (props: Props) => {
         label={(meal) => mealTypeLabel(t, meal)}
         onToggle={(meal) => setRequest(withMealTypeWanted(request, meal))} />
       <QuestionSection title={t('screens.suggestion.cookWith')} hint={t('screens.suggestion.cookWithHint')}>
+        {photoUri &&
+          <IngredientPhotoCard photoUri={photoUri} scan={scan} canRetry={online}
+            onRetry={() => readPhoto(photoUri)} onRemove={removePhoto} />}
+        {invitingPhoto && <PhotoInviteCard disabled={!online} onChoose={addPhoto} />}
         <IngredientChips
           ingredients={ingredients}
-          chosenIds={request.ingredientIds ?? []}
-          addLabel={t('screens.suggestion.addIngredient')}
-          onToggle={(id) => setRequest(withIngredientToggled(request, id))} />
+          chosenIds={chosenIds}
+          max={maxIngredients}
+          photoIds={fromPhotos.all}
+          addLabel={t('screens.suggestion.addIngredients')}
+          onToggle={toggleIngredient}>
+          {ingredientScanEnabled && !invitingPhoto && !readingPhoto &&
+            <PhotoChip disabled={!online || chosenIds.length >= maxIngredients} onChoose={addPhoto}
+              label={t(photoUri ? 'screens.suggestion.photo.another' : 'screens.suggestion.photo.add')} />}
+        </IngredientChips>
         {offersMode(request) &&
           <View style={styles.switchRow}>
             <View style={styles.switchText}>
@@ -233,9 +326,9 @@ export const RecipeSuggestionScreen = (props: Props) => {
     );
   };
 
-  const showingResults = !asking && suggestions !== undefined;
   const unaskedLabel = hasAnswers(request) ? 'screens.suggestion.search' : 'screens.suggestion.surpriseMe';
-  const searchLabel = showingResults ? 'screens.suggestion.searchAgain' : unaskedLabel;
+  const askingLabel = readingPhoto ? 'screens.suggestion.photo.waiting' : unaskedLabel;
+  const searchLabel = showingResults ? 'screens.suggestion.searchAgain' : askingLabel;
 
   return (
     <Surface style={styles.screen}>
@@ -248,7 +341,7 @@ export const RecipeSuggestionScreen = (props: Props) => {
       <ScreenFooter>
         <Button mode="contained" icon={showingResults ? 'dice-multiple-outline' : 'chef-hat'}
           onPress={showingResults ? () => draw(forNextDraw(request, suggestions)) : search}
-          disabled={searching || !online}>
+          disabled={searching || readingPhoto || !online}>
           {t(searchLabel)}
         </Button>
       </ScreenFooter>

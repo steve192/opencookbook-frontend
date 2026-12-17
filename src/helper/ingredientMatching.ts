@@ -48,7 +48,7 @@ const MIN_COMPOUND_PART = 4;
  * @param {string} value text to normalise
  * @return {string} the comparable form of it
  */
-const normalize = (value: string): string =>
+export const comparableText = (value: string): string =>
   value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /**
@@ -63,7 +63,7 @@ const tokenize = (text: string): Token[] => {
   const wordPattern = /[\p{L}\p{N}]+/gu;
   let match = wordPattern.exec(text);
   while (match !== null) {
-    tokens.push({text: normalize(match[0]), start: match.index, end: match.index + match[0].length});
+    tokens.push({text: comparableText(match[0]), start: match.index, end: match.index + match[0].length});
     match = wordPattern.exec(text);
   }
   return tokens;

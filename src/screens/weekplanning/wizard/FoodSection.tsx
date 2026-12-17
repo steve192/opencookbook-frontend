@@ -47,7 +47,7 @@ export const FoodSection = ({profile, onChange, ingredients}: Props) => {
         <IngredientChips
           ingredients={ingredients}
           chosenIds={profile.avoidedIngredientIds ?? []}
-          addLabel={t('screens.planning.addIngredient')}
+          addLabel={t('screens.planning.addIngredients')}
           onToggle={(id) => onChange(withAvoidedToggled(profile, id))} />
       </QuestionSection>
     </>

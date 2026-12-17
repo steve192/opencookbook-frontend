@@ -13,6 +13,7 @@ import {Recipe, RecipeGroup} from '../api/types/recipes';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {findRecipeGroupByOption, moveRecipesToGroup, toRecipeGroupOptions} from '../helper/recipeGroups';
+import {useInstanceFeatures} from '../helper/useInstanceFeatures';
 import {VibrationUtils} from '../helper/VibrationUtil';
 import {setAppbarOptions} from '../navigation/appbarOptions';
 import {MainNavigationProps, OverviewNavigationProps, RecipeScreenNavigation} from '../navigation/NavigationRoutes';
@@ -52,6 +53,7 @@ const RecipeListScreen = (props: Props) => {
     undefined;
 
   const online = useIsOnline();
+  const {ingredientScanEnabled} = useInstanceFeatures();
   const [updateRecipe] = useUpdateRecipeMutation();
   const allRecipeGroups = useGetRecipeGroupsQuery().data ?? [];
   const allRecipes = useOwnRecipes().data ?? [];
@@ -194,6 +196,7 @@ const RecipeListScreen = (props: Props) => {
 
         <FAB.Group
           icon="plus"
+          testID="add-menu"
           open={fabOpen}
           // Everything it offers needs the server, and a FAB group cannot be disabled.
           visible={online}
@@ -209,6 +212,12 @@ const RecipeListScreen = (props: Props) => {
               label: t('navigation.suggestion'),
               onPress: () => props.navigation.navigate('RecipeSuggestionScreen'),
             },
+            ...(ingredientScanEnabled ? [{
+              size: 'medium' as const,
+              icon: 'camera-outline',
+              label: `${t('screens.overview.cookFromPhoto')} (${t('common.experimental')})`,
+              onPress: () => props.navigation.navigate('RecipeSuggestionScreen', {takePhoto: true}),
+            }] : []),
             {
               size: 'medium',
               icon: 'plus',

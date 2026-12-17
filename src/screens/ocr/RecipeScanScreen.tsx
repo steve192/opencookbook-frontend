@@ -1,44 +1,30 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {ImageManipulator} from 'expo-image-manipulator';
-import * as ImagePicker from 'expo-image-picker';
-import React, {useEffect, useReducer, useRef, useState} from 'react';
+import React, {useEffect, useReducer, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Image, StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Button, Card, IconButton, Surface, Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AppPersistence from '../../AppPersistence';
 import {QuadCropper} from '../../components/QuadCropper';
-import {toApiError} from '../../api/ApiError';
-import {
-  useCancelRecipeScanJobMutation, useDetectPageEdgesMutation, useLazyGetRecipeScanJobQuery, useRefineRecipeScanMutation,
-  useScanRecipeMutation,
-} from '../../api/endpoints/scan';
-import {RecipeScanJob} from '../../api/types/scan';
+import {useDetectPageEdgesMutation, useRefineRecipeScanMutation, useScanRecipeMutation} from '../../api/endpoints/scan';
+import {ScanJob} from '../../api/types/scan';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
+import {PhotoSource, pickPhoto} from '../../helper/pickPhoto';
 import {PromptUtil} from '../../helper/Prompt';
 import {holdDraft} from '../../helper/recipeDraftHandover';
 import {BlockAnswer, buildCorrections, hasCorrections} from '../../helper/recipeScanBlocks';
 import {buildScanPayload, Crop, cropFromDetection} from '../../helper/recipeScanCrop';
-import {
-  failureFromError,
-  hasWaitedLongEnough,
-  jobsAhead,
-  nextPollDelay,
-  outcomeOf,
-  progressMessageKey,
-  ScanFailure,
-} from '../../helper/recipeScanJob';
 import {editedPage, MAX_SCAN_PAGES, pagesOf, scanPagesReducer} from '../../helper/recipeScanPages';
 import {rotationDegrees, Turn} from '../../helper/recipeScanRotation';
+import {jobsAhead, progressMessageKey} from '../../helper/scanJob';
+import {useScanJob} from '../../helper/useScanJob';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {BlockConfirmation} from './BlockConfirmation';
 import {AppScrollView} from '../../components/AppScrollView';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeScanScreen'>;
-
-/** Which of the three things this screen is doing. */
-type Step = 'pages' | 'scanning' | 'confirming';
 
 /**
  * Reading a recipe from photographs.
@@ -54,35 +40,12 @@ export const RecipeScanScreen = (props: Props) => {
   const online = useIsOnline();
   const [scanRecipe] = useScanRecipeMutation();
   const [detectPageEdges] = useDetectPageEdgesMutation();
-  const [fetchScanJob] = useLazyGetRecipeScanJobQuery();
   const [refineRecipeScan] = useRefineRecipeScanMutation();
-  const [cancelRecipeScanJob] = useCancelRecipeScanJobMutation();
-  const [job, setJob] = useState<RecipeScanJob | undefined>(undefined);
-  const [step, setStep] = useState<Step>('pages');
-  const [failure, setFailure] = useState<ScanFailure | undefined>(undefined);
+  const {scan, start} = useScanJob();
+  const [correcting, setCorrecting] = useState(false);
   // Rewriting the file takes a moment on a large photograph, and turning it twice at once
   // would race two rewrites of the same page against each other.
   const [turning, setTurning] = useState(false);
-
-  const watching = useRef(true);
-  // The scan the server is still working on, so leaving gives its place in the queue back
-  // instead of spending somebody's daily allowance on a recipe nobody is waiting for.
-  const runningJobId = useRef<string | undefined>(undefined);
-
-  const abandonScan = () => {
-    const abandoned = runningJobId.current;
-    runningJobId.current = undefined;
-    if (abandoned) {
-      void cancelRecipeScanJob(abandoned);
-    }
-  };
-
-  // Cleared on unmount so a scan that finishes after the screen is gone does not set state on
-  // it, and does not keep asking the server about a job nobody is waiting for any more.
-  useEffect(() => () => {
-    watching.current = false;
-    abandonScan();
-  }, []);
 
   useEffect(() => {
     props.navigation.setOptions({
@@ -92,32 +55,19 @@ export const RecipeScanScreen = (props: Props) => {
 
   const page = editedPage({pages, editing});
 
-  const addPage = async (fromCamera: boolean) => {
-    const permission = fromCamera ?
-      await ImagePicker.requestCameraPermissionsAsync() :
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      SnackbarUtil.show({message: t('screens.recipeScan.permissionRefused')});
-      return;
+  const addPage = async (source: PhotoSource) => {
+    const uri = await pickPhoto(t, source);
+    if (uri) {
+      dispatch({type: 'added', uri});
+      void findThePage(uri);
     }
-
-    const result = fromCamera ?
-      await ImagePicker.launchCameraAsync({quality: 0.8}) :
-      await ImagePicker.launchImageLibraryAsync({quality: 0.8});
-    if (result.canceled || !result.assets?.length) {
-      return;
-    }
-
-    const uri = result.assets[0].uri;
-    dispatch({type: 'added', uri});
-    void findThePage(uri);
   };
 
   // Asks the server where the page is, and moves that page's crop onto it.
   const findThePage = async (uri: string) => {
     try {
       const detection = await detectPageEdges(uri).unwrap();
-      if (watching.current && detection.detected) {
+      if (detection.detected) {
         dispatch({type: 'detected', uri, crop: cropFromDetection(detection)});
       }
     } catch {
@@ -167,74 +117,16 @@ export const RecipeScanScreen = (props: Props) => {
     return answer;
   };
 
-  const giveUp = (reason: ScanFailure) => {
-    runningJobId.current = undefined;
-    setFailure(reason);
-    setStep('pages');
-  };
-
   const startScan = async () => {
     const consent = await askAboutKeepingPhotos();
-    setStep('scanning');
-    setFailure(undefined);
-    setJob(undefined);
-    try {
-      const payload = buildScanPayload(pages, i18n.language);
-      const started = await scanRecipe(
-          {imageUris: pages.map((entry) => entry.uri), payload, trainingConsent: consent}).unwrap();
-      runningJobId.current = started.id;
-      setJob(started);
-      watch(started);
-    } catch (error) {
-      giveUp(failureFromError(toApiError(error)));
-    }
+    await start(() => scanRecipe({
+      imageUris: pages.map((entry) => entry.uri),
+      payload: buildScanPayload(pages, i18n.language),
+      trainingConsent: consent,
+    }).unwrap());
   };
 
-  // Asks after the scan until it is done.
-  const watch = (started: RecipeScanJob) => {
-    const startedAt = Date.now();
-    let attempt = 0;
-
-    const ask = async () => {
-      if (!watching.current) {
-        return;
-      }
-      if (hasWaitedLongEnough(Date.now() - startedAt)) {
-        abandonScan();
-        giveUp({messageKey: 'screens.recipeScan.errors.timedOut', retryable: true});
-        return;
-      }
-
-      try {
-        const current = await fetchScanJob(started.id).unwrap();
-        if (!watching.current) {
-          return;
-        }
-        setJob(current);
-
-        const outcome = outcomeOf(current);
-        if (outcome.next === 'keepWaiting') {
-          attempt += 1;
-          setTimeout(ask, nextPollDelay(attempt));
-          return;
-        }
-        runningJobId.current = undefined;
-        if (outcome.next === 'giveUp') {
-          giveUp(outcome.failure);
-        } else {
-          setStep('confirming');
-        }
-      } catch (error) {
-        if (watching.current) {
-          giveUp(failureFromError(toApiError(error)));
-        }
-      }
-    };
-
-    setTimeout(ask, nextPollDelay(0));
-  };
-
-  const openInWizard = (finished: RecipeScanJob) => {
+  const openInWizard = (finished: ScanJob) => {
     if (!finished.recipe) {
       return;
     }
@@ -244,16 +136,13 @@ export const RecipeScanScreen = (props: Props) => {
   };
 
   // Applies the answers to the block questions, then opens the wizard.
-  const applyCorrections = async (answers: BlockAnswer[]) => {
-    if (!job) {
-      return;
-    }
+  const applyCorrections = async (job: ScanJob, answers: BlockAnswer[]) => {
     if (!hasCorrections(answers)) {
       openInWizard(job);
       return;
     }
 
-    setStep('scanning');
+    setCorrecting(true);
     try {
       const corrected = await refineRecipeScan({jobId: job.id, corrections: buildCorrections(answers)}).unwrap();
       openInWizard(corrected.recipe ? corrected : job);
@@ -295,12 +184,12 @@ export const RecipeScanScreen = (props: Props) => {
 
         <View style={styles.actions}>
           <Button icon="camera" mode="contained-tonal"
-            disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage(true)}>
-            {t('screens.recipeScan.takePhoto')}
+            disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage('camera')}>
+            {t('scan.takePhoto')}
           </Button>
           <Button icon="image-multiple" mode="contained-tonal"
-            disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage(false)}>
-            {t('screens.recipeScan.choosePhoto')}
+            disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage('library')}>
+            {t('scan.choosePhoto')}
           </Button>
         </View>
 
@@ -340,17 +229,17 @@ export const RecipeScanScreen = (props: Props) => {
     </AppScrollView>
   );
 
-  const renderScanning = () => {
+  const renderScanning = (job?: ScanJob) => {
     const ahead = jobsAhead(job?.status ?? 'QUEUED', job?.queuePosition);
     return (
       <View style={styles.waiting}>
         <ActivityIndicator size="large" />
         <Text variant="titleMedium" style={styles.waitingTitle}>
-          {t(progressMessageKey(job?.status ?? 'QUEUED'))}
+          {t(progressMessageKey('screens.recipeScan', job?.status ?? 'QUEUED'))}
         </Text>
         {ahead !== undefined &&
           <Text style={styles.hint}>
-            {t('screens.recipeScan.queuedBehind', {count: ahead})}
+            {t('scan.queuedBehind', {count: ahead})}
           </Text>
         }
         <Text style={styles.hint}>{t('screens.recipeScan.takesAMoment')}</Text>
@@ -360,12 +249,12 @@ export const RecipeScanScreen = (props: Props) => {
 
   // On the page it sends people back to, rather than in a snackbar: the reasons run to a
   // sentence or two, and several of them are asking for a different photograph.
-  const renderFailure = () => failure && (
+  const renderFailure = () => scan.state === 'failed' && (
     <Card style={styles.status}>
       <Card.Content>
-        <Text variant="titleSmall">{t('screens.recipeScan.failed')}</Text>
-        <Text>{t(failure.messageKey)}</Text>
-        {failure.retryable &&
+        <Text variant="titleSmall">{t('scan.failed')}</Text>
+        <Text>{t(scan.failure.messageKey)}</Text>
+        {scan.failure.retryable &&
           <Button disabled={!online} onPress={startScan}>{t('screens.recipeScan.tryAgain')}</Button>}
       </Card.Content>
     </Card>
@@ -373,13 +262,14 @@ export const RecipeScanScreen = (props: Props) => {
 
   return (
     <Surface style={styles.screen}>
-      {step === 'pages' && renderPages()}
-      {step === 'scanning' && renderScanning()}
-      {step === 'confirming' && job &&
+      {(scan.state === 'idle' || scan.state === 'failed') && renderPages()}
+      {scan.state === 'running' && renderScanning(scan.job)}
+      {scan.state === 'read' && (correcting ?
+        renderScanning(scan.job) :
         <BlockConfirmation
           pages={pages}
-          blocks={job.blocks ?? {}}
-          onDone={applyCorrections} />
+          blocks={scan.job.blocks ?? {}}
+          onDone={(answers) => applyCorrections(scan.job, answers)} />)
       }
     </Surface>
   );

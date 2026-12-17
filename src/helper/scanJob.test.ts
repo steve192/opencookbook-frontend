@@ -10,7 +10,7 @@ import {
   outcomeOf,
   progressMessageKey,
   scanErrorMessageKey,
-} from './recipeScanJob';
+} from './scanJob';
 
 const error = (code: string, retryable = false): ScanError => ({code, retryable});
 
@@ -49,13 +49,13 @@ describe('how often to ask', () => {
 
 describe('explaining a failure', () => {
   it.each([
-    ['SCAN_DAILY_LIMIT_REACHED', 'screens.recipeScan.errors.dailyLimit'],
-    ['SCAN_BUSY', 'screens.recipeScan.errors.busy'],
-    ['SCAN_UNAVAILABLE', 'screens.recipeScan.errors.unavailable'],
-    ['SCAN_IMAGE_TOO_LARGE', 'screens.recipeScan.errors.imageTooLarge'],
+    ['SCAN_DAILY_LIMIT_REACHED', 'scan.errors.dailyLimit'],
+    ['SCAN_BUSY', 'scan.errors.busy'],
+    ['SCAN_UNAVAILABLE', 'scan.errors.unavailable'],
+    ['SCAN_IMAGE_TOO_LARGE', 'scan.errors.imageTooLarge'],
     ['SCAN_NO_TEXT_FOUND', 'screens.recipeScan.errors.noTextFound'],
-    ['SCAN_TIMED_OUT', 'screens.recipeScan.errors.timedOut'],
-    ['SCAN_FAILED', 'screens.recipeScan.errors.failed'],
+    ['SCAN_TIMED_OUT', 'scan.errors.timedOut'],
+    ['SCAN_FAILED', 'scan.errors.failed'],
   ])('%s is explained in the app rather than in the server log', (code, key) => {
     expect(scanErrorMessageKey(error(code))).toBe(key);
   });
@@ -91,8 +91,8 @@ describe('offering to try again', () => {
 
 describe('what to say while waiting', () => {
   it('distinguishes queued from being read', () => {
-    expect(progressMessageKey('QUEUED')).toBe('screens.recipeScan.waiting');
-    expect(progressMessageKey('PROCESSING')).toBe('screens.recipeScan.reading');
+    expect(progressMessageKey('screens.recipeScan', 'QUEUED')).toBe('screens.recipeScan.queued');
+    expect(progressMessageKey('screens.recipeScan', 'PROCESSING')).toBe('screens.recipeScan.reading');
   });
 });
 
@@ -127,7 +127,11 @@ describe('outcomeOf', () => {
   });
 
   it('moves on to the questions once a recipe has been read', () => {
-    expect(outcomeOf(job()).next).toBe('confirm');
+    expect(outcomeOf(job()).next).toBe('done');
+  });
+
+  it('is done with a photo in which none of the cook\'s ingredients are', () => {
+    expect(outcomeOf(job({recipe: undefined, ingredients: []})).next).toBe('done');
   });
 
   it('gives up with the reason when the photo could not be read', () => {
@@ -144,7 +148,7 @@ describe('outcomeOf', () => {
   });
 
   it('goes on to the questions when the photo was fine', () => {
-    expect(outcomeOf(job({photo: {usable: true}})).next).toBe('confirm');
+    expect(outcomeOf(job({photo: {usable: true}})).next).toBe('done');
   });
 
   it('gives up with the failure when the scan failed', () => {
@@ -160,7 +164,7 @@ describe('outcomeOf', () => {
     });
   });
 
-  it('gives up when a finished scan somehow carries no recipe', () => {
+  it('gives up when a finished scan somehow carries no result', () => {
     expect(outcomeOf(job({recipe: undefined})).next).toBe('giveUp');
   });
 

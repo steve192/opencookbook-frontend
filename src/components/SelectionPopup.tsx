@@ -10,7 +10,6 @@ interface Props {
     options: Option[],
     onValueChanged?: (newValue: Option) => void,
     placeholder?: string,
-    allowCreate?: boolean,
     dense?: boolean,
     style?: StyleProp<ViewStyle>
 }
@@ -61,7 +60,6 @@ export const SelectionPopup = (props: Props) => {
         onClose={closeModal}
         onSelection={applySelection}
         placeholder={props.placeholder}
-        allowCreate={props.allowCreate}
       />
       }
     </>

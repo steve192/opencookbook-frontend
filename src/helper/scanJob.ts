@@ -1,4 +1,4 @@
-/** Waiting for a photographed recipe to be read, and saying what went wrong when it is not. */
+/** Waiting for photos to be read, and saying what went wrong when they are not. */
 
 import {ErrorMessageKey, messageKeyForCode} from './apiErrorMessage';
 import {
@@ -48,12 +48,13 @@ export const scanErrorMessageKey = (error?: ScanError): ErrorMessageKey =>
 export const isWorthRetrying = (error?: ScanError): boolean =>
   !error || (error.retryable && error.code !== 'SCAN_DAILY_LIMIT_REACHED');
 
-export const progressMessageKey = (
-    status: ScanStatus,
-): 'screens.recipeScan.reading' | 'screens.recipeScan.waiting' =>
-  status === 'PROCESSING' ?
-    'screens.recipeScan.reading' :
-    'screens.recipeScan.waiting';
+/**
+ * @param {string} texts where the scan's own `queued` and `reading` messages are
+ * @param {ScanStatus} status how far the scan is
+ * @return {string} the key of the message to show while it runs
+ */
+export const progressMessageKey = <T extends string>(texts: T, status: ScanStatus): `${T}.queued` | `${T}.reading` =>
+  status === 'PROCESSING' ? `${texts}.reading` as const : `${texts}.queued` as const;
 
 // How many scans are ahead of this one, when that is worth showing at all.
 export const jobsAhead = (
@@ -76,12 +77,13 @@ export const failureFromError = (error?: ScanError): ScanFailure => ({
 /** What the app should do once it has asked after a scan. */
 export type ScanOutcome =
   | {next: 'keepWaiting'}
-  | {next: 'confirm'}
+  | {next: 'done'}
   | {next: 'giveUp'; failure: ScanFailure};
 
 export const outcomeOf = (job: {
   status: ScanStatus;
   recipe?: unknown;
+  ingredients?: unknown;
   photo?: {usable: boolean; problem?: string | null};
   error?: ScanError;
 }): ScanOutcome => {
@@ -97,8 +99,8 @@ export const outcomeOf = (job: {
     return {next: 'giveUp', failure: {messageKey: photoProblemMessageKey(problem),
       retryable: false}};
   }
-  if (job.status === 'COMPLETED' && job.recipe) {
-    return {next: 'confirm'};
+  if (job.status === 'COMPLETED' && (job.recipe || job.ingredients)) {
+    return {next: 'done'};
   }
   return {next: 'giveUp', failure: failureFromError(job.error)};
 };

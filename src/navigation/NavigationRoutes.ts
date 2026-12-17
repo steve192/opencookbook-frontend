@@ -38,7 +38,8 @@ export type MainNavigationProps = {
     RecipeWizardScreen: { editing?: boolean, recipeId?: number, hasDraft?: boolean }
     /** Shared photos. Only Android receives them, so they never reach an address bar. */
     RecipeScanScreen: { photoUris?: string[] } | undefined
-    RecipeSuggestionScreen: undefined
+    /** `takePhoto` opens the camera once the screen is there, for the way in that starts from a photo. */
+    RecipeSuggestionScreen: { takePhoto?: boolean } | undefined
     /** The week preselected for planning, in weeks from the current one. */
     WeekplanWizardScreen: { weekOffset: number, householdId?: string }
     PlanDraftScreen: { draftId: number, householdId?: string }
