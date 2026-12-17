@@ -1,5 +1,4 @@
-import {OwnIngredient} from '../../helper/ownIngredients';
-import {Recipe} from './recipes';
+import {Ingredient, Recipe} from './recipes';
 
 /** One area of a photograph holding a kind of content, as fractions of the picture. */
 export interface RecipeScanBlock {
@@ -25,7 +24,7 @@ export interface ScanJob {
   /** The recipe that was read, once a recipe scan is done. Not saved anywhere until somebody says so. */
   recipe?: Recipe;
   /** Those of the cook's own ingredients that were recognised, once an ingredient scan is done. May be none. */
-  ingredients?: OwnIngredient[];
+  ingredients?: (Ingredient & {id: number})[];
   /** Where each kind of content was found. Either half may be null: none found is an answer. */
   blocks?: {
     ingredients?: RecipeScanBlock[] | null;

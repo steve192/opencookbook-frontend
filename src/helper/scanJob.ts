@@ -48,12 +48,13 @@ export const scanErrorMessageKey = (error?: ScanError): ErrorMessageKey =>
 export const isWorthRetrying = (error?: ScanError): boolean =>
   !error || (error.retryable && error.code !== 'SCAN_DAILY_LIMIT_REACHED');
 
-export const progressMessageKey = (
-    status: ScanStatus,
-): 'screens.recipeScan.reading' | 'screens.recipeScan.waiting' =>
-  status === 'PROCESSING' ?
-    'screens.recipeScan.reading' :
-    'screens.recipeScan.waiting';
+/**
+ * @param {string} texts where the scan's own `queued` and `reading` messages are
+ * @param {ScanStatus} status how far the scan is
+ * @return {string} the key of the message to show while it runs
+ */
+export const progressMessageKey = <T extends string>(texts: T, status: ScanStatus): `${T}.queued` | `${T}.reading` =>
+  status === 'PROCESSING' ? `${texts}.reading` as const : `${texts}.queued` as const;
 
 // How many scans are ahead of this one, when that is worth showing at all.
 export const jobsAhead = (

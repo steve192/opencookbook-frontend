@@ -1,5 +1,5 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollViewInstance, StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Button, List, Surface, Switch, Text} from 'react-native-paper';
@@ -35,6 +35,7 @@ import {
   hasAnswers,
   hasSeenAll,
   initialSuggestionRequest,
+  maxSuggestionIngredients,
   modeHint,
   moreFilterCount,
   offersMode,
@@ -54,10 +55,13 @@ import {useHouseholds} from '../households/useHouseholds';
 import {toDayKey, weekKeyOf} from '../../helper/weekplan';
 import {emptyWeekplanDay, withRecipeAdded} from '../../helper/weekplanDay';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
+import {selectServerAtMost} from '../../redux/features/serverApiLevelSlice';
+import {useAppSelector} from '../../redux/hooks';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles from '../../styles/CentralStyles';
 import {IngredientPhotoCard} from './IngredientPhotoCard';
 import {PhotoChip} from './PhotoChip';
+import {PhotoInviteCard} from './PhotoInviteCard';
 import {SuggestionResultCard} from './SuggestionResultCard';
 import {AppScrollView} from '../../components/AppScrollView';
 
@@ -74,6 +78,7 @@ export const RecipeSuggestionScreen = (props: Props) => {
   const ingredients = useOwnIngredients();
   const {households} = useHouseholds();
   const {ingredientScanEnabled} = useInstanceFeatures();
+  const maxIngredients = maxSuggestionIngredients(useAppSelector(selectServerAtMost(1)));
   const [scanIngredients] = useScanIngredientsMutation();
   const {scan, start: startScan, cancel: cancelScan} = useScanJob();
 
@@ -97,7 +102,8 @@ export const RecipeSuggestionScreen = (props: Props) => {
     setAnswers(withNewPhoto);
     const job = await startScan(() => scanIngredients(uri).unwrap());
     if (job) {
-      setAnswers((answers) => withRecognised(answers, (job.ingredients ?? []).map((ingredient) => ingredient.id)));
+      const recognised = (job.ingredients ?? []).map((ingredient) => ingredient.id);
+      setAnswers((answers) => withRecognised(answers, recognised, maxIngredients));
     }
   };
 
@@ -106,12 +112,36 @@ export const RecipeSuggestionScreen = (props: Props) => {
     if (!picked) {
       return;
     }
+    let shrunk: string;
     try {
-      await readPhoto(await shrinkPhoto(picked));
+      shrunk = await shrinkPhoto(picked);
     } catch {
-      SnackbarUtil.show({message: t('screens.recipeScan.errors.badImage')});
+      SnackbarUtil.show({message: t('screens.suggestion.photo.openFailed')});
+      return;
     }
+    await readPhoto(shrunk);
   };
+
+  const showingResults = !asking && suggestions !== undefined;
+
+  // The results replace the questions on this screen, so going back returns to them first.
+  useEffect(() => props.navigation.addListener('beforeRemove', (event) => {
+    if (showingResults && ['GO_BACK', 'POP'].includes(event.data.action.type)) {
+      event.preventDefault();
+      setAsking(true);
+    }
+  }), [props.navigation, showingResults]);
+
+  const takePhoto = props.route.params?.takePhoto ?? false;
+  useEffect(() => {
+    if (takePhoto) {
+      // Taken out first, so going back or reloading does not open the camera again.
+      props.navigation.setParams({takePhoto: undefined});
+      if (ingredientScanEnabled && online) {
+        addPhoto('camera');
+      }
+    }
+  }, [takePhoto]);
 
   const removePhoto = () => {
     cancelScan();
@@ -143,9 +173,11 @@ export const RecipeSuggestionScreen = (props: Props) => {
   };
 
   const readingPhoto = scan.state === 'running';
+  const chosenIds = request.ingredientIds ?? [];
+  const invitingPhoto = ingredientScanEnabled && !photoUri && chosenIds.length === 0;
 
   const chosenIngredientNames = () => ingredients
-      .filter((ingredient) => request.ingredientIds?.includes(ingredient.id))
+      .filter((ingredient) => chosenIds.includes(ingredient.id))
       .map((ingredient) => ingredient.name);
 
   const renderQuestions = () => (
@@ -161,14 +193,16 @@ export const RecipeSuggestionScreen = (props: Props) => {
         {photoUri &&
           <IngredientPhotoCard photoUri={photoUri} scan={scan} canRetry={online}
             onRetry={() => readPhoto(photoUri)} onRemove={removePhoto} />}
+        {invitingPhoto && <PhotoInviteCard disabled={!online} onChoose={addPhoto} />}
         <IngredientChips
           ingredients={ingredients}
-          chosenIds={request.ingredientIds ?? []}
+          chosenIds={chosenIds}
+          max={maxIngredients}
           photoIds={fromPhotos.all}
           addLabel={t('screens.suggestion.addIngredients')}
           onToggle={toggleIngredient}>
-          {ingredientScanEnabled && !readingPhoto &&
-            <PhotoChip disabled={!online} onChoose={addPhoto}
+          {ingredientScanEnabled && !invitingPhoto && !readingPhoto &&
+            <PhotoChip disabled={!online || chosenIds.length >= maxIngredients} onChoose={addPhoto}
               label={t(photoUri ? 'screens.suggestion.photo.another' : 'screens.suggestion.photo.add')} />}
         </IngredientChips>
         {offersMode(request) &&
@@ -292,7 +326,6 @@ export const RecipeSuggestionScreen = (props: Props) => {
     );
   };
 
-  const showingResults = !asking && suggestions !== undefined;
   const unaskedLabel = hasAnswers(request) ? 'screens.suggestion.search' : 'screens.suggestion.surpriseMe';
   const askingLabel = readingPhoto ? 'screens.suggestion.photo.waiting' : unaskedLabel;
   const searchLabel = showingResults ? 'screens.suggestion.searchAgain' : askingLabel;

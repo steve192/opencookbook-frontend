@@ -85,7 +85,7 @@ const de: SelfHostingContent = {
           type: 'list',
           items: [
             'Lege das Administrator-Konto an.',
-            'Prüfe die Übersicht unter „Instance“: Sie zeigt deine Konfiguration und ob Mailserver, Rezeptimport und Rezeptscan funktionieren.',
+            'Prüfe die Übersicht unter „Instance“: Sie zeigt deine Konfiguration und ob Mailserver, Rezeptimport und Fotoerkennung funktionieren.',
             'Wähle die Registrierung: „Open“ (jeder kann sich registrieren) oder „Invitation only“ (nur mit Einladung).',
             'Lade Leute unter „Invitations“ ein: Du erzeugst einen Link und gibst ihn weiter. Ein Link gilt einmal und läuft nach 1, 7 oder 30 Tagen ab. Wer ihn öffnet, wählt E-Mail-Adresse und Passwort.',
           ],
@@ -239,7 +239,7 @@ const en: SelfHostingContent = {
           type: 'list',
           items: [
             'Create the administrator account.',
-            'Check the overview under "Instance": it shows your configuration and whether the mail server, the recipe import and the recipe scan work.',
+            'Check the overview under "Instance": it shows your configuration and whether the mail server, the recipe import and the photo recognition work.',
             'Choose the registration: "Open" (anyone can sign up) or "Invitation only".',
             'Invite people under "Invitations": create a link and hand it over. A link works once and expires after 1, 7 or 30 days. Whoever opens it picks an email address and a password.',
           ],

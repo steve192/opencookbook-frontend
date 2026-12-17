@@ -146,6 +146,7 @@
     "overview": {
       "myRecipes": "My recipes",
       "addRecipe": "Add recipe",
+      "cookFromPhoto": "Cook from a photo",
       "importRecipe": "Import recipe",
       "addRecipeGroup": "Add recipe group",
       "noRecipesMessage": "You haven't added any recipes yet",
@@ -431,28 +432,12 @@
       "rotateLeft": "Turn left",
       "rotateRight": "Turn right",
       "rotationFailed": "That photo couldn't be turned.",
-      "takePhoto": "Take a photo",
-      "choosePhoto": "Choose a photo",
       "page": "Page {{number}}",
       "pageLimit": "A recipe can span at most {{count}} photos.",
       "startScan": "Read the recipe",
-      "waiting": "Waiting to be read...",
+      "queued": "Waiting to be read...",
       "reading": "Reading the recipe...",
-      "failed": "That didn't work",
       "tryAgain": "Try again",
-      "permissionRefused": "Scanning needs access to the camera or your photos.",
-      "errors": {
-        "dailyLimit": "You've reached today's scan limit. You can scan again tomorrow.",
-        "busy": "Recognition is busy right now. Try again in a few minutes.",
-        "unavailable": "Scanning isn't available on this server right now.",
-        "imageTooLarge": "That photo is too large. Take a smaller one, or crop closer.",
-        "unsupportedImage": "That file format can't be read.",
-        "tooManyPages": "That's more photos than can be read at once.",
-        "badImage": "Recognition couldn't make anything of that photo.",
-        "noTextFound": "No readable text was found. Try a sharper photo, or crop it closer to the recipe.",
-        "timedOut": "Recognition took too long. Try again.",
-        "failed": "The photos couldn't be read."
-      },
       "blocks": {
         "progress": "Question {{step}} of {{total}}",
         "correct": "Yes, that's right",
@@ -475,8 +460,6 @@
         "markedSoFar_other": "{{count}} areas marked. Add another or tap Done."
       },
       "correctionFailed": "The correction couldn't be applied. You can still edit the recipe yourself.",
-      "queuedBehind_one": "{{count}} scan ahead of you",
-      "queuedBehind_other": "{{count}} scans ahead of you",
       "takesAMoment": "This usually takes a few seconds.",
       "photo": {
         "sideways": "That photo is on its side, so the text couldn't be read. Turn it the right way up and read it again.",
@@ -488,6 +471,9 @@
         "message": "Reading recipes from photos is new and still makes mistakes. If you let us keep your photos and corrections, recognition gets better for everyone. Otherwise your photos are deleted as soon as the recipe has been read. You can change this later in the settings.",
         "yes": "Keep them",
         "no": "No thanks"
+      },
+      "errors": {
+        "noTextFound": "No readable text was found. Try a sharper photo, or crop it closer to the recipe."
       }
     },
     "suggestion": {
@@ -539,15 +525,19 @@
       "photo": {
         "add": "From a photo",
         "another": "Another photo",
+        "invite": "What's in your fridge?",
+        "inviteHint": "Take a photo and CookPal finds recipes to go with it.",
         "waiting": "Waiting for your photo",
-        "reading": "Reading your photo",
-        "readingHint": "This takes about half a minute. Carry on with the questions below.",
-        "recognised_one": "{{count}} ingredient recognised",
-        "recognised_other": "{{count}} ingredients recognised",
-        "recognisedHint": "Remove what's wrong, add what's missing.",
-        "nothing": "None of your ingredients recognised",
-        "nothingHint": "Try it closer up and with more light, or pick your ingredients yourself.",
-        "remove": "Remove photo and its ingredients"
+        "queued": "Your photo is waiting its turn",
+        "reading": "CookPal is looking at your photo",
+        "readingHint": "You can carry on below in the meantime.",
+        "recognised_one": "{{count}} ingredient found",
+        "recognised_other": "{{count}} ingredients found",
+        "recognisedHint": "Got something else to use up? Just add it.",
+        "nothing": "Couldn't spot any of your ingredients",
+        "nothingHint": "Try a little closer and in better light, or pick them yourself.",
+        "remove": "Remove photo and its ingredients",
+        "openFailed": "That photo couldn't be opened."
       }
     },
     "planning": {
@@ -874,6 +864,25 @@
       "screenTitle": "More",
       "toolsSubtitle": "Calculators for dough, yeast, oven, parties and drinks, plus a seasonal calendar",
       "settingsSubtitle": "Account, shopping, planning and how the app looks"
+    }
+  },
+  "scan": {
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a photo",
+    "failed": "That didn't work",
+    "permissionRefused": "Scanning needs access to the camera or your photos.",
+    "queuedBehind_one": "{{count}} scan ahead of you",
+    "queuedBehind_other": "{{count}} scans ahead of you",
+    "errors": {
+      "dailyLimit": "You've reached today's scan limit. You can scan again tomorrow.",
+      "busy": "Recognition is busy right now. Try again in a few minutes.",
+      "unavailable": "Scanning isn't available on this server right now.",
+      "imageTooLarge": "That photo is too large. Take a smaller one, or crop closer.",
+      "unsupportedImage": "That file format can't be read.",
+      "tooManyPages": "That's more photos than can be read at once.",
+      "badImage": "Recognition couldn't make anything of that photo.",
+      "timedOut": "Recognition took too long. Try again.",
+      "failed": "The photos couldn't be read."
     }
   },
   "nutrition": {
@@ -1993,6 +2002,8 @@
   "ingredientPicker": {
     "search": "Search your ingredients",
     "nothingFound": "None of your ingredients match.",
-    "doneCount": "Done ({{count}})"
+    "doneCount": "Done ({{count}})",
+    "fromPhoto": "{{name}}, from your photo",
+    "doneFull": "Done ({{count}} of {{max}})"
   }
 }

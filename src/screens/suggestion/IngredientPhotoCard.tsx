@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {Image, StyleSheet, View} from 'react-native';
 import {Button, IconButton, ProgressBar, Surface, Text} from 'react-native-paper';
 import {HintText} from '../../components/QuestionSection';
-import {jobsAhead} from '../../helper/scanJob';
+import {jobsAhead, progressMessageKey} from '../../helper/scanJob';
 import {Scan} from '../../helper/useScanJob';
 
 interface Props {
@@ -19,33 +19,38 @@ interface Props {
 export const IngredientPhotoCard = ({photoUri, scan, canRetry, onRetry, onRemove}: Props) => {
   const {t} = useTranslation('translation');
 
-  const texts = (): {title: string, hint: string} => {
+  const texts = (): {title: string, hints: string[]} => {
     if (scan.state === 'failed') {
-      return {title: t('screens.recipeScan.failed'), hint: t(scan.failure.messageKey)};
+      return {title: t('scan.failed'), hints: [t(scan.failure.messageKey)]};
     }
     if (scan.state === 'read') {
       const count = scan.job.ingredients?.length ?? 0;
       return count > 0 ?
-        {title: t('screens.suggestion.photo.recognised', {count}), hint: t('screens.suggestion.photo.recognisedHint')} :
-        {title: t('screens.suggestion.photo.nothing'), hint: t('screens.suggestion.photo.nothingHint')};
+        {title: t('screens.suggestion.photo.recognised', {count}), hints: [t('screens.suggestion.photo.recognisedHint')]} :
+        {title: t('screens.suggestion.photo.nothing'), hints: [t('screens.suggestion.photo.nothingHint')]};
     }
-    const ahead = scan.state === 'running' && scan.job ? jobsAhead(scan.job.status, scan.job.queuePosition) : undefined;
+    const job = scan.state === 'running' ? scan.job : undefined;
+    const status = job?.status ?? 'QUEUED';
+    const ahead = jobsAhead(status, job?.queuePosition);
     return {
-      title: ahead === undefined ? t('screens.suggestion.photo.reading') : t('screens.recipeScan.queuedBehind', {count: ahead}),
-      hint: t('screens.suggestion.photo.readingHint'),
+      title: t(progressMessageKey('screens.suggestion.photo', status)),
+      hints: [
+        ...(ahead === undefined ? [] : [t('scan.queuedBehind', {count: ahead})]),
+        t('screens.suggestion.photo.readingHint'),
+      ],
     };
   };
 
-  const {title, hint} = texts();
+  const {title, hints} = texts();
   return (
     <Surface style={styles.card} elevation={1}>
       <View style={styles.row}>
         <Image source={{uri: photoUri}} style={styles.photo} accessible={false} />
         <View style={styles.text} accessibilityLiveRegion="polite">
           <Text variant="titleSmall">{title}</Text>
-          <HintText>{hint}</HintText>
+          {hints.map((hint) => <HintText key={hint}>{hint}</HintText>)}
         </View>
-        <IconButton icon="close" size={20} style={styles.remove} onPress={onRemove}
+        <IconButton icon="close" size={20} style={styles.remove} hitSlop={6} onPress={onRemove}
           accessibilityLabel={scan.state === 'running' ? t('common.cancel') : t('screens.suggestion.photo.remove')} />
       </View>
       {scan.state === 'running' && <ProgressBar indeterminate accessibilityLabel={title} />}

@@ -1,8 +1,9 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 import {Divider, List, Modal, TextInput} from 'react-native-paper';
 import Spacer from 'react-spacer';
+import {searchByName} from '../helper/nameSearch';
 import {withPortal} from '../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
 import {DataProvider, LayoutProvider, RecyclerListView} from 'recyclerlistview';
@@ -37,28 +38,13 @@ export const SelectionPopupModal = withPortal(function SelectionPopupModal(props
   const onSearchInputChange = (newText: string) => {
     setValue(newText);
   };
-  const sortFunction = (a:Option, b:Option): number => {
-    if (a.value.toLocaleLowerCase() > b.value.toLocaleLowerCase()) {
-      return 1;
-    } else if (a.value == b.value) {
-      return 0;
-    } else {
-      return -1;
-    }
-  };
-
+  const found = useMemo(() => searchByName(props.options, value, (option) => option.value), [props.options, value]);
 
   const getListItemData = (): ListItemData[] => {
-    const filteredItems = value ?
-            props.options.filter((option) => option.value.toLowerCase().startsWith(value.toLowerCase())) :
-            props.options;
-
-    filteredItems.sort(sortFunction);
-
     let listItems: ListItemData[] = value.length > 0 ?
       [{option: {key: '', value: t('common.createNamed', {name: value}), newlyCreated: true}}] : [];
-    if (filteredItems.length > 0) {
-      filteredItems.forEach((item) => {
+    if (found.length > 0) {
+      found.forEach((item) => {
         listItems.push({option: item});
       });
     }

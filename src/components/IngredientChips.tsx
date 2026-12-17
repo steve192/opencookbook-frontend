@@ -1,4 +1,5 @@
 import React, {useMemo, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 import {Chip, Icon} from 'react-native-paper';
 import {OwnIngredient} from '../helper/ownIngredients';
@@ -15,6 +16,8 @@ const PhotoMark = ({size}: {size: number}) => {
 interface Props {
   ingredients: OwnIngredient[];
   chosenIds: number[];
+  /** How many may be chosen; without it, any number. */
+  max?: number;
   /** Which of the chosen ones were recognised in a photo. */
   photoIds?: number[];
   addLabel: string;
@@ -25,16 +28,21 @@ interface Props {
 
 // Picked ingredients as removable chips, and one more chip to pick others.
 export const IngredientChips = (props: Props) => {
+  const {t} = useTranslation('translation');
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const chosen = useMemo(
       () => props.ingredients.filter((ingredient) => props.chosenIds.includes(ingredient.id)),
       [props.ingredients, props.chosenIds],
   );
-  const chips = chosen.map((ingredient) => (
-    <RemovableChip key={ingredient.id} name={ingredient.name} onRemove={() => props.onToggle(ingredient.id)}
-      icon={props.photoIds?.includes(ingredient.id) ? PhotoMark : undefined} />
-  ));
+  const chips = chosen.map((ingredient) => {
+    const fromPhoto = props.photoIds?.includes(ingredient.id);
+    return (
+      <RemovableChip key={ingredient.id} name={ingredient.name} onRemove={() => props.onToggle(ingredient.id)}
+        icon={fromPhoto ? PhotoMark : undefined}
+        accessibilityLabel={fromPhoto ? t('ingredientPicker.fromPhoto', {name: ingredient.name}) : undefined} />
+    );
+  });
 
   return (
     <View style={CentralStyles.chipRow}>
@@ -44,6 +52,7 @@ export const IngredientChips = (props: Props) => {
       {pickerOpen && <IngredientPicker
         ingredients={props.ingredients}
         chosenIds={props.chosenIds}
+        max={props.max}
         chosenChips={<View style={CentralStyles.chipRow}>{chips}</View>}
         onToggle={props.onToggle}
         onClose={() => setPickerOpen(false)} />}

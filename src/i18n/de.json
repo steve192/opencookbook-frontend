@@ -146,6 +146,7 @@
     "overview": {
       "myRecipes": "Meine Rezepte",
       "addRecipe": "Neues Rezept",
+      "cookFromPhoto": "Kochen per Foto",
       "importRecipe": "Rezept importieren",
       "addRecipeGroup": "Neue Rezeptgruppe",
       "noRecipesMessage": "Du hast noch keine Rezepte",
@@ -431,28 +432,12 @@
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
       "rotationFailed": "Das Foto konnte nicht gedreht werden.",
-      "takePhoto": "Foto aufnehmen",
-      "choosePhoto": "Foto auswählen",
       "page": "Seite {{number}}",
       "pageLimit": "Ein Rezept kann aus höchstens {{count}} Fotos bestehen.",
       "startScan": "Rezept auslesen",
-      "waiting": "Wartet auf die Erkennung...",
+      "queued": "Wartet auf die Erkennung...",
       "reading": "Das Rezept wird ausgelesen...",
-      "failed": "Das hat nicht geklappt",
       "tryAgain": "Erneut versuchen",
-      "permissionRefused": "Zum Scannen braucht die App Zugriff auf die Kamera oder deine Fotos.",
-      "errors": {
-        "dailyLimit": "Dein Scan-Limit für heute ist erreicht. Morgen kannst du wieder scannen.",
-        "busy": "Die Erkennung ist gerade ausgelastet. Versuch es in ein paar Minuten noch einmal.",
-        "unavailable": "Das Scannen ist auf diesem Server gerade nicht verfügbar.",
-        "imageTooLarge": "Das Foto ist zu groß. Nimm ein kleineres auf oder schneide es enger zu.",
-        "unsupportedImage": "Dieses Dateiformat lässt sich nicht lesen.",
-        "tooManyPages": "So viele Fotos können nicht auf einmal gelesen werden.",
-        "badImage": "Mit diesem Foto kann die Erkennung nichts anfangen.",
-        "noTextFound": "Auf dem Foto ist kein lesbarer Text. Versuch es mit einem schärferen Bild oder schneide es enger um das Rezept zu.",
-        "timedOut": "Die Erkennung hat zu lange gedauert. Versuch es noch einmal.",
-        "failed": "Die Fotos konnten nicht gelesen werden."
-      },
       "blocks": {
         "progress": "Frage {{step}} von {{total}}",
         "correct": "Ja, das stimmt",
@@ -475,8 +460,6 @@
         "markedSoFar_other": "{{count}} Bereiche markiert. Füge noch einen hinzu oder tippe auf Fertig."
       },
       "correctionFailed": "Die Korrektur konnte nicht übernommen werden. Du kannst das Rezept aber selbst bearbeiten.",
-      "queuedBehind_one": "Noch {{count}} Scan vor dir",
-      "queuedBehind_other": "Noch {{count}} Scans vor dir",
       "takesAMoment": "Das dauert meist ein paar Sekunden.",
       "photo": {
         "sideways": "Das Foto liegt quer, deshalb ließ sich der Text nicht lesen. Dreh es richtig herum und lies es noch einmal aus.",
@@ -488,6 +471,9 @@
         "message": "Rezepte aus Fotos auszulesen ist neu und klappt noch nicht immer. Wenn wir deine Fotos und Korrekturen behalten dürfen, wird die Erkennung für alle besser. Sonst werden deine Fotos gelöscht, sobald das Rezept ausgelesen ist. Du kannst das später in den Einstellungen ändern.",
         "yes": "Behalten",
         "no": "Nein, danke"
+      },
+      "errors": {
+        "noTextFound": "Auf dem Foto ist kein lesbarer Text. Versuch es mit einem schärferen Bild oder schneide es enger um das Rezept zu."
       }
     },
     "suggestion": {
@@ -539,15 +525,19 @@
       "photo": {
         "add": "Per Foto",
         "another": "Noch ein Foto",
+        "invite": "Was ist in deinem Kühlschrank?",
+        "inviteHint": "Mach ein Foto, und CookPal findet passende Rezepte dazu.",
         "waiting": "Warten auf dein Foto",
-        "reading": "Dein Foto wird gelesen",
-        "readingHint": "Das dauert etwa eine halbe Minute. Mach solange mit den Fragen unten weiter.",
-        "recognised_one": "{{count}} Zutat erkannt",
-        "recognised_other": "{{count}} Zutaten erkannt",
-        "recognisedHint": "Entferne, was nicht stimmt, und ergänze, was fehlt.",
-        "nothing": "Keine deiner Zutaten erkannt",
-        "nothingHint": "Geh näher heran und sorg für mehr Licht, oder wähle deine Zutaten selbst aus.",
-        "remove": "Foto und seine Zutaten entfernen"
+        "queued": "Dein Foto wartet, bis es dran ist",
+        "reading": "CookPal schaut sich dein Foto an",
+        "readingHint": "Du kannst solange unten weitermachen.",
+        "recognised_one": "{{count}} Zutat gefunden",
+        "recognised_other": "{{count}} Zutaten gefunden",
+        "recognisedHint": "Noch etwas, das weg muss? Füg es einfach hinzu.",
+        "nothing": "Keine deiner Zutaten entdeckt",
+        "nothingHint": "Versuch es etwas näher und mit mehr Licht, oder wähl sie selbst aus.",
+        "remove": "Foto und seine Zutaten entfernen",
+        "openFailed": "Das Foto ließ sich nicht öffnen."
       }
     },
     "planning": {
@@ -874,6 +864,25 @@
       "screenTitle": "Mehr",
       "toolsSubtitle": "Rechner für Teig, Hefe, Backofen, Partys und Getränke, dazu ein Saisonkalender",
       "settingsSubtitle": "Konto, Einkauf, Planung und Aussehen der App"
+    }
+  },
+  "scan": {
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Foto auswählen",
+    "failed": "Das hat nicht geklappt",
+    "permissionRefused": "Zum Scannen braucht die App Zugriff auf die Kamera oder deine Fotos.",
+    "queuedBehind_one": "Noch {{count}} Scan vor dir",
+    "queuedBehind_other": "Noch {{count}} Scans vor dir",
+    "errors": {
+      "dailyLimit": "Dein Scan-Limit für heute ist erreicht. Morgen kannst du wieder scannen.",
+      "busy": "Die Erkennung ist gerade ausgelastet. Versuch es in ein paar Minuten noch einmal.",
+      "unavailable": "Das Scannen ist auf diesem Server gerade nicht verfügbar.",
+      "imageTooLarge": "Das Foto ist zu groß. Nimm ein kleineres auf oder schneide es enger zu.",
+      "unsupportedImage": "Dieses Dateiformat lässt sich nicht lesen.",
+      "tooManyPages": "So viele Fotos können nicht auf einmal gelesen werden.",
+      "badImage": "Mit diesem Foto kann die Erkennung nichts anfangen.",
+      "timedOut": "Die Erkennung hat zu lange gedauert. Versuch es noch einmal.",
+      "failed": "Die Fotos konnten nicht gelesen werden."
     }
   },
   "nutrition": {
@@ -1993,6 +2002,8 @@
   "ingredientPicker": {
     "search": "Deine Zutaten durchsuchen",
     "nothingFound": "Keine deiner Zutaten passt dazu.",
-    "doneCount": "Fertig ({{count}})"
+    "doneCount": "Fertig ({{count}})",
+    "fromPhoto": "{{name}}, aus deinem Foto",
+    "doneFull": "Fertig ({{count}} von {{max}})"
   }
 }

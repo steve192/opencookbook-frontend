@@ -1,11 +1,11 @@
 import {describe, expect, it} from 'vitest';
-import {searchIngredients} from './ingredientSearch';
+import {searchByName} from './nameSearch';
 
-const ingredients = ['Tomato paste', 'Cherry tomatoes', 'Möhren', 'Tomatoes', 'Canned tomatoes', 'Eggs']
-    .map((name, id) => ({id, name, nutrientsEnergy: null}) as unknown as Parameters<typeof searchIngredients>[0][number]);
-const found = (typed: string) => searchIngredients(ingredients, typed).map((ingredient) => ingredient.name);
+const names = ['Tomato paste', 'Cherry tomatoes', 'Möhren', 'Tomatoes', 'Canned tomatoes', 'Eggs'];
+const found = (typed: string) => searchByName(names.map((name) => ({name})), typed, (item) => item.name)
+    .map((item) => item.name);
 
-describe('searchIngredients', () => {
+describe('searchByName', () => {
   it('puts names starting with the text before names containing it', () => {
     expect(found('tom')).toEqual(['Tomato paste', 'Tomatoes', 'Canned tomatoes', 'Cherry tomatoes']);
   });
@@ -18,7 +18,7 @@ describe('searchIngredients', () => {
     expect(found(' MOHR ')).toEqual(['Möhren']);
   });
 
-  it('finds nothing for something the cook does not have', () => {
+  it('finds nothing that is not there', () => {
     expect(found('saffron')).toEqual([]);
   });
 });

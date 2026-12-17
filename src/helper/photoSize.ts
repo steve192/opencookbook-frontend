@@ -1,4 +1,4 @@
-export interface PhotoSize {
+interface PhotoSize {
   width: number;
   height: number;
 }

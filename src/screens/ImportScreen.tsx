@@ -4,6 +4,7 @@ import {useGetAvailableImportHostsQuery} from '../api/endpoints/recipes';
 import {useTranslation} from 'react-i18next';
 import {Platform, StyleSheet, View} from 'react-native';
 import {Button, Chip, Divider, HelperText, Icon, List, Surface, Text, TextInput} from 'react-native-paper';
+import {ExperimentalChip} from '../components/ExperimentalChip';
 import {Notice} from '../components/Notice';
 import {RECEIVES_SHARES, useIncomingShare} from '../helper/incomingShare';
 import {MAX_IMPORT_INPUT, SharedContent} from '../helper/sharedContent';
@@ -120,8 +121,7 @@ export const ImportScreen = (props: Props) => {
         <Divider style={styles.divider} />
         <View style={styles.sectionHeading}>
           <Text variant="titleMedium">{t('screens.import.scanTitle')}</Text>
-          {/* Reading a photograph gets things wrong in ways a url import does not. */}
-          <Chip compact icon="flask-outline">{t('common.experimental')}</Chip>
+          <ExperimentalChip />
         </View>
         <Text style={[styles.sectionDescription, {color: theme.colors.onSurfaceVariant}]}>
           {t('screens.import.scanDescription')}

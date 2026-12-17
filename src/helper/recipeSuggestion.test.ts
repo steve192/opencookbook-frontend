@@ -10,6 +10,7 @@ import {
   hasAnswers,
   hasSeenAll,
   initialSuggestionRequest,
+  maxSuggestionIngredients,
   moreFilterCount,
   offersMode,
   withIngredientToggled,
@@ -27,6 +28,13 @@ describe('emptySuggestionRequest', () => {
     expect(request.mode).toBe('ANY_RANKED');
     expect(request.ingredientIds).toEqual([]);
     expect(hasAnswers(request)).toBe(false);
+  });
+});
+
+describe('maxSuggestionIngredients', () => {
+  it('is what the server takes, fewer on a level 1 server', () => {
+    expect(maxSuggestionIngredients(false)).toBe(50);
+    expect(maxSuggestionIngredients(true)).toBe(20);
   });
 });
 

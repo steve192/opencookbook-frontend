@@ -9,6 +9,12 @@ import {dietLabel} from './recipeDiet';
 /** The suggestion wizard's answers as a value; every change returns a new request, like {@link ./recipeEdits}. */
 
 /**
+ * @param {boolean} oldServer whether the server speaks API level 1, which took fewer
+ * @return {number} how many ingredients the server takes in one request
+ */
+export const maxSuggestionIngredients = (oldServer: boolean): number => (oldServer ? 20 : 50);
+
+/**
  * @return {RecipeSuggestionRequest} answers to nothing, which is a valid "surprise me"
  */
 export const emptySuggestionRequest = (): RecipeSuggestionRequest => ({

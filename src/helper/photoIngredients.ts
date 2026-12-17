@@ -1,7 +1,7 @@
 import {RecipeSuggestionRequest} from '../api/types/planning';
 
 /** Which of the chosen ingredients came from photos, so they can be told apart and taken back together. */
-export interface PhotoIngredients {
+interface PhotoIngredients {
   /** From any photo so far. */
   all: number[];
   /** From the latest photo alone. */
@@ -27,11 +27,12 @@ export const withNewPhoto = ({request, fromPhotos}: Answers): Answers =>
 /**
  * @param {Answers} answers the answers so far
  * @param {number[]} recognised the ingredients seen in a new photo
- * @return {Answers} the answers with them chosen; what was chosen already stays as it was
+ * @param {number} max how many may be chosen in all
+ * @return {Answers} the answers with them chosen up to max; what was chosen already stays as it was
  */
-export const withRecognised = ({request, fromPhotos}: Answers, recognised: number[]): Answers => {
+export const withRecognised = ({request, fromPhotos}: Answers, recognised: number[], max: number): Answers => {
   const chosen = request.ingredientIds ?? [];
-  const added = without(recognised, chosen);
+  const added = without(recognised, chosen).slice(0, Math.max(0, max - chosen.length));
   return {
     request: {...request, ingredientIds: [...chosen, ...added]},
     fromPhotos: {all: [...fromPhotos.all, ...added], latest: added},

@@ -2,7 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {FlatList, Keyboard, StyleSheet} from 'react-native';
 import {Button, Checkbox, Modal, Searchbar, Text} from 'react-native-paper';
-import {searchIngredients} from '../helper/ingredientSearch';
+import {searchByName} from '../helper/nameSearch';
 import {OwnIngredient} from '../helper/ownIngredients';
 import {withPortal} from '../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
@@ -12,6 +12,8 @@ import {KeyboardAvoidingScreen} from './KeyboardAvoidingScreen';
 interface Props {
   ingredients: OwnIngredient[];
   chosenIds: number[];
+  /** How many may be chosen; without it, any number. */
+  max?: number;
   /** The chosen ingredients as chips, shown below the list so its rows stay put when one is added. */
   chosenChips: React.ReactNode;
   onToggle: (ingredientId: number) => void;
@@ -23,7 +25,19 @@ export const IngredientPicker = withPortal(function IngredientPicker(props: Prop
   const {t} = useTranslation('translation');
   const theme = useAppTheme();
   const [typed, setTyped] = useState('');
-  const found = useMemo(() => searchIngredients(props.ingredients, typed), [props.ingredients, typed]);
+  const found = useMemo(
+      () => searchByName(props.ingredients, typed, (ingredient) => ingredient.name),
+      [props.ingredients, typed],
+  );
+  const count = props.chosenIds.length;
+  const full = props.max !== undefined && count >= props.max;
+
+  const doneLabel = () => {
+    if (full) {
+      return t('ingredientPicker.doneFull', {count, max: props.max});
+    }
+    return count > 0 ? t('ingredientPicker.doneCount', {count}) : t('common.done');
+  };
 
   // Android hands the focus of a removed field to the field at the top of the screen.
   const close = () => {
@@ -51,19 +65,23 @@ export const IngredientPicker = withPortal(function IngredientPicker(props: Prop
           keyboardShouldPersistTaps="handled"
           renderScrollComponent={(scrollProps) => <AppScrollView {...scrollProps} />}
           ListEmptyComponent={<Text variant="bodyMedium" style={styles.nothing}>{t('ingredientPicker.nothingFound')}</Text>}
-          renderItem={({item}) => (
-            <Checkbox.Item
-              mode="android"
-              position="leading"
-              labelStyle={styles.label}
-              label={item.name}
-              status={props.chosenIds.includes(item.id) ? 'checked' : 'unchecked'}
-              onPress={() => props.onToggle(item.id)} />
-          )} />
-        {props.chosenIds.length > 0 &&
+          renderItem={({item}) => {
+            const chosen = props.chosenIds.includes(item.id);
+            return (
+              <Checkbox.Item
+                mode="android"
+                position="leading"
+                labelStyle={styles.label}
+                label={item.name}
+                status={chosen ? 'checked' : 'unchecked'}
+                disabled={full && !chosen}
+                onPress={() => props.onToggle(item.id)} />
+            );
+          }} />
+        {count > 0 &&
           <AppScrollView keyboardShouldPersistTaps="handled" style={styles.chosen}>{props.chosenChips}</AppScrollView>}
         <Button mode="contained" onPress={close}>
-          {props.chosenIds.length > 0 ? t('ingredientPicker.doneCount', {count: props.chosenIds.length}) : t('common.done')}
+          {doneLabel()}
         </Button>
       </Modal>
     </KeyboardAvoidingScreen>

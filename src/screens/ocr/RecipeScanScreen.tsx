@@ -185,11 +185,11 @@ export const RecipeScanScreen = (props: Props) => {
         <View style={styles.actions}>
           <Button icon="camera" mode="contained-tonal"
             disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage('camera')}>
-            {t('screens.recipeScan.takePhoto')}
+            {t('scan.takePhoto')}
           </Button>
           <Button icon="image-multiple" mode="contained-tonal"
             disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage('library')}>
-            {t('screens.recipeScan.choosePhoto')}
+            {t('scan.choosePhoto')}
           </Button>
         </View>
 
@@ -235,11 +235,11 @@ export const RecipeScanScreen = (props: Props) => {
       <View style={styles.waiting}>
         <ActivityIndicator size="large" />
         <Text variant="titleMedium" style={styles.waitingTitle}>
-          {t(progressMessageKey(job?.status ?? 'QUEUED'))}
+          {t(progressMessageKey('screens.recipeScan', job?.status ?? 'QUEUED'))}
         </Text>
         {ahead !== undefined &&
           <Text style={styles.hint}>
-            {t('screens.recipeScan.queuedBehind', {count: ahead})}
+            {t('scan.queuedBehind', {count: ahead})}
           </Text>
         }
         <Text style={styles.hint}>{t('screens.recipeScan.takesAMoment')}</Text>
@@ -252,7 +252,7 @@ export const RecipeScanScreen = (props: Props) => {
   const renderFailure = () => scan.state === 'failed' && (
     <Card style={styles.status}>
       <Card.Content>
-        <Text variant="titleSmall">{t('screens.recipeScan.failed')}</Text>
+        <Text variant="titleSmall">{t('scan.failed')}</Text>
         <Text>{t(scan.failure.messageKey)}</Text>
         {scan.failure.retryable &&
           <Button disabled={!online} onPress={startScan}>{t('screens.recipeScan.tryAgain')}</Button>}

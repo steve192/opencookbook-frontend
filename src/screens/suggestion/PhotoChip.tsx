@@ -22,8 +22,8 @@ export const PhotoChip = (props: Props) => {
   return (
     <Menu visible={open} onDismiss={() => setOpen(false)}
       anchor={<Chip icon="camera-outline" disabled={props.disabled} onPress={() => setOpen(true)}>{props.label}</Chip>}>
-      <Menu.Item title={t('screens.recipeScan.takePhoto')} leadingIcon="camera-outline" onPress={() => choose('camera')} />
-      <Menu.Item title={t('screens.recipeScan.choosePhoto')} leadingIcon="image-outline" onPress={() => choose('library')} />
+      <Menu.Item title={t('scan.takePhoto')} leadingIcon="camera-outline" onPress={() => choose('camera')} />
+      <Menu.Item title={t('scan.choosePhoto')} leadingIcon="image-outline" onPress={() => choose('library')} />
     </Menu>
   );
 };

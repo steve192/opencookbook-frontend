@@ -16,7 +16,7 @@ export const pickPhoto = async (t: TFunction, source: PhotoSource): Promise<stri
     await ImagePicker.requestCameraPermissionsAsync() :
     await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!permission.granted) {
-    SnackbarUtil.show({message: t('screens.recipeScan.permissionRefused')});
+    SnackbarUtil.show({message: t('scan.permissionRefused')});
     return undefined;
   }
 

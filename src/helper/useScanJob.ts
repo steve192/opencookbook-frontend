@@ -73,7 +73,7 @@ export const useScanJob = () => {
         }
         if (hasWaitedLongEnough(Date.now() - startedAt)) {
           abandon();
-          finish({state: 'failed', failure: {messageKey: 'screens.recipeScan.errors.timedOut', retryable: true}});
+          finish({state: 'failed', failure: {messageKey: 'scan.errors.timedOut', retryable: true}});
           return undefined;
         }
         job = await fetchScanJob(job.id).unwrap();
@@ -91,7 +91,8 @@ export const useScanJob = () => {
       return job;
     } catch (error) {
       if (!abandoned()) {
-        finish({state: 'failed', failure: failureFromError(toApiError(error))});
+        abandon();
+        setScan({state: 'failed', failure: failureFromError(toApiError(error))});
       }
       return undefined;
     }
