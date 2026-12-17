@@ -65,9 +65,11 @@ export const useScanJob = () => {
 
       const startedAt = Date.now();
       let outcome = outcomeOf(job);
-      for (let asked = 0; outcome.next === 'keepWaiting'; asked++) {
+      let asked = 0;
+      while (outcome.next === 'keepWaiting') {
         setScan({state: 'running', job});
         await pause(nextPollDelay(asked));
+        asked += 1;
         if (abandoned()) {
           return undefined;
         }
