@@ -138,7 +138,7 @@ export const RecipeSuggestionScreen = (props: Props) => {
       // Taken out first, so going back or reloading does not open the camera again.
       props.navigation.setParams({takePhoto: undefined});
       if (ingredientScanEnabled && online) {
-        addPhoto('camera');
+        void addPhoto('camera');
       }
     }
   }, [takePhoto]);
