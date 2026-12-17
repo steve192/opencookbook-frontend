@@ -21,7 +21,7 @@ import {
   ShoppingChange,
   syncShoppingList,
 } from '../../helper/shopping/shoppingSync';
-import {boughtKey, listKey, sheetKey, suggestedKey} from '../../helper/shopping/tileKeys';
+import {BOUGHT_HEADER_KEY, boughtKey, listKey, sheetKey, suggestedKey} from '../../helper/shopping/tileKeys';
 import {TILE_AREA_PADDING} from '../../helper/shopping/tileLayout';
 import {indexTiles, Offer} from '../../helper/shopping/tiles';
 import {useEarlierEntries} from '../../helper/shopping/useEarlierEntries';
@@ -30,12 +30,14 @@ import {useShoppingVocabulary} from '../../helper/shopping/useShoppingVocabulary
 import {useStableCallback} from '../../helper/useStableCallback';
 import {AppbarOptions, setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps, OverviewNavigationProps} from '../../navigation/NavigationRoutes';
+import {recentlyBoughtToggled} from '../../redux/features/settingsSlice';
 import {shoppingListChosen} from '../../redux/features/shoppingSlice';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 import {ItemTile} from './ItemTile';
 import {QuickAdd} from './QuickAdd';
+import {RecentlyBoughtHeader} from './RecentlyBoughtHeader';
 import {ItemEdit, ShoppingItemDialog} from './ShoppingItemDialog';
 import {SuggestionDialog} from './SuggestionDialog';
 import {SuggestionSection} from './SuggestionSection';
@@ -44,7 +46,10 @@ import {useFollowNewest} from './useFollowNewest';
 import {useItemSelection} from './useItemSelection';
 import {useQuickAdd} from './useQuickAdd';
 import {useSuggestions} from './useSuggestions';
+import {useWebFlip} from './useWebFlip';
 import {AppScrollView} from '../../components/AppScrollView';
+import {EmptyNotice} from '../../components/EmptyNotice';
+import {ILLUSTRATIONS} from '../../components/illustrations';
 
 type Props =
     CompositeScreenProps<
@@ -61,6 +66,7 @@ export const ShoppingListScreen = (props: Props) => {
   const lists = useAppSelector((state) => state.shopping.lists);
   const activeListId = useAppSelector((state) => state.shopping.activeListId);
   const held = useAppSelector((state) => activeListId === null ? undefined : state.shopping.sync[activeListId]);
+  const boughtCollapsed = useAppSelector((state) => state.settings.recentlyBoughtCollapsed);
   const {tiles, unitWords} = useShoppingVocabulary();
 
   const [openItem, setOpenItem] = useState<ShoppingItem>();
@@ -70,6 +76,8 @@ export const ShoppingListScreen = (props: Props) => {
   const selection = useItemSelection(props.navigation);
   const follow = useFollowNewest(quickAdd.adding, LIST_END_PADDING);
   const flights = useTileFlights();
+  // The empty list's notice and the sections below it slide as they move, like the tiles.
+  const flipBlocks = useWebFlip(true);
 
   const activeList = lists.find((list) => list.id === activeListId);
   const otherLists = lists.filter((list) => list.id !== activeListId);
@@ -171,7 +179,7 @@ export const ShoppingListScreen = (props: Props) => {
   const change = (op: ShoppingChange) => activeListId !== null && dispatch(changeShoppingList(activeListId, op));
 
   const addFrom = (sourceKey: string, look: TileLook, op: ShoppingChange) =>
-    flights.launch(sheetKey(sourceKey), listKey(look.name), look, () => {
+    flights.launch({sourceKey: sheetKey(sourceKey), targetKey: listKey(look.name), tile: look}, () => {
       change(op);
       quickAdd.next();
     }, follow.reveal);
@@ -183,14 +191,21 @@ export const ShoppingListScreen = (props: Props) => {
     });
 
   const addSuggestion = (regular: ShoppingRegular) =>
-    flights.launch(suggestedKey(regular.name), listKey(regular.name),
-        {name: regular.name, spec: null, icon: regular.icon, aisle: regular.aisle}, () => change(additionOf(regular, newClientId())));
+    flights.launch({sourceKey: suggestedKey(regular.name), targetKey: listKey(regular.name),
+      tile: {name: regular.name, spec: null, icon: regular.icon, aisle: regular.aisle}},
+    () => change(additionOf(regular, newClientId())));
 
   const addAllSuggestions = () => suggestions.suggested.forEach((regular) => change(additionOf(regular, newClientId())));
 
+  // Between an item's list tile and its place in recently bought, which is the header while collapsed.
+  const boughtRoute = (item: ShoppingItem, way: 'to' | 'from') => {
+    const bought = boughtCollapsed ? BOUGHT_HEADER_KEY : boughtKey(item.name);
+    const [sourceKey, targetKey] = way === 'to' ? [listKey(item.name), bought] : [bought, listKey(item.name)];
+    return {sourceKey, targetKey, tile: lookOf(item), shrunk: boughtCollapsed ? way : undefined};
+  };
+
   const tick = (item: ShoppingItem) => {
-    void flights.launch(listKey(item.name), boughtKey(item.name), lookOf(item),
-        () => change({type: 'BUY', itemId: item.id}));
+    void flights.launch(boughtRoute(item, 'to'), () => change({type: 'BUY', itemId: item.id}));
     SnackbarUtil.show({
       message: t('screens.shopping.ticked', {name: item.name}),
       action: t('common.undo'),
@@ -198,15 +213,13 @@ export const ShoppingListScreen = (props: Props) => {
     });
   };
 
-  // Without a spec, as bought again; undoing a tick keeps it.
-  const restore = (item: ShoppingItem, spec?: string | null) =>
-    flights.launch(boughtKey(item.name), listKey(item.name), lookOf(item),
-        () => change({type: 'RESTORE', itemId: item.id, spec}));
+  // Without a spec, as bought again; undoing a tick keeps it. Stable, as an undo may come after the section was toggled.
+  const restore = useStableCallback((item: ShoppingItem, spec?: string | null) =>
+    flights.launch(boughtRoute(item, 'from'), () => change({type: 'RESTORE', itemId: item.id, spec})));
 
   const onPress = useStableCallback((item: ShoppingItem) => selection.selecting ? selection.toggle(item.id) : tick(item));
   const onLongPress = useStableCallback((item: ShoppingItem) =>
     selection.selecting ? selection.toggle(item.id) : setOpenItem(item));
-  const onRestore = useStableCallback((item: ShoppingItem) => restore(item));
   const onAddSuggestion = useStableCallback((regular: ShoppingRegular) => void addSuggestion(regular));
 
   const save = (item: ShoppingItem, changes: ItemEdit) => {
@@ -231,7 +244,14 @@ export const ShoppingListScreen = (props: Props) => {
             setRefreshing(true);
             void refresh().finally(() => setRefreshing(false));
           }} />}>
-          {active.length === 0 && !quickAdd.adding && <Text style={styles.hint}>{t('screens.shopping.empty')}</Text>}
+          {active.length === 0 && !quickAdd.adding &&
+            <View style={styles.empty}>
+              <Animated.View layout={TILE_LAYOUT}>
+                <View ref={flipBlocks(NOTICE_KEY)} collapsable={false}>
+                  <EmptyNotice icon={ILLUSTRATIONS.basket} text={t('screens.shopping.empty')} />
+                </View>
+              </Animated.View>
+            </View>}
           <TileGrid byAisle={!quickAdd.adding} animated items={active} keyOf={(item) => item.id}
             still={(item) => flights.isMoving(listKey(item.name))}
             renderTile={(item) => (
@@ -241,19 +261,25 @@ export const ShoppingListScreen = (props: Props) => {
             )} />
           {!quickAdd.adding && !selection.selecting &&
             <Animated.View layout={TILE_LAYOUT} entering={FadeIn} exiting={FadeOut}>
-              <SuggestionSection suggested={suggestions.suggested}
-                isMoving={(regular) => flights.isMoving(suggestedKey(regular.name))}
-                register={(regular) => flights.register(suggestedKey(regular.name))} onAdd={onAddSuggestion}
-                onAddAll={addAllSuggestions} onLongPress={setOpenSuggestion} />
-              {suggestions.recentlyBought.length > 0 &&
-                <Text variant="titleSmall" style={styles.recent}>{t('screens.shopping.recentlyBought')}</Text>}
-              {/* Mounted while empty too, so the first tile ticked off already animates into it. */}
-              <TileGrid animated items={suggestions.recentlyBought} keyOf={(item) => item.id}
-                still={(item) => flights.isMoving(boughtKey(item.name))}
-                renderTile={(item) => (
-                  <ItemTile item={item} muted hidden={flights.isMoving(boughtKey(item.name))}
-                    viewRef={flights.register(boughtKey(item.name))} onPress={onRestore} onLongPress={setOpenItem} />
-                )} />
+              <View ref={flipBlocks(SECTIONS_KEY)} collapsable={false}>
+                <SuggestionSection suggested={suggestions.suggested}
+                  isMoving={(regular) => flights.isMoving(suggestedKey(regular.name))}
+                  register={(regular) => flights.register(suggestedKey(regular.name))} onAdd={onAddSuggestion}
+                  onAddAll={addAllSuggestions} onLongPress={setOpenSuggestion} />
+                {suggestions.recentlyBought.length > 0 &&
+                  <RecentlyBoughtHeader collapsed={boughtCollapsed} onToggle={() => dispatch(recentlyBoughtToggled())}
+                    titleRef={flights.register(BOUGHT_HEADER_KEY)} />}
+                {/* Mounted while empty too, so the first tile ticked off already animates into it, and hidden rather
+                    than unmounted while collapsed, which would animate every tile out. */}
+                <View style={boughtCollapsed ? styles.hidden : undefined}>
+                  <TileGrid animated items={suggestions.recentlyBought} keyOf={(item) => item.id}
+                    still={(item) => flights.isMoving(boughtKey(item.name))}
+                    renderTile={(item) => (
+                      <ItemTile item={item} muted hidden={flights.isMoving(boughtKey(item.name))}
+                        viewRef={flights.register(boughtKey(item.name))} onPress={restore} onLongPress={setOpenItem} />
+                    )} />
+                </View>
+              </View>
             </Animated.View>}
         </AppScrollView>
         {quickAdd.adding &&
@@ -286,11 +312,15 @@ const lookOf = (item: ShoppingItem): TileLook =>
   ({name: item.name, spec: item.spec, icon: item.icon, aisle: item.aisle});
 
 const LIST_END_PADDING = 32;
+const NOTICE_KEY = 'notice';
+const SECTIONS_KEY = 'sections';
 const MOVE_ICON = 'folder-move-outline';
 
 const styles = StyleSheet.create({
   listArea: {flex: 1},
-  content: {padding: TILE_AREA_PADDING, paddingBottom: LIST_END_PADDING},
+  // Grows to the area's height, so an empty list's notice can take the space above the sections.
+  content: {flexGrow: 1, padding: TILE_AREA_PADDING, paddingBottom: LIST_END_PADDING},
+  empty: {flexGrow: 1, justifyContent: 'center'},
+  hidden: {display: 'none'},
   hint: {marginHorizontal: TILE_AREA_PADDING, marginVertical: 8},
-  recent: {marginTop: 16, marginBottom: 8},
 });

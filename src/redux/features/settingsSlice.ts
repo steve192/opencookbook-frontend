@@ -9,12 +9,14 @@ export interface SettingsState {
     theme: themes;
     backendUrl: string;
     ingredientEntry: IngredientEntry;
+    recentlyBoughtCollapsed: boolean;
 }
 
 const initialState: SettingsState = {
   theme: 'system',
   backendUrl: '',
   ingredientEntry: 'text',
+  recentlyBoughtCollapsed: false,
 };
 
 export const settingsSlice = createSlice({
@@ -30,9 +32,12 @@ export const settingsSlice = createSlice({
     ingredientEntryChosen: (state, action: PayloadAction<IngredientEntry>) => {
       state.ingredientEntry = action.payload;
     },
+    recentlyBoughtToggled: (state) => {
+      state.recentlyBoughtCollapsed = !state.recentlyBoughtCollapsed;
+    },
   },
 });
 
-export const {changeTheme, changeBackendUrl, ingredientEntryChosen} = settingsSlice.actions;
+export const {changeTheme, changeBackendUrl, ingredientEntryChosen, recentlyBoughtToggled} = settingsSlice.actions;
 
 export default settingsSlice.reducer;

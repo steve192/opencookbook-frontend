@@ -35,7 +35,7 @@ const ofThisVersion = {version: CACHE_VERSION, migrate: keepOnlyVersion(CACHE_VE
 
 const rootReducer = combineReducers({
   auth: authSlice,
-  settings: persisted('settings', settingsSlice, {whitelist: ['ingredientEntry']}),
+  settings: persisted('settings', settingsSlice, {whitelist: ['ingredientEntry', 'recentlyBoughtCollapsed']}),
   timers: timersSlice,
   // Unsent shopping changes survive app updates; only the cache is tied to a version.
   shopping: persisted('shopping', shoppingSlice),

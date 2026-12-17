@@ -20,7 +20,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "shopping-icons:sync": "node scripts/shopping-icons.mjs --from-catalogue ../opencookbook-apiserver"
+    "shopping-icons:sync": "node scripts/shopping-icon-names.mjs ../opencookbook-apiserver && node scripts/icons.mjs"
   },
   "dependencies": {
     "@eva-design/eva": "2.2.0",
