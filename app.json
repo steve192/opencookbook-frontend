@@ -41,7 +41,8 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#295700"
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#DEF794"
       },
       "package": "com.sterul.opencookbook",
       "permissions": [
