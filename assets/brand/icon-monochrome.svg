@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Android tints this layer and reads only its alpha: the seam, cutlery and lock plate are cut out. -->
+  <defs>
+    <mask id="cutouts">
+      <g transform="translate(54 55) scale(.92) translate(-54 -55)">
+        <path d="M28 54V45a13 13 0 0 1 13-13h26a13 13 0 0 1 13 13v9z" fill="#fff"/>
+        <path d="M28 52h52v21.5a4.5 4.5 0 0 1-4.5 4.5h-43a4.5 4.5 0 0 1-4.5-4.5z" fill="#fff"/>
+        <rect x="28" y="51.6" width="52" height="3" fill="#000"/>
+        <g fill="#000">
+          <path d="M37.3 37v6M40 37v6M42.7 37v6M37.3 43c0 2.6 1.2 3.8 2.7 3.8s2.7-1.2 2.7-3.8" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M38.7 46h2.6l.8 23.5a2.1 2.1 0 0 1-4.2 0z"/>
+          <path d="M69.7 36c-3.6 2-4.6 7.2-4.2 13.5h4.2z"/>
+          <path d="M66.7 48.5h2.6l.8 21a2.1 2.1 0 0 1-4.2 0z"/>
+          <rect x="47.5" y="46" width="13" height="16" rx="4"/>
+        </g>
+        <g fill="#fff">
+          <circle cx="54" cy="52.42" r="2.79"/>
+          <path d="M52.83 54.04l-.9 6.66a.72.72 0 0 0 .72.81h2.7a.72.72 0 0 0 .72-.81l-.9-6.66z"/>
+        </g>
+      </g>
+    </mask>
+  </defs>
+  <rect width="108" height="108" fill="#000" mask="url(#cutouts)"/>
+</svg>
