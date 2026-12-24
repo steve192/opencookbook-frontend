@@ -9,6 +9,8 @@ export interface UserInfo {
   shoppingProvider?: ShoppingProvider | null;
   /** Whether the app shows suggestions of regularly bought items. */
   shoppingSuggestions?: boolean;
+  /** Null while the account never had one; servers before API level 3 leave it out. */
+  language?: string | null;
 }
 
 export interface ShoppingSettings {

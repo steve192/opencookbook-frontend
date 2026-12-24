@@ -121,11 +121,11 @@ describe('timerNotificationTexts', () => {
 
   // Built from the stored timer alone, because an alarm may be booked long after the screen is gone
   it('says which timer, recipe and step it is, counting steps from one', () => {
-    const texts = timerNotificationTexts(t, timer(300));
+    const texts = timerNotificationTexts(t, timer(300), 'de-DE');
     expect(texts.alertTitle).toBe('screens.guidedCooking.timerNotificationTitle:5 minutes');
     expect(texts.alertBody).toBe('screens.guidedCooking.timerNotificationBody:Lasagne,3');
     expect(texts.runningBody).toBe(
-        `screens.guidedCooking.timerRunningBody:${formatEndTime(NOW + 300_000)},Lasagne,3`);
+        `screens.guidedCooking.timerRunningBody:${formatEndTime(NOW + 300_000, 'de-DE')},Lasagne,3`);
   });
 });
 
@@ -190,7 +190,7 @@ describe('a tool\'s timer', () => {
   const tea = {label: '3 minutes', endsAt: NOW, title: 'Tea', target: {toolSlug: 'tea'}};
 
   it('names the tool instead of a recipe step', () => {
-    expect(timerNotificationTexts(t, tea).alertBody).toContain('tools.timer.alertBody');
+    expect(timerNotificationTexts(t, tea, 'de-DE').alertBody).toContain('tools.timer.alertBody');
     expect(timerDoneMessage(t, tea)).toContain('tools.timer.doneFor');
   });
 });

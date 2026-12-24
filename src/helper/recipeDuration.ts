@@ -1,4 +1,5 @@
 import {Recipe} from '../api/types/recipes';
+import {wordsOfEveryLanguage} from '../i18n/languages';
 
 const MINUTES_PER_HOUR = 60;
 
@@ -34,26 +35,44 @@ export interface StepDuration {
   seconds: number;
 }
 
+const DURATION_WORDS = wordsOfEveryLanguage('stepDurations');
+
+const SECONDS_PER = {hours: 3600, minutes: 60, seconds: 1} as const;
+
 /** What a unit is worth in seconds, by the ways a recipe writes it. */
-const UNIT_SECONDS: Record<string, number> = {
-  h: 3600, hr: 3600, hrs: 3600, hour: 3600, hours: 3600,
-  std: 3600, stunde: 3600, stunden: 3600,
-  m: 60, min: 60, mins: 60, minute: 60, minutes: 60, minuten: 60,
-  s: 1, sec: 1, secs: 1, second: 1, seconds: 1, sekunde: 1, sekunden: 1,
-};
+const UNIT_SECONDS = new Map(DURATION_WORDS.flatMap((words) =>
+  (Object.keys(SECONDS_PER) as (keyof typeof SECONDS_PER)[]).flatMap((unit) =>
+    words[unit].map((word): [string, number] => [word, SECONDS_PER[unit]]))));
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const RANGE_WORDS = [...new Set(DURATION_WORDS.flatMap((words) => words.rangeWords))].map(escapeRegExp).join('|');
+
+const spellingsOf = (unit: keyof typeof SECONDS_PER) =>
+  [...new Set(DURATION_WORDS.flatMap((words) => words[unit]))].map(escapeRegExp).join('|');
+
+const GAP = '[^\\S\\r\\n]{0,3}';
+const MINUTES = `[0-5]?\\d${GAP}(?:${spellingsOf('minutes')})`;
+
+/** An hour and its minutes: "1 h 30", "1h05", "1 Std. 5 Min.". Without a unit it takes two digits and no "°". */
+const HOUR_AND_MINUTES =
+  `(${spellingsOf('hours')})(?:\\.(?=${GAP}${MINUTES}))?${GAP}(${MINUTES}|[0-5]\\d(?!${GAP}°))`;
 
 /**
  * Optionally the lower bound of a range and its separator, then a number, then a word.
  *
  * Whether the word is a unit is decided in code rather than spelled out as an alternation
- * of every spelling. That keeps the pattern simple enough to reason about - it runs over
- * imported recipe text, which is as long and as odd as the site it came from - and puts the
- * vocabulary somewhere it can be read and extended.
+ * of every spelling, except for an hour that minutes follow. That keeps the pattern simple
+ * enough to reason about, as it runs over imported recipe text, which is as long and as odd
+ * as the site it came from, and leaves the vocabulary to the language files.
  *
  * Every repetition is bounded, well above anything a recipe writes but low enough that a
  * step of nothing but digits cannot make the engine backtrack over the whole text.
  */
-const DURATION_PATTERN = /(?:(\d[\d.,]{0,15})\s{0,3}(?:[-–—]|bis|to)\s{0,3})?(\d[\d.,]{0,15})\s{0,3}([a-zA-Z]{1,12})\b/g;
+const DURATION_PATTERN = new RegExp(
+    `(?:(\\d[\\d.,]{0,15})\\s{0,3}(?:[-–—]|${RANGE_WORDS})\\s{0,3})?(\\d[\\d.,]{0,15})\\s{0,3}` +
+    `(?:${HOUR_AND_MINUTES}|(\\p{L}{1,12}))(?![\\p{L}\\p{N}_])`,
+    'giu');
 
 /** Anything shorter than this is not worth a timer. */
 const SHORTEST_TIMER_SECONDS = 60;
@@ -69,7 +88,7 @@ const SHORTEST_TIMER_SECONDS = 60;
  * @return {number | undefined} the duration in seconds, or undefined if that was not a unit
  */
 const toSeconds = (amount: string, unit: string): number | undefined => {
-  const secondsPerUnit = UNIT_SECONDS[unit.toLowerCase()];
+  const secondsPerUnit = UNIT_SECONDS.get(unit.toLowerCase());
   if (secondsPerUnit === undefined) {
     return undefined;
   }
@@ -89,9 +108,10 @@ export const findStepDurations = (step: string): StepDuration[] => {
   const durations: StepDuration[] = [];
   const seen = new Set<number>();
 
-  for (const [text, rangeStart, amount, unit] of step.matchAll(DURATION_PATTERN)) {
-    const seconds = toSeconds(rangeStart ?? amount, unit);
-    if (seconds === undefined || seconds < SHORTEST_TIMER_SECONDS || seen.has(seconds)) {
+  for (const [text, rangeStart, amount, hourUnit, minutes, unit] of step.matchAll(DURATION_PATTERN)) {
+    const minutesOfHour = minutes && !rangeStart ? Number.parseInt(minutes, 10) * SECONDS_PER.minutes : 0;
+    const seconds = (toSeconds(rangeStart ?? amount, hourUnit ?? unit) ?? 0) + minutesOfHour;
+    if (seconds < SHORTEST_TIMER_SECONDS || seen.has(seconds)) {
       continue;
     }
     seen.add(seconds);

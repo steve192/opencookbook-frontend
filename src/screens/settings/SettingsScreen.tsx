@@ -69,7 +69,7 @@ export const SettingsScreen = (props: Props) => {
           icon="line-scan"
           onPress={open('ScanningSettingsScreen')} />}
       <SettingsEntry
-        title={t('screens.settings.appearance')}
+        title={t('screens.settings.appearanceAndLanguage')}
         subtitle={t('screens.settings.appearanceSubtitle')}
         icon="palette-outline"
         onPress={open('AppearanceSettingsScreen')} />

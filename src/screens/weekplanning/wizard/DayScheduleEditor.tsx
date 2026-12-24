@@ -9,11 +9,12 @@ import {mealTypeLabel} from '../../../helper/mealTypes';
 import {mealsOn, withCookedOnToggled, withMealEffort} from '../../../helper/planningProfile';
 import {EffortChoice} from './EffortChoice';
 import {ProfileSectionProps} from './ProfileSectionProps';
+import {shownLanguage} from '../../../i18n/languages';
 
 // The week one day at a time: which meals are cooked on it and how much work each may be. One day
 // on screen keeps each day's meals together instead of seven stacked cards.
 export const DayScheduleEditor = ({profile, onChange}: ProfileSectionProps) => {
-  const {t} = useTranslation('translation');
+  const {t, i18n} = useTranslation('translation');
   const [day, setDay] = useState<DayOfWeek>('MONDAY');
   const cookedThatDay = mealsOn(profile, day).length > 0;
 
@@ -24,7 +25,7 @@ export const DayScheduleEditor = ({profile, onChange}: ProfileSectionProps) => {
         density="small"
         value={day}
         onValueChange={(value) => setDay(value as DayOfWeek)}
-        buttons={DAYS_OF_WEEK.map((weekday) => ({value: weekday, label: shortDayOfWeekLabel(weekday)}))} />
+        buttons={DAYS_OF_WEEK.map((weekday) => ({value: weekday, label: shortDayOfWeekLabel(weekday, shownLanguage(i18n))}))} />
       <Surface style={styles.day} elevation={1}>
         <Text variant="titleMedium">{dayOfWeekLabel(t, day)}</Text>
         {profile.meals.map((meal) => {

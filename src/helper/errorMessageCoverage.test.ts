@@ -1,5 +1,4 @@
 import {describe, expect, it} from 'vitest';
-import de from '../i18n/de.json';
 import en from '../i18n/en.json';
 import {translationAt} from '../i18n/translationAt';
 import {MESSAGE_KEYS} from './apiErrorMessage';
@@ -10,11 +9,7 @@ import {MESSAGE_KEYS} from './apiErrorMessage';
 describe('every failure the app names can be said out loud', () => {
   const keys = [...new Set(Object.values(MESSAGE_KEYS)), 'errors.unknown'];
 
-  it.each(keys)('%s exists in English', (key) => {
+  it.each(keys)('%s exists in English, and so in every language', (key) => {
     expect(translationAt(en, key)).toBeTypeOf('string');
-  });
-
-  it.each(keys)('%s exists in German', (key) => {
-    expect(translationAt(de, key)).toBeTypeOf('string');
   });
 });

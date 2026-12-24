@@ -35,11 +35,13 @@ describe('findStepDurations', () => {
 
   it('finds an abbreviated unit', () => {
     expect(secondsIn('Simmer 45 min.')).toEqual([2700]);
+    expect(secondsIn('Cuire 45 mn.')).toEqual([2700]);
   });
 
   it('converts hours to minutes', () => {
     expect(secondsIn('Rest for 2 hours.')).toEqual([7200]);
     expect(secondsIn('2 Stunden ruhen lassen.')).toEqual([7200]);
+    expect(secondsIn('Laisser reposer 2 heures.')).toEqual([7200]);
   });
 
   it('converts a fractional hour', () => {
@@ -50,6 +52,23 @@ describe('findStepDurations', () => {
   it('takes the lower bound of a range', () => {
     expect(secondsIn('Simmer for 20-25 minutes.')).toEqual([1200]);
     expect(secondsIn('20 bis 25 Minuten köcheln.')).toEqual([1200]);
+    expect(secondsIn('Laisser mijoter 20 à 25 minutes.')).toEqual([1200]);
+  });
+
+  it('adds the minutes of an hour to it', () => {
+    expect(secondsIn('Cuire 1 h 30.')).toEqual([5400]);
+    expect(secondsIn('Cuire 1h30 à 180 °C.')).toEqual([5400]);
+    expect(secondsIn('Bake for 1 hour 5 minutes.')).toEqual([3900]);
+    expect(secondsIn('1 Std. 30 Min. backen.')).toEqual([5400]);
+    expect(findStepDurations('Cuire 1 h 30 min.')[0].label).toBe('1 h 30 min');
+  });
+
+  it('keeps a number after an hour that is not its minutes apart', () => {
+    expect(secondsIn('Cuire 1 h 180 °C.')).toEqual([3600]);
+    expect(secondsIn('Garer 2 h 55 °C.')).toEqual([7200]);
+    expect(secondsIn('Cuire 1 h\n20 g de beurre')).toEqual([3600]);
+    expect(secondsIn('Laisser reposer 1 h. 20 g de beurre.')).toEqual([3600]);
+    expect(secondsIn('Laisser reposer 1 h, 20 min au four.')).toEqual([3600, 1200]);
   });
 
   it('finds several durations in one step', () => {
@@ -70,6 +89,12 @@ describe('findStepDurations', () => {
 
   it('keeps a sub minute unit exact rather than rounding it to whole minutes', () => {
     expect(secondsIn('Blanch for 90 seconds.')).toEqual([90]);
+    expect(secondsIn('Blanchir 90 secondes.')).toEqual([90]);
+  });
+
+  it('reads a word that only looks like a unit as a word', () => {
+    expect(secondsIn('Rühren, bis es 5 Minutenlang kocht.')).toEqual([]);
+    expect(secondsIn('Mix 5min2 times.')).toEqual([]);
   });
 
   it('finds nothing in a step without a duration', () => {

@@ -11,11 +11,12 @@ import connectivityReducer, {selectIsOnline} from '../offline/connectivitySlice'
 import {registerOfflineListeners} from '../offline/listeners';
 import {persistStorage} from '../offline/storage';
 import authSlice, {logout} from './features/authSlice';
-import settingsSlice from './features/settingsSlice';
+import settingsReducer, {settingsSlice} from './features/settingsSlice';
 import serverApiLevelSlice from './features/serverApiLevelSlice';
 import shoppingSlice from './features/shoppingSlice';
 import timersSlice from './features/timersSlice';
 import toolsSlice from './features/toolsSlice';
+import {registerLanguageListeners} from './languageListeners';
 import {listenerMiddleware} from './listenerMiddleware';
 import {registerServerApiLevelListeners} from './serverApiLevelListeners';
 
@@ -35,7 +36,8 @@ const ofThisVersion = {version: CACHE_VERSION, migrate: keepOnlyVersion(CACHE_VE
 
 const rootReducer = combineReducers({
   auth: authSlice,
-  settings: persisted('settings', settingsSlice, {whitelist: ['ingredientEntry', 'recentlyBoughtCollapsed']}),
+  settings: persisted(settingsSlice.name, settingsReducer,
+      {whitelist: ['ingredientEntry', 'recentlyBoughtCollapsed', 'language', 'seenAccountLanguage']}),
   timers: timersSlice,
   // Unsent shopping changes survive app updates; only the cache is tied to a version.
   shopping: persisted('shopping', shoppingSlice),
@@ -59,6 +61,7 @@ export const persistor = persistStore(store);
 
 registerOfflineListeners();
 registerServerApiLevelListeners();
+registerLanguageListeners();
 
 // The server refused the refresh token: the sign in is over, wherever the app happens to be.
 onSessionRejected(() => store.dispatch(logout()));

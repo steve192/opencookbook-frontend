@@ -10,6 +10,7 @@ import {ShoppingIcon} from '../../../components/shopping/ShoppingIcon';
 import {useAppTheme} from '../../../styles/CentralStyles';
 import {endsThisMonth, GROWING_METHODS, monthRuns, MONTHS, nextMonth, previousMonth,
   strongestMethod} from '../../../tools/seasonal/seasonal';
+import {shownLanguage} from '../../../i18n/languages';
 
 export const useMethodColours = (): Record<GrowingMethod, string> => {
   const {colors} = useAppTheme();
@@ -25,7 +26,7 @@ export const useMethodColours = (): Record<GrowingMethod, string> => {
 export const useMonthName = () => {
   const {i18n} = useTranslation('translation');
   return (month: number, width: 'long' | 'short' | 'narrow') =>
-    new Date(2000, month - 1, 1).toLocaleString(i18n.language, {month: width});
+    new Date(2000, month - 1, 1).toLocaleString(shownLanguage(i18n), {month: width});
 };
 
 /**

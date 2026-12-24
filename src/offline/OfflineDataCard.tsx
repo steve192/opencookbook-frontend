@@ -7,6 +7,7 @@ import {useAppDispatch, useAppSelector} from '../redux/hooks';
 import {storageUsage} from './storage';
 import {syncForOffline} from './sync';
 import {useIsOnline} from './useIsOnline';
+import {shownLanguage} from '../i18n/languages';
 
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 
@@ -33,7 +34,7 @@ export const OfflineDataCard = () => {
   const synced = lastSyncedAt === null ? null : new XDate(lastSyncedAt);
   const lines = [
     synced ?
-      t('offline.lastSynced', {time: `${formatDayAndMonth(synced, i18n.language)} ${synced.toString('HH:mm')}`}) :
+      t('offline.lastSynced', {time: `${formatDayAndMonth(synced, shownLanguage(i18n))} ${synced.toString('HH:mm')}`}) :
       t('offline.neverSynced'),
     ...(usage === null ? [] : [t('offline.storageUsed', {size: usage / BYTES_PER_MEGABYTE})]),
   ];

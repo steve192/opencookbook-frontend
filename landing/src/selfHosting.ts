@@ -1,5 +1,5 @@
 import { links } from './site';
-import type { Lang } from './content';
+import type { Lang } from './languages';
 
 // Backticks in text render as inline code.
 export type Block =
@@ -336,7 +336,161 @@ const en: SelfHostingContent = {
   ],
 };
 
-const guides: Record<Lang, SelfHostingContent> = { en, de };
+const fr: SelfHostingContent = {
+  title: 'Gestionnaire de recettes auto-hébergé avec Docker Compose | CookPal',
+  description:
+    'Comment héberger CookPal toi-même : installation avec Docker Compose, les réglages importants, les textes légaux, les mises à jour et les sauvegardes.',
+  eyebrow: 'Auto-hébergement',
+  h1: 'Héberge CookPal toi-même',
+  lead: 'CookPal tourne avec Docker Compose sur ton propre serveur. Tes recettes, ton plan de la semaine et tes listes de courses restent chez toi.',
+  sections: [
+    {
+      id: 'requirements',
+      title: 'Ce qu’il te faut',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            'Un serveur ou un ordinateur avec Docker et Docker Compose.',
+            'Pour un usage public, un nom de domaine et un reverse proxy avec HTTPS. Il doit renseigner `X-Forwarded-For` pour que CookPal compte les tentatives de connexion par visiteur ; Traefik, Caddy et Nginx Proxy Manager le font d’office.',
+            'Si tu veux, un accès SMTP pour envoyer des e-mails. CookPal marche aussi sans, voir Premier démarrage.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Docker Compose lance cinq conteneurs : le proxy, le frontend web, le serveur d’API, PostgreSQL et un service d’import de recettes.',
+        },
+      ],
+    },
+    {
+      id: 'install',
+      title: 'Installation',
+      blocks: [
+        { type: 'p', text: '1. Télécharge le projet et va dans le dossier `compose`.' },
+        { type: 'code', code: installCode },
+        {
+          type: 'p',
+          text: '2. Modifie le fichier `.env`. Change au minimum `DB_PASSWORD` et mets dans `INSTANCE_URL` l’adresse publique sans `/app` (p. ex. `https://cookbook.example.com` ou `http://<server>:3009`). Les réglages principaux sont dans la section Réglages importants.',
+        },
+        { type: 'p', text: '3. Démarre CookPal.' },
+        { type: 'code', code: startCode },
+        {
+          type: 'p',
+          text: 'L’app est ensuite joignable sur le port défini par `httpPort` (3009 par défaut). Pour un usage public, place devant un reverse proxy avec HTTPS.',
+        },
+        { type: 'link', label: 'Le dossier compose sur GitHub', href: links.githubCompose },
+      ],
+    },
+    {
+      id: 'first-start',
+      title: 'Premier démarrage',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Juste après le démarrage, ouvre `https://<your domain>/admin`, ou `http://<server>:3009/admin` sans nom de domaine. La première personne qui arrive là devient administrateur, alors fais-le tout de suite. D’ici là, l’app reste fermée. Le panneau d’administration n’existe qu’en anglais.',
+        },
+        {
+          type: 'list',
+          items: [
+            'Crée le compte administrateur.',
+            'Regarde l’aperçu sous « Instance » : il montre ta configuration et si le serveur mail, l’import de recettes et la reconnaissance des photos marchent.',
+            'Choisis le mode d’inscription : « Open » (tout le monde peut s’inscrire) ou « Invitation only ».',
+            'Invite des gens sous « Invitations » : crée un lien et transmets-le. Un lien sert une seule fois et expire après 1, 7 ou 30 jours. La personne qui l’ouvre choisit une adresse e-mail et un mot de passe.',
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Les e-mails sont facultatifs et demandent `SMTP_*` et `INSTANCE_URL`. Sans eux, les inscriptions ouvertes restent bloquées jusqu’à ce qu’un administrateur les active sous « Users » dans le panneau d’administration. Les liens d’invitation et de réinitialisation du mot de passe ne sont pas envoyés par e-mail mais affichés dans le panneau d’administration, pour que tu puisses les transmettre.',
+        },
+      ],
+    },
+    {
+      id: 'settings',
+      title: 'Réglages importants',
+      blocks: [
+        {
+          type: 'table',
+          head: ['Réglage', 'Signification'],
+          rows: [
+            ['tag', 'La version qui est lancée.'],
+            ['httpPort', 'Le port sur lequel l’app est joignable (3009 par défaut).'],
+            ['DB_PASSWORD', 'Le mot de passe de la base de données. Change-le.'],
+            [
+              'INSTANCE_URL',
+              'L’adresse publique sans `/app`. Renseigne-la toujours : les liens d’invitation et de réinitialisation, tous les e-mails et les recettes partagées l’utilisent, et aucun e-mail ne part sans elle.',
+            ],
+            ['SMTP_*, MAIL_FROM', 'Facultatif : identifiants et expéditeur des e-mails. Nécessaires avec `INSTANCE_URL`, sinon CookPal n’envoie aucun e-mail.'],
+            [
+              'LANDING_ENABLED',
+              'Affiche cette page de présentation sur `/`. Désactivé par défaut, `/` ouvre alors l’app.',
+            ],
+            [
+              'TOOLS_PUBLIC',
+              'Permet d’utiliser les outils de cuisine sans compte (`false` par défaut).',
+            ],
+            [
+              'LEGAL_DIR',
+              'Dossier avec les textes légaux affichés dans l’app (`./legal` par défaut).',
+            ],
+            ['MAX_UPLOAD_SIZE_MB', 'La taille maximale d’un envoi, en mégaoctets.'],
+          ],
+        },
+        { type: 'link', label: 'Tous les réglages du .env', href: links.envReference },
+      ],
+    },
+    {
+      id: 'legal',
+      title: 'Textes légaux',
+      blocks: [
+        {
+          type: 'p',
+          text: '`LEGAL_DIR` contient trois fichiers : `terms.html`, `privacy.html` et `imprint.html`. L’app les affiche comme conditions d’utilisation, politique de confidentialité et mentions légales.',
+        },
+        {
+          type: 'p',
+          text: 'Une instance accessible publiquement a en général besoin de ces textes. Ce qu’ils doivent contenir dépend de ton pays et de la façon dont tu l’exploites.',
+        },
+      ],
+    },
+    {
+      id: 'android',
+      title: 'L’app Android avec ton propre serveur',
+      blocks: [
+        {
+          type: 'p',
+          text: 'L’app Android se connecte à ton serveur dès que tu saisis son adresse comme adresse du serveur dans les réglages de connexion (l’icône en forme de roue dentée).',
+        },
+      ],
+    },
+    {
+      id: 'updating',
+      title: 'Mises à jour',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Mets toujours à jour toutes les images ensemble, car l’app et le serveur d’une même version vont ensemble. Si besoin, mets `tag` sur la nouvelle version, puis :',
+        },
+        { type: 'code', code: updateCode },
+        {
+          type: 'p',
+          text: 'Un reverse proxy doit transmettre tels quels les en-têtes `Cache-Control` du frontend, sinon les navigateurs risquent d’afficher encore l’ancienne version après une mise à jour.',
+        },
+      ],
+    },
+    {
+      id: 'backups',
+      title: 'Sauvegardes',
+      blocks: [
+        {
+          type: 'p',
+          text: 'Sauvegarde deux dossiers : celui de la base de données (`DATABASE_MOUNT_DIR`) et celui des images (`IMAGES_MOUNT_DIR`). Le mieux est d’arrêter brièvement les conteneurs avant de copier la base de données.',
+        },
+      ],
+    },
+  ],
+};
+
+const guides: Record<Lang, SelfHostingContent> = { en, de, fr };
 
 export function getSelfHosting(lang: Lang): SelfHostingContent {
   return guides[lang];

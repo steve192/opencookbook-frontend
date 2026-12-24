@@ -15,7 +15,10 @@ const catalogueApi = api.injectEndpoints({
     getSoaking: builder.query<SoakingFood[], void>({
       query: () => ({url: '/catalogue/soaking', signInOptional: true}),
     }),
+    getUnits: builder.query<string[], {lang: string}>({
+      query: ({lang}) => ({url: '/catalogue/units' + queryString({lang})}),
+    }),
   }),
 });
 
-export const {useSearchCatalogueQuery, useGetSeasonsQuery, useGetSoakingQuery} = catalogueApi;
+export const {useSearchCatalogueQuery, useGetSeasonsQuery, useGetSoakingQuery, useGetUnitsQuery} = catalogueApi;

@@ -28,6 +28,7 @@ import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 import {useOwnRecipeCount} from './useOwnRecipeCount';
 import {AppScrollView} from '../../components/AppScrollView';
+import {shownLanguage} from '../../i18n/languages';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'HouseholdScreen'>;
 
@@ -38,7 +39,7 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'HouseholdScreen'>;
  * @return {JSX.Element} the household
  */
 export const HouseholdScreen = (props: Props) => {
-  const {t} = useTranslation('translation');
+  const {t, i18n} = useTranslation('translation');
   const theme = useAppTheme();
   const householdId = props.route.params.householdId;
   const online = useIsOnline();
@@ -170,7 +171,7 @@ export const HouseholdScreen = (props: Props) => {
               <List.Item
                 key={openInvite.token}
                 title={t('screens.households.inviteExpires',
-                    {date: new Date(openInvite.expiresAt).toLocaleDateString()})}
+                    {date: new Date(openInvite.expiresAt).toLocaleDateString(shownLanguage(i18n))})}
                 description={openInvite.link}
                 descriptionNumberOfLines={2}
                 right={() => (

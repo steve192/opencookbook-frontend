@@ -27,6 +27,7 @@ import {BREAD_METHOD_PHOTOS} from '../toolPhotos';
 import {useToolInputs} from '../useToolInputs';
 import {AdditionsEditor} from './AdditionsEditor';
 import {breadSections} from './breadResult';
+import {shownLanguage} from '../../../i18n/languages';
 
 const MAX_FLOURS = 4;
 // A flour added to the mix starts small, as a second flour usually is.
@@ -74,10 +75,11 @@ const FlourMix = ({flours, onChange}: FlourMixProps) => {
 
 export const BreadTool = () => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const [system] = useUnitSystem();
   const [inputs, change] = useToolInputs('bread', parseBreadInputs);
   const result = calculateBread(inputs);
-  const temperature = (celsius: number) => formatTemperature(celsius, system, i18n.language);
+  const temperature = (celsius: number) => formatTemperature(celsius, system, locale);
   const methods = BREAD_METHODS.filter((method) => methodFor(method, inputs.flours) === method);
   const usesYeast = inputs.method === 'yeast' || inputs.withYeast;
   const sourSetsSchedule = inputs.method === 'sour' && !inputs.withYeast;
@@ -93,7 +95,7 @@ export const BreadTool = () => {
         <Notice key={warning} icon="alert-outline" tone="warning">{t(`tools.dough.warnings.${warning}`)}</Notice>
       ))}
       <ToolResult title={inputs.method !== 'yeast' && inputs.withYeast ?
-        t('tools.bread.resultWithYeast', {bread: breadName}) : breadName} sections={breadSections({t, system, locale: i18n.language}, inputs, result)} />
+        t('tools.bread.resultWithYeast', {bread: breadName}) : breadName} sections={breadSections({t, system, locale}, inputs, result)} />
     </>}>
       <UnitSwitch />
       {/* A mix without rye cannot make a sour. */}

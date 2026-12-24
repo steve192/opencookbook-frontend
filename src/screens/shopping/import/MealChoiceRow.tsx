@@ -9,6 +9,7 @@ import {LEFTOVERS_ICON, useLeftoversLabel} from '../../../helper/leftovers';
 import {MealChoice} from '../../../helper/shopping/importLines';
 import {formatWeekdayAndDate} from '../../../helper/weekplan';
 import {useAppTheme} from '../../../styles/CentralStyles';
+import {shownLanguage} from '../../../i18n/languages';
 
 interface Props {
   choice: MealChoice;
@@ -67,7 +68,7 @@ export const MealChoiceRow = ({choice, onChange}: Props) => {
               onDecrease={() => onChange({...choice, servings: choice.servings - 1})}
               onIncrease={() => onChange({...choice, servings: choice.servings + 1})} />}
           {meal.date &&
-            <Text variant="bodySmall">{formatWeekdayAndDate(new XDate(meal.date), i18n.language)}</Text>}
+            <Text variant="bodySmall">{formatWeekdayAndDate(new XDate(meal.date), shownLanguage(i18n))}</Text>}
         </View>
       </View>
       {meal.spontaneous && choice.included &&

@@ -7,6 +7,7 @@ import {formatDayAndMonth} from '../helper/weekplan';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
 import {useAppTheme} from '../styles/CentralStyles';
 import {probeRequested} from './connectivitySlice';
+import {shownLanguage} from '../i18n/languages';
 
 // Older than this, the data is said to be possibly outdated.
 const OUTDATED_AFTER_MILLIS = 7 * 24 * 60 * 60 * 1000;
@@ -30,7 +31,7 @@ export const OfflineBanner = () => {
   if (lastSyncedAt !== null) {
     const synced = new XDate(lastSyncedAt);
     age = Date.now() - lastSyncedAt > OUTDATED_AFTER_MILLIS ?
-      t('offline.outdated', {date: formatDayAndMonth(synced, i18n.language)}) :
+      t('offline.outdated', {date: formatDayAndMonth(synced, shownLanguage(i18n))}) :
       t('offline.since', {time: synced.toString('HH:mm')});
   }
   return (

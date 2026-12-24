@@ -11,6 +11,7 @@ import {formatShortWeekday} from '../../helper/weekplan';
 import {withPortal} from '../../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../../styles/CentralStyles';
 import {AppScrollView} from '../../components/AppScrollView';
+import {shownLanguage} from '../../i18n/languages';
 
 /** What the dialog lets a person change: an update op without its ids. */
 export type ItemEdit = Pick<Extract<ShoppingOp, {type: 'UPDATE'}>, 'name' | 'spec' | 'aisle' | 'prioritized'>;
@@ -35,7 +36,7 @@ export const ShoppingItemDialog = withPortal(function ShoppingItemDialog({item, 
   const aisleName = (shown: Aisle) => t(`aisles.${shown}`);
 
   const sourceLabel = (source: MealLabel) => source.planDate ?
-    `${source.title} (${formatShortWeekday(new XDate(source.planDate), i18n.language)})` : source.title;
+    `${source.title} (${formatShortWeekday(new XDate(source.planDate), shownLanguage(i18n))})` : source.title;
 
   const save = () => {
     onSave({

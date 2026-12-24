@@ -58,6 +58,7 @@ const sharingApi = api.injectEndpoints({
     }),
     getSharedRecipeNutrition: builder.query<RecipeNutrition, string>({
       query: (shareId) => ({url: `/shared/${shareId}/nutrition`, anonymous: true}),
+      providesTags: ['Nutrition'],
     }),
     importSharedRecipe: builder.mutation<Recipe, string>({
       query: (shareId) => ({url: `/shares/${shareId}/import`, method: 'POST', body: {}}),

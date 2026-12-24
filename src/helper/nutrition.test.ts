@@ -1,6 +1,5 @@
 import {describe, expect, it} from 'vitest';
 import {NutritionLine, NutritionSummary, Nutrients} from '../api/types/nutrition';
-import de from '../i18n/de.json';
 import en from '../i18n/en.json';
 import {translationAt} from '../i18n/translationAt';
 import {canWeighPieces, formatEstimate, formatNutrient, lineNoteKeys, linesWarningFirst, NUTRIENT_ROWS, nutritionColumns,
@@ -121,8 +120,7 @@ describe('every nutrition label can be said out loud', () => {
       'TYPICAL_CONTAINER_SIZE', 'PINCH']})),
   ];
 
-  it.each(keys)('%s exists in English and German', (key) => {
+  it.each(keys)('%s exists in English, and so in every language', (key) => {
     expect(translationAt(en, key)).toBeTypeOf('string');
-    expect(translationAt(de, key)).toBeTypeOf('string');
   });
 });

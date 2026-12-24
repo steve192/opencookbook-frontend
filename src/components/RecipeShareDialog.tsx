@@ -10,6 +10,7 @@ import {formatShareExpiry} from '../helper/recipeSharing';
 import {shareLink} from '../helper/shareLink';
 import {useIsOnline} from '../offline/useIsOnline';
 import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {shownLanguage} from '../i18n/languages';
 
 interface Props {
   recipeId: number;
@@ -84,7 +85,7 @@ export const RecipeShareDialog = (props: Props) => {
     });
   };
 
-  const expiry = share ? formatShareExpiry(share.expiresAt, i18n.language) : undefined;
+  const expiry = share ? formatShareExpiry(share.expiresAt, shownLanguage(i18n)) : undefined;
 
   return (
     <Portal>

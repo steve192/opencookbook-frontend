@@ -38,6 +38,7 @@ import {AisleSections} from './AisleSections';
 import {MealChoiceRow} from './import/MealChoiceRow';
 import {SheetLineRow} from './import/SheetLineRow';
 import {AppScrollView} from '../../components/AppScrollView';
+import {shownLanguage} from '../../i18n/languages';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'ShoppingImportScreen'>;
 
@@ -45,6 +46,7 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'ShoppingImportScreen'>
 export const ShoppingImportScreen = ({route, navigation}: Props) => {
   const target = route.params;
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const dispatch = useAppDispatch();
   const {provider, suggestions} = useShoppingSettings();
   const lists = useAppSelector((state) => state.shopping.lists);
@@ -96,8 +98,8 @@ export const ShoppingImportScreen = ({route, navigation}: Props) => {
     }
   }, [lists]);
 
-  const lines = useMemo(() => sheetLines(choices ?? [], i18n.language, unitWords),
-      [choices, i18n.language, unitWords]);
+  const lines = useMemo(() => sheetLines(choices ?? [], locale, unitWords),
+      [choices, locale, unitWords]);
   const tickedLines = lines.filter((line) => isTicked(line, ticks));
   const targetList = lists.find((list) => list.id === targetListId);
   const nameOf = useListName();
@@ -125,7 +127,7 @@ export const ShoppingImportScreen = ({route, navigation}: Props) => {
   const toggle = (key: string, ticked: boolean) => setTicks((current) => ({...current, [key]: !ticked}));
 
   const bringTitle = () => target.kind === 'week' ?
-    t('screens.shopping.import.weekTitle', {date: formatDayAndMonth(new XDate(target.from), i18n.language)}) :
+    t('screens.shopping.import.weekTitle', {date: formatDayAndMonth(new XDate(target.from), locale)}) :
     (choices?.[0]?.meal.title ?? '');
 
   const send = async () => {

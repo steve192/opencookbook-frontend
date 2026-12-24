@@ -21,6 +21,7 @@ import {calculateTea, chosenStrength, hasStrength, methodsOf, parseTeaInputs, RA
 import {formatTemperature, formatWeight} from '../../../tools/units';
 import {TEA_TYPE_PHOTOS} from '../toolPhotos';
 import {useToolInputs} from '../useToolInputs';
+import {shownLanguage} from '../../../i18n/languages';
 
 const SLUG = toolDefinition('tea').slug;
 
@@ -31,7 +32,7 @@ export const TeaTool = () => {
   const [system] = useUnitSystem();
   const [inputs, change] = useToolInputs('tea', parseTeaInputs);
   const result = calculateTea(inputs);
-  const locale = i18n.language;
+  const locale = shownLanguage(i18n);
   // The timer runs to the steeping time chosen, to the 5 seconds.
   const steepSeconds = result.steepMinutes != null ? Math.round(result.steepMinutes * 12) * 5 : undefined;
   const herbs = RAW_HERBS.includes(inputs.type);

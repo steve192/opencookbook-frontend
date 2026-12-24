@@ -7,6 +7,7 @@ import {NutritionLine} from '../api/types/nutrition';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {withPortal} from '../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {shownLanguage} from '../i18n/languages';
 
 // The server's limit.
 const MAX_GRAMS = 10000;
@@ -57,7 +58,7 @@ export const OwnPortionDialog = withPortal(function OwnPortionDialog(props: Prop
           value={grams}
           onChangeText={setGrams}
           right={<TextInput.Affix text="g" />}
-          placeholder={(100).toLocaleString(i18n.language)} />
+          placeholder={(100).toLocaleString(shownLanguage(i18n))} />
         {grams.trim() !== '' && !valid &&
           <Text style={{color: theme.colors.error}}>{t('nutrition.portion.invalid')}</Text>
         }

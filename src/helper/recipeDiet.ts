@@ -1,10 +1,10 @@
-import {TFunction} from 'i18next';
+import {ParseKeys, TFunction} from 'i18next';
 import {RecipeDiet} from '../api/types/recipes';
 
 /** The diets the server knows about, in the order they are offered. */
 export const RECIPE_DIETS: RecipeDiet[] = ['VEGAN', 'VEGETARIAN', 'MEAT'];
 
-const DIET_LABEL_KEYS: Record<RecipeDiet, string> = {
+const DIET_LABEL_KEYS: Record<RecipeDiet, ParseKeys> = {
   VEGAN: 'screens.editRecipe.dietVegan',
   VEGETARIAN: 'screens.editRecipe.dietVegetarian',
   MEAT: 'screens.editRecipe.dietMeat',

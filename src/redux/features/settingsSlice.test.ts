@@ -1,12 +1,28 @@
 import {describe, expect, it} from 'vitest';
-import reducer, {changeBackendUrl, changeTheme, ingredientEntryChosen, recentlyBoughtToggled} from './settingsSlice';
+import {logout} from './authSlice';
+import reducer, {
+  accountLanguageSeen, changeBackendUrl, changeTheme, ingredientEntryChosen, languageChosen, recentlyBoughtToggled,
+} from './settingsSlice';
 
 const initialState = () => reducer(undefined, {type: '@@INIT'});
 
 describe('settingsSlice', () => {
-  it('starts on the system theme with no backend url, taking ingredients as text, showing recently bought', () => {
+  it('starts on the system theme and device language with no backend url, taking ingredients as text, showing recently bought', () => {
     expect(initialState()).toEqual(
-        {theme: 'system', backendUrl: '', ingredientEntry: 'text', recentlyBoughtCollapsed: false});
+        {theme: 'system', backendUrl: '', ingredientEntry: 'text', recentlyBoughtCollapsed: false, language: null,
+          seenAccountLanguage: null});
+  });
+
+  it('remembers a chosen language and going back to the device language', () => {
+    const german = reducer(initialState(), languageChosen('de'));
+    expect(german.language).toBe('de');
+    expect(reducer(german, languageChosen(null)).language).toBeNull();
+  });
+
+  it('forgets the language and the account\'s on signing out', () => {
+    const french = reducer(reducer(initialState(), languageChosen('fr')), accountLanguageSeen('fr'));
+    expect(french).toMatchObject({language: 'fr', seenAccountLanguage: 'fr'});
+    expect(reducer(french, logout())).toMatchObject({language: null, seenAccountLanguage: null});
   });
 
   it('collapses and expands recently bought', () => {
@@ -26,6 +42,7 @@ describe('settingsSlice', () => {
   it('leaves the theme untouched when the backend url changes', () => {
     const withTheme = reducer(initialState(), changeTheme('dark'));
     expect(reducer(withTheme, changeBackendUrl('https://example.test'))).toEqual(
-        {theme: 'dark', backendUrl: 'https://example.test', ingredientEntry: 'text', recentlyBoughtCollapsed: false});
+        {theme: 'dark', backendUrl: 'https://example.test', ingredientEntry: 'text', recentlyBoughtCollapsed: false,
+          language: null, seenAccountLanguage: null});
   });
 });

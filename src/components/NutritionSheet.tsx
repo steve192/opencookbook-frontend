@@ -10,6 +10,7 @@ import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
 import {IngredientLinkDialog} from './IngredientLinkDialog';
 import {OwnPortionDialog} from './OwnPortionDialog';
 import {AppScrollView} from './AppScrollView';
+import {shownLanguage} from '../i18n/languages';
 
 export interface NutritionSheetProps {
   summary: NutritionSummary;
@@ -142,6 +143,7 @@ const SummaryNotice = (props: {summary: NutritionSummary, canCorrect: boolean}) 
 
 const ValueTable = (props: {summary: NutritionSummary, scaledServings: number}) => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const theme = useAppTheme();
   const columns = nutritionColumns(props.summary, props.scaledServings);
 
@@ -161,9 +163,9 @@ const ValueTable = (props: {summary: NutritionSummary, scaledServings: number}) 
             {t(row.labelKey)}
           </Text>
           {columns.perServing &&
-            <Text style={styles.value}>{formatEstimate(columns.perServing[row.key], row.unit, i18n.language)}</Text>
+            <Text style={styles.value}>{formatEstimate(columns.perServing[row.key], row.unit, locale)}</Text>
           }
-          <Text style={styles.value}>{formatEstimate(columns.total[row.key], row.unit, i18n.language)}</Text>
+          <Text style={styles.value}>{formatEstimate(columns.total[row.key], row.unit, locale)}</Text>
         </View>
       ))}
     </View>
@@ -172,13 +174,14 @@ const ValueTable = (props: {summary: NutritionSummary, scaledServings: number}) 
 
 const LineRow = (props: {line: NutritionLine, onPress?: () => void, onWeigh?: () => void}) => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const theme = useAppTheme();
   const {line} = props;
 
   const amount = [line.amount ?? '', line.unit ?? ''].join(' ').trim();
   const notes = [...lineNoteKeys(line).map((key) => t(key)), ...(line.ownPortion ? [t('nutrition.ownPortionNote')] : [])];
   const food = line.food ? t('nutrition.linkedTo', {food: line.food.displayName}) : undefined;
-  const grams = line.grams === null ? undefined : formatNutrient(line.grams, 'g', i18n.language);
+  const grams = line.grams === null ? undefined : formatNutrient(line.grams, 'g', locale);
 
   return (
     <TouchableRipple onPress={props.onPress} disabled={!props.onPress} testID='nutrition-line'>
@@ -206,7 +209,7 @@ const LineRow = (props: {line: NutritionLine, onPress?: () => void, onWeigh?: ()
           }
         </View>
         {line.status === 'RESOLVED' &&
-          <Text style={styles.lineEnergy}>{formatNutrient(line.values.energyKcal, 'kcal', i18n.language)}</Text>
+          <Text style={styles.lineEnergy}>{formatNutrient(line.values.energyKcal, 'kcal', locale)}</Text>
         }
         {props.onPress && <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />}
       </View>

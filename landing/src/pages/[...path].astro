@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import HomePage from '../components/HomePage.astro';
+import SelfHostingPage from '../components/SelfHostingPage.astro';
+import ToolPage from '../components/ToolPage.astro';
+import { languages } from '../languages';
+import { pagePaths, type PageKey } from '../site';
+import { TOOLS } from '../tools';
+
+// Every page in every language, at the path site.ts gives it.
+export const getStaticPaths = (() =>
+  (Object.keys(pagePaths) as PageKey[]).flatMap((page) =>
+    languages.map((lang) => ({
+      params: { path: pagePaths[page][lang].replace(/^\/|\/$/g, '') || undefined },
+      props: { lang, page },
+    })),
+  )) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { lang, page } = Astro.props;
+const tool = TOOLS.find((candidate) => candidate.id === page);
+---
+
+{page === 'home' && <HomePage lang={lang} />}
+{page === 'selfHosting' && <SelfHostingPage lang={lang} />}
+{tool && <ToolPage lang={lang} tool={tool} />}
