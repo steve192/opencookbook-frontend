@@ -2,6 +2,7 @@ import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, TextInputInstance} from 'react-native';
 import {Button, Searchbar, Surface} from 'react-native-paper';
+import {useAppTheme} from '../../styles/CentralStyles';
 
 export type FieldHandle = TextInputInstance;
 
@@ -13,12 +14,13 @@ interface Props {
   onFocus: () => void;
   onSubmit: () => void;
   adding: boolean;
-  onDone: () => void;
+  onCancel: () => void;
 }
 
 // The field adding starts from, always at the bottom. Submitting keeps the keyboard for the next item.
 export const QuickAddField = (props: Props) => {
   const {t} = useTranslation('translation');
+  const theme = useAppTheme();
   return (
     <Surface elevation={2} style={styles.bar}>
       <Searchbar
@@ -32,7 +34,8 @@ export const QuickAddField = (props: Props) => {
         onSubmitEditing={props.onSubmit}
         enterKeyHint="enter"
         submitBehavior="submit" />
-      {props.adding && <Button onPress={props.onDone}>{t('common.done')}</Button>}
+      {props.adding &&
+        <Button textColor={theme.colors.onSurfaceVariant} onPress={props.onCancel}>{t('common.cancel')}</Button>}
     </Surface>
   );
 };
