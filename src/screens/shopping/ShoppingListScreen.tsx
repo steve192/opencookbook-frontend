@@ -285,11 +285,11 @@ export const ShoppingListScreen = (props: Props) => {
             </Animated.View>}
         </AppScrollView>
         {quickAdd.adding &&
-          <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t('common.done')}
+          <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t('common.cancel')}
             onPress={quickAdd.stop} />}
       </View>
       <QuickAdd adding={quickAdd.adding} showField={!selection.selecting} inputRef={quickAdd.fieldRef}
-        typedRef={quickAdd.typedRef} onStart={quickAdd.start} onDone={quickAdd.stop} tiles={tileIndex}
+        typedRef={quickAdd.typedRef} onStart={quickAdd.start} onCancel={quickAdd.stop} tiles={tileIndex}
         unitWords={unitWords} earlier={earlier} active={active} onAdd={add}
         registerSource={(key) => flights.register(sheetKey(key))} />
       {flights.copies}

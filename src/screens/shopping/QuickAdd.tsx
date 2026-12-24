@@ -16,7 +16,7 @@ interface Props {
   inputRef: React.RefObject<FieldHandle | null>;
   typedRef: React.Ref<TypedHandle>;
   onStart: () => void;
-  onDone: () => void;
+  onCancel: () => void;
   tiles: IndexedTile[];
   unitWords: ReadonlySet<string>;
   earlier: KnownName[];
@@ -46,7 +46,7 @@ export const QuickAdd = (props: Props) => {
           active={props.active} onAdd={props.onAdd} registerSource={props.registerSource} />}
       {props.showField &&
         <QuickAddField inputRef={props.inputRef} typed={typed} onType={setTyped} onFocus={props.onStart}
-          onSubmit={addTyped} adding={props.adding} onDone={props.onDone} />}
+          onSubmit={addTyped} adding={props.adding} onCancel={props.onCancel} />}
     </>
   );
 };
