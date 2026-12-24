@@ -13,3 +13,5 @@ export const apiUrl = async (path: string): Promise<string> => 'https://cookpal.
 
 export const bearer = (token: string | null): Record<string, string> =>
   token ? {Authorization: 'Bearer ' + token} : {};
+
+export const askServerIn = vi.fn();

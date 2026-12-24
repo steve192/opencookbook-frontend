@@ -1,4 +1,5 @@
 {
+  "languageName": "English",
   "weekdays": {
     "monday": "Monday",
     "tuesday": "Tuesday",
@@ -159,6 +160,8 @@
       "system": "System setting",
       "light": "Light",
       "dark": "Dark",
+      "language": "Language",
+      "deviceLanguage": "Device language",
       "dangerZone": "Danger zone",
       "deleteAccount": "Delete account",
       "deleteAccountConfirmationQuestion": "Do you really want to delete your account and everything in it? This happens right away and can't be undone.",
@@ -186,8 +189,8 @@
       "shoppingSubtitle": "Shopping list, suggestions and what you usually have at home",
       "planningSubtitle": "Questions after importing a recipe",
       "scanningSubtitle": "What happens to photos of scanned recipes",
-      "appearance": "Appearance",
-      "appearanceSubtitle": "Light, dark or same as the system",
+      "appearanceAndLanguage": "Appearance and language",
+      "appearanceSubtitle": "Theme and language",
       "appVersion": "App version {{version}}",
       "apiKeysSubtitle": "Let other services access your account"
     },
@@ -642,6 +645,7 @@
       "create": "Start a household",
       "createTitle": "Start a household",
       "nameLabel": "Name",
+      "shareMyRecipes_zero": "Share every recipe I add",
       "shareMyRecipes_one": "Share my recipe and every recipe I add later",
       "shareMyRecipes_other": "Share my {{count}} recipes and every recipe I add later",
       "shareExplanation": "Everyone in the household can read what you share and save their own copy. You can turn this off at any time.",
@@ -2005,5 +2009,48 @@
     "doneCount": "Done ({{count}})",
     "fromPhoto": "{{name}}, from your photo",
     "doneFull": "Done ({{count}} of {{max}})"
+  },
+  "stepMatching": {
+    "stopwords": [
+      "and",
+      "or",
+      "with",
+      "without",
+      "the",
+      "for",
+      "of",
+      "to",
+      "a",
+      "an"
+    ],
+    "inflectionEndings": [
+      "s"
+    ]
+  },
+  "stepDurations": {
+    "hours": [
+      "h",
+      "hr",
+      "hrs",
+      "hour",
+      "hours"
+    ],
+    "minutes": [
+      "m",
+      "min",
+      "mins",
+      "minute",
+      "minutes"
+    ],
+    "seconds": [
+      "s",
+      "sec",
+      "secs",
+      "second",
+      "seconds"
+    ],
+    "rangeWords": [
+      "to"
+    ]
   }
 }

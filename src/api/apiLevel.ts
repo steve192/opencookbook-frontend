@@ -7,6 +7,7 @@ import {ServerApiLevel} from './types/account';
 export const SERVER_API_LEVELS = [
   {level: 1, added: '2026-12-14'},
   {level: 2, added: '2026-12-14'},
+  {level: 3, added: '2026-12-19'},
 ] as const;
 
 export type ServerLevel = (typeof SERVER_API_LEVELS)[number]['level'];

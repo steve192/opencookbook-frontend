@@ -1,4 +1,4 @@
-import {TFunction} from 'i18next';
+import {ParseKeys, TFunction} from 'i18next';
 import {ScoreReason} from '../api/types/planning';
 
 /**
@@ -7,7 +7,7 @@ import {ScoreReason} from '../api/types/planning';
  */
 
 /** Weightiest first, so the strongest reason reads first. */
-const REASON_KEYS: Record<string, string> = {
+const REASON_KEYS: Record<string, ParseKeys> = {
   ingredientCoverage: 'reasons.ingredientCoverage',
   pantry: 'reasons.pantry',
   recipeCoverage: 'reasons.recipeCoverage',
@@ -17,7 +17,7 @@ const REASON_KEYS: Record<string, string> = {
 };
 
 /** Most surprising first. */
-const CONCERN_KEYS: Record<string, string> = {
+const CONCERN_KEYS: Record<string, ParseKeys> = {
   cooldown: 'reasons.cooldown',
   reroll: 'reasons.reroll',
   meatBudget: 'reasons.meatBudget',

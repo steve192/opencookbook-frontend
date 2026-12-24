@@ -1,7 +1,8 @@
-import type { FaqItem, Lang } from './content';
+import type { FaqItem } from './content';
+import type { Lang } from './languages';
 import type { ToolCategory, ToolId } from './tools';
 
-// The copy of the tool pages and the tools section, in both languages. Each page is an article on its subject,
+// The copy of the tool pages and the tools section, in every language. Each page is an article on its subject,
 // worded as people search; every number in it comes from the tools' data.
 export interface ArticleSection {
   heading: string;
@@ -1523,7 +1524,746 @@ const en: ToolPagesContent = {
   },
 };
 
-const contents: Record<Lang, ToolPagesContent> = { en, de };
+const fr: ToolPagesContent = {
+  title: 'Outils de cuisine',
+  categories: { baking: 'Pâtes et pâtisserie', converters: 'Convertisseurs', planning: 'Organisation', drinks: 'Boissons' },
+  ui: {
+    open: 'Ouvrir dans CookPal',
+    openNote: 'Gratuit, dans ton navigateur, sans compte',
+    faq: 'Questions fréquentes',
+    moreTools: 'Autres outils de cuisine',
+    disclaimer:
+      'Toutes les valeurs sont indicatives, pas des garanties. Farines, levures, cafés, appareils et cuisines varient : ne t’y fie pas aveuglément et garde un œil sur ce que tu prépares.',
+  },
+  pages: {
+    pizzaDough: {
+      name: 'Calcul de pâte à pizza',
+      summary: 'Combien de farine, d’eau, de sel et de levure dans ta pâte à pizza, pour chaque style',
+      title: 'Calcul pâte à pizza : farine, eau, sel et levure | CookPal',
+      description:
+        'Combien de farine, d’eau, de sel et de levure dans une pâte à pizza ? Comment les pizzaïolos la calculent pour la napolitaine, la New York ou la pinsa, avec un calculateur gratuit.',
+      heading: 'Comment calculer sa pâte à pizza : farine, eau, sel et levure',
+      intro: [
+        'Une bonne pâte à pizza ne demande que quatre ingrédients : farine, eau, sel et levure. Qu’ils donnent une napolitaine bien aérée, une pinsa croustillante ou une pizza sur plaque moelleuse dépend de leurs proportions, et du temps que tu laisses à la pâte.',
+        'Voici comment les pizzaïolos calculent leur pâte, et pourquoi moins d’un gramme de levure peut suffire pour quatre pizzas. Si tu préfères éviter les calculs, le calculateur de pâte à pizza s’en charge.',
+      ],
+      sections: [
+        {
+          heading: 'Le pourcentage du boulanger : une formule pour toutes les pâtes',
+          paragraphs: [
+            'Les pizzaïolos n’écrivent pas leurs recettes en grammes mais en pourcentages du boulanger. La farine vaut toujours 100 %, et chaque autre ingrédient en est une part. 60 % d’eau, c’est 600 g d’eau pour 1 kg de farine. L’avantage : une recette s’adapte à n’importe quelle quantité sans changer la pâte.',
+            'La part d’eau s’appelle l’hydratation. C’est elle qui décide de la souplesse de la pâte et de la façon dont elle se travaille. Le sel fait en général 2 à 3 % de la farine, et seuls certains styles ajoutent de l’huile ou du sucre.',
+          ],
+        },
+        {
+          heading: 'Combien d’eau dans une pâte à pizza ?',
+          paragraphs: [
+            'C’est l’hydratation qui distingue les styles. La pâte napolitaine tourne autour de 60 % : facile à façonner, avec un bord aéré grâce à un four très chaud. Le style New York prend un peu plus d’eau. La pinsa et la pizza romaine en teglia montent jusqu’à 75 à 80 %, une pâte très souple qui cuit en une mie légère et croustillante.',
+            'Plus d’eau demande une farine plus forte. Les farines italiennes indiquent leur force par une valeur W : une Tipo 00 moyenne supporte jusqu’à presque 70 % d’eau et une pousse d’environ un jour. Les pâtes plus hydratées et les pousses plus longues demandent une farine forte à W élevé, ou une Manitoba, qui absorbe presque 80 %. La farine T55 convient au style New York, la T45 à la pizza sur plaque.',
+            'Chaque farine absorbe sa propre quantité d’eau. Une recette à 60 % d’eau pour de la Tipo 00 devient ferme avec de la Manitoba et molle avec de la T45. Quand tu changes de farine, ajuste donc aussi l’eau : plus pour une farine forte, moins pour une farine faible. Le mieux est d’en garder un peu de côté et de l’ajouter au toucher.',
+          ],
+        },
+        {
+          heading: 'Quelle taille pour un pâton ?',
+          paragraphs: [
+            'Pars des pizzas que tu veux. Une napolitaine de 30 cm demande un pâton d’un peu plus de 250 g. Pour 26 cm, un peu moins de 200 g suffit ; pour 36 cm, un peu plus de 360 g.',
+            'Quatre pizzas demandent donc environ 1 kg de pâte. À 60 % d’eau et un peu moins de 3 % de sel, ça fait un peu plus de 620 g de farine et environ 370 g d’eau. La pizza sur plaque et la focaccia se calculent plutôt d’après la taille de la plaque.',
+          ],
+        },
+        {
+          heading: 'Levure et temps : moins, c’est mieux',
+          paragraphs: [
+            'La quantité de levure dépend du temps et de la chaleur de la pousse. La levure se multiplie dans la pâte : plus elle a de temps, moins il en faut au départ. Une pizza sur plaque rapide, enfournée après une demi-heure seulement, demande un cube entier de 42 g de levure fraîche pour environ 600 g de farine ; pour une heure, un peu plus d’un demi-cube suffit.',
+            'Une pâte napolitaine, elle, mûrit 12 à 24 heures. Les règles de la vraie pizza napolitaine autorisent 0,1 à 3 g de levure fraîche par litre d’eau, et certaines recettes utilisent un tiers de gramme pour quatre pizzas. On dirait une faute de frappe, mais avec autant de temps, c’est largement assez.',
+            'La pousse longue en vaut la peine : la pâte gagne beaucoup plus de goût. Les règles la font lever à température ambiante, idéalement entre 18 et 20 °C : pétrie le matin, elle est prête pour le dîner. Beaucoup de recettes maison la laissent plutôt mûrir 24 à 72 heures au frigo. Ce n’est plus strictement napolitain, mais c’est facile à organiser, car la levure travaille lentement au froid.',
+          ],
+        },
+        {
+          heading: 'Trouver la bonne température d’eau',
+          paragraphs: [
+            'Les pizzaïolos surveillent aussi la température de la pâte après le pétrissage, car elle règle la vitesse de la pousse. Ils la pilotent avec l’eau et une règle simple : prends trois fois la température de pâte voulue, puis retire la température de la pièce, celle de la farine et la chaleur qu’apporte le pétrissage. Un robot pétrin réchauffe bien plus la pâte qu’un pétrissage à la main.',
+          ],
+        },
+        {
+          heading: 'La cuisson : aussi chaud que possible',
+          paragraphs: [
+            'La napolitaine cuit au four à pizza à plus de 400 °C en 60 à 90 secondes. Un four domestique monte en général à 250 °C, où il faut environ 9 à 11 minutes sur une plaque. Une pierre ou un acier à pizza préchauffé aide, car il transmet la chaleur directement au fond de la pizza.',
+          ],
+        },
+      ],
+      cta: 'Calcule la pâte de ta prochaine pizza.',
+      faq: [
+        {
+          question: 'Combien de levure pour une pâte à pizza ?',
+          answer:
+            'Ça dépend du temps de pousse. Une pâte qui doit être prête en une demi-heure en demande beaucoup, environ un cube de 42 g de levure fraîche pour 600 g de farine. Pour une heure, un peu plus d’un demi-cube suffit, pour deux heures un peu moins d’un tiers. Une pâte qui lève une nuit ou plusieurs jours au frigo ne demande souvent qu’un à deux grammes par kilo de farine.',
+        },
+        {
+          question: 'Quelle hydratation pour une pâte à pizza ?',
+          answer:
+            'La pâte napolitaine classique contient environ 60 % d’eau par rapport au poids de la farine, soit 600 g d’eau pour 1 kg de farine. La pinsa et la pizza romaine en teglia sont bien plus souples, à 75 à 80 %. Plus il y a d’eau, plus la farine doit être forte.',
+        },
+        {
+          question: 'Combien de sel dans une pâte à pizza ?',
+          answer:
+            'En général 2 à 3 % de la farine. Les règles de la pizza napolitaine autorisent 40 à 60 g de sel par litre d’eau, soit un peu moins de 3 % de la farine au milieu de cette fourchette.',
+        },
+        {
+          question: 'Combien de temps laisser lever une pâte à pizza ?',
+          answer:
+            'Une pâte rapide est prête en une à deux heures, mais la plupart des recettes la laissent mûrir une nuit ou 24 à 72 heures au frigo. Une pousse longue au froid donne plus de goût et demande beaucoup moins de levure.',
+        },
+        {
+          question: 'Quelle farine pour la pizza ?',
+          answer:
+            'Une Tipo 00 italienne pour la napolitaine. Pour les pousses longues et beaucoup d’eau, une farine forte à W élevé, ou une Manitoba. La T55 marche bien pour le style New York et la Detroit, la T45 pour la pizza sur plaque.',
+        },
+        {
+          question: 'À quelle température cuire une pizza ?',
+          answer:
+            'Un four à pizza cuit la napolitaine à plus de 400 °C en 60 à 90 secondes. Dans un four domestique, mets le réglage le plus chaud, en général 250 °C, idéalement sur une pierre ou un acier à pizza préchauffé.',
+        },
+      ],
+    },
+    bread: {
+      name: 'Calculateur de pain et de levain',
+      summary: 'Combien d’eau, de sel et de levain pour ton pain, du pain blanc au pain de seigle',
+      title: 'Calcul pâte à pain : hydratation, levain et sel | CookPal',
+      description:
+        'Combien d’eau, de sel et de levain pour ton pain ? Comment les boulangers calculent une pâte à pain selon la farine et l’hydratation, avec un calculateur gratuit.',
+      heading: 'Comment calculer sa pâte à pain : farine, eau et levain',
+      intro: [
+        'Un bon pain commence bien avant le four, avec la bonne formule. Combien d’eau ta farine peut absorber, combien de levain il te faut et quand commencer pour que le pain soit prêt au petit-déjeuner : tout ça se calcule.',
+        'Voici comment font les boulangers, du pain de blé léger au pain de seigle bien rustique. Le calculateur de pain calcule la pâte de ton propre pain.',
+      ],
+      sections: [
+        {
+          heading: 'Pourcentage du boulanger et rendement en pâte',
+          paragraphs: [
+            'Les recettes de pain utilisent aussi le pourcentage du boulanger : toute la farine vaut 100 %, et l’eau, le sel et le levain en sont des parts. Les boulangers allemands parlent aussi de rendement en pâte, Teigausbeute ou TA : le poids de pâte obtenu avec 100 g de farine. TA 170 veut dire 70 g d’eau pour 100 g de farine, donc 70 % d’hydratation. Plus le rendement est élevé, plus la pâte est souple.',
+          ],
+        },
+        {
+          heading: 'Combien d’eau pour ta farine ?',
+          paragraphs: [
+            'Le type d’une farine indique sa teneur en minéraux, et donc la part de l’enveloppe du grain qui a été moulue avec. Plus le chiffre est élevé, plus la farine absorbe d’eau. Une T55 en prend environ 63 %, une T110 environ 70 % et une farine complète environ 80 %. Le seigle en prend encore plus : un bon 75 % pour un seigle moyen.',
+            'Si tu mélanges les farines, tu mélanges aussi leur eau : un pain moitié T55, moitié complète tombe entre les deux. Le sel représente environ 1,8 % de la farine, soit environ 9 g pour 500 g.',
+          ],
+        },
+        {
+          heading: 'Le levain : combien, et pendant combien de temps ?',
+          paragraphs: [
+            'Le levain actif fait lever la pâte et lui donne du goût. Beaucoup de recettes en mettent un peu moins de 20 % de la farine, environ 100 g pour 500 g. Plus de levain fait lever la pâte plus vite, moins de levain plus lentement.',
+            'Une pâte au levain de blé avec 20 % de levain met toute une journée de travail à 21 °C avant d’être prête à cuire. Si tu préfères attendre une nuit, mets moins de levain ou fais lever la pâte au frigo. Pendant la pousse, fais-lui environ quatre rabats, à une demi-heure d’intervalle, pour lui donner de la force.',
+            'Un peu de levure à côté du levain fait lever la pâte plus vite et plus sûrement. La levure compense ce qui manque au levain pour ton planning, et le levain reste pour le goût.',
+          ],
+        },
+        {
+          heading: 'Pourquoi le pain de seigle a besoin de levain',
+          paragraphs: [
+            'Le seigle ne se comporte pas comme le blé. Sa pâte a besoin d’acidité, sinon la mie reste collante et humide après la cuisson. C’est pourquoi un pain avec plus de la moitié de seigle se fait au levain.',
+            'Pour ça, on prépare la veille un levain de seigle : un peu moins de 40 % de la farine de seigle avec le même poids d’eau et un peu de levain. Il mûrit une nuit à température ambiante, environ 12 heures, et va entièrement dans la pâte le lendemain avec le reste de la farine. C’est plus qu’on ne l’imagine : pour un pain de 1 kg moitié blé, moitié seigle, ça fait un peu plus de 200 g de levain de seigle, lancé avec seulement 20 g de levain.',
+            'Tu choisis combien de temps il mûrit : plus il peut mûrir longtemps, moins il faut de levain, très peu pour une journée entière. Sans levure, c’est ensuite lui qui fait lever la pâte : moins de temps demande plus de levain de seigle, plus de temps moins, tant que le seigle reçoit assez d’acidité. Avec moitié seigle à 23 °C, ça fait un peu moins de quatre heures à un bon cinq heures et demie. Pour aller plus vite, ou pour une nuit, ajoute un peu de levure. Une pâte de seigle se mélange juste jusqu’à être homogène, sans pétrissage ni rabats. Après la cuisson, elle continue de se tenir en refroidissant : ne la coupe qu’une fois complètement froide.',
+          ],
+        },
+        {
+          heading: 'Graines, flocons et légumes dans le pain',
+          paragraphs: [
+            'Les graines et les flocons rendent le pain moelleux et rustique, mais ils pompent l’eau de la pâte. Fais-les d’abord tremper, idéalement une nuit. Les graines comme celles de tournesol ou de courge absorbent environ la moitié de leur poids en eau, les flocons d’avoine et le grain concassé environ leur propre poids, les graines de lin une fois et demie, et le vieux pain séché même le double.',
+            'Les légumes apportent aussi de l’eau, mais pas toujours autant qu’on le croit. La carotte crue râpée garde presque toute son eau, alors que la purée de potiron donne environ les deux tiers de son poids à la pâte. Retire-le de l’eau de la recette, sinon la pâte devient trop molle.',
+          ],
+        },
+        {
+          heading: 'Planifier à rebours depuis le four',
+          paragraphs: [
+            'Le plus simple est de planifier à rebours depuis la cuisson : à quelle heure le pain doit-il sortir du four ? Retire l’apprêt, le pétrissage, le levain de seigle et le trempage, et tu sais quand commencer. Pour du pain au petit-déjeuner, ça veut souvent dire pétrir la pâte la veille au soir.',
+          ],
+        },
+        {
+          heading: 'La cuisson : démarrer chaud, puis baisser',
+          paragraphs: [
+            'Préchauffe le four à environ 225 °C en voûte et sole, avec une plaque ou une cocotte. Enfourne le pain avec de la vapeur, grâce à un plat d’eau au fond du four ou au couvercle de la cocotte, et baisse à environ 185 °C après un quart d’heure.',
+            'Le temps de cuisson augmente moins vite que le poids : un pain de 500 g cuit environ 35 minutes, un pain de 1 kg un peu moins de 50 et un pain de 1,5 kg environ une heure. Il est cuit à environ 97 °C à cœur, ou quand il sonne creux en tapotant dessous.',
+          ],
+        },
+      ],
+      cta: 'Calcule la pâte de ton prochain pain.',
+      faq: [
+        {
+          question: 'Combien d’eau dans une pâte à pain ?',
+          answer:
+            'Ça dépend de la farine : une farine blanche T55 absorbe environ 63 % de son poids en eau, une complète autour de 80 %, le seigle encore plus. Pour 500 g de T55, ça fait un peu plus de 310 g d’eau.',
+        },
+        {
+          question: 'Qu’est-ce que le rendement en pâte (TA) ?',
+          answer:
+            'La Teigausbeute, c’est la façon dont les boulangers allemands indiquent l’hydratation : le poids de pâte obtenu avec 100 g de farine. 100 g de farine avec 70 g d’eau donnent TA 170, soit 70 % d’hydratation. Plus le rendement est élevé, plus la pâte est souple.',
+        },
+        {
+          question: 'Combien de levain dans un pain au levain ?',
+          answer:
+            'Beaucoup de recettes mettent un peu moins de 20 % de la farine en levain actif, environ 100 g pour 500 g de farine. Plus de levain fait lever plus vite, moins de levain demande plus de temps ou une nuit au frigo.',
+        },
+        {
+          question: 'Combien de sel dans le pain ?',
+          answer: 'Environ 1,8 % de la farine, soit à peu près 9 g de sel pour 500 g de farine.',
+        },
+        {
+          question: 'Pourquoi le pain de seigle a-t-il besoin de levain ?',
+          answer:
+            'La pâte de seigle a besoin d’acidité, sinon la mie reste collante et humide après la cuisson. Un pain avec plus de la moitié de seigle se fait donc avec un levain de seigle.',
+        },
+        {
+          question: 'Combien de temps laisser tremper les graines ?',
+          answer: 'Idéalement une nuit, environ douze heures.',
+        },
+        {
+          question: 'Combien de temps cuit un pain de 1 kg ?',
+          answer:
+            'Un peu moins de 50 minutes : commence à environ 225 °C avec de la vapeur et baisse à environ 185 °C après un quart d’heure. Un pain de 500 g cuit environ 35 minutes.',
+        },
+        {
+          question: 'Quelle différence entre le levain et le levain de seigle ?',
+          answer:
+            'Les pains de blé et d’épeautre reçoivent le plus souvent du levain actif directement dans la pâte. Pour le pain de seigle, on prépare la veille un levain de seigle avec un peu de levain et une partie du seigle, qui va ensuite entièrement dans la pâte.',
+        },
+      ],
+    },
+    yeastConverter: {
+      name: 'Convertisseur de levure',
+      summary: 'Convertir la levure fraîche en levure sèche et inversement, ou la remplacer par du levain',
+      title: 'Convertisseur de levure : fraîche, sèche instantanée et active | CookPal',
+      description:
+        'Combien de levure sèche remplace la levure fraîche ? Les conversions essentielles entre levure fraîche, levure sèche instantanée ou active et levain, avec un convertisseur gratuit.',
+      heading: 'Comment convertir la levure fraîche en levure sèche, et inversement',
+      intro: [
+        'La recette demande un cube de levure fraîche, mais tu n’as qu’un sachet de levure sèche ? Pas de souci : l’une se convertit en l’autre avec une règle toute simple.',
+        'Voici les conversions essentielles en un coup d’œil, y compris la levure sèche active des recettes américaines, et ce qu’il faut savoir pour remplacer la levure par du levain.',
+      ],
+      sections: [
+        {
+          heading: 'La règle de base : 1 pour 3',
+          paragraphs: [
+            'La levure sèche, c’est de la levure fraîche dont on a retiré l’eau : elle est donc plus concentrée. 1 g de levure sèche instantanée fait le travail de 3 g de levure fraîche. Pour passer de la fraîche à l’instantanée, divise par trois ; dans l’autre sens, multiplie par trois.',
+            'La levure fraîche se vend souvent en cubes de 42 g. Un cube correspond à 14 g de levure instantanée, exactement deux sachets de 7 g : un sachet remplace donc un demi-cube.',
+          ],
+          items: [
+            '1 cube de levure fraîche (42 g) = 14 g de levure instantanée = 2 sachets',
+            'Un demi-cube (21 g) = 7 g de levure instantanée = 1 sachet',
+            '10 g de levure fraîche = un peu plus de 3 g de levure instantanée',
+            '1 g de levure instantanée = 3 g de levure fraîche',
+          ],
+        },
+        {
+          heading: 'Et la levure sèche active ?',
+          paragraphs: [
+            'Beaucoup de recettes américaines demandent de la levure sèche active (active dry yeast). Ses grains sont plus gros, elle se délaie dans de l’eau tiède avant usage et elle est un peu moins forte que la levure instantanée : 1 g remplace 2,5 g de levure fraîche. Un sachet américain pèse 1/4 oz, soit environ 7 g, comme un sachet de 7 g.',
+          ],
+        },
+        {
+          heading: 'La levure pour plus ou moins de farine',
+          paragraphs: [
+            'Si tu fais une demi-recette, il te faut deux fois moins de levure : la quantité suit celle de la farine. Si la recette prévoit un cube pour 1 kg de farine et que tu en utilises 500 g, un demi-cube suffit, ou un sachet de levure instantanée.',
+          ],
+        },
+        {
+          heading: 'Remplacer la levure par du levain',
+          paragraphs: [
+            'Ça marche aussi avec le levain : pour un sachet de 7 g de levure instantanée, compte environ 100 à 140 g de levain actif. Un levain, c’est moitié farine, moitié eau : retire donc la moitié de son poids à la farine de la recette et l’autre moitié à son eau. La pâte garde la même consistance.',
+            'Prévois en revanche beaucoup plus de temps : le levain fait lever la pâte plus lentement que la levure, et une heure de pousse devient facilement plusieurs. La durée exacte dépend de la température de la pâte.',
+          ],
+        },
+        {
+          heading: 'Levure fraîche ou sèche ?',
+          paragraphs: [
+            'La levure fraîche ne se garde pas longtemps au frigo, alors que la levure sèche non ouverte tient bien plus longtemps. La levure sèche se mélange directement à la farine ; la levure fraîche s’émiette en général d’abord dans un peu d’eau tiède.',
+          ],
+        },
+      ],
+      cta: 'Convertis la levure de ta recette.',
+      faq: [
+        {
+          question: 'Combien de levure instantanée remplace un cube de levure fraîche ?',
+          answer: '14 g de levure instantanée, soit deux sachets de 7 g, remplacent un cube de 42 g de levure fraîche.',
+        },
+        {
+          question: 'Comment convertir la levure fraîche en levure sèche ?',
+          answer:
+            'Divise la levure fraîche par trois pour de la levure instantanée, ou par 2,5 pour de la levure sèche active. 30 g de levure fraîche deviennent 10 g de levure instantanée ou 12 g de levure sèche active.',
+        },
+        {
+          question: 'Un sachet de levure sèche correspond à combien de levure fraîche ?',
+          answer: 'Un sachet de 7 g ou un sachet américain de 1/4 oz de levure instantanée correspond à environ 21 g de levure fraîche, un demi-cube.',
+        },
+        {
+          question: 'Peut-on remplacer la levure par du levain ?',
+          answer:
+            'Oui. Pour un sachet de 7 g de levure instantanée, compte environ 120 g de levain actif, et retire 60 g de farine et 60 g d’eau à la recette. La pâte met alors plusieurs heures de plus.',
+        },
+        {
+          question: 'Quelle différence entre levure instantanée et levure sèche active ?',
+          answer:
+            'La levure instantanée va directement dans la farine. La levure sèche active a des grains plus gros, se délaie d’abord dans de l’eau tiède et est un peu moins forte.',
+        },
+      ],
+    },
+    ovenConverter: {
+      name: 'Convertisseur de four',
+      summary: 'Passer de la voûte et sole à la chaleur tournante, et adapter les recettes au four à l’air fryer',
+      title: 'Convertisseur de température : chaleur tournante et air fryer | CookPal',
+      description:
+        'Convertir une recette entre voûte et sole, chaleur tournante et air fryer : les règles simples pour la température et le temps de cuisson, avec un convertisseur gratuit.',
+      heading: 'Chaleur tournante ou voûte et sole ? Comment convertir la température du four',
+      intro: [
+        'La recette dit 200 °C en voûte et sole, ton four aime cuire en chaleur tournante, et toi tu voulais utiliser l’air fryer ? Recopier la température tourne souvent mal : le gâteau dore dehors avant d’être cuit dedans.',
+        'Quelques règles simples suffisent pour régler correctement n’importe quel appareil.',
+      ],
+      sections: [
+        {
+          heading: 'Passer de la voûte et sole à la chaleur tournante',
+          paragraphs: [
+            'En voûte et sole, des résistances en haut et en bas chauffent le four et l’air reste immobile. En chaleur tournante, un ventilateur fait circuler l’air chaud, et la chaleur arrive plus vite sur les aliments. C’est pourquoi on règle la chaleur tournante environ 20 °C plus bas que la voûte et sole, avec le même temps.',
+          ],
+          items: [
+            '250 °C voûte et sole = 230 °C chaleur tournante',
+            '220 °C voûte et sole = 200 °C chaleur tournante',
+            '200 °C voûte et sole = 180 °C chaleur tournante',
+            '180 °C voûte et sole = 160 °C chaleur tournante',
+            '160 °C voûte et sole = 140 °C chaleur tournante',
+          ],
+        },
+        {
+          heading: 'Passer de la chaleur tournante à la voûte et sole',
+          paragraphs: [
+            'Ça marche aussi dans l’autre sens : si une recette donne une température en chaleur tournante et que tu cuis en voûte et sole, ajoute 20 °C.',
+          ],
+        },
+        {
+          heading: 'Adapter une recette au four pour l’air fryer',
+          paragraphs: [
+            'Un air fryer, ou friteuse sans huile, est au fond un petit four à chaleur tournante très puissant. L’air chaud n’a qu’un court chemin à faire et circule vite, la cuisson va donc encore plus vite. En règle générale, règle-le 20 °C sous la chaleur tournante, soit 40 °C sous la voûte et sole, et compte environ un cinquième de temps en moins.',
+            'Un exemple : un plat qui demande 30 minutes à 200 °C en voûte et sole cuit à l’air fryer à 160 °C en environ 24 minutes. Beaucoup d’air fryers ne dépassent pas 200 °C : pour les recettes très chaudes, le four peut être le meilleur choix.',
+          ],
+        },
+        {
+          heading: 'Frites surgelées et cie à l’air fryer',
+          paragraphs: [
+            'Les surgelés suivent leur propre règle, et beaucoup d’emballages l’indiquent désormais : environ 20 °C de moins qu’au four et un peu moins des deux tiers du temps. Des frites qui demandent 16 à 17 minutes à 220 °C au four sont prêtes à l’air fryer à 200 °C après un peu plus de 10 minutes. Secoue le panier une fois à mi-cuisson pour que tout dore uniformément.',
+          ],
+        },
+        {
+          heading: 'Mieux vaut vérifier plus tôt',
+          paragraphs: [
+            'Chaque four chauffe un peu différemment, et le thermostat ne correspond pas toujours à la température à l’intérieur. La première fois, vérifie donc environ cinq minutes plus tôt, surtout pour les gâteaux et les pâtisseries.',
+          ],
+        },
+        {
+          heading: 'Celsius et Fahrenheit',
+          paragraphs: [
+            'Pour passer des degrés Celsius aux Fahrenheit, multiplie par 9/5 et ajoute 32 : 180 °C font 356 °F et 200 °C font 392 °F. Dans l’autre sens, retire 32 et multiplie par 5/9 : 350 °F font un peu moins de 180 °C.',
+          ],
+        },
+      ],
+      cta: 'Convertis ta recette pour ton four.',
+      faq: [
+        {
+          question: 'Comment passer de la voûte et sole à la chaleur tournante ?',
+          answer: 'Règle la chaleur tournante 20 °C plus bas et garde le même temps. 180 °C en voûte et sole font 160 °C en chaleur tournante.',
+        },
+        {
+          question: 'Comment passer de la chaleur tournante à la voûte et sole ?',
+          answer: 'Dans l’autre sens : 20 °C de plus. 180 °C en chaleur tournante font 200 °C en voûte et sole.',
+        },
+        {
+          question: 'Comment adapter une recette au four pour l’air fryer ?',
+          answer:
+            'Compte 20 °C de moins qu’en chaleur tournante, soit 40 °C de moins qu’en voûte et sole, et réduis le temps d’environ un cinquième. 200 °C en voûte et sole pendant 30 minutes deviennent 160 °C pendant environ 24 minutes.',
+        },
+        {
+          question: 'Combien de temps pour les surgelés à l’air fryer ?',
+          answer:
+            'Un peu moins des deux tiers du temps de four indiqué sur l’emballage, à environ 20 °C de moins. S’il indique 15 minutes à 220 °C, vérifie après 9 à 10 minutes à 200 °C.',
+        },
+        {
+          question: 'Comment convertir les degrés Celsius en Fahrenheit ?',
+          answer: 'Multiplie par 9/5 et ajoute 32. 180 °C font 356 °F, 200 °C font 392 °F.',
+        },
+      ],
+    },
+    partyPlanner: {
+      name: 'Quantités pour une fête',
+      summary: 'Combien à manger et à boire par personne pour un buffet, un barbecue, une raclette ou une fondue',
+      title: 'Quantités par personne pour une fête : buffet, barbecue, raclette | CookPal',
+      description:
+        'Quelle quantité de nourriture par personne ? Les quantités habituelles pour un buffet, un barbecue, une raclette et une fondue, pour les enfants et pour les boissons, avec un calculateur gratuit.',
+      heading: 'Quelle quantité par personne ? Les quantités pour un buffet, un barbecue et une raclette',
+      intro: [
+        'Manquer de nourriture, c’est le cauchemar de tout hôte, et trop finit à la poubelle. Avec quelques règles simples, tu prévois ta fête pour que tout le monde soit rassasié et que presque rien ne se perde.',
+        'Voici les quantités habituelles par personne pour un buffet, un barbecue, une raclette et une fondue, et comment prévoir pour les enfants et les boissons.',
+      ],
+      sections: [
+        {
+          heading: 'Les repères pour un buffet',
+          paragraphs: [
+            'À un buffet, un adulte mange environ 750 g à 1 kg en tout, répartis entre les entrées, le plat principal, les accompagnements, la salade, le pain et le dessert :',
+          ],
+          after: [
+            'Les pâtes et le riz se pèsent crus : pour autant dans l’assiette que 200 g de pommes de terre, environ 70 g de pâtes ou 60 g de riz suffisent, car ils gonflent jusqu’à deux fois et demie leur poids. Côté légumes, la salade verte est la plus légère : au lieu de 200 g de légumes à cuire, prends à peu près autant de crudités ou 50 g de salade verte. Avec plusieurs accompagnements, prévois chacun à environ une fois et demie sa part, car les invités prennent plus de ce qu’ils préfèrent. Les entrées et les desserts se prévoient le mieux en portions de ta recette, une par invité.',
+            'Sans entrée ni dessert, les invités ne se rattrapent pas sur la viande mais sur les accompagnements : prévois les pommes de terre, les pâtes, le pain et les légumes environ un quart à un tiers plus copieux.',
+          ],
+          items: [
+            'Entrées froides : 115 à 135 g',
+            'Viande ou poisson : 225 à 250 g, ou un plat végétarien de 150 à 200 g',
+            'Pommes de terre : environ 200 g, ou, pesés crus, un bon tiers de ça en pâtes ou en riz',
+            'Légumes à cuire : 150 à 200 g, ou à peu près autant de crudités, ou un quart en salade verte',
+            'Pain : 50 à 100 g',
+            'Dessert : 100 à 120 g',
+          ],
+        },
+        {
+          heading: 'Combien de viande par personne pour un barbecue ?',
+          paragraphs: [
+            'Pour un barbecue, compte environ 300 g de viande par adulte quand il y a des salades et du pain. Ajoute environ 250 g de salade en tout, verte, de pommes de terre ou de pâtes, et 80 à 100 g de pain.',
+            'Pour les invités qui ne mangent pas de viande, prévois un plat végétarien de 150 à 200 g, comme des brochettes de légumes ou du fromage à griller.',
+          ],
+        },
+        {
+          heading: 'Raclette et fondue au fromage',
+          paragraphs: [
+            'À une raclette, le fromage est la star : compte 200 à 250 g de fromage à raclette par personne, avec 175 à 250 g de pommes de terre ou environ 200 g de pain, 150 à 200 g de légumes comme des champignons, des oignons ou des poivrons et, pour ceux qui aiment, 120 à 150 g de viande ou de poisson. Cornichons et petits oignons sont les classiques, environ un bocal de chaque pour quatre. Si tu sers à la fois pommes de terre et pain, environ trois quarts de chaque suffisent.',
+            'Pour une fondue au fromage, 200 à 225 g de fromage par personne suffisent, avec environ 200 g de pain à tremper.',
+          ],
+        },
+        {
+          heading: 'Enfants, ados et gros appétits',
+          paragraphs: [
+            'Tout le monde ne mange pas pareil. Les enfants de 4 à 12 ans mangent une bonne moitié à deux tiers d’une portion d’adulte, les ados à peu près autant que les adultes, et les hommes en général un peu plus que les femmes. Hommes, femmes et ados suivent les valeurs de référence en énergie de la Société allemande de nutrition, et les enfants comptent pour une bonne moitié de portion d’adulte.',
+            'Prévois 10 à 15 % de plus pour ceux qui se resservent et les retardataires. Plusieurs plats par service n’augmentent pas le total, car chacun prend un peu de tout, mais prévois chaque plat un peu au-dessus de sa simple part.',
+          ],
+        },
+        {
+          heading: 'Les boissons pour toute la fête',
+          paragraphs: [
+            'Les boissons dépendent de la durée de la fête, pas du repas. Compte un demi-litre par invité et par heure, tout compris, bière et vin aussi : 2 l par invité sur quatre heures. Les invités qui boivent de l’alcool le boivent à la place d’une partie des sodas, et ce qui n’est pas de l’alcool se partage à peu près moitié-moitié entre eau et sodas.',
+            'Un buveur de bière prend environ 0,4 l la première heure, puis autour de 0,3 l chaque heure suivante, un peu plus de 1,3 l en quatre heures. Un buveur de vin prend la même quantité d’alcool en vin, un peu moins de 0,6 l, soit trois quarts de bouteille en quatre heures. Les invités qui boivent bière et vin prennent la moitié de chaque.',
+            'Si tes invités boivent peu, prévois environ 30 % d’alcool en moins ; s’ils boivent beaucoup, environ 40 % de plus. Pour se faire une idée : à partir de cinq verres standard dans la soirée, environ 50 g d’alcool, la plupart des gens sont ivres. Un verre standard, c’est 0,25 l de bière ou 0,1 l de vin.',
+          ],
+        },
+      ],
+      cta: 'Prévois à manger et à boire pour ta fête.',
+      faq: [
+        {
+          question: 'Combien de viande par personne pour un barbecue ?',
+          answer:
+            'Compte environ 300 g de viande par adulte quand il y a des salades et du pain. Sans accompagnements ou pour les gros mangeurs, prévois plus, pour les enfants bien moins.',
+        },
+        {
+          question: 'Combien de fromage par personne pour une raclette ?',
+          answer: 'Environ 200 à 250 g de fromage à raclette par adulte, avec 175 à 250 g de pommes de terre ou environ 200 g de pain, et des légumes et de la viande selon les envies.',
+        },
+        {
+          question: 'Combien de bière par personne pour une fête ?',
+          answer:
+            'Un buveur de bière prend un peu plus de 1,3 l pendant une fête de quatre heures, deux à trois bouteilles de 0,5 l. Les invités qui boivent aussi du vin prennent environ la moitié de chaque.',
+        },
+        {
+          question: 'Combien de boissons par personne pour une fête ?',
+          answer:
+            'Environ un demi-litre par invité et par heure, bière et vin compris, soit 2 l sur quatre heures. Ce qui n’est pas de l’alcool se partage entre eau et sodas.',
+        },
+        {
+          question: 'Quelle quantité par personne pour un buffet ?',
+          answer: 'Environ 750 g à 1 kg en tout par adulte, dont 200 à 250 g de viande ou de plat végétarien.',
+        },
+        {
+          question: 'Combien de fromage par personne pour une fondue ?',
+          answer: 'Environ 200 à 225 g de fromage par adulte, avec environ 200 g de pain à tremper.',
+        },
+        {
+          question: 'Combien mangent les enfants à une fête ?',
+          answer: 'Les enfants de 4 à 12 ans mangent une bonne moitié à deux tiers d’une portion d’adulte, les ados à peu près autant que les adultes.',
+        },
+      ],
+    },
+    seasonalCalendar: {
+      name: 'Calendrier des fruits et légumes de saison',
+      summary: 'Les fruits et légumes de saison en ce moment en Allemagne, et comment les conserver',
+      title: 'Fruits et légumes de saison en Allemagne, mois par mois | CookPal',
+      description:
+        'Quels fruits et légumes sont de saison, et quand ? Le calendrier des saisons pour l’Allemagne sur toute l’année, avec des conseils de conservation. Gratuit dans CookPal.',
+      heading: 'Fruits et légumes de saison en Allemagne : quoi manger, et quand ?',
+      intro: [
+        'Manger de saison, c’est manger les fruits et légumes au moment où ils mûrissent près de chez soi. C’est bon, ça évite les longs trajets et ça varie la cuisine, car chaque mois a quelque chose de différent à offrir.',
+        'Voici ce que veut vraiment dire « de saison », ce qui pousse en Allemagne au fil de l’année et comment conserver tes fruits et légumes à la maison. Le calendrier complet, avec 70 sortes de fruits et légumes, est dans CookPal. Il repose sur des données allemandes : les saisons en France peuvent être un peu décalées selon la région.',
+      ],
+      sections: [
+        {
+          heading: 'Que veut dire « de saison » ?',
+          paragraphs: [
+            'Un fruit ou un légume est de saison quand il pousse en Allemagne ce mois-là, en plein champ ou sous un voile ou une bâche qui le protège seulement du froid. Les tomates et les concombres de serres chauffées sont là une bonne partie de l’année, mais ça n’en fait pas des produits de saison.',
+            'Les produits de conservation sont un cas à part : pommes, pommes de terre, carottes, choux et oignons sont récoltés à l’automne et se gardent en chambre froide jusqu’au printemps. Ils restent locaux, même quand plus rien ne pousse dehors.',
+          ],
+        },
+        {
+          heading: 'Printemps : rhubarbe, asperges et premières verdures',
+          paragraphs: [
+            'Le printemps est la période la plus maigre de l’année. Poireaux et chou kale sont encore dans les champs depuis l’hiver, avec la mâche et les premiers radis sous bâche. La rhubarbe démarre sous bâche en mars, la saison des asperges commence en avril, et les épinards et les oignons nouveaux reviennent en plein champ.',
+          ],
+        },
+        {
+          heading: 'Été : petits fruits, cerises et tomates',
+          paragraphs: [
+            'Les fraises arrivent en mai, suivies en juin par les cerises, les groseilles, les groseilles à maquereau et les framboises. Par tradition, la saison des asperges se termine le 24 juin, à la Saint-Jean. Le plein été offre le plus grand choix : courgettes, haricots verts, concombres, brocolis et chou-fleur, avec les prunes, les pêches et les abricots. En Allemagne, tomates et poivrons poussent surtout sous bâche ou en serre non chauffée.',
+          ],
+        },
+        {
+          heading: 'Automne : pommes, courges et choux',
+          paragraphs: [
+            'L’automne apporte la récolte qu’on met en réserve : pommes et poires, prunes, raisin et noix, avec les courges, les betteraves et toutes sortes de choux. Les choux de Bruxelles et les panais arrivent en septembre, les coings et le premier chou kale en octobre.',
+          ],
+        },
+        {
+          heading: 'Hiver : chou kale, choux de Bruxelles et produits de conservation',
+          paragraphs: [
+            'En hiver, le chou kale, les choux de Bruxelles et les poireaux poussent encore dehors, et la mâche se plaît sous voile. Le reste vient des réserves : pommes, pommes de terre, carottes, betteraves, panais, céleri-rave, choux et oignons se gardent jusqu’au printemps.',
+          ],
+        },
+        {
+          heading: 'Comment conserver les fruits et légumes',
+          paragraphs: [
+            'Les petits fruits, les cerises, les asperges, les salades, les épinards et la plupart des racines comme les carottes et les betteraves se gardent le plus longtemps dans le bac à légumes du frigo.',
+            'Les tomates, les concombres, les poivrons, les courgettes, les haricots verts et les pommes de terre, eux, craignent le froid : en dessous d’environ 7 °C, ils s’abîment. Garde-les au frais et à l’abri de la lumière, hors du frigo.',
+            'Les pommes, les poires, les prunes, les tomates et les poivrons dégagent de l’éthylène, un gaz de maturation qui fait mûrir et s’abîmer plus vite les produits à côté. Les concombres y sont particulièrement sensibles : garde-les loin des tomates.',
+          ],
+        },
+      ],
+      cta: 'Regarde ce qui est de saison ce mois-ci.',
+      faq: [
+        {
+          question: 'Quand est la saison des asperges en Allemagne ?',
+          answer: 'D’avril à juin. Par tradition, la saison se termine le 24 juin, à la Saint-Jean.',
+        },
+        {
+          question: 'Quand est la saison des fraises en Allemagne ?',
+          answer: 'De mai à septembre, et sous bâche jusqu’en octobre.',
+        },
+        {
+          question: 'Quels légumes sont de saison en hiver ?',
+          answer:
+            'Le chou kale, les choux de Bruxelles et les poireaux poussent dehors en hiver, la mâche sous voile. Les pommes de terre, les carottes, les betteraves et les choux viennent des réserves.',
+        },
+        {
+          question: 'Quels légumes ne vont pas au frigo ?',
+          answer:
+            'Les tomates, les concombres, les poivrons, les courgettes, les haricots verts et les pommes de terre craignent le froid. Garde-les plutôt au frais et à l’abri de la lumière.',
+        },
+        {
+          question: 'Pourquoi seulement l’Allemagne ?',
+          answer:
+            'La saison d’un produit dépend du climat. Le calendrier est construit à partir de calendriers des saisons allemands et vaut pour l’Allemagne. En France, la plupart des saisons sont proches, mais elles peuvent commencer un peu plus tôt, surtout dans le Sud.',
+        },
+      ],
+    },
+    coffee: {
+      name: 'Calculateur de dosage du café',
+      summary: 'Combien de café par tasse, pour le filtre, la cafetière à piston, l’espresso et le cold brew',
+      title: 'Dosage café : le bon ratio café/eau pour chaque méthode | CookPal',
+      description:
+        'Combien de café pour le filtre, la cafetière à piston, l’espresso et le cold brew ? Le bon ratio café/eau pour chaque méthode de préparation, avec un calculateur gratuit.',
+      heading: 'Combien de café par tasse ? Le bon ratio café/eau',
+      intro: [
+        'Que ton café soit trop léger, trop fort ou juste comme il faut dépend surtout d’une chose : combien de café moulu tu mets pour combien d’eau. Avec le bon ratio, chaque tasse est réussie, du filtre à la cafetière à piston en passant par l’espresso.',
+        'Voici les quantités habituelles pour chaque méthode, et pourquoi il vaut mieux peser son café plutôt que le doser à la cuillère.',
+      ],
+      sections: [
+        {
+          heading: 'Pèse ton café plutôt que de le doser à la cuillère',
+          paragraphs: [
+            'Une cuillère de café ne pèse pas la même chose selon la mouture et le grain. Il est plus précis, et plus simple, de peser café et eau et de les donner sous forme de ratio : 1:16 veut dire 1 g de café pour 16 g d’eau. Comme un millilitre d’eau pèse environ un gramme, tu peux mesurer l’eau en volume.',
+          ],
+        },
+        {
+          heading: 'Café filtre : environ 60 g par litre',
+          paragraphs: [
+            'Pour le filtre à la main, léger, c’est 1:18, moyen 1:16 et fort 1:13 : environ 55, 63 et 77 g de café par litre d’eau. Une tasse de 200 ml demande 12 à 13 g en force moyenne. Mouds-le moyen ; l’eau passe en un peu moins de trois à quatre minutes.',
+            'La température de l’eau dépend de la torréfaction : les torréfactions claires veulent 95 à 96 °C, les moyennes 90 à 94 °C et les foncées 86 à 90 °C. Une eau trop froide dissout trop peu du café, et il est acide. Trop chaude, elle dissout trop, et il devient amer.',
+          ],
+        },
+        {
+          heading: 'Cafetière à piston, AeroPress et cafetière italienne',
+          paragraphs: [
+            'Dans une cafetière à piston, le café moulu gros infuse quatre minutes avant qu’on abaisse le piston. Les ratios habituels sont 1:17 pour léger, 1:15 pour moyen et 1:13 pour fort. L’AeroPress se prépare un peu plus fort, le plus souvent entre 1:12 et 1:16, en mouture moyenne-fine, avec une infusion d’une minute et demie à un peu plus de deux minutes.',
+            'La cafetière italienne donne un café fort, proche de l’espresso, avec du café moulu fin à 1:6 à 1:9. L’espresso lui-même se fait à 1:2 : 18 g de café moulu donnent environ 36 g d’espresso dans la tasse en 25 à 30 secondes. Un lungo coule plus longtemps, environ 1:3, un ristretto moins, environ 1:1,4.',
+          ],
+        },
+        {
+          heading: 'Cold brew et café glacé',
+          paragraphs: [
+            'Le cold brew n’est jamais chauffé : le café infuse dans de l’eau froide, environ 12 à 15 heures à température ambiante ou 12 à 18 heures au frigo. Au froid, il se dissout plus lentement. Des mesures montrent qu’il est complètement extrait après environ 10 heures à température ambiante, mais seulement après une bonne journée au frigo. Infusé moins longtemps, il est plus doux et plus léger, plus longtemps, plus rond et plus âpre. La plupart des gens font un concentré à environ 1:6 et le diluent avec autant d’eau avant de boire. Un cold brew à boire tel quel demande moins de café, environ 1:12 à 1:15.',
+            'Le café glacé à la japonaise va plus vite : on prépare un café chaud directement sur des glaçons. Environ un tiers de l’eau va dans la carafe sous forme de glace, et le reste est versé chaud par-dessus. Le café refroidit tout de suite sans devenir aqueux.',
+            'Après l’infusion, filtre le cold brew à travers une passoire garnie d’un filtre papier, sans presser. Au frigo, le concentré se garde environ deux semaines, le cold brew dilué environ une semaine.',
+          ],
+        },
+        {
+          heading: 'Régler une machine à grain',
+          paragraphs: [
+            'Une machine à grain moud environ 6 à 12 g de café par tasse selon le niveau de force, et prépare à 90 à 95 °C. Pour un café léger, choisis un niveau bas et une tasse plus grande, pour un café fort un niveau haut et moins d’eau. Les torréfactions foncées sont moins amères avec la température un niveau plus bas.',
+            'L’espresso d’une machine à grain est en général plus léger que celui d’une machine à porte-filtre, car elle moud moins de café et y fait passer plus d’eau. Mesurés, ces espressos ont souvent 3 à 5 % de matières dissoutes, contre 7 à 9 % avec un porte-filtre. Une petite tasse de 25 à 30 ml et un niveau élevé s’en rapprochent, et certaines machines moulent deux fois pour une tasse sur demande.',
+            'Ne change la mouture que pendant que le moulin tourne, sinon il peut s’abîmer. Si le café ne fait que goutter, mouds plus gros ; s’il coule vite et aqueux, plus fin. Chaque machine dose un peu différemment : prends ces valeurs comme une direction.',
+          ],
+        },
+        {
+          heading: 'Fort, léger, acide ou amer ?',
+          paragraphs: [
+            'La force d’un café dépend de la quantité de marc qui finit dissoute dans la tasse. Pour le café filtre, environ 1,15 à 1,45 % de matières dissoutes passent pour équilibrés, pour l’espresso 8 à 12 %. Quand environ un cinquième du marc se dissout, comme le visent les standards de préparation, un café filtre à 1:16 à 1:18 tombe pile dedans. À 1:13, il est nettement plus fort, à 1:20 léger.',
+            'Le café de la cafetière italienne se situe entre les deux, à environ 3 à 4 %. Le cold brew n’a pas de standard ; la plupart des chiffres pour la boisson finie tournent autour de 1,2 à 1,6 %. L’endroit où il infuse compte beaucoup : à température ambiante, il est complètement extrait après environ 10 heures et les recettes habituelles tombent dans cette plage ou juste au-dessus. Au frigo, il se dissout plus lentement et reste plus doux après 12 à 18 heures. Sur glace ou avec du lait, tout cold brew devient plus doux.',
+            'Qu’il devienne acide ou amer dépend de l’extraction, la part du marc qui se dissout : les standards de préparation visent 18 à 22 %. En dessous, le café est acide et creux ; au-dessus, amer et sec. Une mouture plus fine, une eau plus chaude et une préparation plus longue dissolvent plus. Si ton café est acide, prends une eau plus chaude, mouds plus fin ou prolonge la préparation. S’il est amer, fais l’inverse.',
+          ],
+        },
+      ],
+      cta: 'Calcule les quantités pour ton café.',
+      faq: [
+        {
+          question: 'Combien de café par tasse ?',
+          answer: 'Pour une tasse de 200 ml de café filtre, environ 12 à 13 g de café moulu.',
+        },
+        {
+          question: 'Combien de café pour un litre ?',
+          answer: 'Environ 55 g pour léger, un peu plus de 60 g pour moyen et autour de 77 g pour fort, par litre de café filtre.',
+        },
+        {
+          question: 'Combien de café pour une cafetière à piston ?',
+          answer:
+            'Moyen, c’est 1:15, soit un peu moins de 67 g de café moulu gros pour un litre d’eau. Laisse infuser 4 minutes avant d’abaisser le piston.',
+        },
+        {
+          question: 'À quelle température doit être l’eau pour le café ?',
+          answer: 'Ça dépend de la torréfaction : claire 95 à 96 °C, moyenne 90 à 94 °C, foncée 86 à 90 °C. Une eau trop froide rend le café acide, trop chaude amer.',
+        },
+        {
+          question: 'Quel ratio pour le cold brew ?',
+          answer:
+            'Pour un concentré, environ 1:6, infusé 12 à 15 heures à température ambiante ou 12 à 18 heures au frigo, puis dilué avec autant d’eau. Un cold brew à boire tel quel se fait à environ 1:12 à 1:15.',
+        },
+        {
+          question: 'Combien de glace pour un café glacé à la japonaise ?',
+          answer: 'Environ un tiers de l’eau, 34 à 37 %, va dans la carafe sous forme de glace, et le reste est préparé chaud par-dessus.',
+        },
+      ],
+    },
+    tea: {
+      name: 'Calculateur d’infusion du thé',
+      summary: 'Combien de thé, à quelle température et combien de temps infuser, pour chaque sorte de thé',
+      title: 'Infusion du thé : quantité, température et temps | CookPal',
+      description:
+        'Combien de thé par tasse, à quelle température et combien de temps infuser ? Les règles pour le thé noir, vert, les tisanes et le matcha, avec un calculateur et un minuteur gratuits.',
+      heading: 'Comment infuser le thé : quantité, température et temps pour chaque sorte',
+      intro: [
+        'Un thé vert amer, un thé noir sans goût ? Le plus souvent, ce n’est pas le thé mais l’infusion. Chaque sorte de thé demande sa propre température d’eau et son propre temps d’infusion, et quelques degrés ou minutes font une grande différence.',
+        'Voici les règles essentielles pour le thé noir, vert et blanc, l’oolong, les tisanes, le rooibos et le matcha, en infusion chaude, à froid ou glacé.',
+      ],
+      sections: [
+        {
+          heading: 'Combien de thé par tasse ?',
+          paragraphs: [
+            'En règle générale, compte 2 à 3 g de thé en vrac pour une tasse de 200 ml, soit 10 à 15 g pour un litre. Vas-y doucement avec les thés verts et blancs délicats, et sois un peu plus généreux avec le thé noir corsé et les tisanes et infusions de fruits.',
+            'La quantité et le temps d’infusion n’agissent pas pareil, cela dit. Plus de feuilles rendent toute la tasse plus concentrée, dans le même équilibre : pour un thé fort, compte environ moitié plus, pour un thé léger environ 40 % de moins. Le temps d’infusion change l’équilibre. Caféine, arômes et acides aminés sucrés se dissolvent dans les une à trois premières minutes, les tanins continuent d’arriver jusqu’à environ six à huit minutes. Un thé infusé peu de temps est donc frais et léger, plus longtemps plus rond et plus astringent, et au-delà seulement plus amer. Les tisanes et infusions de fruits ont peu de tanins : pour elles, plus longtemps veut surtout dire plus fort.',
+          ],
+        },
+        {
+          heading: 'Thé noir : chaud, et pas trop longtemps',
+          paragraphs: [
+            'Le thé noir se prépare avec une eau bouillante ou presque. Laisse-le infuser 2 à 5 minutes : après peu de temps, il est doux, et plus il infuse, plus il devient fort et amer.',
+          ],
+        },
+        {
+          heading: 'Thé vert et thé blanc : un peu moins chaud',
+          paragraphs: [
+            'L’eau bouillante rend vite le thé vert amer. Laisse donc refroidir l’eau quelques minutes, à environ 70 à 85 °C, et fais infuser le thé seulement 1 à 3 minutes. Le thé blanc aime à peu près la même chose, environ 75 à 80 °C pendant 2 à 4 minutes.',
+          ],
+        },
+        {
+          heading: 'Oolong : entre le vert et le noir',
+          paragraphs: [
+            'L’oolong est partiellement oxydé et son goût se situe entre le thé vert et le thé noir ; ses feuilles sont souvent roulées en petites billes. Il demande un peu plus de feuilles, environ 3 g pour 200 ml, une eau à 85 à 93 °C et 2,5 à 4,5 minutes.',
+          ],
+        },
+        {
+          heading: 'Combien de fois peut-on infuser le thé ?',
+          paragraphs: [
+            'Les bons thés verts et blancs s’infusent environ trois fois, l’oolong même quatre. Prolonge chaque nouvelle infusion d’environ 45 secondes, car les feuilles donnent moins à chaque fois. Le thé noir donne presque tout dès la première infusion, tout comme les tisanes et le rooibos.',
+          ],
+        },
+        {
+          heading: 'Tisanes et rooibos : bouillant et longtemps',
+          paragraphs: [
+            'Les tisanes, les infusions de fruits et le rooibos ne viennent pas du théier. Ils demandent une eau à gros bouillons et de longs temps d’infusion, en général cinq minutes ou plus.',
+          ],
+        },
+        {
+          heading: 'Matcha : fouetté, pas infusé',
+          paragraphs: [
+            'Le matcha est un thé vert finement moulu qu’on n’infuse pas mais qu’on fouette dans l’eau, traditionnellement avec un fouet en bambou. Pour un bol de matcha léger, l’usucha, compte environ 2 g de poudre et 65 à 70 ml d’eau à 70 à 80 °C. Le koicha, le matcha épais, demande environ deux fois plus de poudre dans à peu près deux fois moins d’eau.',
+          ],
+        },
+        {
+          heading: 'Préparer un thé glacé',
+          paragraphs: [
+            'Pour un thé glacé, prépare le thé deux fois plus fort que d’habitude, avec le double de thé, et verse-le directement sur le même poids de glaçons. La glace refroidit le thé tout de suite et le dilue à la force normale. Ça marche avec tous les thés, tisanes et infusions de fruits compris.',
+          ],
+        },
+        {
+          heading: 'Le thé infusé à froid',
+          paragraphs: [
+            'Pour une infusion à froid, mets environ 12 g de thé dans un litre d’eau froide et laisse infuser au frigo : le thé vert environ 3 heures, le thé blanc et l’oolong 7,5 à 8 heures, le thé noir environ 10. Le thé infusé à froid est plus doux et presque pas amer.',
+            'Attention avec les tisanes, les infusions de fruits et le rooibos : ils sont seulement séchés, pas chauffés, et peuvent porter des germes que seule l’eau bouillante tue. Les organismes de conseil aux consommateurs recommandent de verser de l’eau bouillante, de laisser infuser au moins cinq minutes, puis de laisser refroidir. N’infuse à froid que les thés vendus pour ça ; les infusions de fruits et les tisanes demandent alors environ 10 heures, le rooibos environ 8.',
+          ],
+        },
+      ],
+      cta: 'Trouve la quantité et le temps d’infusion pour ton thé.',
+      faq: [
+        {
+          question: 'À quelle température infuser le thé vert ?',
+          answer: 'Environ 70 à 85 °C. Laisse refroidir l’eau bouillante quelques minutes avant de la verser, et fais infuser 1 à 3 minutes.',
+        },
+        {
+          question: 'Combien de temps infuser le thé noir ?',
+          answer: '2 à 5 minutes, avec une eau bouillante ou presque. Plus il infuse, plus il devient fort et amer.',
+        },
+        {
+          question: 'Combien de thé par tasse ?',
+          answer: '2 à 3 g de thé en vrac pour une tasse de 200 ml. Les tisanes et infusions de fruits peuvent en demander un peu plus.',
+        },
+        {
+          question: 'Combien de matcha pour un bol ?',
+          answer: 'Pour un usucha léger, environ 2 g de matcha avec 65 à 70 ml d’eau à 70 à 80 °C.',
+        },
+        {
+          question: 'Combien de fois peut-on infuser le thé ?',
+          answer:
+            'Le thé vert et le thé blanc environ trois fois, l’oolong quatre, chaque infusion environ 45 secondes plus longue. Le thé noir, les tisanes et le rooibos donnent surtout une bonne infusion.',
+        },
+        {
+          question: 'Combien de temps infuser un thé à froid ?',
+          answer:
+            'Avec environ 12 g de thé par litre au frigo : le thé vert environ 3 heures, le thé blanc et l’oolong 7,5 à 8, le thé noir environ 10. Mieux vaut préparer les tisanes et infusions de fruits à chaud puis les laisser refroidir, sauf si elles sont faites pour l’infusion à froid.',
+        },
+        {
+          question: 'Infuser plus longtemps rend-il le thé plus fort ?',
+          answer:
+            'Oui, mais autrement que mettre plus de thé. En infusant plus longtemps, ce sont surtout plus de tanins qui se dissolvent : le thé devient plus rond et plus astringent, et après six à huit minutes seulement plus amer. Plus de feuilles le rendent plus fort sans changer l’équilibre.',
+        },
+        {
+          question: 'Comment faire un thé glacé avec du thé chaud ?',
+          answer:
+            'Prépare le thé deux fois plus fort, avec le double de thé, et verse-le sur le même poids de glaçons. Il est froid tout de suite et pas dilué.',
+        },
+      ],
+    },
+  },
+};
+
+const contents: Record<Lang, ToolPagesContent> = { en, de, fr };
 
 export function getToolPages(lang: Lang): ToolPagesContent {
   return contents[lang];

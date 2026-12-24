@@ -2,6 +2,7 @@ import {useTranslation} from 'react-i18next';
 import XDate from 'xdate';
 import {ShoppingListEvent} from '../../api/types/shopping';
 import {formatShortWeekday, formatWeekdayAndDate, toDayKey} from '../weekplan';
+import {shownLanguage} from '../../i18n/languages';
 
 /** The events of one day, newest first. */
 export interface HistoryDay {
@@ -34,7 +35,7 @@ export const historyDays = (events: ShoppingListEvent[]): HistoryDay[] =>
  */
 export const useHistoryTexts = () => {
   const {t, i18n} = useTranslation('translation');
-  const language = i18n.language;
+  const language = shownLanguage(i18n);
 
   const dayTitle = (day: string): string => {
     const today = new XDate().clearTime();

@@ -23,6 +23,7 @@ import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {BlockConfirmation} from './BlockConfirmation';
 import {AppScrollView} from '../../components/AppScrollView';
+import {shownLanguage} from '../../i18n/languages';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeScanScreen'>;
 
@@ -121,7 +122,7 @@ export const RecipeScanScreen = (props: Props) => {
     const consent = await askAboutKeepingPhotos();
     await start(() => scanRecipe({
       imageUris: pages.map((entry) => entry.uri),
-      payload: buildScanPayload(pages, i18n.language),
+      payload: buildScanPayload(pages, shownLanguage(i18n)),
       trainingConsent: consent,
     }).unwrap());
   };

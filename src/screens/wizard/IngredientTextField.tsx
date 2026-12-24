@@ -8,6 +8,7 @@ import {EditedIngredient, ingredientText} from '../../helper/recipeEdits';
 import {amountLabel} from '../../helper/servings';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {RowActions} from './RowActions';
+import {shownLanguage} from '../../i18n/languages';
 
 export type IngredientInput = TextInputInstance;
 
@@ -29,8 +30,9 @@ interface Props {
 export const IngredientTextField = React.memo(function IngredientTextField(props: Props) {
   const theme = useAppTheme();
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const {ingredient, ingredientIndex} = props;
-  const text = ingredientText(ingredient, i18n.language);
+  const text = ingredientText(ingredient, locale);
   const waiting = ingredient.written?.read === false;
 
   const readLine = (content: React.ReactNode, color: string) =>
@@ -46,7 +48,7 @@ export const IngredientTextField = React.memo(function IngredientTextField(props
     if (ingredient.ingredient.name === '') {
       return waiting ? null : readLine(t('screens.editRecipe.noIngredientFound'), theme.colors.error);
     }
-    const amount = amountLabel(ingredient, i18n.language);
+    const amount = amountLabel(ingredient, locale);
     return readLine(
         <>
           {amount !== '' &&

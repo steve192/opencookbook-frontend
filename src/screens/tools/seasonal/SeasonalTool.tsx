@@ -21,6 +21,7 @@ import {parseSeasonalInputs, SEASON_CATEGORIES, SeasonalInputs, seasonOverview} 
 import {useToolInputs} from '../useToolInputs';
 import {FoodDetails} from './FoodDetails';
 import {SeasonRow, SeasonTableHeader, useMonthName} from './SeasonTable';
+import {shownLanguage} from '../../../i18n/languages';
 
 // The month's recipes from the signed-in cook's cookbooks, as the rest of the app shows recipes.
 const SeasonalRecipes = ({month}: {month: number}) => {
@@ -73,7 +74,7 @@ export const SeasonalTool = () => {
   const [search, setSearch] = useState('');
   const [showUnavailable, setShowUnavailable] = useState(false);
   const [opened, setOpened] = useState<SeasonalFood>();
-  const seasons = useGetSeasonsQuery({lang: i18n.language});
+  const seasons = useGetSeasonsQuery({lang: shownLanguage(i18n)});
   const overview = seasonOverview(seasons.data ?? [], inputs.month, inputs.category, search);
   const monthName = useMonthName();
   const month = monthName(inputs.month, 'long');

@@ -344,7 +344,7 @@ const MainStackNavigation = () => {
         <MainStack.Screen
           name="AppearanceSettingsScreen"
           component={AppearanceSettingsScreen}
-          options={{title: t('screens.settings.appearance')}}
+          options={{title: t('screens.settings.appearanceAndLanguage')}}
         />
         <MainStack.Screen
           name="ApiKeysScreen"

@@ -13,6 +13,11 @@ export const client = axios.create({
   headers: {'Accept-Language': deviceLanguage, 'CookPal-Api-Level': String(APP_API_LEVEL)},
 });
 
+/** @param {string} language what the server answers in from now on */
+export const askServerIn = (language: string) => {
+  client.defaults.headers['Accept-Language'] = language;
+};
+
 export const apiUrl = async (path: string): Promise<string> =>
   await AppPersistence.getBackendURL() + '/api/v1' + path;
 

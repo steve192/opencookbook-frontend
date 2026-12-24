@@ -13,6 +13,7 @@ import {inPacks, parseYeastInputs, starterNeeded, unitsOf, YEAST_TARGETS, YEAST_
   from '../../../tools/yeast/yeast';
 import {LeavenerChoice} from '../dough/LeavenerChoice';
 import {useToolInputs} from '../useToolInputs';
+import {shownLanguage} from '../../../i18n/languages';
 
 // The flour sliders reach a large home batch; bigger ones scale the same way.
 const FLOUR_MAX_G = 3000;
@@ -20,10 +21,11 @@ const FLOUR_STEP = {metric: 50, imperial: 2};
 
 export const YeastTool = () => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const [system] = useUnitSystem();
   const [inputs, change] = useToolInputs('yeastConverter', parseYeastInputs);
-  const weight = (grams: number) => formatWeight(grams, system, i18n.language);
-  const count = (value: number) => new Intl.NumberFormat(i18n.language, {maximumFractionDigits: 2}).format(value);
+  const weight = (grams: number) => formatWeight(grams, system, locale);
+  const count = (value: number) => new Intl.NumberFormat(locale, {maximumFractionDigits: 2}).format(value);
 
   const lines = (): ResultLine[] => {
     if (inputs.to === 'sourdough') {

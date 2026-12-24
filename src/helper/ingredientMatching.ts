@@ -1,4 +1,5 @@
 import {IngredientUse} from '../api/types/recipes';
+import {wordsOfEveryLanguage} from '../i18n/languages';
 
 /** A stretch of the step text that named an ingredient. */
 export interface TextRange {
@@ -14,27 +15,29 @@ export interface StepIngredientMatch {
 }
 
 interface Token {
+  /** Lowercased, still with its accents */
+  written: string;
+  /** Comparable */
   text: string;
   start: number;
   end: number;
 }
 
+const STEP_WORDS = wordsOfEveryLanguage('stepMatching');
+
 /**
  * Words that would otherwise force a match on their own. An ingredient called
  * "Salz und Pfeffer" must not need the word "und" to appear in the step.
  */
-const STOPWORDS = new Set([
-  'und', 'oder', 'mit', 'ohne', 'zum', 'zur', 'der', 'die', 'das', 'den', 'dem', 'ein', 'eine',
-  'and', 'or', 'with', 'without', 'the', 'for', 'of', 'to', 'a', 'an',
-]);
+const STOPWORDS = new Set(STEP_WORDS.flatMap((words) => words.stopwords));
 
 /**
- * What a word may gain and still be the same word: German case and plural endings, plus the
- * English plural. Testing the ending rather than counting letters is what tells an inflection
- * from a different word - "Ei" grows into "Eier" but not into "eine", and "Öl" does not grow
- * into "ölig", even though all three add two or three letters.
+ * What a word may gain and still be the same word: case and plural endings. Testing the ending
+ * rather than counting letters is what tells an inflection from a different word: "Ei" grows
+ * into "Eier" but not into "eine", and "Öl" does not grow into "ölig", even though all three add
+ * two or three letters.
  */
-const INFLECTION_ENDINGS = new Set(['e', 'n', 'en', 'er', 'ern', 'es', 'em', 's', 'nen']);
+const INFLECTION_ENDINGS = new Set<string>(STEP_WORDS.flatMap((words) => words.inflectionEndings));
 
 /** A word this short carries too little to be matched as anything but itself. */
 const MIN_STEM_LENGTH = 2;
@@ -43,13 +46,13 @@ const MIN_STEM_LENGTH = 2;
 const MIN_COMPOUND_PART = 4;
 
 /**
- * Lowercases and strips accents, so "Püree" and "Puree" are the same word.
+ * Lowercases, strips accents and splits the ligature, so "Püree" is "Puree" and "œuf" is "oeuf".
  *
  * @param {string} value text to normalise
  * @return {string} the comparable form of it
  */
 export const comparableText = (value: string): string =>
-  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe');
 
 /**
  * Splits text into words, keeping where each one sat so it can be highlighted later.
@@ -63,7 +66,12 @@ const tokenize = (text: string): Token[] => {
   const wordPattern = /[\p{L}\p{N}]+/gu;
   let match = wordPattern.exec(text);
   while (match !== null) {
-    tokens.push({text: comparableText(match[0]), start: match.index, end: match.index + match[0].length});
+    tokens.push({
+      written: match[0].toLowerCase(),
+      text: comparableText(match[0]),
+      start: match.index,
+      end: match.index + match[0].length,
+    });
     match = wordPattern.exec(text);
   }
   return tokens;
@@ -171,18 +179,19 @@ export const ingredientNameForms = (name: string): string[] => {
  * @return {string[]} the words that carry the meaning
  */
 const significantWords = (name: string): string[] => {
-  const words = tokenize(name).map((token) => token.text);
-  const carrying = words.filter((word) => word.length >= 3 && !STOPWORDS.has(word));
+  const tokens = tokenize(name);
+  // As written: "thé" is no English "the"
+  const carrying = tokens.filter(({written, text}) => text.length >= 3 && !STOPWORDS.has(written));
   // An ingredient of nothing but short words ("Öl", "Ei") still has to match on them
-  return carrying.length > 0 ? carrying : words;
+  return (carrying.length > 0 ? carrying : tokens).map(({text}) => text);
 };
 
 /**
  * Works out which ingredients a preparation step uses, and where it names them.
  *
  * One pass produces both answers so they cannot disagree. They used to be computed by two
- * different fuzzy searches running in opposite directions - one asking "is this ingredient
- * somewhere in the step", the other "is this word an ingredient" - which is why the words
+ * different fuzzy searches running in opposite directions (one asking "is this ingredient
+ * somewhere in the step", the other "is this word an ingredient"), which is why the words
  * highlighted in a step and the ingredients listed under it did not line up.
  *
  * A multi word ingredient has to have all of its carrying words in the step, so "olive oil"

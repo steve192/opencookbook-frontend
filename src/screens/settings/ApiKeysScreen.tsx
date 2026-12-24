@@ -17,6 +17,7 @@ import {ApiKeyCreateDialog} from './ApiKeyCreateDialog';
 import {ApiKeyCreatedDialog} from './ApiKeyCreatedDialog';
 import {PageFrame} from '../../components/PageFrame';
 import {SettingsHint} from './SettingsHint';
+import {shownLanguage} from '../../i18n/languages';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'ApiKeysScreen'>;
 
@@ -65,8 +66,9 @@ export const ApiKeysScreen = (props: Props) => {
 
 const ApiKeyCard = ({apiKey, canRevoke, onRevoke}: {apiKey: ApiKey, canRevoke: boolean, onRevoke: () => void}) => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const lastUsed = apiKey.lastUsedAt ?
-    t('screens.apiKeys.lastUsed', {date: new Date(apiKey.lastUsedAt).toLocaleString(i18n.language)}) :
+    t('screens.apiKeys.lastUsed', {date: new Date(apiKey.lastUsedAt).toLocaleString(locale)}) :
     t('screens.apiKeys.neverUsed');
 
   return (
@@ -77,7 +79,7 @@ const ApiKeyCard = ({apiKey, canRevoke, onRevoke}: {apiKey: ApiKey, canRevoke: b
           {apiKey.scopes.map((scope) => <Chip compact key={scope}>{t(scopeLabelKey(scope))}</Chip>)}
         </View>
         <SettingsHint>
-          {t('screens.apiKeys.created', {date: new Date(apiKey.createdOn).toLocaleDateString(i18n.language)})}
+          {t('screens.apiKeys.created', {date: new Date(apiKey.createdOn).toLocaleDateString(locale)})}
           {' · '}
           {lastUsed}
         </SettingsHint>

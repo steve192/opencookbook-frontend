@@ -11,6 +11,7 @@ import {BakeTime, clockHours, clockTime, FRIDGE_MAX_C, presetStages, SCHEDULE_CH
   SchedulePreset} from '../../../tools/dough/stages';
 import {Stage} from '../../../tools/fermentation/fermentation';
 import {stageText} from './doughResult';
+import {shownLanguage} from '../../../i18n/languages';
 
 interface Props extends BakeTime {
   preset: ScheduleChoice;
@@ -40,8 +41,9 @@ const ICONS: Record<ScheduleChoice, string> = {
 // How long the dough rises and where, and when it is baked.
 export const DoughSchedule = (props: Props) => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const [system] = useUnitSystem();
-  const format = {t, system, locale: i18n.language};
+  const format = {t, system, locale};
   const describe = (stages: Stage[]) => stages.map((stage) => stageText(format, stage)).join(', ');
   const clockDate = (hours: number) => {
     const date = new Date();
@@ -74,12 +76,12 @@ export const DoughSchedule = (props: Props) => {
       <QuestionSection title={t('tools.dough.bakeWhen')}>
         <PresetTiles value={props.bakeDayOffset} onChoose={(bakeDayOffset) => props.onChange({bakeDayOffset})}
           presets={DAYS.map((offset) => ({value: offset, label: t(`tools.dough.days.${offset}`),
-            caption: day(offset).toLocaleDateString(i18n.language, {day: 'numeric', month: 'short'}),
+            caption: day(offset).toLocaleDateString(locale, {day: 'numeric', month: 'short'}),
             picture: <Text variant="headlineSmall">
-              {day(offset).toLocaleDateString(i18n.language, {weekday: 'short'})}
+              {day(offset).toLocaleDateString(locale, {weekday: 'short'})}
             </Text>}))} />
         <SliderField label={t('tools.dough.bakeTime')} value={clockHours(props.bakeTime)} min={0} max={23.75}
-          step={0.25} format={(hours) => clockDate(hours).toLocaleTimeString(i18n.language, {hour: '2-digit',
+          step={0.25} format={(hours) => clockDate(hours).toLocaleTimeString(locale, {hour: '2-digit',
             minute: '2-digit'})} onChange={(hours) => props.onChange({bakeTime: clockTime(hours)})} />
       </QuestionSection>
     </>

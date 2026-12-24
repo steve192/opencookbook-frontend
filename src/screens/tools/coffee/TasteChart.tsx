@@ -7,6 +7,7 @@ import {InfoButton} from '../../../components/InfoButton';
 import {HintText} from '../../../components/QuestionSection';
 import {useAppTheme} from '../../../styles/CentralStyles';
 import {Taste} from '../../../tools/coffee/coffee';
+import {shownLanguage} from '../../../i18n/languages';
 
 interface Props {
   taste: Taste;
@@ -107,7 +108,7 @@ const Plot = ({taste, ratio, ratioLabel, height}: Props & {height: number}) => {
   const yStep = tickStep(high - low);
   const yTicks = ticksBetween(low, high, yStep);
   const xTicks = ticksBetween(least, most, (size?.width ?? 0) >= 360 ? 2 : 4);
-  const number = (value: number, step: number) => value.toLocaleString(i18n.language,
+  const number = (value: number, step: number) => value.toLocaleString(shownLanguage(i18n),
       {maximumFractionDigits: Math.max(0, -Math.floor(Math.log10(step)))});
 
   // Where TDS = slope × extraction runs across the plane, in pixels, and whether it leaves at the top.

@@ -1,21 +1,22 @@
 ---
 import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
-import { getContent, type Lang } from '../content';
+import { getContent } from '../content';
+import { ogLocales, type Lang } from '../languages';
 import { SITE_URL, alternates, pagePaths, type PageKey } from '../site';
 
 interface Props {
   lang: Lang;
   title: string;
   description: string;
-  /** Localized page pair. Without it the page is not localized and not indexed. */
+  /** Localized page. Without it the page is not localized and not indexed. */
   page?: PageKey;
 }
 
 const { lang, title, description, page } = Astro.props;
 const url = (path: string) => new URL(path, SITE_URL).toString();
-const pair = page ? pagePaths[page] : undefined;
-const canonical = pair && url(pair[lang]);
+const paths = page ? pagePaths[page] : undefined;
+const canonical = paths && url(paths[lang]);
 const ogImage = url(`/og-${lang}.png`);
 const t = getContent(lang);
 const storageKey = 'cookpal-lang';
@@ -43,16 +44,20 @@ const jsonLd = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {
-      pair && (
-        <script is:inline define:vars={{ paths: pair, lang, storageKey }}>
-          // Runs before paint. A stored choice wins; otherwise English pages forward German browsers.
+      paths && (
+        <script is:inline define:vars={{ paths, lang, storageKey }}>
+          // Runs before paint. A stored choice wins; otherwise English pages forward a browser to the
+          // language of the site it prefers most.
           try {
             var stored = localStorage.getItem(storageKey);
-            if (stored === 'en' || stored === 'de') {
+            if (stored && paths[stored]) {
               if (stored !== lang) location.replace(paths[stored]);
             } else if (lang === 'en') {
-              var languages = navigator.languages || [navigator.language || ''];
-              if (languages.some(function (l) { return /^de/i.test(l); })) location.replace(paths.de);
+              var accepted = (navigator.languages || [navigator.language || '']).map(function (l) {
+                return l.slice(0, 2).toLowerCase();
+              });
+              var preferred = accepted.filter(function (code) { return paths[code]; })[0];
+              if (preferred && preferred !== 'en') location.replace(paths[preferred]);
             }
           } catch (e) {}
         </script>
@@ -82,7 +87,7 @@ const jsonLd = [
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_US'} />
+    <meta property="og:locale" content={ogLocales[lang]} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

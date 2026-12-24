@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {useUnitSystem} from '../../helper/useUnitSystem';
 import {formatMeasure, fromDisplayed, Measure, toDisplayed, UnitSystem} from '../../tools/units';
 import {SliderField} from './SliderField';
+import {shownLanguage} from '../../i18n/languages';
 
 interface Props {
   label: string;
@@ -28,7 +29,7 @@ export const MeasureSlider = (props: Props) => {
     <SliderField label={props.label} info={props.info} hint={props.hint} value={shown(props.value)} min={shown(props.min)}
       max={shown(props.max)} step={step}
       format={(displayed) => formatMeasure(props.measure, fromDisplayed(props.measure, displayed, system), system,
-          i18n.language)}
+          shownLanguage(i18n))}
       onChange={(displayed) => props.onChange(fromDisplayed(props.measure, displayed, system))} />
   );
 };

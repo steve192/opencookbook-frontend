@@ -6,6 +6,7 @@ import {IngredientUse} from '../api/types/recipes';
 import {amountLabel, servingFactor} from '../helper/servings';
 import {IngredientNote} from './IngredientNote';
 import {useAppTheme} from '../styles/CentralStyles';
+import {shownLanguage} from '../i18n/languages';
 
 
 interface Props {
@@ -55,7 +56,7 @@ export const IngredientList = (props: Props) => {
             {color: dimmed ? theme.colors.onSurfaceDisabled : theme.colors.primaryText},
             checked && styles.checkedOff,
           ]}>
-          {amountLabel(ingredient, i18n.language, factor)}
+          {amountLabel(ingredient, shownLanguage(i18n), factor)}
         </Text>
         <Text
           style={[

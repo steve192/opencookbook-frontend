@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { languages } from '../src/languages.ts';
 import { TOOLS } from '../src/tools.ts';
 import { SITE_URL, appToolLink, links, pagePaths } from '../src/site.ts';
 
@@ -26,6 +27,14 @@ function requiredLinks(key, lang) {
   return tool ? [links.github, appToolLink(tool.slug)] : [links.github];
 }
 
+// French sets ? ! : ; apart with a narrow no-break space, so a line never starts with one.
+const frenchSpacingFaults = (html) => {
+  const markupless = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+  const texts = [...markupless.matchAll(/>([^<]+)</g), ...markupless.matchAll(/(?:content|alt|title|aria-label)="([^"]*)"/g)]
+    .map((match) => match[1].replace(/&nbsp;|&#160;/g, '\u00a0'));
+  return texts.flatMap((text) => [...text.matchAll(/.{0,30}[ \u00a0][?!:;]/g)].map((match) => match[0].trim()));
+};
+
 const fileFor = (path) => (path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1));
 const sectionIds = (html) => [...html.matchAll(/<section[^>]*\sid="([^"]+)"/g)].map((m) => m[1]).sort();
 
@@ -33,46 +42,57 @@ const sitemap = read('sitemap-0.xml');
 expect(read('sitemap-index.xml').includes(`${SITE_URL}/sitemap-0.xml`), 'sitemap-index.xml does not list sitemap-0.xml');
 expect(!sitemap.includes('404'), 'sitemap contains the 404 page');
 
-for (const [key, pair] of Object.entries(pagePaths)) {
-  for (const lang of ['en', 'de']) {
-    const path = pair[lang];
+for (const [key, paths] of Object.entries(pagePaths)) {
+  for (const lang of languages) {
+    const path = paths[lang];
     const html = read(fileFor(path));
     const label = `${lang} ${key}`;
     expect(html.includes(`<html lang="${lang}"`), `${label}: wrong lang attribute`);
     expect(html.includes(`rel="canonical" href="${SITE_URL}${path}"`), `${label}: canonical`);
-    expect(html.includes(`hreflang="en" href="${SITE_URL}${pair.en}"`), `${label}: hreflang en`);
-    expect(html.includes(`hreflang="de" href="${SITE_URL}${pair.de}"`), `${label}: hreflang de`);
-    expect(html.includes(`hreflang="x-default" href="${SITE_URL}${pair.en}"`), `${label}: hreflang x-default`);
+    for (const other of languages) {
+      expect(html.includes(`hreflang="${other}" href="${SITE_URL}${paths[other]}"`), `${label}: hreflang ${other}`);
+    }
+    expect(html.includes(`hreflang="x-default" href="${SITE_URL}${paths.en}"`), `${label}: hreflang x-default`);
     expect(html.includes(`property="og:image" content="${SITE_URL}/og-${lang}.png"`), `${label}: og:image`);
     expect(existsSync(join(dist, `og-${lang}.png`)), `og-${lang}.png missing`);
     expect(html.includes('"@type":"SoftwareApplication"'), `${label}: SoftwareApplication JSON-LD`);
     expect(!html.includes('FAQPage'), `${label}: FAQPage markup`);
     expect((html.match(/<h1[ >]/g) ?? []).length === 1, `${label}: needs exactly one h1`);
+    if (lang === 'fr') {
+      for (const fault of frenchSpacingFaults(html)) {
+        failures.push(`${label}: no narrow no-break space in "${fault}"`);
+      }
+    }
 
     expect(sitemap.includes(`<loc>${SITE_URL}${path}</loc>`), `${label}: not in sitemap`);
-    expect(sitemap.includes(`hreflang="x-default" href="${SITE_URL}${pair.en}"`), `${label}: sitemap x-default`);
+    expect(sitemap.includes(`hreflang="x-default" href="${SITE_URL}${paths.en}"`), `${label}: sitemap x-default`);
 
     for (const href of requiredLinks(key, lang)) {
       expect(html.includes(`href="${href}"`), `${label}: missing link ${href}`);
     }
   }
 
-  const enIds = sectionIds(read(fileFor(pair.en)));
-  const deIds = sectionIds(read(fileFor(pair.de)));
-  expect(enIds.length > 0 && enIds.join() === deIds.join(), `${key}: section ids differ: ${enIds} vs ${deIds}`);
+  const enIds = sectionIds(read(fileFor(paths.en)));
+  expect(enIds.length > 0, `${key}: no section ids`);
+  for (const lang of languages) {
+    const ids = sectionIds(read(fileFor(paths[lang])));
+    expect(ids.join() === enIds.join(), `${key}: ${lang} section ids differ: ${ids} vs ${enIds}`);
+  }
 }
 
 expect(read('self-hosting/index.html').includes('data-copy-code'), 'guide: copy button');
 
 const notFound = read('404.html');
 expect(/<meta name="robots" content="noindex"/.test(notFound), '404: not noindex');
-expect(notFound.includes(`href="${pagePaths.home.en}"`) && notFound.includes(`href="${pagePaths.home.de}"`), '404: home links');
+for (const lang of languages) {
+  expect(notFound.includes(`href="${pagePaths.home[lang]}"`), `404: ${lang} home link`);
+}
 
 const robots = read('robots.txt');
 expect(robots.includes('Disallow: /app/') && robots.includes(`Sitemap: ${SITE_URL}/sitemap-index.xml`), 'robots.txt');
 
 // Rules of the owner: no claims about ads or tracking, no data citation on the page.
-const bannedPhrases = ['Werbung', 'werbefrei', 'Tracking', 'ads', 'ad-free', 'Max Rubner-Institut (2025)', 'CC BY 4.0', 'FoodData Central'];
+const bannedPhrases = ['Werbung', 'werbefrei', 'Tracking', 'ads', 'ad-free', 'publicité', 'pub', 'pistage', 'Max Rubner-Institut (2025)', 'CC BY 4.0', 'FoodData Central'];
 const bannedPattern = (phrase) => new RegExp(`(?<![\\p{L}\\p{N}])${phrase.replace(/[()]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
 
 function* htmlFiles(dir) {

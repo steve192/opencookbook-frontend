@@ -1,4 +1,5 @@
 import {BaseQueryApi} from '@reduxjs/toolkit/query';
+import {AppLanguage} from '../../i18n/languages';
 import {OpenSourceSection} from '../../legal/openSourceComponents';
 import {serverApiLevelRead} from '../../redux/features/serverApiLevelSlice';
 import {api} from '../api';
@@ -23,10 +24,12 @@ const signedIn = async (result: {data?: unknown, error?: ApiError}, dispatch: Ba
 
 const accountApi = api.injectEndpoints({
   endpoints: (builder) => {
-    // Every change answers with the account as it now stands, which replaces the cached one.
+    // Every change answers with the account as it now stands, which replaces the cached one; a fetch still on its way
+    // would bring the old one back, so it is fetched again.
     const accountChange = <Arg, >(request: (arg: Arg) => {url: string, method: 'PUT' | 'POST', body: unknown}) =>
       builder.mutation<UserInfo, Arg>({
         query: request,
+        invalidatesTags: ['UserInfo'],
         onQueryStarted: (_arg, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => dispatch(accountApi.util.upsertQueryData('getUserInfo', undefined, data)),
               () => undefined);
@@ -74,6 +77,8 @@ const accountApi = api.injectEndpoints({
       // A setting left out stays as it is.
       setShoppingSettings: accountChange((settings: ShoppingSettings) =>
         ({url: '/users/self/shoppingSettings', method: 'PUT', body: settings})),
+      setLanguage: accountChange((language: AppLanguage) =>
+        ({url: '/users/self/language', method: 'PUT', body: {language}})),
       deleteAccount: builder.mutation<void, void>({
         query: () => ({url: '/users/self', method: 'DELETE'}),
       }),
@@ -109,6 +114,7 @@ export const {
   useSetDisplayNameMutation,
   useCompleteOnboardingMutation,
   useSetShoppingSettingsMutation,
+  useSetLanguageMutation,
   useDeleteAccountMutation,
   useGetApiKeysQuery,
   useCreateApiKeyMutation,

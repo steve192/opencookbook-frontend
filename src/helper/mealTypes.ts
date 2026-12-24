@@ -1,4 +1,4 @@
-import {TFunction} from 'i18next';
+import {ParseKeys, TFunction} from 'i18next';
 import {MealType} from '../api/types/recipes';
 import {toggledIn} from './choices';
 
@@ -13,7 +13,7 @@ export const MEAL_TYPES: MealType[] = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK', 
 export const inDayOrder = (left: MealType, right: MealType): number =>
   MEAL_TYPES.indexOf(left) - MEAL_TYPES.indexOf(right);
 
-const MEAL_TYPE_LABEL_KEYS: Record<MealType, string> = {
+const MEAL_TYPE_LABEL_KEYS: Record<MealType, ParseKeys> = {
   BREAKFAST: 'mealTypes.breakfast',
   LUNCH: 'mealTypes.lunch',
   DINNER: 'mealTypes.dinner',

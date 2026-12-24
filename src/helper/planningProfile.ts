@@ -363,7 +363,7 @@ export const extrasSummary = (t: TFunction, profile: PlanningProfile): string =>
   return joined([
     profile.kcalPerDay != null && t('screens.planning.summaryKcal', {kcal: profile.kcalPerDay}),
     profile.kcalPerDay == null && hasMealKcal(profile) && t('screens.planning.summaryKcalPerMeal'),
-    profile.macroStyle && profile.macroStyle !== 'BALANCED' && macroStyleLabel(t, profile.macroStyle),
+    profile.macroStyle != null && profile.macroStyle !== 'BALANCED' && macroStyleLabel(t, profile.macroStyle),
     cooldown > 0 && t('screens.planning.summaryCooldown', {count: cooldown}),
     (profile.leftoversAllowed ?? true) && t('screens.planning.summaryLeftovers'),
     (profile.spreadVariety ?? true) && t('screens.planning.summaryVariety'),

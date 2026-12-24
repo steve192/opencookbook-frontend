@@ -12,6 +12,7 @@ import {
 import {VibrationUtils} from '../helper/VibrationUtil';
 import {timerStopped} from '../redux/features/timersSlice';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
+import {shownLanguage} from '../i18n/languages';
 
 /** One second is precise enough for a cooking timer and cheap enough to run app wide. */
 const TICK_MS = 1000;
@@ -28,7 +29,7 @@ const TICK_MS = 1000;
 export const CookingTimerWatcher = () => {
   const timers = useAppSelector((state) => state.timers.timers);
   const dispatch = useAppDispatch();
-  const {t} = useTranslation('translation');
+  const {t, i18n} = useTranslation('translation');
 
   // Timers live in memory only, so an app that was killed comes back knowing about none of
   // them. Anything still in the shade from before is stale and is taken down on start.
@@ -61,7 +62,7 @@ export const CookingTimerWatcher = () => {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        void upgradeTimersToAlarms(timers, (timer) => timerNotificationTexts(t, timer));
+        void upgradeTimersToAlarms(timers, (timer) => timerNotificationTexts(t, timer, shownLanguage(i18n)));
       }
     });
     return () => subscription.remove();

@@ -28,6 +28,7 @@ import {useEarlierEntries} from '../../helper/shopping/useEarlierEntries';
 import {useListName} from '../../helper/shopping/useListName';
 import {useShoppingVocabulary} from '../../helper/shopping/useShoppingVocabulary';
 import {useStableCallback} from '../../helper/useStableCallback';
+import {shownLanguage} from '../../i18n/languages';
 import {AppbarOptions, setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps, OverviewNavigationProps} from '../../navigation/NavigationRoutes';
 import {recentlyBoughtToggled} from '../../redux/features/settingsSlice';
@@ -88,7 +89,8 @@ export const ShoppingListScreen = (props: Props) => {
   const bought = useMemo(() => recentlyBought(items), [items]);
   const earlier = useEarlierEntries(activeList, bought);
   const suggestions = useSuggestions(activeList, items, bought);
-  const tileIndex = useMemo(() => indexTiles(tiles, i18n.language), [tiles, i18n.language]);
+  const language = shownLanguage(i18n);
+  const tileIndex = useMemo(() => indexTiles(tiles, language), [tiles, language]);
 
   const refresh = useCallback(async () => {
     if (!isOnline) {

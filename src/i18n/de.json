@@ -1,4 +1,5 @@
 {
+  "languageName": "Deutsch",
   "weekdays": {
     "monday": "Montag",
     "tuesday": "Dienstag",
@@ -159,6 +160,8 @@
       "theme": "Farbschema",
       "light": "Hell",
       "dark": "Dunkel",
+      "language": "Sprache",
+      "deviceLanguage": "Gerätesprache",
       "dangerZone": "Gefahrenzone",
       "deleteAccount": "Konto löschen",
       "deleteAccountConfirmationQuestion": "Willst du dein Konto mit allem, was darin ist, wirklich löschen? Das passiert sofort und lässt sich nicht rückgängig machen.",
@@ -186,8 +189,8 @@
       "shoppingSubtitle": "Einkaufsliste, Vorschläge und was du meistens zu Hause hast",
       "planningSubtitle": "Rückfragen nach dem Import eines Rezepts",
       "scanningSubtitle": "Was mit Fotos gescannter Rezepte passiert",
-      "appearance": "Darstellung",
-      "appearanceSubtitle": "Hell, dunkel oder wie im System",
+      "appearanceAndLanguage": "Darstellung und Sprache",
+      "appearanceSubtitle": "Farbschema und Sprache",
       "appVersion": "App-Version {{version}}",
       "apiKeysSubtitle": "Anderen Diensten Zugriff auf dein Konto geben"
     },
@@ -642,6 +645,7 @@
       "create": "Haushalt gründen",
       "createTitle": "Haushalt gründen",
       "nameLabel": "Name",
+      "shareMyRecipes_zero": "Alle Rezepte teilen, die ich hinzufüge",
       "shareMyRecipes_one": "Mein Rezept und alle, die ich später hinzufüge, teilen",
       "shareMyRecipes_other": "Meine {{count}} Rezepte und alle, die ich später hinzufüge, teilen",
       "shareExplanation": "Alle im Haushalt können lesen, was du teilst, und sich eine Kopie speichern. Du kannst das jederzeit wieder ausschalten.",
@@ -2005,5 +2009,55 @@
     "doneCount": "Fertig ({{count}})",
     "fromPhoto": "{{name}}, aus deinem Foto",
     "doneFull": "Fertig ({{count}} von {{max}})"
+  },
+  "stepMatching": {
+    "stopwords": [
+      "und",
+      "oder",
+      "mit",
+      "ohne",
+      "zum",
+      "zur",
+      "der",
+      "die",
+      "das",
+      "den",
+      "dem",
+      "ein",
+      "eine"
+    ],
+    "inflectionEndings": [
+      "e",
+      "n",
+      "en",
+      "er",
+      "ern",
+      "es",
+      "em",
+      "s",
+      "nen"
+    ]
+  },
+  "stepDurations": {
+    "hours": [
+      "h",
+      "std",
+      "stunde",
+      "stunden"
+    ],
+    "minutes": [
+      "min",
+      "minute",
+      "minuten"
+    ],
+    "seconds": [
+      "s",
+      "sek",
+      "sekunde",
+      "sekunden"
+    ],
+    "rangeWords": [
+      "bis"
+    ]
   }
 }

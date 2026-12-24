@@ -12,6 +12,7 @@ import {LEFTOVER_DAYS, LeftoverSource} from '../../helper/weekplanDay';
 import {withPortal} from '../../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../../styles/CentralStyles';
 import {AppScrollView} from '../../components/AppScrollView';
+import {shownLanguage} from '../../i18n/languages';
 
 interface Props {
   visible: boolean;
@@ -129,7 +130,7 @@ export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(pro
               key={`${source.cookedOn}-${source.recipeId}`}
               title={source.title}
               description={t('screens.recipeselectionpopup.cookedOn',
-                  {day: formatWeekdayAndDate(new XDate(source.cookedOn), i18n.language)})}
+                  {day: formatWeekdayAndDate(new XDate(source.cookedOn), shownLanguage(i18n))})}
               left={iconSide(LEFTOVERS_ICON)}
               onPress={() => props.onLeftoversSelected(source)} />
           ))}

@@ -14,6 +14,7 @@ import {RecipeImageViewPager} from './RecipeImageViewPager';
 import {SectionTitle} from './SectionTitle';
 import {TextBullet} from './TextBullet';
 import {AppScrollView} from './AppScrollView';
+import {shownLanguage} from '../i18n/languages';
 
 const IMAGE_HEIGHT = 300;
 
@@ -103,7 +104,7 @@ export const RecipeDetailView = (props: Props) => {
       return null;
     }
     const {canCorrect} = props.nutrition;
-    const energy = formatNutrient(summary.values.energyKcal, 'kcal', i18n.language);
+    const energy = formatNutrient(summary.values.energyKcal, 'kcal', shownLanguage(i18n));
     const value = t(summary.basis === 'SERVING' ? 'nutrition.summaryPerServing' : 'nutrition.summaryTotal', {energy});
     const description = {
       COMPLETE: value,

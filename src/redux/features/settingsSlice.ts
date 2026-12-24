@@ -1,4 +1,6 @@
 import {createSlice, PayloadAction} from '@reduxjs/toolkit';
+import {AppLanguage} from '../../i18n/languages';
+import {logout} from './authSlice';
 
 type themes = 'light' | 'dark' | 'system';
 
@@ -10,6 +12,10 @@ export interface SettingsState {
     backendUrl: string;
     ingredientEntry: IngredientEntry;
     recentlyBoughtCollapsed: boolean;
+    /** The language chosen on this device or taken from the account; none follows the device's language. */
+    language: AppLanguage | null;
+    /** The account's language as this device last saw it, so that only a change of it is taken over. */
+    seenAccountLanguage: AppLanguage | null;
 }
 
 const initialState: SettingsState = {
@@ -17,6 +23,8 @@ const initialState: SettingsState = {
   backendUrl: '',
   ingredientEntry: 'text',
   recentlyBoughtCollapsed: false,
+  language: null,
+  seenAccountLanguage: null,
 };
 
 export const settingsSlice = createSlice({
@@ -35,9 +43,28 @@ export const settingsSlice = createSlice({
     recentlyBoughtToggled: (state) => {
       state.recentlyBoughtCollapsed = !state.recentlyBoughtCollapsed;
     },
+    languageChosen: (state, action: PayloadAction<AppLanguage | null>) => {
+      state.language = action.payload;
+    },
+    accountLanguageSeen: (state, action: PayloadAction<AppLanguage>) => {
+      state.seenAccountLanguage = action.payload;
+    },
+    accountLanguageAdopted: (state, action: PayloadAction<AppLanguage>) => {
+      state.language = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    // The language is the account's, so whoever signs in next starts in the device's.
+    builder.addCase(logout, (state) => {
+      state.language = null;
+      state.seenAccountLanguage = null;
+    });
   },
 });
 
-export const {changeTheme, changeBackendUrl, ingredientEntryChosen, recentlyBoughtToggled} = settingsSlice.actions;
+export const {
+  changeTheme, changeBackendUrl, ingredientEntryChosen, recentlyBoughtToggled, languageChosen, accountLanguageSeen,
+  accountLanguageAdopted,
+} = settingsSlice.actions;
 
 export default settingsSlice.reducer;

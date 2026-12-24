@@ -9,6 +9,7 @@ import {formatNutrient} from '../helper/nutrition';
 import {withPortal} from '../helper/withPortal';
 import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
 import {AppScrollView} from './AppScrollView';
+import {shownLanguage} from '../i18n/languages';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -80,7 +81,7 @@ export const IngredientLinkDialog = withPortal(function IngredientLinkDialog(pro
               description={[
                 food.sourceName !== food.displayName ? food.sourceName : null,
                 food.energyKcal === null ? null :
-                  t('nutrition.link.per100g', {energy: formatNutrient(food.energyKcal, 'kcal', i18n.language)}),
+                  t('nutrition.link.per100g', {energy: formatNutrient(food.energyKcal, 'kcal', shownLanguage(i18n))}),
               ].filter(Boolean).join(' · ')}
               descriptionNumberOfLines={2}
               onPress={() => link(food.id)} />

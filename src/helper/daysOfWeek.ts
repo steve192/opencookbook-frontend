@@ -28,10 +28,10 @@ const A_MONDAY = new Date(2024, 0, 1);
 
 /**
  * @param {DayOfWeek} day the day
- * @param {string} [locale] locale to format in, the device default when omitted
+ * @param {string} locale the language the app shows
  * @return {string} its name in a few letters, e.g. "Mon"
  */
-export const shortDayOfWeekLabel = (day: DayOfWeek, locale?: string): string =>
+export const shortDayOfWeekLabel = (day: DayOfWeek, locale: string): string =>
   new Date(A_MONDAY.getFullYear(), A_MONDAY.getMonth(), A_MONDAY.getDate() + DAYS_OF_WEEK.indexOf(day))
       .toLocaleDateString(locale, {weekday: 'short'});
 

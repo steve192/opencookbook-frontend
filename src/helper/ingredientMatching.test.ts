@@ -28,6 +28,15 @@ describe('matchIngredientsInStep', () => {
     expect(usedNames('Das Püree einrühren.', ['puree'])).toEqual(['puree']);
   });
 
+  it('finds a word with a ligature in either spelling', () => {
+    expect(usedNames('Battre les oeufs.', ['œufs'])).toEqual(['œufs']);
+    expect(highlighted('Battre les œufs.', ['oeufs'])).toEqual(['œufs']);
+  });
+
+  it('tells a word from another language\'s stopword by its accent', () => {
+    expect(usedNames('Ajouter le piment vert.', ['thé vert'])).toEqual([]);
+  });
+
   // The everyday case in a German recipe: the list says Zwiebel, the step says Zwiebeln
   it('follows a word into its plural', () => {
     expect(usedNames('Die Zwiebeln anbraten.', ['Zwiebel'])).toEqual(['Zwiebel']);

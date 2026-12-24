@@ -20,6 +20,7 @@ import {ResultLine} from '../../../tools/result';
 import {formatVolume, formatWeight} from '../../../tools/units';
 import {PARTY_EVENT_PHOTOS} from '../toolPhotos';
 import {useToolInputs} from '../useToolInputs';
+import {shownLanguage} from '../../../i18n/languages';
 
 const MAX_GUESTS = 1000;
 const percent = (value: number) => `${Math.round(value)} %`;
@@ -36,7 +37,7 @@ export const PartyTool = () => {
   const [system] = useUnitSystem();
   const [inputs, change] = useToolInputs('partyPlanner', parsePartyInputs);
   const result = planParty(inputs);
-  const locale = i18n.language;
+  const locale = shownLanguage(i18n);
   const weight = (grams: number) => formatWeight(grams, system, locale);
   const litres = (value: number) => formatVolume(value * 1000, system, locale);
   const guests = GUEST_GROUPS.reduce((sum, group) => sum + inputs.guests[group], 0);

@@ -22,6 +22,7 @@ import {COFFEE_METHOD_PHOTOS} from '../toolPhotos';
 import {useToolInputs} from '../useToolInputs';
 import {chartNote, coffeeSections, CoffeeWords, coffeeWords, timerSeconds} from './coffeeResult';
 import {TasteChart} from './TasteChart';
+import {shownLanguage} from '../../../i18n/languages';
 
 const SLUG = toolDefinition('coffee').slug;
 
@@ -147,7 +148,7 @@ export const CoffeeTool = () => {
   const [inputs, change] = useToolInputs('coffee', parseCoffeeInputs);
   const result = calculateCoffee(inputs);
   const automat = inputs.method === 'fullyAutomatic';
-  const words = coffeeWords({t, system, locale: i18n.language});
+  const words = coffeeWords({t, system, locale: shownLanguage(i18n)});
   const recommended = recommendedCoffeeInputs(inputs);
   const recommendedResult = calculateCoffee(recommended);
   const timer = timerSeconds(result.brewTime);

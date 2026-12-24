@@ -127,10 +127,10 @@ export const runningTimerCount = (timers: CookingTimers, now: number): number =>
  * showing seconds would only ever be a number frozen at the moment it was written.
  *
  * @param {number} endsAt when the timer is due, as a timestamp
- * @param {string} [locale] locale to format in, the device default when omitted
+ * @param {string} locale the language the app shows
  * @return {string} the end time, e.g. "14:32"
  */
-export const formatEndTime = (endsAt: number, locale?: string): string =>
+export const formatEndTime = (endsAt: number, locale: string): string =>
   new Date(endsAt).toLocaleTimeString(locale, {hour: '2-digit', minute: '2-digit'});
 
 /**
@@ -141,10 +141,11 @@ export const formatEndTime = (endsAt: number, locale?: string): string =>
  *
  * @param {TFunction} t the translation function of the caller
  * @param {CookingTimer} timer the timer being announced
+ * @param {string} locale the language the app shows
  * @return {TimerNotificationTexts} the texts for every way it announces itself
  */
-export const timerNotificationTexts = (t: TFunction, timer: CookingTimer): TimerNotificationTexts => {
-  const time = formatEndTime(timer.endsAt);
+export const timerNotificationTexts = (t: TFunction, timer: CookingTimer, locale: string): TimerNotificationTexts => {
+  const time = formatEndTime(timer.endsAt, locale);
   const step = isRecipeStep(timer.target) ? timer.target.stepIndex + 1 : undefined;
   return {
     runningTitle: t('screens.guidedCooking.timerRunningTitle', {label: timer.label}),

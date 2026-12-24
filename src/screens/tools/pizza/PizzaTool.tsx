@@ -27,6 +27,7 @@ import {ingredientLines, timelineSection} from '../dough/doughResult';
 import {LeavenerChoice} from '../dough/LeavenerChoice';
 import {PIZZA_STYLE_PHOTOS} from '../toolPhotos';
 import {useToolInputs} from '../useToolInputs';
+import {shownLanguage} from '../../../i18n/languages';
 
 
 const OVEN_ICONS: Record<PizzaOven, string> = {tray: 'stove', stone: 'stove', steel: 'stove', pizzaOven: 'fireplace'};
@@ -41,14 +42,15 @@ const BAKE_VALUES = {
 
 export const PizzaTool = () => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const [system] = useUnitSystem();
   const [inputs, change] = useToolInputs('pizzaDough', parsePizzaInputs);
   const [knowsW, setKnowsW] = useState(inputs.wValue != null);
   const result = calculatePizza(inputs);
-  const format = {t, system, locale: i18n.language};
-  const weight = (grams: number) => formatWeight(grams, system, i18n.language);
-  const length = (centimetres: number) => formatLength(centimetres, system, i18n.language);
-  const temperature = (celsius: number) => formatTemperature(celsius, system, i18n.language);
+  const format = {t, system, locale};
+  const weight = (grams: number) => formatWeight(grams, system, locale);
+  const length = (centimetres: number) => formatLength(centimetres, system, locale);
+  const temperature = (celsius: number) => formatTemperature(celsius, system, locale);
   const round = STYLES[inputs.style].shape === 'round';
   const styleName = t(`tools.pizzaDough.styles.${inputs.style}`);
 

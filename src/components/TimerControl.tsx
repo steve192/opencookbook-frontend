@@ -9,6 +9,7 @@ import {openAlarmSettings, startTimerNotifications, stopTimerNotifications} from
 import {timerStarted, timerStopped} from '../redux/features/timersSlice';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
 import {useAppTheme} from '../styles/CentralStyles';
+import {shownLanguage} from '../i18n/languages';
 
 interface Props {
   /** Made by timerKey or toolTimerKey: one timer per step or tool and duration. */
@@ -23,7 +24,7 @@ interface Props {
 // more often, and until now the app made you leave it to use another one.
 export const TimerControl = (props: Props) => {
   const theme = useAppTheme();
-  const {t} = useTranslation('translation');
+  const {t, i18n} = useTranslation('translation');
   const dispatch = useAppDispatch();
 
   const key = props.timerKey;
@@ -61,7 +62,7 @@ export const TimerControl = (props: Props) => {
 
     // The shade carries the timer while it runs and the alert when it is up, so putting the
     // phone down is safe. Both are posted by the system rather than kept alive by the app.
-    void startTimerNotifications(key, started.endsAt, timerNotificationTexts(t, started), started.target).then((announcement) => {
+    void startTimerNotifications(key, started.endsAt, timerNotificationTexts(t, started, shownLanguage(i18n)), started.target).then((announcement) => {
       // Said out loud rather than left to be discovered when the timer rings late or not at
       // all. Almost always the missing alarm grant, which the user can give from here.
       if (Platform.OS === 'android' && announcement !== 'alarm') {

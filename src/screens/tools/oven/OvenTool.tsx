@@ -12,18 +12,20 @@ import {useUnitSystem} from '../../../helper/useUnitSystem';
 import {convertOven, HEAT_MODES, HeatMode, OFFSETS, parseOvenInputs} from '../../../tools/oven/oven';
 import {formatTemperature} from '../../../tools/units';
 import {useToolInputs} from '../useToolInputs';
+import {shownLanguage} from '../../../i18n/languages';
 
 const ICONS: Record<HeatMode, string> = {topBottom: 'stove', fan: 'fan', airFryer: 'toaster-oven'};
 
 export const OvenTool = () => {
   const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
   const [system] = useUnitSystem();
   const [inputs, change] = useToolInputs('ovenConverter', parseOvenInputs);
   const result = convertOven(inputs);
   const modeLabel = (mode: HeatMode) => t(`tools.ovenConverter.modes.${mode}`);
   const options = HEAT_MODES.map((mode) => ({value: mode, title: modeLabel(mode), icon: ICONS[mode],
     description: t(`tools.ovenConverter.modeDescriptions.${mode}`,
-        {offset: formatTemperature(OFFSETS[mode], 'metric', i18n.language)})}));
+        {offset: formatTemperature(OFFSETS[mode], 'metric', locale)})}));
 
   return (
     <ToolFrame result={<>
@@ -34,7 +36,7 @@ export const OvenTool = () => {
         title={t('tools.ovenConverter.resultTitle', {mode: modeLabel(inputs.to)})}
         sections={[{title: t('tools.ovenConverter.yourSetting'), icon: ICONS[inputs.to], lines: [
           {label: t('tools.ovenConverter.temperature'),
-            value: formatTemperature(result.temperatureC, system, i18n.language)},
+            value: formatTemperature(result.temperatureC, system, locale)},
           ...(result.minutes != null ? [{label: t('tools.ovenConverter.time'),
             value: t('tools.ovenConverter.minutes', {count: result.minutes})}] : []),
           ...(result.checkEarlyMinutes != null ? [{label: t('tools.ovenConverter.checkEarly'),

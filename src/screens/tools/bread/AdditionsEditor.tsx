@@ -7,6 +7,7 @@ import {QuestionSection} from '../../../components/QuestionSection';
 import {MeasureSlider} from '../../../components/tools/MeasureSlider';
 import {Addition, doughWaterPer100g} from '../../../tools/bread/bread';
 import {ADDITION_PREPARATIONS} from '../../../tools/bread/breadData';
+import {shownLanguage} from '../../../i18n/languages';
 
 interface Props {
   additions: Addition[];
@@ -27,7 +28,7 @@ export const AdditionsEditor = (props: Props) => {
     return () => clearTimeout(timer);
   }, [text]);
 
-  const search = useSearchCatalogueQuery({q: searched, lang: i18n.language}, {skip: searched.length < 2});
+  const search = useSearchCatalogueQuery({q: searched, lang: shownLanguage(i18n)}, {skip: searched.length < 2});
   const soaking = useGetSoakingQuery();
   const absorptionOf = (foodId: number) => soaking.data?.find((food) => food.foodId === foodId)?.absorption;
   const waterHint = (addition: Addition) => {

@@ -10,6 +10,7 @@ import {
   useCreateRecipeMutation, useDeleteRecipeMutation, useGetIngredientsQuery, useLazyGetRecipeDeletionImpactQuery,
   useOwnRecipes, useUpdateRecipeMutation,
 } from '../../api/endpoints/recipes';
+import {useGetUnitsQuery} from '../../api/endpoints/catalogue';
 import {Ingredient, IngredientUse, Recipe, RecipeDiet, RecipeWrite} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
@@ -45,8 +46,8 @@ import {PromptUtil} from '../../helper/Prompt';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {IngredientEntry, ingredientEntryChosen} from '../../redux/features/settingsSlice';
+import {selectServerAtMost} from '../../redux/features/serverApiLevelSlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
-import {UNITS} from '../../helper/units';
 import {OfflineSaveHint} from '../../offline/OfflineSaveHint';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
@@ -57,17 +58,19 @@ import {ImportCompletionNotice} from './ImportCompletionNotice';
 import {PlanningDetailsSection} from './PlanningDetailsSection';
 import {RecipeGroupFormField} from './RecipeGroupFormField';
 import {AppScrollView} from '../../components/AppScrollView';
+import {shownLanguage} from '../../i18n/languages';
 
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeWizardScreen'>;
 
 const NO_INGREDIENTS: Ingredient[] = [];
+const NO_UNITS: string[] = [];
 const SAVED_ENTRY: Record<IngredientEntry, RecipeWrite['ingredientEntry']> = {text: 'TEXT', fields: 'FIELDS'};
 
 const RecipeWizardScreen = (props: Props) => {
   const theme = useAppTheme();
 
-  const {t} = useTranslation('translation');
+  const {t, i18n} = useTranslation('translation');
   const online = useIsOnline();
   const existingRecipe: Recipe | undefined = useOwnRecipes().data?.find((recipe) => recipe.id === props.route.params?.recipeId);
   const [createRecipe] = useCreateRecipeMutation();
@@ -112,9 +115,12 @@ const RecipeWizardScreen = (props: Props) => {
       })),
       [availableIngredients],
   );
+  // Servers before level 3 know no unit words; a unit can still be typed.
+  const serverWithoutUnits = useAppSelector(selectServerAtMost(2));
+  const units = useGetUnitsQuery({lang: shownLanguage(i18n)}, {skip: serverWithoutUnits}).data ?? NO_UNITS;
   const unitOptions = useMemo<Option[]>(
-      () => UNITS.map((unit, index) => ({key: index.toString(), value: unit})),
-      [],
+      () => units.map((unit) => ({key: unit, value: unit})),
+      [units],
   );
   const resolveIngredient = useCallback(
       (name: string): Ingredient => availableIngredients.find(
@@ -263,7 +269,7 @@ const RecipeWizardScreen = (props: Props) => {
     });
   };
 
-  // Always confirm before destroying a recipe - the old behaviour was a single
+  // Always confirm before destroying a recipe: the old behaviour was a single
   // tap on the trash icon with no safety net. It also says which households and plans lose it.
   const onDeleteRecipe = async () => {
     const discarding = !props.route.params.editing;
@@ -531,7 +537,7 @@ const styles = StyleSheet.create({
   },
   entrySwitch: {
     flexShrink: 1,
-    maxWidth: 200,
+    width: 200,
   },
   factsRow: {
     flexDirection: 'row',
