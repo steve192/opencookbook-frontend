@@ -14,4 +14,4 @@ npm test         # checks the built pages in dist/
 
 The languages are listed in `src/languages.ts`. Copy is in `src/content.ts` (home), `src/selfHosting.ts` (guide) and `src/toolPages.ts` (kitchen tools), one block per language. French copy sets ? ! : ; apart with a narrow no-break space (U+202F); `npm test` fails on an ordinary one. All links are in `src/site.ts`.
 
-Screenshots are `src/assets/screenshots/<lang>/<name>.webp` (names in `src/screenshots.ts`) and the Open Graph images are `public/og-<lang>.png` (1200 x 630). Both are written by the screenshot tool in `opencookbook/screenshots`. `public/favicon.png` is copied from `../assets/icon.png` by `scripts/sync-assets.mjs` and not checked in.
+Screenshots are `src/assets/screenshots/<lang>/<name>.webp` (names in `src/screenshots.ts`) and the Open Graph images are `public/og-<lang>.png` (1200 x 630). Both are written by the screenshot tool in `opencookbook/screenshots`. `public/favicon.png` and `public/apple-touch-icon.png` are copied from `../assets` by `scripts/sync-assets.mjs` and not checked in.
