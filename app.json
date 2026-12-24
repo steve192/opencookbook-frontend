@@ -3,10 +3,10 @@
     "name": "CookPal",
     "slug": "opencookbook",
     "scheme": "cookpal",
-    "version": "1.35.8",
+    "version": "1.36.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "runtimeVersion": "76.0.0",
+    "runtimeVersion": "77.0.0",
     "updates": {
       "enabled": true,
       "fallbackToCacheTimeout": 20000,
@@ -54,7 +54,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 76
+      "versionCode": 77
     },
     "web": {
       "favicon": "./assets/icon-transparent.png"
