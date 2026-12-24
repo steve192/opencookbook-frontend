@@ -1,4 +1,5 @@
 node_modules
 dist
 .astro
+public/apple-touch-icon.png
 public/favicon.png

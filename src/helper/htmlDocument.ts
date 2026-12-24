@@ -85,7 +85,7 @@ export const toPrintDocument = (heading: PrintHeading, style: string, body: stri
   h1 { font-size: 20pt; line-height: 1.15; margin: 0; }
   .subtitle { font-size: 10.5pt; color: #555; margin: 1mm 0 0; }
   .brand { display: flex; align-items: center; gap: 2mm; flex-shrink: 0; font-size: 11pt; font-weight: 700; }
-  .brand img { width: 7mm; height: 7mm; border-radius: 1.2mm; }
+  .brand img { width: 7mm; height: 7mm; }
 ${style}
 </style>
 </head>

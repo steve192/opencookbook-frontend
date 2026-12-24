@@ -57,7 +57,7 @@
       "versionCode": 76
     },
     "web": {
-      "favicon": "./assets/icon.png"
+      "favicon": "./assets/icon-transparent.png"
     },
     "experiments": {
       "baseUrl": "/app"

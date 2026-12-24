@@ -20,8 +20,8 @@ ENV ASTRO_TELEMETRY_DISABLED=1
 WORKDIR /app/landing
 COPY landing/package.json landing/package-lock.json ./
 RUN npm ci
-# sync-assets copies the favicon from ../assets/icon.png.
-COPY assets/icon.png /app/assets/icon.png
+# sync-assets copies the icons from ../assets.
+COPY assets/icon.png assets/icon-transparent.png /app/assets/
 COPY landing ./
 RUN npm run check && npm run build && npm test
 

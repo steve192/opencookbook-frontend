@@ -14,7 +14,7 @@ const texts = languages.map((lang) => ({ lang, ...getContent(lang).notFound, nam
   description={texts.map((text) => `${text.title}.`).join(' ')}
 >
   <main id="main" class="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 px-4 py-16">
-    <img src="/favicon.png" alt="" width="48" height="48" class="h-12 w-12 rounded-xl" />
+    <img src="/favicon.png" alt="" width="48" height="48" class="h-12 w-12" />
     {
       texts.map(({ lang, title, body }, index) => (
         <>
