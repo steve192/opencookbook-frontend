@@ -6,7 +6,7 @@ import {startAppListening} from '../redux/listenerMiddleware';
 import {probeRequested, selectIsOnline, wentOnline} from './connectivitySlice';
 import {clearImageCache} from './imageCache';
 import {requestPersistentStorage} from './storage';
-import {syncForOffline} from './sync';
+import {syncForOffline, syncThumbnails} from './sync';
 
 const PROBE_DELAYS_MILLIS = [5_000, 10_000, 30_000];
 const STEADY_PROBE_MILLIS = 60_000;
@@ -50,14 +50,14 @@ export const registerOfflineListeners = () => {
     },
   });
 
-  // Back online after a while offline: whatever changed meanwhile is fetched.
+  // Back online, or back in the app, where the system may have stopped the downloads meanwhile.
   startAppListening({
-    actionCreator: wentOnline,
-    effect: (_action, listenerApi) => {
+    predicate: (action, current) =>
+      wentOnline.match(action) || (probeRequested.match(action) && selectIsOnline(current)),
+    effect: (action, listenerApi) => {
       const {lastSyncedAt} = listenerApi.getState().connectivity;
-      if (lastSyncedAt === null || Date.now() - lastSyncedAt > SYNC_EVERY_MILLIS) {
-        void listenerApi.dispatch(syncForOffline());
-      }
+      const stale = lastSyncedAt === null || Date.now() - lastSyncedAt > SYNC_EVERY_MILLIS;
+      void listenerApi.dispatch(wentOnline.match(action) && stale ? syncForOffline() : syncThumbnails());
     },
   });
 

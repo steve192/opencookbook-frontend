@@ -1,12 +1,13 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {cachedImage, clearImageCache, downloadToCache} from './imageCache.web';
+import {cachedImage, clearImageCache, downloadToCache, prefetchImage} from './imageCache.web';
 import type {ImageRequest} from './imageRequest';
 
+const downloadImage = vi.fn(async () => new Blob(['image']));
 // The real module reaches the api client, which does not resolve under node.
 vi.mock('./imageRequest', () => ({
   FULL_IMAGES_KEPT: 300,
   imageUrl: async ({size, uuid}: ImageRequest) => `https://cookpal.test/api/v1/${size}/${uuid}`,
-  downloadImage: async () => new Blob(['image']),
+  downloadImage: () => downloadImage(),
 }));
 
 // The module keeps this many and does not export it.
@@ -68,5 +69,15 @@ describe('the object urls of the web image cache', () => {
     await clearImageCache();
 
     expect(revokeObjectURL.mock.calls.map(([url]) => url).sort()).toEqual([...urls].sort());
+  });
+});
+
+describe('prefetching without Cache Storage, as over plain http', () => {
+  it('downloads nothing, as it could not be kept', async () => {
+    downloadImage.mockClear();
+
+    await prefetchImage(thumbnail('soup'));
+
+    expect(downloadImage).not.toHaveBeenCalled();
   });
 });

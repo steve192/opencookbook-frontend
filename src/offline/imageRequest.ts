@@ -1,4 +1,4 @@
-import {apiUrl, READ_TIMEOUT_MILLIS} from '../api/client';
+import {apiUrl, TRANSFER_TIMEOUT_MILLIS} from '../api/client';
 import {sendRequest} from '../api/session';
 
 export type ImageSize = 'thumbnail' | 'full';
@@ -23,6 +23,6 @@ export const imageUrl = (request: ImageRequest): Promise<string> => apiUrl(image
 export const downloadImage = async <T>(request: ImageRequest, responseType: 'arraybuffer' | 'blob'): Promise<T> => {
   // Shared images go without a token: whoever holds the link may have no account.
   const response = await sendRequest<T>({url: await imageUrl(request), method: 'GET', responseType,
-    timeout: READ_TIMEOUT_MILLIS}, !!request.viaShare);
+    timeout: TRANSFER_TIMEOUT_MILLIS}, !!request.viaShare);
   return response.data;
 };
