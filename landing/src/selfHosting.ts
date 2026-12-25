@@ -175,7 +175,15 @@ const de: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Sichere zwei Verzeichnisse: das Datenbankverzeichnis (`DATABASE_MOUNT_DIR`) und das Bilderverzeichnis (`IMAGES_MOUNT_DIR`). Stoppe die Container vor dem Kopieren der Datenbank am besten kurz.',
+          text: 'Im Adminbereich unter `/admin` sicherst du unter „Backups“ die Datenbank samt Rezeptbildern, auf Wunsch mit Passwort verschlüsselt. Du kannst das Backup herunterladen oder CookPal täglich oder wöchentlich selbst sichern lassen und festlegen, wie viele automatische Backups bleiben.',
+        },
+        {
+          type: 'p',
+          text: 'Die Backups liegen auf dem Server in `BACKUP_DIR`. Kopiere sie regelmäßig auf ein anderes Gerät, damit sie auch einen Ausfall der Festplatte überstehen.',
+        },
+        {
+          type: 'p',
+          text: 'An derselben Stelle spielst du ein Backup wieder ein, auch auf einem neuen Server. Er muss dieselbe Datenbankversion haben, nimm also am besten die CookPal-Version, mit der das Backup erstellt wurde. Deine Einstellungen in `.env` und die Rechtstexte in `LEGAL_DIR` kopierst du selbst.',
         },
       ],
     },
@@ -329,7 +337,15 @@ const en: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Back up two directories: the database directory (`DATABASE_MOUNT_DIR`) and the images directory (`IMAGES_MOUNT_DIR`). It is best to stop the containers briefly before copying the database.',
+          text: 'Under Backups, the admin panel at `/admin` backs up the database together with the recipe images, encrypted with a password if you like. Download the backup, or let CookPal take one every day or every week and choose how many automatic backups to keep.',
+        },
+        {
+          type: 'p',
+          text: 'Backups are stored on the server in `BACKUP_DIR`. Copy them to another device regularly, so they survive a broken disk as well.',
+        },
+        {
+          type: 'p',
+          text: 'You restore a backup in the same place, on a new server too. It needs the same database version, so it is best to use the CookPal version the backup was taken with. Copy your settings in `.env` and the legal texts in `LEGAL_DIR` yourself.',
         },
       ],
     },
@@ -483,7 +499,15 @@ const fr: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Sauvegarde deux dossiers : celui de la base de données (`DATABASE_MOUNT_DIR`) et celui des images (`IMAGES_MOUNT_DIR`). Le mieux est d’arrêter brièvement les conteneurs avant de copier la base de données.',
+          text: 'Dans la section Backups, le panneau d’administration sous `/admin` sauvegarde la base de données avec les images des recettes, chiffrées par un mot de passe si tu le souhaites. Télécharge la sauvegarde, ou laisse CookPal en faire une chaque jour ou chaque semaine et choisis combien de sauvegardes automatiques garder.',
+        },
+        {
+          type: 'p',
+          text: 'Les sauvegardes sont stockées sur le serveur dans `BACKUP_DIR`. Copie-les régulièrement sur un autre appareil pour qu’elles survivent aussi à une panne de disque.',
+        },
+        {
+          type: 'p',
+          text: 'Tu restaures une sauvegarde au même endroit, même sur un nouveau serveur. Il lui faut la même version de base de données : le mieux est d’utiliser la version de CookPal avec laquelle la sauvegarde a été faite. Copie toi-même tes réglages dans `.env` et les textes légaux dans `LEGAL_DIR`.',
         },
       ],
     },
