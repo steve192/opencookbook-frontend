@@ -92,6 +92,9 @@ export const OwnPaperTheme = {
     onTertiary: amber.tone100,
     tertiaryContainer: amber.tone90,
     onTertiaryContainer: amber.tone10,
+    // A page of grouped rows, and the groups on it
+    groupedPage: '#eff5e2',
+    groupedCard: '#ffffff',
     background: neutral.tone99,
     onBackground: neutral.tone10,
     surface: neutral.tone99,
@@ -139,6 +142,8 @@ export const OwnPaperThemeDark = {
     onTertiary: amber.tone20,
     tertiaryContainer: amber.tone30,
     onTertiaryContainer: amber.tone90,
+    groupedPage: darkNeutral.surface,
+    groupedCard: darkNeutral.elevation3,
     background: darkNeutral.surface,
     onBackground: '#e2e3db',
     surface: darkNeutral.surface,

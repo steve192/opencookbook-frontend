@@ -1,12 +1,12 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {List, Text} from 'react-native-paper';
 import {useGetShoppingRegularsQuery, useSetRegularMutedMutation} from '../../api/endpoints/shopping';
 import {ShoppingList, ShoppingRegular} from '../../api/types/shopping';
-import {CustomCard} from '../../components/CustomCard';
-import {shoppingIconSide, switchSide} from '../../components/listSides';
+import {ListGroup} from '../../components/ListGroup';
+import {SwitchListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
+import {ShoppingIcon} from '../../components/shopping/ShoppingIcon';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {useRhythmTexts} from '../../helper/shopping/rhythmTexts';
@@ -14,7 +14,6 @@ import {useListName} from '../../helper/shopping/useListName';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppSelector} from '../../redux/hooks';
-import {SettingsHint} from '../settings/SettingsHint';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'RegularsScreen'>;
 
@@ -23,9 +22,9 @@ export const RegularsScreen = (_props: Props) => {
   const {t} = useTranslation('translation');
   const lists = useAppSelector((state) => state.shopping.lists);
   return (
-    <PageFrame>
-      <SettingsHint>{`${t('screens.shopping.regulars.subtitle')} ${t('screens.shopping.regulars.howItLearns')}`}</SettingsHint>
+    <PageFrame grouped>
       {lists.map((list) => <ListRegulars key={list.id} list={list} />)}
+      <ListGroup footer={`${t('screens.shopping.regulars.subtitle')} ${t('screens.shopping.regulars.howItLearns')}`} />
     </PageFrame>
   );
 };
@@ -47,19 +46,19 @@ const ListRegulars = ({list}: {list: ShoppingList}) => {
     return null;
   }
   return (
-    <CustomCard>
-      <Text variant="titleMedium">{nameOf(list)}</Text>
+    <ListGroup title={nameOf(list)}>
       {regulars.map((regular) => (
-        <List.Item
+        <SwitchListRow
           key={regular.id}
           title={regular.name}
           description={[regular.everyDays && texts.every(regular.everyDays),
             regular.lastBoughtAt && texts.lastBought(regular.lastBoughtAt)].filter(Boolean).join('\n')}
-          descriptionNumberOfLines={2}
-          left={shoppingIconSide(regular.icon, regular.aisle)}
-          right={switchSide(!regular.muted, (suggested) => suggest(regular, suggested),
-              t('screens.shopping.regulars.suggest', {name: regular.name}), !online)} />
+          left={<ShoppingIcon icon={regular.icon} aisle={regular.aisle} size={28} />}
+          switchLabel={t('screens.shopping.regulars.suggest', {name: regular.name})}
+          value={!regular.muted}
+          disabled={!online}
+          onChange={(suggested) => suggest(regular, suggested)} />
       ))}
-    </CustomCard>
+    </ListGroup>
   );
 };

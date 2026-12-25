@@ -1,10 +1,9 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useCallback, useEffect} from 'react';
+import React, {useCallback} from 'react';
 import {useTranslation} from 'react-i18next';
-import {View} from 'react-native';
-import {Appbar, Button, Card, IconButton, List, Surface} from 'react-native-paper';
+import {StyleSheet, View} from 'react-native';
+import {Button, IconButton, Text} from 'react-native-paper';
 import {
-  useCreateHouseholdInviteMutation,
   useGetHouseholdInvitesQuery,
   useGetHouseholdQuery,
   useRemoveHouseholdMemberMutation,
@@ -14,33 +13,38 @@ import {
 } from '../../api/endpoints/households';
 import {useCookbookRecipes} from '../../api/endpoints/recipes';
 import {HouseholdInvite, HouseholdMember} from '../../api/types/households';
+import {InitialsAvatar} from '../../components/InitialsAvatar';
+import {ListGroup} from '../../components/ListGroup';
+import {ListRow, SwitchListRow} from '../../components/ListRow';
+import {PageFrame} from '../../components/PageFrame';
 import {QueryFallback} from '../../components/QueryFallback';
-import {SwitchRow} from '../../components/SwitchRow';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {HOUSEHOLD_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {PromptUtil} from '../../helper/Prompt';
+import {useShoppingSettings} from '../../helper/shopping/useShoppingSettings';
 import {shareLink} from '../../helper/shareLink';
 import {TextPromptUtil} from '../../helper/TextPrompt';
-import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
-import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
+import {useAppTheme} from '../../styles/CentralStyles';
+import {MemberAvatars} from './MemberAvatars';
+import {useInviteToHousehold} from './useInviteToHousehold';
 import {useOwnRecipeCount} from './useOwnRecipeCount';
-import {AppScrollView} from '../../components/AppScrollView';
 import {shownLanguage} from '../../i18n/languages';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'HouseholdScreen'>;
 
 /**
- * One household: its members, your sharing switches and its invite links. There are no roles.
+ * One household: what it shares, its members, your sharing switch and its invite links. There are no roles.
  *
  * @param {Props} props the household to show
  * @return {JSX.Element} the household
  */
 export const HouseholdScreen = (props: Props) => {
   const {t, i18n} = useTranslation('translation');
-  const theme = useAppTheme();
+  const {colors} = useAppTheme();
+  const {provider} = useShoppingSettings();
   const householdId = props.route.params.householdId;
   const online = useIsOnline();
 
@@ -52,9 +56,10 @@ export const HouseholdScreen = (props: Props) => {
   const [renameHousehold, renaming] = useRenameHouseholdMutation();
   const [setHouseholdSharing, sharing] = useSetHouseholdSharingMutation();
   const [removeHouseholdMember, removing] = useRemoveHouseholdMemberMutation();
-  const [createHouseholdInvite, inviting] = useCreateHouseholdInviteMutation();
+  const {invite, inviting} = useInviteToHousehold({id: householdId, name: household?.name ?? ''});
   const [revokeHouseholdInvite, revoking] = useRevokeHouseholdInviteMutation();
-  const controlsDisabled = !online || [renaming, sharing, removing, inviting, revoking].some((request) => request.isLoading);
+  const controlsDisabled = !online || inviting ||
+    [renaming, sharing, removing, revoking].some((request) => request.isLoading);
 
   const change = useCallback(async (action: () => Promise<unknown>): Promise<boolean> => {
     try {
@@ -77,26 +82,6 @@ export const HouseholdScreen = (props: Props) => {
       onConfirm: (name) => change(() => renameHousehold({householdId, name}).unwrap()),
     });
   }, [change, household?.name, householdId, t]);
-
-  useEffect(() => {
-    setAppbarOptions(props.navigation, {
-      title: household?.name ?? t('screens.households.screenTitle'),
-      actions: (
-        <Appbar.Action
-          testID="householdRenameButton"
-          icon="pencil-outline"
-          disabled={!household || controlsDisabled}
-          color={theme.colors.onPrimary}
-          accessibilityLabel={t('screens.households.renameTitle')}
-          onPress={rename} />
-      ),
-    });
-  }, [household, controlsDisabled, props.navigation, rename, t, theme]);
-
-  const invite = () => change(async () => {
-    const created = await createHouseholdInvite(householdId).unwrap();
-    await shareLink(household?.name ?? '', created.link);
-  });
 
   const revoke = (openInvite: HouseholdInvite) => PromptUtil.show({
     title: t('screens.households.revokeInviteTitle'),
@@ -132,75 +117,80 @@ export const HouseholdScreen = (props: Props) => {
   const me = household.members?.find((member) => member.me);
 
   return (
-    <Surface style={CentralStyles.screen}>
-      <AppScrollView contentContainerStyle={CentralStyles.contentContainer}>
-        <Card style={CentralStyles.elementSpacing}>
-          <Card.Title title={t('screens.households.cookbook')}
-            subtitle={t('screens.households.recipeCount', {count: recipeCount})} />
-          <Card.Content>
-            <SwitchRow
-              label={t('screens.households.shareMyRecipes', {count: ownRecipeCount})}
-              explanation={t('screens.households.shareExplanation')}
-              value={household.shareRecipes}
-              disabled={controlsDisabled}
-              onChange={(value) => change(() => setHouseholdSharing({householdId, shareRecipes: value}).unwrap())} />
-          </Card.Content>
-        </Card>
+    <PageFrame grouped>
+      <View style={styles.header}>
+        <MemberAvatars members={household.members ?? []} size={64} background={colors.groupedPage} />
+        <Text variant="headlineSmall" style={styles.name}>{household.name}</Text>
+        <Button mode="contained" icon="account-plus-outline" loading={inviting} disabled={controlsDisabled}
+          onPress={invite}>
+          {t('screens.households.invite')}
+        </Button>
+      </View>
 
-        <Card style={CentralStyles.elementSpacing}>
-          <Card.Title title={t('screens.households.members')} />
-          <Card.Content>
-            {household.members?.map((member) => (
-              <List.Item
-                key={member.userId}
-                title={member.displayName}
-                description={t(sharingKey(member))}
-                right={() => member.me ? null : (
-                  <Button compact disabled={controlsDisabled} onPress={() => part(member)}>
-                    {t('screens.households.remove')}
-                  </Button>
-                )} />
-            ))}
-          </Card.Content>
-        </Card>
+      <ListGroup title={t('screens.households.shared')}>
+        <ListRow opensPage icon="book-open-variant" title={t('screens.households.cookbook')}
+          value={t('screens.households.recipeCount', {count: recipeCount})}
+          onPress={() => props.navigation.popTo('OverviewScreen', {screen: 'RecipesListScreen',
+            params: {screen: 'RecipeListDetailScreen', pop: true, params: {householdId}}})} />
+        <ListRow opensPage icon="calendar" title={t('screens.weekplan.screenTitle')}
+          onPress={() => props.navigation.popTo('OverviewScreen', {screen: 'WeeklyScreen'})} />
+        {provider !== 'BRING' &&
+          <ListRow opensPage icon="cart-outline" title={t('screens.shopping.listsTitle')}
+            onPress={() => props.navigation.navigate('ShoppingListsScreen')} />}
+      </ListGroup>
 
-        <Card style={CentralStyles.elementSpacing}>
-          <Card.Title title={t('screens.households.invitesTitle')} />
-          <Card.Content>
-            {invites.map((openInvite) => (
-              <List.Item
-                key={openInvite.token}
-                title={t('screens.households.inviteExpires',
-                    {date: new Date(openInvite.expiresAt).toLocaleDateString(shownLanguage(i18n))})}
-                description={openInvite.link}
-                descriptionNumberOfLines={2}
-                right={() => (
-                  <View style={CentralStyles.chipRow}>
-                    <IconButton
-                      icon="share-variant"
-                      accessibilityLabel={t('screens.households.shareInvite')}
-                      onPress={() => shareLink(household.name, openInvite.link)} />
-                    <Button compact disabled={controlsDisabled} onPress={() => revoke(openInvite)}>
-                      {t('screens.households.revokeInvite')}
-                    </Button>
-                  </View>
-                )} />
-            ))}
-            <Button mode="outlined" disabled={controlsDisabled} onPress={invite}>
-              {t('screens.households.invite')}
-            </Button>
-          </Card.Content>
-        </Card>
+      <ListGroup title={t('screens.households.yourCookbook')} footer={t('screens.households.shareExplanation')}>
+        <SwitchListRow icon="book-account-outline"
+          title={t('screens.households.shareMyRecipes', {count: ownRecipeCount})}
+          value={household.shareRecipes}
+          disabled={controlsDisabled}
+          onChange={(value) => change(() => setHouseholdSharing({householdId, shareRecipes: value}).unwrap())} />
+      </ListGroup>
 
+      <ListGroup title={t('screens.households.members')}>
+        {household.members?.map((member) => (
+          <ListRow key={member.userId}
+            left={<InitialsAvatar name={member.displayName} size={40} />}
+            title={member.me ? t('screens.households.you', {name: member.displayName}) : member.displayName}
+            description={t(sharingKey(member))}
+            right={!member.me &&
+              <IconButton icon="account-remove-outline" disabled={controlsDisabled}
+                accessibilityLabel={t('common.removeNamed', {name: member.displayName})}
+                onPress={() => part(member)} />} />
+        ))}
+      </ListGroup>
+
+      {invites.length > 0 &&
+        <ListGroup title={t('screens.households.invitesTitle')}>
+          {invites.map((openInvite) => (
+            <ListRow key={openInvite.token} icon="link-variant"
+              title={t('screens.households.inviteExpires',
+                  {date: new Date(openInvite.expiresAt).toLocaleDateString(shownLanguage(i18n))})}
+              description={openInvite.link}
+              right={<>
+                <IconButton icon="share-variant" accessibilityLabel={t('screens.households.shareInvite')}
+                  onPress={() => shareLink(household.name, openInvite.link)} />
+                <IconButton icon="link-variant-off" accessibilityLabel={t('screens.households.revokeInvite')}
+                  disabled={controlsDisabled} onPress={() => revoke(openInvite)} />
+              </>} />
+          ))}
+        </ListGroup>}
+
+      <ListGroup>
+        <ListRow icon="pencil-outline" title={t('screens.households.renameTitle')} disabled={controlsDisabled}
+          onPress={rename} />
         {me &&
-          <Button mode="outlined" disabled={controlsDisabled} style={CentralStyles.elementSpacing}
-            onPress={() => part(me)}>
-            {t('screens.households.leave')}
-          </Button>}
-      </AppScrollView>
-    </Surface>
+          <ListRow tone="destructive" icon="exit-to-app" title={t('screens.households.leave')}
+            disabled={controlsDisabled} onPress={() => part(me)} />}
+      </ListGroup>
+    </PageFrame>
   );
 };
+
+const styles = StyleSheet.create({
+  header: {alignItems: 'center', gap: 12},
+  name: {textAlign: 'center'},
+});
 
 /**
  * What a member's row says about their cookbook; your own row is phrased at you.

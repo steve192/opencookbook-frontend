@@ -1,18 +1,17 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {List} from 'react-native-paper';
+import {IconButton} from 'react-native-paper';
 import {useForgetStapleMutation, useGetStaplesQuery} from '../../api/endpoints/shopping';
 import {Staple} from '../../api/types/shopping';
-import {CustomCard} from '../../components/CustomCard';
-import {actionsSide} from '../../components/listSides';
+import {ListGroup} from '../../components/ListGroup';
+import {ListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
 import {QueryFallback} from '../../components/QueryFallback';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {SettingsHint} from '../settings/SettingsHint';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'StaplesScreen'>;
 
@@ -33,22 +32,14 @@ export const StaplesScreen = (_props: Props) => {
   }
 
   return (
-    <PageFrame>
-      <SettingsHint>
-        {staples.length === 0 ? t('screens.shopping.noStaples') : t('screens.shopping.staplesSubtitle')}
-      </SettingsHint>
-      {staples.length > 0 &&
-        <CustomCard>
-          {staples.map((staple) => (
-            <List.Item
-              key={staple.id}
-              title={staple.name}
-              right={actionsSide([
-                {icon: 'close', label: t('screens.shopping.forgetStaple'), onPress: () => forget(staple),
-                  disabled: !online},
-              ])} />
-          ))}
-        </CustomCard>}
+    <PageFrame grouped>
+      <ListGroup footer={staples.length === 0 ? t('screens.shopping.noStaples') : t('screens.shopping.staplesSubtitle')}>
+        {staples.map((staple) => (
+          <ListRow key={staple.id} icon="home-outline" title={staple.name}
+            right={<IconButton icon="close" accessibilityLabel={t('screens.shopping.forgetStaple')} disabled={!online}
+              onPress={() => forget(staple)} />} />
+        ))}
+      </ListGroup>
     </PageFrame>
   );
 };

@@ -33,7 +33,6 @@ export const LINKING_SCREENS = {
       // A share opens the Android app at cookpal://expo-sharing.
       ImportScreen: {path: 'import', alias: ['expo-sharing']},
       RecipeScanScreen: 'scanRecipe',
-      HouseholdListScreen: 'households',
       HouseholdScreen: 'household',
       HouseholdInviteScreen: 'household-invite/:token',
       ShoppingImportScreen: {path: 'addToShoppingList', parse: {recipeId: Number, servings: Number}},
@@ -44,10 +43,9 @@ export const LINKING_SCREENS = {
       OpenSourceLicensesScreen: 'settings/licenses',
       AccountSettingsScreen: 'settings/account',
       ShoppingSettingsScreen: 'settings/shopping',
-      PlanningSettingsScreen: 'settings/planning',
-      ScanningSettingsScreen: 'settings/scanning',
+      ImportSettingsScreen: 'settings/import',
+      AboutScreen: 'settings/about',
       AppearanceSettingsScreen: 'settings/appearance',
-      SettingsScreen: 'settings',
       ApiKeysScreen: 'settings/apiKeys',
       OverviewScreen: {
         screens: {

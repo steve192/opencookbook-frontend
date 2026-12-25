@@ -163,7 +163,6 @@
       "dark": "Sombre",
       "language": "Langue",
       "deviceLanguage": "Langue de l’appareil",
-      "dangerZone": "Zone sensible",
       "deleteAccount": "Supprimer le compte",
       "deleteAccountConfirmationQuestion": "Veux-tu vraiment supprimer ton compte et tout ce qu’il contient ? C’est immédiat et définitif.",
       "logoutTitle": "Se déconnecter ?",
@@ -179,21 +178,23 @@
       "deleteScanData": "Supprimer les photos gardées",
       "deleteScanDataQuestion": "Supprimer toutes les photos que tu as partagées pour améliorer la reconnaissance ? Tes recettes restent telles quelles.",
       "deleteScanDataDone": "Les photos ont été supprimées",
-      "planning": "Planification",
-      "askPlanningDetails": "Poser les questions de planification après l’import d’une recette",
-      "displayName": "Nom affiché",
-      "displayNameExplanation": "Ce que les autres membres de ton foyer voient à la place de ton adresse e-mail.",
-      "displayNameSaved": "Nom affiché enregistré",
+      "askPlanningDetails": "Poser les questions de planification",
+      "displayName": "Nom",
+      "displayNameExplanation": "Les autres membres de ton foyer voient ton nom à la place de ton adresse e-mail.",
+      "displayNameSaved": "Nom enregistré",
       "account": "Compte",
-      "householdsSubtitle": "Partager un livre de recettes et un plan de la semaine",
-      "accountSubtitle": "Nom, mot de passe, déconnexion, suppression du compte",
-      "shoppingSubtitle": "Liste de courses, suggestions et ce que tu as d’habitude à la maison",
-      "planningSubtitle": "Questions après l’import d’une recette",
-      "scanningSubtitle": "Ce que deviennent les photos des recettes scannées",
       "appearanceAndLanguage": "Apparence et langue",
-      "appearanceSubtitle": "Thème et langue",
-      "appVersion": "Version de l’app {{version}}",
-      "apiKeysSubtitle": "Donner accès à ton compte à d’autres services"
+      "systemShort": "Système",
+      "importing": "Import de recettes",
+      "afterImport": "Après l’import",
+      "askPlanningDetailsExplanation": "Le régime et les repas qui conviennent à la recette. Les suggestions et les plans de la semaine en deviennent meilleurs.",
+      "profile": "Profil",
+      "noDisplayName": "Non défini",
+      "security": "Sécurité",
+      "deleteAccountExplanation": "Supprime tout de suite ton compte et tout ce qu’il contient. C’est définitif.",
+      "about": "À propos de CookPal",
+      "server": "Serveur",
+      "legal": "Informations légales"
     },
     "apiKeys": {
       "title": "Clés d’API",
@@ -209,9 +210,10 @@
         "shoppingWrite": "Ajouter, cocher et retirer des articles"
       },
       "created": "Créée le {{date}}",
-      "lastUsed": "dernière utilisation le {{date}}",
-      "neverUsed": "jamais utilisée",
+      "lastUsed": "Dernière utilisation le {{date}}",
+      "neverUsed": "Jamais utilisée",
       "revoke": "Révoquer",
+      "revokeNamed": "Révoquer {{name}}",
       "revokeTitle": "Révoquer la clé d’API ?",
       "revokeMessage": "Les services qui utilisent « {{name}} » perdent l’accès tout de suite.",
       "createdTitle": "Ta nouvelle clé d’API",
@@ -640,9 +642,8 @@
       "summaryKcalPerMeal": "calories par repas"
     },
     "households": {
-      "screenTitle": "Foyers",
-      "listTitle": "Tes foyers",
-      "empty": "Tu ne fais encore partie d’aucun foyer. Un foyer, c’est un petit groupe privé avec un livre de recettes et une semaine en commun.",
+      "screenTitle": "Foyer",
+      "introText": "Partage recettes, plan de la semaine et listes de courses avec ta famille ou tes colocataires.",
       "create": "Créer un foyer",
       "createTitle": "Créer un foyer",
       "nameLabel": "Nom",
@@ -687,7 +688,12 @@
       "memberNotSharing": "Ne partage pas son livre de recettes",
       "youShare": "Tu partages ton livre de recettes",
       "youDoNotShare": "Tu ne partages pas ton livre de recettes",
-      "shareInvite": "Partager le lien"
+      "shareInvite": "Partager le lien",
+      "introTitle": "Cuisiner ensemble",
+      "startAnother": "Créer un autre foyer",
+      "shared": "En commun",
+      "yourCookbook": "Ton livre de recettes",
+      "you": "{{name}} (toi)"
     },
     "onboarding": {
       "title": "Bienvenue",
@@ -734,6 +740,7 @@
         "question": "Quelle liste de courses veux-tu utiliser ?",
         "explanation": "Tu peux changer ça dans les réglages à tout moment.",
         "cookpal": "Liste de courses CookPal",
+        "cookpalShort": "CookPal",
         "cookpalDescription": "Intégrée, marche hors ligne, partagée avec tes foyers.",
         "bring": "Bring®",
         "bringDescription": "Envoie les ingrédients vers l’app Bring®.",
@@ -778,7 +785,7 @@
         "add": "Ajouter à la liste",
         "notNow": "Pas maintenant",
         "never": "Ne plus le proposer",
-        "neverDone": "{{name}} ne sera plus proposé. Tu peux le remettre dans Réglages › Liste de courses › Achats réguliers.",
+        "neverDone": "{{name}} ne sera plus proposé. Tu peux le remettre dans Plus › Liste de courses › Achats réguliers.",
         "setting": "Proposer les achats réguliers",
         "settingExplanation": "Les articles qu’une liste achète régulièrement apparaissent sous « À racheter ? » quand c’est le moment. Ça ne change que ce qu’affichent tes appareils ; une liste partagée continue d’apprendre pour tout le monde."
       },
@@ -867,8 +874,7 @@
     },
     "more": {
       "screenTitle": "Plus",
-      "toolsSubtitle": "Calculateurs pour la pâte, la levure, le four, les fêtes et les boissons, plus un calendrier des saisons",
-      "settingsSubtitle": "Compte, courses, planification et apparence de l’app"
+      "showAllTools": "Tout afficher"
     }
   },
   "scan": {

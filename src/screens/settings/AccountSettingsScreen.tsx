@@ -1,50 +1,61 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Button, Text, TextInput} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import {
   useDeleteAccountMutation, useGetUserInfoQuery, useRequestPasswordResetMutation, useSetDisplayNameMutation,
 } from '../../api/endpoints/account';
-import {CustomCard} from '../../components/CustomCard';
+import {InitialsAvatar} from '../../components/InitialsAvatar';
+import {ListGroup} from '../../components/ListGroup';
+import {ListRow} from '../../components/ListRow';
+import {PageFrame} from '../../components/PageFrame';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {DISPLAY_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {PromptUtil} from '../../helper/Prompt';
+import {TextPromptUtil} from '../../helper/TextPrompt';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {signOut} from '../../redux/sessionThunks';
 import {logout} from '../../redux/features/authSlice';
 import {useAppDispatch} from '../../redux/hooks';
-import {useAppTheme} from '../../styles/CentralStyles';
-import {PageFrame} from '../../components/PageFrame';
-import {SettingsHint} from './SettingsHint';
+import {SignOutRow} from './SignOutRow';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'AccountSettingsScreen'>;
 
 export const AccountSettingsScreen = (_props: Props) => {
   const dispatch = useAppDispatch();
   const {t} = useTranslation('translation');
-  const theme = useAppTheme();
   const online = useIsOnline();
   const {data: userInfo} = useGetUserInfoQuery();
   const emailAddress = userInfo?.email ?? '';
   const savedDisplayName = userInfo?.displayName ?? '';
-  const [displayName, setDisplayName] = useState('');
+  const shownName = savedDisplayName || emailAddress;
   const [saveDisplayNameOf, {isLoading: savingDisplayName}] = useSetDisplayNameMutation();
   const [requestPasswordReset, {isLoading: passwordResetPending}] = useRequestPasswordResetMutation();
   const [deleteAccount] = useDeleteAccountMutation();
 
-  useEffect(() => setDisplayName(savedDisplayName), [savedDisplayName]);
-
-  const saveDisplayName = () => {
-    // Saved on blur, which also happens when nothing was changed.
-    if (displayName.trim() === savedDisplayName) {
+  const saveDisplayName = (name: string) => {
+    if (name === savedDisplayName) {
       return;
     }
-    saveDisplayNameOf(displayName).unwrap()
+    saveDisplayNameOf(name).unwrap()
         .then(() => SnackbarUtil.show({message: t('screens.settings.displayNameSaved')}))
         .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
+  };
+
+  const onChangeDisplayNamePress = () => {
+    TextPromptUtil.show({
+      title: t('screens.settings.displayName'),
+      message: t('screens.settings.displayNameExplanation'),
+      label: t('screens.settings.displayName'),
+      initialValue: savedDisplayName,
+      maxLength: DISPLAY_NAME_MAX_LENGTH,
+      optional: true,
+      confirm: t('common.save'),
+      cancel: t('common.cancel'),
+      onConfirm: saveDisplayName,
+    });
   };
 
   // Reuses the reset flow rather than adding a second way to set a password: the user proves
@@ -62,17 +73,6 @@ export const AccountSettingsScreen = (_props: Props) => {
       message: t('screens.settings.changePasswordMessage', {email: emailAddress}),
       confirm: t('common.ok'),
       onConfirm: sendPasswordResetLink,
-      cancel: t('common.cancel'),
-    });
-  };
-
-
-  const onLogoutPress = () => {
-    PromptUtil.show({
-      title: t('screens.settings.logoutTitle'),
-      message: t('screens.settings.logoutMessage'),
-      confirm: t('common.ok'),
-      onConfirm: () => dispatch(signOut()),
       cancel: t('common.cancel'),
     });
   };
@@ -95,45 +95,34 @@ export const AccountSettingsScreen = (_props: Props) => {
   };
 
   return (
-    <PageFrame>
-      <CustomCard style={styles.card}>
-        <TextInput
-          mode="outlined"
-          label={t('screens.settings.displayName')}
-          value={displayName}
-          onChangeText={setDisplayName}
-          onBlur={saveDisplayName}
+    <PageFrame grouped>
+      <View style={styles.header}>
+        <InitialsAvatar name={shownName} size={88} />
+        <Text variant="titleLarge">{shownName}</Text>
+      </View>
+      <ListGroup title={t('screens.settings.profile')} footer={t('screens.settings.displayNameExplanation')}>
+        <ListRow icon="account-outline" title={t('screens.settings.displayName')}
+          value={savedDisplayName || t('screens.settings.noDisplayName')}
           disabled={!online || savingDisplayName}
-          maxLength={DISPLAY_NAME_MAX_LENGTH} />
-        <SettingsHint>{t('screens.settings.displayNameExplanation')}</SettingsHint>
-      </CustomCard>
-      <CustomCard style={styles.card}>
-        <Button
-          mode="outlined"
-          icon="lock-reset"
-          loading={passwordResetPending}
+          onPress={onChangeDisplayNamePress} />
+        <ListRow icon="email-outline" title={t('common.email')} description={emailAddress} />
+      </ListGroup>
+      <ListGroup title={t('screens.settings.security')}>
+        <ListRow icon="lock-reset" title={t('screens.settings.changePassword')}
           // Without an address there is nothing to send the link to
           disabled={!online || passwordResetPending || emailAddress.length === 0}
-          onPress={onChangePasswordPress}>{t('screens.settings.changePassword')}</Button>
-        <Button mode="outlined" icon="logout" onPress={onLogoutPress}>{t('screens.settings.logout')}</Button>
-      </CustomCard>
-      <View style={[styles.card, styles.dangerZone, {borderColor: theme.colors.destructive}]}>
-        <Text variant="bodySmall" style={{color: theme.colors.error}}>{t('screens.settings.dangerZone')}</Text>
-        <Button
-          icon="alert-circle-outline"
-          mode="contained"
-          buttonColor={theme.colors.destructive}
-          textColor={theme.colors.onDestructive}
+          onPress={onChangePasswordPress} />
+        <SignOutRow />
+      </ListGroup>
+      <ListGroup footer={t('screens.settings.deleteAccountExplanation')}>
+        <ListRow tone="destructive" icon="delete-outline" title={t('screens.settings.deleteAccount')}
           disabled={!online}
-          onPress={onDeleteAccountPress}>
-          {t('screens.settings.deleteAccount')}
-        </Button>
-      </View>
+          onPress={onDeleteAccountPress} />
+      </ListGroup>
     </PageFrame>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {gap: 10},
-  dangerZone: {padding: 10, borderWidth: 1, borderRadius: 16},
+  header: {alignItems: 'center', gap: 8},
 });

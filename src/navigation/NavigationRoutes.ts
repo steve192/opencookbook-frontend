@@ -50,7 +50,6 @@ export type MainNavigationProps = {
     /** By id rather than the recipe itself: parameters go into the address bar, where a recipe is "[object Object]". */
     /** Without scaledServings, cooking is for the servings the recipe itself says. */
     GuidedCookingScreen: { recipeId: number, scaledServings?: number, initialStep?: number }
-    HouseholdListScreen: undefined
     HouseholdScreen: { householdId: string }
     /** Opening an invitation link. The token is the invitation. */
     HouseholdInviteScreen: { token: string }
@@ -62,9 +61,8 @@ export type MainNavigationProps = {
     OpenSourceLicensesScreen: undefined
     AccountSettingsScreen: undefined
     ShoppingSettingsScreen: undefined
-    PlanningSettingsScreen: undefined
-    ScanningSettingsScreen: undefined
-    SettingsScreen: undefined
+    ImportSettingsScreen: undefined
+    AboutScreen: undefined
     AppearanceSettingsScreen: undefined
     ApiKeysScreen: undefined
 };
@@ -77,5 +75,6 @@ export type OverviewNavigationProps = {
 }
 
 export type RecipeScreenNavigation = {
-    RecipeListDetailScreen: { shownRecipeGroupId?: number }
+    /** `householdId` shows that household's cookbook instead of the one shown last. */
+    RecipeListDetailScreen: { shownRecipeGroupId?: number, householdId?: string }
 }

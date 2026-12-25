@@ -14,6 +14,8 @@ interface Options {
   /** What it starts out as; usually a sensible default rather than an empty field. */
   initialValue?: string;
   maxLength?: number;
+  /** Whether blank is an answer too. */
+  optional?: boolean;
   confirm: string;
   cancel: string;
   onConfirm: (value: string) => void;
@@ -22,7 +24,7 @@ interface Options {
 const overlay = createGlobalOverlay<Options>();
 
 /**
- * The one-line text dialog any screen can raise through {@link TextPromptUtil}. Blank is never an answer.
+ * The one-line text dialog any screen can raise through {@link TextPromptUtil}.
  *
  * @return {React.ReactElement | null} the dialog, while one is asked for
  */
@@ -40,6 +42,8 @@ export const TextPrompt = () => {
 
 const TextPromptDialog = withPortal(function TextPromptDialog({options, onClose}: {options: Options, onClose: () => void}) {
   const [value, setValue] = useState(options.initialValue ?? '');
+
+  const answered = options.optional || value.trim().length > 0;
 
   const confirm = () => {
     options.onConfirm(value.trim());
@@ -60,11 +64,11 @@ const TextPromptDialog = withPortal(function TextPromptDialog({options, onClose}
           value={value}
           maxLength={options.maxLength}
           onChangeText={setValue}
-          onSubmitEditing={() => value.trim().length > 0 && confirm()} />
+          onSubmitEditing={() => answered && confirm()} />
       </Dialog.Content>
       <Dialog.Actions style={overlayStyles.dialogActions}>
         <Button onPress={onClose}>{options.cancel}</Button>
-        <Button mode="contained" disabled={value.trim().length === 0} onPress={confirm}>
+        <Button mode="contained" disabled={!answered} onPress={confirm}>
           {options.confirm}
         </Button>
       </Dialog.Actions>

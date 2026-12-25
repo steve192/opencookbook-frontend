@@ -51,12 +51,9 @@ export const RecipeGroupEditScreen = (props: Props) => {
     deleteRecipeGroup(recipeGroupData.id).unwrap().then(() => {
       // After deleting, leave the (now-stale) group view and land back on the
       // top-level "My recipes" list.
-      props.navigation.navigate('OverviewScreen', {
+      props.navigation.popTo('OverviewScreen', {
         screen: 'RecipesListScreen',
-        params: {
-          screen: 'RecipeListDetailScreen',
-          params: {shownRecipeGroupId: undefined},
-        },
+        params: {screen: 'RecipeListDetailScreen', pop: true, params: {}},
       });
     }).catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
   };

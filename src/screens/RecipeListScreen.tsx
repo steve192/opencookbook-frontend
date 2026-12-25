@@ -4,7 +4,6 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Appbar, Divider, FAB, Menu, Surface} from 'react-native-paper';
-import AppPersistence from '../AppPersistence';
 import {useGetRecipeGroupsQuery, useOwnRecipes, useUpdateRecipeMutation} from '../api/endpoints/recipes';
 import {Household} from '../api/types/households';
 import {RecipeList} from '../components/RecipeList';
@@ -20,6 +19,7 @@ import {MainNavigationProps, OverviewNavigationProps, RecipeScreenNavigation} fr
 import {useIsOnline} from '../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
 import {useHouseholds} from './households/useHouseholds';
+import {useShownCookbook} from './useShownCookbook';
 
 
 type Props = CompositeScreenProps<
@@ -36,15 +36,8 @@ const RecipeListScreen = (props: Props) => {
   const {t} = useTranslation('translation');
 
   const [fabOpen, setFabOpen] = useState(false);
-  // Undefined for your own cookbook.
-  const [shownHouseholdId, setShownHouseholdId] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    void AppPersistence.getShownCookbook().then(setShownHouseholdId);
-  }, []);
-  const showCookbook = (householdId: string | undefined) => {
-    setShownHouseholdId(householdId);
-    void AppPersistence.setShownCookbook(householdId);
-  };
+  const {shownHouseholdId, showCookbook} = useShownCookbook(
+      props.route.params?.householdId, () => props.navigation.setParams({householdId: undefined}));
   const {households} = useHouseholds();
   // Resolved against the list, so a household left meanwhile falls back to your own cookbook. A
   // recipe group is always your own, whatever the list shows.
