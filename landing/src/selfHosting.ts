@@ -125,6 +125,10 @@ const de: SelfHostingContent = {
               'Ordner mit den rechtlichen Texten, die in der App angezeigt werden (Standard `./legal`).',
             ],
             ['MAX_UPLOAD_SIZE_MB', 'Die größte Datenmenge pro Upload in Megabyte.'],
+            [
+              'BACKEND_MEMORY_LIMIT',
+              'Wie viel Arbeitsspeicher das Backend höchstens nutzen darf (Standard `384m`, das ist auch das Minimum). Erhöhe den Wert, z. B. auf `1g`, wenn viele Leute CookPal gleichzeitig nutzen oder das Backend immer wieder neu startet.',
+            ],
           ],
         },
         { type: 'link', label: 'Alle Einstellungen in der .env', href: links.envReference },
@@ -287,6 +291,10 @@ const en: SelfHostingContent = {
               'Folder with the legal texts shown in the app (default `./legal`).',
             ],
             ['MAX_UPLOAD_SIZE_MB', 'The largest upload in megabytes.'],
+            [
+              'BACKEND_MEMORY_LIMIT',
+              'The most memory the backend may use (default `384m`, which is also the minimum). Raise it, for example to `1g`, when many people use CookPal at once or the backend keeps restarting.',
+            ],
           ],
         },
         { type: 'link', label: 'All settings in the .env', href: links.envReference },
@@ -449,6 +457,10 @@ const fr: SelfHostingContent = {
               'Dossier avec les textes légaux affichés dans l’app (`./legal` par défaut).',
             ],
             ['MAX_UPLOAD_SIZE_MB', 'La taille maximale d’un envoi, en mégaoctets.'],
+            [
+              'BACKEND_MEMORY_LIMIT',
+              'La mémoire vive maximale que le backend peut utiliser (`384m` par défaut, ce qui est aussi le minimum). Augmente-la, p. ex. à `1g`, si beaucoup de personnes utilisent CookPal en même temps ou si le backend redémarre sans cesse.',
+            ],
           ],
         },
         { type: 'link', label: 'Tous les réglages du .env', href: links.envReference },
