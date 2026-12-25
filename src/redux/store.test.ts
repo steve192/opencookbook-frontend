@@ -37,14 +37,21 @@ const start = async () => {
   const {ingredientEntryChosen, recentlyBoughtToggled, languageChosen, accountLanguageSeen} =
     await import('./features/settingsSlice');
   const {serverApiLevelRead, apiLevelMismatchShown} = await import('./features/serverApiLevelSlice');
+  const {api} = await import('../api/api');
+  const {wentOffline, wentOnline} = await import('../offline/connectivitySlice');
+  const sync = await import('../offline/sync');
+  const syncForOffline = () => store.dispatch(sync.syncForOffline());
   await new Promise<void>((resolve) => {
     const check = () => persistor.getState().bootstrapped && resolve();
     persistor.subscribe(check);
     check();
   });
   const cachedRecipes = () => recipeEndpoints.getRecipes.select()(store.getState()).data;
-  return {store, persistor, recipeEndpoints, login, logout, shoppingListsLoaded, ingredientEntryChosen, languageChosen,
-    accountLanguageSeen, recentlyBoughtToggled, serverApiLevelRead, apiLevelMismatchShown, cachedRecipes};
+  return {
+    store, persistor, api, request: vi.mocked(client.request), wentOffline, wentOnline, syncForOffline,
+    recipeEndpoints, login, logout, shoppingListsLoaded, ingredientEntryChosen, languageChosen,
+    accountLanguageSeen, recentlyBoughtToggled, serverApiLevelRead, apiLevelMismatchShown, cachedRecipes,
+  };
 };
 
 const list = {id: 7, name: null, defaultList: true, householdId: null, householdName: null, version: 0};
@@ -145,5 +152,36 @@ describe('store persistence', () => {
 
     expect(second.cachedRecipes()).toBeUndefined();
     expect(second.store.getState().shopping.lists).toEqual([]);
+  });
+
+  it('keeps what no screen shows when the server comes back or a recipe changes', async () => {
+    const first = await start();
+    first.store.dispatch(first.login());
+    await first.syncForOffline();
+    expect(first.cachedRecipes()).toHaveLength(1);
+
+    first.store.dispatch(first.wentOffline('unreachable'));
+    first.store.dispatch(first.wentOnline());
+    expect(first.cachedRecipes()).toHaveLength(1);
+
+    first.store.dispatch(first.api.util.invalidateTags(['Recipe']));
+    expect(first.cachedRecipes()).toHaveLength(1);
+  });
+
+  it('keeps what an earlier start read when this one begins without a server', async () => {
+    const first = await start();
+    first.store.dispatch(first.login());
+    await first.syncForOffline();
+    await first.persistor.flush();
+
+    const second = await start();
+    second.request.mockRejectedValue(new Error('no server'));
+    second.store.dispatch(second.login());
+    await second.syncForOffline();
+    second.store.dispatch(second.wentOffline('unreachable'));
+    second.store.dispatch(second.wentOnline());
+    second.store.dispatch(second.api.util.invalidateTags(['Recipe']));
+
+    expect(second.cachedRecipes()).toHaveLength(1);
   });
 });

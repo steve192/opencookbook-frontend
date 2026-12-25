@@ -60,6 +60,9 @@ export const downloadToCache = async (request: ImageRequest): Promise<string> =>
   remembered(request, await download(request));
 
 export const prefetchImage = async (request: ImageRequest) => {
+  if (!globalThis.caches) {
+    return;
+  }
   if (!await stored(request)) {
     await download(request);
   }

@@ -1,6 +1,6 @@
 import {createSelector} from '@reduxjs/toolkit';
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
-import {UPLOAD_TIMEOUT_MILLIS} from '../client';
+import {TRANSFER_TIMEOUT_MILLIS} from '../client';
 import {ownRecipesOf, recipeInListing, recipesShownIn} from '../recipeSelection';
 import {imageForm, uploadRequest} from '../upload';
 import {RecipeSuggestionRequest, RecipeSuggestions} from '../types/planning';
@@ -38,7 +38,7 @@ const recipesApi = api.injectEndpoints({
     }),
     // Reads a recipe from a link or from text; the server decides which it is.
     importRecipe: builder.mutation<RecipeImport, string>({
-      query: (input) => ({url: '/recipes/import', method: 'POST', body: {input}, timeout: UPLOAD_TIMEOUT_MILLIS}),
+      query: (input) => ({url: '/recipes/import', method: 'POST', body: {input}, timeout: TRANSFER_TIMEOUT_MILLIS}),
       transformResponse: (result: RecipeImport) => ({...result, recipe: asRecipe(result.recipe)}),
       invalidatesTags: (result) => result?.saved ? [...RECIPE_CHANGED] : [],
     }),

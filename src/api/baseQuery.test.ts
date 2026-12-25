@@ -76,8 +76,8 @@ describe('baseQuery', () => {
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOffline'}));
   });
 
-  it('takes a proxy that cannot reach the server for being offline', async () => {
-    request.mockRejectedValue(failure(502, 'Bad Gateway'));
+  it.each([502, 522])('takes a proxy that cannot reach the server for being offline (%i)', async (status) => {
+    request.mockRejectedValue(failure(status, 'Bad Gateway'));
     const {result, dispatch} = await run();
     expect(result.error).toMatchObject({code: 'NETWORK_UNREACHABLE'});
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOffline'}));

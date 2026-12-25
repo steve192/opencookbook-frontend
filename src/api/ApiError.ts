@@ -29,8 +29,8 @@ interface ErrorBody {
 
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
 
-// Answered by a proxy in front of the server when the server itself is down or too slow.
-const GATEWAY_STATUS = new Set([502, 503, 504]);
+// Answered by a proxy in front of the server when the server itself is down or too slow; from 520 on by Cloudflare.
+const GATEWAY_STATUS = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);
 
 const isApiError = (error: unknown): error is ApiError =>
   typeof (error as ApiError)?.code === 'string' && typeof (error as ApiError)?.retryable === 'boolean';
@@ -82,6 +82,10 @@ const statusCode = (status: number): string => {
     default: return status >= 500 ? 'INTERNAL_ERROR' : 'MALFORMED_REQUEST';
   }
 };
+
+// What to log of a failure, never the error itself: an AxiosError carries the request and with it the token.
+export const failureName = (error: unknown): string =>
+  error instanceof Error && !isAxiosError(error) ? error.name : toApiError(error).code;
 
 // A server answered, as opposed to none being reached.
 export const answeredByServer = (error: unknown): boolean => toApiError(error).status !== undefined;

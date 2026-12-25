@@ -11,6 +11,8 @@ module.exports = {
 	// The app is served under app.json's baseUrl, so the precached files are too.
 	modifyURLPrefix: {'': `${baseUrl}/`},
 	swDest: 'dist/sw.js',
+	// One file: a server going down between two would leave a worker installed that does nothing.
+	inlineWorkboxRuntime: true,
 	ignoreURLParametersMatching: [
 		/^utm_/,
 		/^fbclid$/

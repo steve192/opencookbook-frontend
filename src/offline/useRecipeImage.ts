@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {wasUnreachable} from '../api/ApiError';
+import {failureName, wasUnreachable} from '../api/ApiError';
 import {useImageAccess} from '../components/ImageAccessContext';
 import {selectLoggedIn} from '../redux/features/authSlice';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
@@ -9,7 +9,8 @@ import {ImageSize} from './imageRequest';
 import {useIsOnline} from './useIsOnline';
 
 /**
- * An image to show: from the device when it is there, otherwise downloaded and kept.
+ * An image to show: from the device when it is there, otherwise downloaded and kept. Its small copy, which the device
+ * keeps for every recipe, stands in for a whole picture that is still loading or cannot be had.
  *
  * @param {string} [uuid] the image, absent while a recipe has none
  * @param {ImageSize} size the small copy or the whole picture
@@ -33,14 +34,23 @@ export const useRecipeImage = (uuid: string | undefined, size: ImageSize): strin
     }
     let current = true;
     const request = {uuid, size, viaShare};
-    (async () => {
-      const found = await cachedImage(request) ?? (downloadable ? await downloadToCache(request) : undefined);
-      if (current && found) {
-        setShown({key, uri: found});
+    const show = (uri: string | undefined) => {
+      if (current && uri) {
+        setShown({key, uri});
       }
-    })().catch((error) => {
+    };
+    const load = async () => {
+      const stored = await cachedImage(request);
+      show(stored ?? await cachedImage({...request, size: 'thumbnail'}));
+      if (!stored && downloadable) {
+        show(await downloadToCache(request));
+      }
+    };
+    load().catch((error) => {
       if (wasUnreachable(error)) {
         dispatch(wentOffline('unreachable'));
+      } else {
+        console.warn('Could not load an image', failureName(error));
       }
     });
     return () => {

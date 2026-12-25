@@ -4,7 +4,7 @@ import {vi} from 'vitest';
 // resolve under node. Tests set what the requests answer through the exported mocks.
 export const READ_TIMEOUT_MILLIS = 8_000;
 export const WRITE_TIMEOUT_MILLIS = 15_000;
-export const UPLOAD_TIMEOUT_MILLIS = 60_000;
+export const TRANSFER_TIMEOUT_MILLIS = 60_000;
 export const PROBE_TIMEOUT_MILLIS = 5_000;
 
 export const client = {request: vi.fn(), get: vi.fn(), post: vi.fn()};

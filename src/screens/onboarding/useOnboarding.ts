@@ -7,10 +7,10 @@ import {useGetUserInfoQuery} from '../../api/endpoints/account';
  * @return {boolean | undefined} the answer, undefined only during the first load
  */
 export const useOnboarding = (): boolean | undefined => {
-  // isLoading stays false while a failed load is retried, so the answer does not flip back.
-  const {data, isLoading} = useGetUserInfoQuery();
+  // Not isLoading: it turns true again while a failed load is retried, whereas the error stays until a load succeeds.
+  const {data, error} = useGetUserInfoQuery();
   if (data) {
     return data.onboarded !== false;
   }
-  return isLoading ? undefined : true;
+  return error ? true : undefined;
 };

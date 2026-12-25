@@ -5,7 +5,7 @@ import {APP_API_LEVEL} from './apiLevel';
 
 export const READ_TIMEOUT_MILLIS = 8_000;
 export const WRITE_TIMEOUT_MILLIS = 15_000;
-export const UPLOAD_TIMEOUT_MILLIS = 60_000;
+export const TRANSFER_TIMEOUT_MILLIS = 60_000;
 export const PROBE_TIMEOUT_MILLIS = 5_000;
 
 // Sent on every request, signed in or not, so the server answers in the user's language and API level.
