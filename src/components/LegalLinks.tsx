@@ -13,7 +13,7 @@ interface Props {
   color?: string;
 }
 
-const useOpenLegalDocument = () => {
+export const useOpenLegalDocument = () => {
   const navigation = useNavigation<NativeStackNavigationProp<BaseNavigatorProps>>();
   return (document: LegalDocument) => navigation.navigate('LegalDocumentScreen', {document});
 };

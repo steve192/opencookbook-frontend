@@ -58,6 +58,10 @@ describe('linking', () => {
     expect(paramsOf(path)).toEqual({title: 'Apple Pie', text: '', url: 'https://example.com/pie'});
   });
 
+  it('opens the last tab at its address', () => {
+    expect(routeOf('/more')?.name).toBe('MoreScreen');
+  });
+
   it('keeps the import at its own address', () => {
     expect(pathOf('ImportScreen', {})).toBe('/import');
   });
@@ -66,10 +70,5 @@ describe('linking', () => {
     expect(routeOf('/tools')?.name).toBe('ToolsOverviewScreen');
     expect(routeOf('/tools/pizza-dough?i=%7B%22balls%22%3A4%7D')).toMatchObject(
         {name: 'ToolScreen', params: {slug: 'pizza-dough', i: '{"balls":4}'}});
-  });
-
-  it('keeps the settings at their address now that the last tab is More', () => {
-    expect(routeOf('/settings')?.name).toBe('SettingsScreen');
-    expect(routeOf('/more')?.name).toBe('MoreScreen');
   });
 });

@@ -10,7 +10,7 @@ import {GoogleSignIn} from '../../components/GoogleSignIn';
 import {LegalLinks} from '../../components/LegalLinks';
 import {PasswordInput} from '../../components/PasswordInput';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
-import {resolveAppVersion} from '../../helper/appVersion';
+import {useAppVersionLabel} from '../../helper/useAppVersionLabel';
 import {adminAddress} from '../../helper/instanceAddress';
 import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {withPortal} from '../../helper/withPortal';
@@ -58,17 +58,7 @@ const LoginScreen = ({route, navigation}: Props) => {
     newAccountAddress && setEmail(newAccountAddress);
   }, [newAccountAddress]);
 
-  // Translated here rather than in the helper so the app's typed translation
-  // keys stay checked at the call site.
-  const versionLabel = () => {
-    const {version, build} = resolveAppVersion();
-    if (!version) {
-      return '';
-    }
-    return build ?
-      t('common.appVersionWithBuild', {version, build}) :
-      t('common.appVersion', {version});
-  };
+  const versionLabel = useAppVersionLabel();
 
   const signInForm = (
     <>
@@ -149,7 +139,7 @@ const LoginScreen = ({route, navigation}: Props) => {
       </LoginColumn>
       <View style={styles.footer}>
         <LegalLinks color={OwnColors.bluishGrey} />
-        <Text style={styles.version}>{versionLabel()}</Text>
+        <Text style={styles.version}>{versionLabel}</Text>
       </View>
       <ServerAddressModal visible={settingsModalVisible} onDismiss={() => setSettingsModalVisible(false)} />
     </LoginBackdrop>

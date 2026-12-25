@@ -36,19 +36,17 @@ import {PlanDraftScreen} from '../screens/weekplanning/PlanDraftScreen';
 import {WeekplanWizardScreen} from '../screens/weekplanning/WeekplanWizardScreen';
 import {InvitationScreen} from '../screens/InvitationScreen';
 import {SharedRecipeScreen} from '../screens/SharedRecipeScreen';
-import {MoreScreen} from '../screens/MoreScreen';
+import {MoreScreen} from '../screens/more/MoreScreen';
 import {ToolScreen, toolTitle} from '../screens/tools/ToolScreen';
 import {ToolsOverviewScreen} from '../screens/tools/ToolsOverviewScreen';
 import {HouseholdInviteScreen} from '../screens/households/HouseholdInviteScreen';
-import {HouseholdListScreen} from '../screens/households/HouseholdListScreen';
 import {HouseholdScreen} from '../screens/households/HouseholdScreen';
+import {AboutScreen} from '../screens/settings/AboutScreen';
 import {AccountSettingsScreen} from '../screens/settings/AccountSettingsScreen';
 import {ApiKeysScreen} from '../screens/settings/ApiKeysScreen';
 import {AppearanceSettingsScreen} from '../screens/settings/AppearanceSettingsScreen';
 import {OpenSourceLicensesScreen} from '../screens/settings/OpenSourceLicensesScreen';
-import {PlanningSettingsScreen} from '../screens/settings/PlanningSettingsScreen';
-import {ScanningSettingsScreen} from '../screens/settings/ScanningSettingsScreen';
-import {SettingsScreen} from '../screens/settings/SettingsScreen';
+import {ImportSettingsScreen} from '../screens/settings/ImportSettingsScreen';
 import {ShoppingSettingsScreen} from '../screens/settings/ShoppingSettingsScreen';
 import {ShoppingImportScreen} from '../screens/shopping/ShoppingImportScreen';
 import {ShoppingListScreen} from '../screens/shopping/ShoppingListScreen';
@@ -116,6 +114,8 @@ const RecipeStackNavigation = () => {
       <RecipeStack.Screen
         name="RecipeListDetailScreen"
         component={RecipeListScreen}
+        // Opening a household's cookbook goes back to the list from an open group, instead of turning the group into it.
+        getId={({params}) => params?.shownRecipeGroupId === undefined ? 'list' : `group-${params.shownRecipeGroupId}`}
         options={{headerShown: false, title: t('screens.overview.myRecipes')}} />
     </RecipeStack.Navigator>
   );
@@ -252,11 +252,6 @@ const MainStackNavigation = () => {
           options={{title: t('navigation.screenTitleGuidedCooking')}}
         />
         <MainStack.Screen
-          name="HouseholdListScreen"
-          component={HouseholdListScreen}
-          options={{title: t('screens.households.listTitle')}}
-        />
-        <MainStack.Screen
           name="HouseholdScreen"
           component={HouseholdScreen}
           options={{title: t('screens.households.screenTitle')}}
@@ -317,11 +312,6 @@ const MainStackNavigation = () => {
           options={{title: t('screens.licenses.title')}}
         />
         <MainStack.Screen
-          name="SettingsScreen"
-          component={SettingsScreen}
-          options={{title: t('screens.settings.screenTitle')}}
-        />
-        <MainStack.Screen
           name="AccountSettingsScreen"
           component={AccountSettingsScreen}
           options={{title: t('screens.settings.account')}}
@@ -332,14 +322,14 @@ const MainStackNavigation = () => {
           options={{title: t('screens.shopping.provider.setting')}}
         />
         <MainStack.Screen
-          name="PlanningSettingsScreen"
-          component={PlanningSettingsScreen}
-          options={{title: t('screens.settings.planning')}}
+          name="ImportSettingsScreen"
+          component={ImportSettingsScreen}
+          options={{title: t('screens.settings.importing')}}
         />
         <MainStack.Screen
-          name="ScanningSettingsScreen"
-          component={ScanningSettingsScreen}
-          options={{title: t('screens.settings.scanning')}}
+          name="AboutScreen"
+          component={AboutScreen}
+          options={{title: t('screens.settings.about')}}
         />
         <MainStack.Screen
           name="AppearanceSettingsScreen"

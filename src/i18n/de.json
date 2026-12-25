@@ -162,7 +162,6 @@
       "dark": "Dunkel",
       "language": "Sprache",
       "deviceLanguage": "Gerätesprache",
-      "dangerZone": "Gefahrenzone",
       "deleteAccount": "Konto löschen",
       "deleteAccountConfirmationQuestion": "Willst du dein Konto mit allem, was darin ist, wirklich löschen? Das passiert sofort und lässt sich nicht rückgängig machen.",
       "logoutTitle": "Abmelden?",
@@ -178,21 +177,23 @@
       "deleteScanData": "Aufbewahrte Fotos löschen",
       "deleteScanDataQuestion": "Alle Fotos löschen, die du zur Verbesserung der Erkennung geteilt hast? Deine Rezepte bleiben, wie sie sind.",
       "deleteScanDataDone": "Die Fotos wurden gelöscht",
-      "planning": "Planung",
-      "askPlanningDetails": "Nach dem Import eines Rezepts nach Planungsangaben fragen",
-      "displayName": "Anzeigename",
-      "displayNameExplanation": "Das sehen andere Mitglieder deines Haushalts statt deiner E-Mail-Adresse.",
-      "displayNameSaved": "Anzeigename gespeichert",
+      "askPlanningDetails": "Nach Planungsangaben fragen",
+      "displayName": "Name",
+      "displayNameExplanation": "Andere in deinem Haushalt sehen deinen Namen statt deiner E-Mail-Adresse.",
+      "displayNameSaved": "Name gespeichert",
       "account": "Konto",
-      "householdsSubtitle": "Kochbuch und Wochenplan mit anderen teilen",
-      "accountSubtitle": "Name, Passwort, abmelden, Konto löschen",
-      "shoppingSubtitle": "Einkaufsliste, Vorschläge und was du meistens zu Hause hast",
-      "planningSubtitle": "Rückfragen nach dem Import eines Rezepts",
-      "scanningSubtitle": "Was mit Fotos gescannter Rezepte passiert",
       "appearanceAndLanguage": "Darstellung und Sprache",
-      "appearanceSubtitle": "Farbschema und Sprache",
-      "appVersion": "App-Version {{version}}",
-      "apiKeysSubtitle": "Anderen Diensten Zugriff auf dein Konto geben"
+      "systemShort": "System",
+      "importing": "Rezepte importieren",
+      "afterImport": "Nach dem Import",
+      "askPlanningDetailsExplanation": "Ernährungsform und passende Mahlzeiten. Damit werden Vorschläge und Wochenpläne besser.",
+      "profile": "Profil",
+      "noDisplayName": "Nicht festgelegt",
+      "security": "Sicherheit",
+      "deleteAccountExplanation": "Löscht dein Konto und alles darin sofort. Das lässt sich nicht rückgängig machen.",
+      "about": "Über CookPal",
+      "server": "Server",
+      "legal": "Rechtliches"
     },
     "apiKeys": {
       "title": "API-Schlüssel",
@@ -208,9 +209,10 @@
         "shoppingWrite": "Einträge hinzufügen, abhaken und entfernen"
       },
       "created": "Erstellt am {{date}}",
-      "lastUsed": "zuletzt genutzt am {{date}}",
-      "neverUsed": "noch nie genutzt",
+      "lastUsed": "Zuletzt genutzt am {{date}}",
+      "neverUsed": "Noch nie genutzt",
       "revoke": "Widerrufen",
+      "revokeNamed": "{{name}} widerrufen",
       "revokeTitle": "API-Schlüssel widerrufen?",
       "revokeMessage": "Dienste, die „{{name}}“ nutzen, verlieren sofort den Zugriff.",
       "createdTitle": "Dein neuer API-Schlüssel",
@@ -639,9 +641,8 @@
       "summaryKcalPerMeal": "Kalorien pro Mahlzeit"
     },
     "households": {
-      "screenTitle": "Haushalte",
-      "listTitle": "Deine Haushalte",
-      "empty": "Du bist noch in keinem Haushalt. Ein Haushalt ist eine kleine private Gruppe mit einem gemeinsamen Kochbuch und einer gemeinsamen Woche.",
+      "screenTitle": "Haushalt",
+      "introText": "Teile Rezepte, Wochenplan und Einkaufslisten mit deiner Familie oder WG.",
       "create": "Haushalt gründen",
       "createTitle": "Haushalt gründen",
       "nameLabel": "Name",
@@ -686,7 +687,12 @@
       "memberNotSharing": "Teilt das eigene Kochbuch nicht",
       "youShare": "Du teilst dein Kochbuch",
       "youDoNotShare": "Du teilst dein Kochbuch nicht",
-      "shareInvite": "Link teilen"
+      "shareInvite": "Link teilen",
+      "introTitle": "Gemeinsam kochen",
+      "startAnother": "Weiteren Haushalt gründen",
+      "shared": "Gemeinsam",
+      "yourCookbook": "Dein Kochbuch",
+      "you": "{{name}} (du)"
     },
     "onboarding": {
       "title": "Willkommen",
@@ -733,6 +739,7 @@
         "question": "Welche Einkaufsliste möchtest du nutzen?",
         "explanation": "Du kannst das jederzeit in den Einstellungen ändern.",
         "cookpal": "CookPal-Einkaufsliste",
+        "cookpalShort": "CookPal",
         "cookpalDescription": "Eingebaut, funktioniert offline und wird mit deinen Haushalten geteilt.",
         "bring": "Bring®",
         "bringDescription": "Schickt die Zutaten an die Bring®-App.",
@@ -777,7 +784,7 @@
         "add": "Auf die Liste",
         "notNow": "Nicht jetzt",
         "never": "Nicht mehr vorschlagen",
-        "neverDone": "{{name}} wird nicht mehr vorgeschlagen. Unter Einstellungen › Einkaufsliste › Regelmäßige Einkäufe kannst du das rückgängig machen.",
+        "neverDone": "{{name}} wird nicht mehr vorgeschlagen. Unter Mehr › Einkaufsliste › Regelmäßige Einkäufe kannst du das rückgängig machen.",
         "setting": "Regelmäßige Einkäufe vorschlagen",
         "settingExplanation": "Was auf einer Liste regelmäßig gekauft wird, erscheint unter „Mal wieder kaufen?“, sobald es fällig ist. Das betrifft nur deine Geräte, eine geteilte Liste lernt für alle weiter."
       },
@@ -866,8 +873,7 @@
     },
     "more": {
       "screenTitle": "Mehr",
-      "toolsSubtitle": "Rechner für Teig, Hefe, Backofen, Partys und Getränke, dazu ein Saisonkalender",
-      "settingsSubtitle": "Konto, Einkauf, Planung und Aussehen der App"
+      "showAllTools": "Alle anzeigen"
     }
   },
   "scan": {

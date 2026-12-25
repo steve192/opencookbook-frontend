@@ -162,7 +162,6 @@
       "dark": "Dark",
       "language": "Language",
       "deviceLanguage": "Device language",
-      "dangerZone": "Danger zone",
       "deleteAccount": "Delete account",
       "deleteAccountConfirmationQuestion": "Do you really want to delete your account and everything in it? This happens right away and can't be undone.",
       "logoutTitle": "Sign out?",
@@ -178,21 +177,23 @@
       "deleteScanData": "Delete kept photos",
       "deleteScanDataQuestion": "Delete all the photos you've shared to improve recognition? Your recipes stay as they are.",
       "deleteScanDataDone": "The photos were deleted",
-      "planning": "Planning",
-      "askPlanningDetails": "Ask for planning details after importing a recipe",
-      "displayName": "Display name",
-      "displayNameExplanation": "What other members of your household see instead of your email address.",
-      "displayNameSaved": "Display name saved",
+      "askPlanningDetails": "Ask for planning details",
+      "displayName": "Name",
+      "displayNameExplanation": "Other members of your household see your name instead of your email address.",
+      "displayNameSaved": "Name saved",
       "account": "Account",
-      "householdsSubtitle": "Share a cookbook and a week plan",
-      "accountSubtitle": "Name, password, sign out, delete account",
-      "shoppingSubtitle": "Shopping list, suggestions and what you usually have at home",
-      "planningSubtitle": "Questions after importing a recipe",
-      "scanningSubtitle": "What happens to photos of scanned recipes",
       "appearanceAndLanguage": "Appearance and language",
-      "appearanceSubtitle": "Theme and language",
-      "appVersion": "App version {{version}}",
-      "apiKeysSubtitle": "Let other services access your account"
+      "systemShort": "System",
+      "importing": "Importing recipes",
+      "afterImport": "After importing",
+      "askPlanningDetailsExplanation": "The diet and the meals a recipe suits. They make suggestions and week plans better.",
+      "profile": "Profile",
+      "noDisplayName": "Not set",
+      "security": "Security",
+      "deleteAccountExplanation": "Deletes your account and everything in it right away. This can't be undone.",
+      "about": "About CookPal",
+      "server": "Server",
+      "legal": "Legal"
     },
     "apiKeys": {
       "title": "API keys",
@@ -208,9 +209,10 @@
         "shoppingWrite": "Add, tick off and remove items"
       },
       "created": "Created {{date}}",
-      "lastUsed": "last used {{date}}",
-      "neverUsed": "never used",
+      "lastUsed": "Last used {{date}}",
+      "neverUsed": "Never used",
       "revoke": "Revoke",
+      "revokeNamed": "Revoke {{name}}",
       "revokeTitle": "Revoke API key?",
       "revokeMessage": "Services using \"{{name}}\" lose access immediately.",
       "createdTitle": "Your new API key",
@@ -639,9 +641,8 @@
       "summaryKcalPerMeal": "calories per meal"
     },
     "households": {
-      "screenTitle": "Households",
-      "listTitle": "Your households",
-      "empty": "You're not in a household yet. A household is a small private group with one shared cookbook and one shared week.",
+      "screenTitle": "Household",
+      "introText": "Share recipes, the week plan and shopping lists with your family or flatmates.",
       "create": "Start a household",
       "createTitle": "Start a household",
       "nameLabel": "Name",
@@ -686,7 +687,12 @@
       "memberNotSharing": "Doesn't share their cookbook",
       "youShare": "You share your cookbook",
       "youDoNotShare": "You don't share your cookbook",
-      "shareInvite": "Share link"
+      "shareInvite": "Share link",
+      "introTitle": "Cook together",
+      "startAnother": "Start another household",
+      "shared": "Shared",
+      "yourCookbook": "Your cookbook",
+      "you": "{{name}} (you)"
     },
     "onboarding": {
       "title": "Welcome",
@@ -733,6 +739,7 @@
         "question": "Which shopping list do you want to use?",
         "explanation": "You can change this in the settings at any time.",
         "cookpal": "CookPal shopping list",
+        "cookpalShort": "CookPal",
         "cookpalDescription": "Built in, works offline, shared with your households.",
         "bring": "Bring®",
         "bringDescription": "Sends the ingredients to the Bring® app.",
@@ -777,7 +784,7 @@
         "add": "Add to list",
         "notNow": "Not now",
         "never": "Don't suggest this",
-        "neverDone": "{{name}} won't be suggested anymore. You can bring it back under Settings › Shopping list › Regular items.",
+        "neverDone": "{{name}} won't be suggested anymore. You can bring it back under More › Shopping list › Regular items.",
         "setting": "Suggest regular items",
         "settingExplanation": "Items a list buys regularly show up under \"Time to buy again?\" when they're due. This only affects what your devices show; a shared list keeps learning for everyone."
       },
@@ -866,8 +873,7 @@
     },
     "more": {
       "screenTitle": "More",
-      "toolsSubtitle": "Calculators for dough, yeast, oven, parties and drinks, plus a seasonal calendar",
-      "settingsSubtitle": "Account, shopping, planning and how the app looks"
+      "showAllTools": "Show all"
     }
   },
   "scan": {
