@@ -1,8 +1,9 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Avatar, Button, Surface, Text} from 'react-native-paper';
+import {Avatar, Surface, Text} from 'react-native-paper';
 import {ExperimentalChip} from '../../components/ExperimentalChip';
+import {PhotoSourceButtons} from '../../components/PhotoSourceChoice';
 import {HintText} from '../../components/QuestionSection';
 import {PhotoSource} from '../../helper/pickPhoto';
 import {useAppTheme} from '../../styles/CentralStyles';
@@ -31,13 +32,7 @@ export const PhotoInviteCard = (props: Props) => {
         </View>
       </View>
       <View style={styles.actions}>
-        <Button mode="contained-tonal" icon="camera-outline" disabled={props.disabled}
-          onPress={() => props.onChoose('camera')}>
-          {t('scan.takePhoto')}
-        </Button>
-        <Button icon="image-outline" disabled={props.disabled} onPress={() => props.onChoose('library')}>
-          {t('scan.choosePhoto')}
-        </Button>
+        <PhotoSourceButtons disabled={props.disabled} onChoose={props.onChoose} />
       </View>
     </Surface>
   );

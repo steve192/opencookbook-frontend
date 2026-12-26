@@ -2,12 +2,13 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollViewInstance, StyleSheet, View} from 'react-native';
-import {ActivityIndicator, Button, List, Surface, Switch, Text} from 'react-native-paper';
+import {ActivityIndicator, Button, Chip, List, Surface, Switch, Text} from 'react-native-paper';
 import XDate from 'xdate';
 import {ChoiceChips} from '../../components/ChoiceChips';
 import {IngredientChips} from '../../components/IngredientChips';
 import {MealTypeCoverageWarning} from '../../components/MealTypeCoverageWarning';
 import {NumberInput} from '../../components/NumberInput';
+import {PhotoSourceMenu} from '../../components/PhotoSourceChoice';
 import {HintText, QuestionSection} from '../../components/QuestionSection';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {SectionTitle} from '../../components/SectionTitle';
@@ -24,7 +25,7 @@ import {MEAL_TYPES, mealTypeLabel} from '../../helper/mealTypes';
 import {
   NO_PHOTO_INGREDIENTS, withDecidedByHand, withNewPhoto, withoutLatestPhoto, withRecognised,
 } from '../../helper/photoIngredients';
-import {PhotoSource, pickPhoto} from '../../helper/pickPhoto';
+import {PhotoSource, pickShrunkPhoto} from '../../helper/pickPhoto';
 import {RECIPE_DIETS, dietLabel} from '../../helper/recipeDiet';
 import {
   TIME_LIMITS,
@@ -47,7 +48,6 @@ import {
   withHouseholdRecipes,
   withTargetKcal,
 } from '../../helper/recipeSuggestion';
-import {shrinkPhoto} from '../../helper/shrinkPhoto';
 import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {useOwnIngredients} from '../../helper/useOwnIngredients';
 import {useScanJob} from '../../helper/useScanJob';
@@ -60,7 +60,6 @@ import {useAppSelector} from '../../redux/hooks';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles from '../../styles/CentralStyles';
 import {IngredientPhotoCard} from './IngredientPhotoCard';
-import {PhotoChip} from './PhotoChip';
 import {PhotoInviteCard} from './PhotoInviteCard';
 import {SuggestionResultCard} from './SuggestionResultCard';
 import {AppScrollView} from '../../components/AppScrollView';
@@ -108,18 +107,10 @@ export const RecipeSuggestionScreen = (props: Props) => {
   };
 
   const addPhoto = async (source: PhotoSource) => {
-    const picked = await pickPhoto(t, source);
-    if (!picked) {
-      return;
+    const uri = await pickShrunkPhoto(t, source);
+    if (uri) {
+      await readPhoto(uri);
     }
-    let shrunk: string;
-    try {
-      shrunk = await shrinkPhoto(picked);
-    } catch {
-      SnackbarUtil.show({message: t('screens.suggestion.photo.openFailed')});
-      return;
-    }
-    await readPhoto(shrunk);
   };
 
   const showingResults = !asking && suggestions !== undefined;
@@ -202,8 +193,10 @@ export const RecipeSuggestionScreen = (props: Props) => {
           addLabel={t('screens.suggestion.addIngredients')}
           onToggle={toggleIngredient}>
           {ingredientScanEnabled && !invitingPhoto && !readingPhoto &&
-            <PhotoChip disabled={!online || chosenIds.length >= maxIngredients} onChoose={addPhoto}
-              label={t(photoUri ? 'screens.suggestion.photo.another' : 'screens.suggestion.photo.add')} />}
+            <PhotoSourceMenu onChoose={addPhoto} renderAnchor={(open) =>
+              <Chip icon="camera-outline" disabled={!online || chosenIds.length >= maxIngredients} onPress={open}>
+                {t(photoUri ? 'screens.suggestion.photo.another' : 'screens.suggestion.photo.add')}
+              </Chip>} />}
         </IngredientChips>
         {offersMode(request) &&
           <View style={styles.switchRow}>

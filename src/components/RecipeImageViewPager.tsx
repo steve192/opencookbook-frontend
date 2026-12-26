@@ -1,15 +1,16 @@
-import * as ImagePicker from 'expo-image-picker';
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Image, Pressable, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
-import {Avatar, IconButton, Text} from 'react-native-paper';
+import {Avatar, IconButton, IconButtonProps, Text} from 'react-native-paper';
 import {useUploadImageMutation} from '../api/endpoints/recipes';
 import {RecipeImage} from '../api/types/recipes';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {PromptUtil} from '../helper/Prompt';
+import {PhotoSource, pickShrunkPhoto} from '../helper/pickPhoto';
 import {TITLE_IMAGE_INDEX, moveImage} from '../helper/recipeImages';
 import {useIsOnline} from '../offline/useIsOnline';
+import {PhotoSourceMenu} from './PhotoSourceChoice';
 import {RecipeImageComponent} from './RecipeImageComponent';
 import {ViewPager} from './ViewPager';
 
@@ -24,12 +25,18 @@ interface Props {
     style: StyleProp<ViewStyle>
 }
 
+// Lies on a photo, so its colors do not follow the app's theme.
+const IMAGE_BUTTON_THEME = {colors: {onSurfaceVariant: 'white', onSurfaceDisabled: 'rgba(255,255,255,0.4)'}};
+
+const ImageButton = (props: IconButtonProps) =>
+  <IconButton {...props} theme={IMAGE_BUTTON_THEME} style={styles.imageButton} />;
+
 export const RecipeImageViewPager = (props: Props) => {
   const [shownImageIndex, setShownImageIndex] = useState<number>(0);
 
   const {t} = useTranslation('translation');
   const online = useIsOnline();
-  const [uploadImage] = useUploadImageMutation();
+  const [uploadImage, {isLoading: uploading}] = useUploadImageMutation();
 
   // Clamp the active index when the image list changes (e.g. delete, swap, or
   // navigate to a different recipe).  Without this the indicator can read
@@ -44,19 +51,14 @@ export const RecipeImageViewPager = (props: Props) => {
   const showBackward = hasImages && shownImageIndex > 0;
   const showForward = hasImages && shownImageIndex < props.images.length - 1;
 
-  const selectImage = async () => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissionResult.granted) {
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({base64: true});
-    if (result.canceled) {
+  const addImage = async (source: PhotoSource) => {
+    const uri = await pickShrunkPhoto(t, source);
+    if (!uri) {
       return;
     }
 
     try {
-      const uuid = await uploadImage(result.assets[0].uri).unwrap();
+      const uuid = await uploadImage(uri).unwrap();
       props.onImageAdded?.(uuid);
     } catch (error) {
       console.error('Error uploading image', error);
@@ -137,35 +139,39 @@ export const RecipeImageViewPager = (props: Props) => {
       {props.allowEdit &&
         <View style={styles.editButtonRow}>
           {hasImages && <>
-            <IconButton
+            <ImageButton
               testID='recipe-image-viewpager-move-back'
+              accessibilityLabel={t('screens.editRecipe.moveImageEarlier')}
               onPress={() => moveShownImage(-1)}
               disabled={!showBackward}
-              style={styles.imageButton}
               icon="arrow-left-bold"
             />
-            <IconButton
+            <ImageButton
               testID='recipe-image-viewpager-move-forward'
+              accessibilityLabel={t('screens.editRecipe.moveImageLater')}
               onPress={() => moveShownImage(1)}
               disabled={!showForward}
-              style={styles.imageButton}
               icon="arrow-right-bold"
             />
-            <IconButton
+            <ImageButton
               testID='recipe-image-viewpager-remove'
+              accessibilityLabel={t('screens.editRecipe.removeImage')}
               onPress={removeShownImage}
-              style={styles.imageButton}
               icon="delete-outline"
             />
           </>}
-          <IconButton
-            testID='recipe-image-viewpager-add'
-            onPress={selectImage}
-            // Uploads at once; the rest of the editor waits for Save.
-            disabled={!online}
-            style={styles.imageButton}
-            icon="camera-outline"
-          />
+          <PhotoSourceMenu
+            onChoose={addImage}
+            renderAnchor={(open) =>
+              <ImageButton
+                testID='recipe-image-viewpager-add'
+                accessibilityLabel={t('screens.editRecipe.addImage')}
+                onPress={open}
+                // Uploads at once; the rest of the editor waits for Save.
+                disabled={!online || uploading}
+                loading={uploading}
+                icon="camera-outline"
+              />} />
         </View>
       }
 
@@ -240,7 +246,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: 'grey',
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
   recipeImage: {
     width: '100%',
