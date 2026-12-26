@@ -303,17 +303,28 @@ jobs:
         run: npm run publish-expo-production
 
   build-android:
-    name: Build Android (AAB + APK)
+    name: Build Android ${{ matrix.type }}
     needs: [semantic-preview, tag, publish-docker, publish-expo-update, check-fingerprint]
     if: needs.check-fingerprint.outputs.changed == 'true' || inputs.force_android_build
     runs-on: ubuntu-latest
+    strategy:
+      # One failing must not take the other from the release.
+      fail-fast: false
+      matrix:
+        include:
+          - type: AAB
+            profile: production
+            extension: aab
+          - type: APK
+            profile: production-apk
+            extension: apk
     permissions:
       contents: write
       packages: read
     steps:
-      # ubuntu-latest only ships with ~14 GB free disk. Pulling the prewarmed
-      # builder image plus running two Android builds back-to-back blows past
-      # that, so reclaim ~30 GB by removing preinstalled tooling we don't need.
+      # ubuntu-latest only ships with ~14 GB free disk. The prewarmed builder image
+      # plus an Android build may need more, so reclaim ~30 GB by removing
+      # preinstalled tooling we don't need.
       - name: Free runner disk
         uses: jlumbroso/free-disk-space@36e9a5af4eddb91fc11aec4c6f6f79b3cc0cb523 # main
         with:
@@ -336,7 +347,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Android AAB
+      - name: Build Android ${{ matrix.type }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           RELEASE_VERSION: ${{ needs.semantic-preview.outputs.version }}
@@ -345,32 +356,14 @@ jobs:
             -e EXPO_TOKEN="$EXPO_TOKEN" \
             -v "$(pwd)":/builder \
             ghcr.io/steve192/cookpal-easbuilder:latest \
-            production "cookpal-${RELEASE_VERSION}.aab"
+            ${{ matrix.profile }} "cookpal-${RELEASE_VERSION}.${{ matrix.extension }}"
 
-      # Reclaim disk between the two builds - the AAB build leaves Gradle
-      # intermediates inside its container layer (a few GB) which would
-      # otherwise stack with the APK build's working space.
-      - name: Reclaim disk between builds
-        run: docker system prune -af --volumes
-
-      - name: Build Android APK
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          RELEASE_VERSION: ${{ needs.semantic-preview.outputs.version }}
-        run: |
-          docker run \
-            -e EXPO_TOKEN="$EXPO_TOKEN" \
-            -v "$(pwd)":/builder \
-            ghcr.io/steve192/cookpal-easbuilder:latest \
-            production-apk "cookpal-${RELEASE_VERSION}.apk"
-
-      - name: Attach AAB and APK to GitHub release
+      - name: Attach ${{ matrix.type }} to GitHub release
         uses: softprops/action-gh-release@v3.1.0
         with:
           tag_name: ${{ needs.semantic-preview.outputs.tag }}
-          files: |
-            cookpal-${{ needs.semantic-preview.outputs.version }}.aab
-            cookpal-${{ needs.semantic-preview.outputs.version }}.apk
+          files: cookpal-${{ needs.semantic-preview.outputs.version }}.${{ matrix.extension }}
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
