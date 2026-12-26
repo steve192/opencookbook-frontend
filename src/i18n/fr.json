@@ -260,6 +260,10 @@
       }
     },
     "editRecipe": {
+      "addImage": "Ajouter une photo",
+      "moveImageEarlier": "Avancer l’image",
+      "moveImageLater": "Reculer l’image",
+      "removeImage": "Retirer l’image",
       "screenTitleEdit": "Modifier la recette",
       "screenTitleCreate": "Nouvelle recette",
       "title": "Titre",
@@ -542,8 +546,7 @@
         "recognisedHint": "Autre chose à finir ? Ajoute-le simplement.",
         "nothing": "Aucun de tes ingrédients n’a été repéré",
         "nothingHint": "Essaie un peu plus près et avec plus de lumière, ou choisis-les toi-même.",
-        "remove": "Retirer la photo et ses ingrédients",
-        "openFailed": "Cette photo n’a pas pu être ouverte."
+        "remove": "Retirer la photo et ses ingrédients"
       }
     },
     "planning": {
@@ -877,11 +880,14 @@
       "showAllTools": "Tout afficher"
     }
   },
+  "photo": {
+    "take": "Prendre une photo",
+    "choose": "Choisir une photo",
+    "cameraRefused": "Pour cela, CookPal a besoin d’accéder à l’appareil photo.",
+    "failed": "Un problème est survenu avec la photo. Réessaie."
+  },
   "scan": {
-    "takePhoto": "Prendre une photo",
-    "choosePhoto": "Choisir une photo",
     "failed": "Ça n’a pas marché",
-    "permissionRefused": "Pour scanner, CookPal a besoin d’accéder à l’appareil photo ou à tes photos.",
     "queuedBehind_one": "{{count}} scan avant le tien",
     "queuedBehind_other": "{{count}} scans avant le tien",
     "errors": {

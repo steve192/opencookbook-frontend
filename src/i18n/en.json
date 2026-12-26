@@ -259,6 +259,10 @@
       }
     },
     "editRecipe": {
+      "addImage": "Add a photo",
+      "moveImageEarlier": "Move image earlier",
+      "moveImageLater": "Move image later",
+      "removeImage": "Remove image",
       "screenTitleEdit": "Edit recipe",
       "screenTitleCreate": "Create recipe",
       "title": "Title",
@@ -541,8 +545,7 @@
         "recognisedHint": "Got something else to use up? Just add it.",
         "nothing": "Couldn't spot any of your ingredients",
         "nothingHint": "Try a little closer and in better light, or pick them yourself.",
-        "remove": "Remove photo and its ingredients",
-        "openFailed": "That photo couldn't be opened."
+        "remove": "Remove photo and its ingredients"
       }
     },
     "planning": {
@@ -876,11 +879,14 @@
       "showAllTools": "Show all"
     }
   },
+  "photo": {
+    "take": "Take a photo",
+    "choose": "Choose a photo",
+    "cameraRefused": "CookPal needs access to the camera for this.",
+    "failed": "Something went wrong with the photo. Please try again."
+  },
   "scan": {
-    "takePhoto": "Take a photo",
-    "choosePhoto": "Choose a photo",
     "failed": "That didn't work",
-    "permissionRefused": "Scanning needs access to the camera or your photos.",
     "queuedBehind_one": "{{count}} scan ahead of you",
     "queuedBehind_other": "{{count}} scans ahead of you",
     "errors": {

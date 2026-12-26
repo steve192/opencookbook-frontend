@@ -6,6 +6,7 @@ import {Image, StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Button, Card, IconButton, Surface, Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import AppPersistence from '../../AppPersistence';
+import {PhotoSourceButtons} from '../../components/PhotoSourceChoice';
 import {QuadCropper} from '../../components/QuadCropper';
 import {useDetectPageEdgesMutation, useRefineRecipeScanMutation, useScanRecipeMutation} from '../../api/endpoints/scan';
 import {ScanJob} from '../../api/types/scan';
@@ -184,14 +185,7 @@ export const RecipeScanScreen = (props: Props) => {
         }
 
         <View style={styles.actions}>
-          <Button icon="camera" mode="contained-tonal"
-            disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage('camera')}>
-            {t('scan.takePhoto')}
-          </Button>
-          <Button icon="image-multiple" mode="contained-tonal"
-            disabled={pages.length >= MAX_SCAN_PAGES} onPress={() => addPage('library')}>
-            {t('scan.choosePhoto')}
-          </Button>
+          <PhotoSourceButtons disabled={pages.length >= MAX_SCAN_PAGES} onChoose={addPage} />
         </View>
 
         {pages.length >= MAX_SCAN_PAGES &&

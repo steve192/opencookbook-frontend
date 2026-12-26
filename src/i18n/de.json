@@ -259,6 +259,10 @@
       }
     },
     "editRecipe": {
+      "addImage": "Foto hinzufügen",
+      "moveImageEarlier": "Bild nach vorne schieben",
+      "moveImageLater": "Bild nach hinten schieben",
+      "removeImage": "Bild entfernen",
       "screenTitleEdit": "Rezept bearbeiten",
       "screenTitleCreate": "Rezept erstellen",
       "title": "Titel",
@@ -541,8 +545,7 @@
         "recognisedHint": "Noch etwas, das weg muss? Füg es einfach hinzu.",
         "nothing": "Keine deiner Zutaten entdeckt",
         "nothingHint": "Versuch es etwas näher und mit mehr Licht, oder wähl sie selbst aus.",
-        "remove": "Foto und seine Zutaten entfernen",
-        "openFailed": "Das Foto ließ sich nicht öffnen."
+        "remove": "Foto und seine Zutaten entfernen"
       }
     },
     "planning": {
@@ -876,11 +879,14 @@
       "showAllTools": "Alle anzeigen"
     }
   },
+  "photo": {
+    "take": "Foto aufnehmen",
+    "choose": "Foto auswählen",
+    "cameraRefused": "Dafür braucht CookPal Zugriff auf die Kamera.",
+    "failed": "Mit dem Foto hat etwas nicht geklappt. Versuch es noch einmal."
+  },
   "scan": {
-    "takePhoto": "Foto aufnehmen",
-    "choosePhoto": "Foto auswählen",
     "failed": "Das hat nicht geklappt",
-    "permissionRefused": "Zum Scannen braucht die App Zugriff auf die Kamera oder deine Fotos.",
     "queuedBehind_one": "Noch {{count}} Scan vor dir",
     "queuedBehind_other": "Noch {{count}} Scans vor dir",
     "errors": {
