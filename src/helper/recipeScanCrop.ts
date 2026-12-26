@@ -82,27 +82,34 @@ export interface ScanPage {
   /** Where the picture is, as the picker or camera handed it over. */
   uri: string;
   crop: Crop;
+  /** Where the server found the page, whatever became of the crop since. */
+  detectedCrop?: Crop;
+  /** How often the picture was turned clockwise, 0 to 3. */
+  quarterTurns: number;
 }
 
-/**
- * Builds what the scan endpoint is told about the pages being sent.
- *
- * @param {ScanPage[]} pages the photographs, in the order they should be read
- * @param {string} [language] the language to read in, when one is worth hinting at
- * @return {string} the payload, as json
- */
-export const buildScanPayload = (pages: ScanPage[], language?: string): string => {
-  const payload: {pages: {crop?: number[][]}[], language?: string} = {
-    pages: pages.map((page) =>
-      isUncropped(page.crop) || isTooSmall(page.crop) ?
-        {} :
-        {crop: orderCorners(page.crop).map((corner) => [round(corner.x), round(corner.y)])}),
-  };
-  if (language) {
-    payload.language = language;
-  }
-  return JSON.stringify(payload);
-};
+interface PayloadOptions {
+  /** The language to read in, when one is worth hinting at. */
+  language?: string;
+  /** Adds what the person had to put right, for a scan that may be learned from. */
+  trainingConsent?: boolean;
+}
+
+// What the scan endpoint is told about the pages being sent, in the order they should be read.
+export const buildScanPayload = (pages: ScanPage[], {language, trainingConsent}: PayloadOptions): string =>
+  JSON.stringify({
+    pages: pages.map((page) => ({
+      ...(!isUncropped(page.crop) && !isTooSmall(page.crop) && {crop: asSent(page.crop)}),
+      ...(trainingConsent && {
+        quarterTurns: page.quarterTurns,
+        ...(page.detectedCrop && {detectedCrop: asSent(page.detectedCrop)}),
+      }),
+    })),
+    language: language || undefined,
+  });
+
+const asSent = (crop: Crop): number[][] =>
+  orderCorners(crop).map((corner) => [round(corner.x), round(corner.y)]);
 
 // Six decimal places is finer than any camera resolution the fraction is read against.
 const round = (value: number) => Math.round(value * 1e6) / 1e6;

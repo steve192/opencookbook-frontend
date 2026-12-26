@@ -79,8 +79,8 @@ const accountApi = api.injectEndpoints({
         ({url: '/users/self/shoppingSettings', method: 'PUT', body: settings})),
       setLanguage: accountChange((language: AppLanguage) =>
         ({url: '/users/self/language', method: 'PUT', body: {language}})),
-      deleteAccount: builder.mutation<void, void>({
-        query: () => ({url: '/users/self', method: 'DELETE'}),
+      deleteAccount: builder.mutation<void, {keepDonatedScans: boolean}>({
+        query: (choices) => ({url: '/users/self' + queryString(choices), method: 'DELETE'}),
       }),
       getApiKeys: builder.query<ApiKey[], void>({
         query: () => ({url: '/api-keys'}),

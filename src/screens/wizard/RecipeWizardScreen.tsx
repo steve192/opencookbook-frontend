@@ -11,6 +11,7 @@ import {
   useOwnRecipes, useUpdateRecipeMutation,
 } from '../../api/endpoints/recipes';
 import {useGetUnitsQuery} from '../../api/endpoints/catalogue';
+import {useReportScanOutcomeMutation} from '../../api/endpoints/scan';
 import {Ingredient, IngredientUse, Recipe, RecipeDiet, RecipeWrite} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
@@ -75,6 +76,7 @@ const RecipeWizardScreen = (props: Props) => {
   const existingRecipe: Recipe | undefined = useOwnRecipes().data?.find((recipe) => recipe.id === props.route.params?.recipeId);
   const [createRecipe] = useCreateRecipeMutation();
   const [updateRecipe] = useUpdateRecipeMutation();
+  const [reportScanOutcome] = useReportScanOutcomeMutation();
   const [deleteRecipe] = useDeleteRecipeMutation();
   const [getRecipeDeletionImpact] = useLazyGetRecipeDeletionImpactQuery();
   // From the tap on save on: the typed ingredients are read first, then the recipe is sent
@@ -83,9 +85,9 @@ const RecipeWizardScreen = (props: Props) => {
   const dispatch = useAppDispatch();
 
   // A draft wins over anything in the store: it is why the wizard was opened, and it has no id.
+  const [draft] = useState(() => props.route.params?.hasDraft ? takeDraft() : undefined);
   const [recipeData, setRecipeData] = useState<EditedRecipe>(
-      () => (props.route.params?.hasDraft ? takeDraft() : undefined) ??
-        existingRecipe ?? emptyRecipe());
+      () => draft?.recipe ?? existingRecipe ?? emptyRecipe());
   const canSave = online && !saving && recipeData.title.trim().length > 0;
 
   // A scan opens with a draft: what its source did not say is asked for here
@@ -246,7 +248,11 @@ const RecipeWizardScreen = (props: Props) => {
         return;
       }
       const toSave: RecipeWrite = {...forSaving(read), ingredientEntry: SAVED_ENTRY[ingredientEntry]};
-      await (props.route.params.editing ? updateRecipe(toSave) : createRecipe(toSave)).unwrap();
+      const saved = await (props.route.params.editing ? updateRecipe(toSave) : createRecipe(toSave)).unwrap();
+      if (draft?.donatedScan) {
+        // Not waited for, and nobody is told if it fails: the recipe is saved either way.
+        void reportScanOutcome({...draft.donatedScan, recipeId: saved.id!});
+      }
       savedOrDiscarded.current = true;
       props.navigation.goBack();
     } catch (error) {

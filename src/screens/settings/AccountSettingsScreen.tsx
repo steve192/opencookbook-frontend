@@ -6,6 +6,7 @@ import {Text} from 'react-native-paper';
 import {
   useDeleteAccountMutation, useGetUserInfoQuery, useRequestPasswordResetMutation, useSetDisplayNameMutation,
 } from '../../api/endpoints/account';
+import {useGetDonatedScansQuery} from '../../api/endpoints/scan';
 import {InitialsAvatar} from '../../components/InitialsAvatar';
 import {ListGroup} from '../../components/ListGroup';
 import {ListRow} from '../../components/ListRow';
@@ -15,10 +16,12 @@ import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {DISPLAY_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {PromptUtil} from '../../helper/Prompt';
 import {TextPromptUtil} from '../../helper/TextPrompt';
+import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {logout} from '../../redux/features/authSlice';
-import {useAppDispatch} from '../../redux/hooks';
+import {selectServerAtMost} from '../../redux/features/serverApiLevelSlice';
+import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {SignOutRow} from './SignOutRow';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'AccountSettingsScreen'>;
@@ -34,6 +37,10 @@ export const AccountSettingsScreen = (_props: Props) => {
   const [saveDisplayNameOf, {isLoading: savingDisplayName}] = useSetDisplayNameMutation();
   const [requestPasswordReset, {isLoading: passwordResetPending}] = useRequestPasswordResetMutation();
   const [deleteAccount] = useDeleteAccountMutation();
+  const {ocrImportEnabled} = useInstanceFeatures();
+  const cannotKeepScans = useAppSelector(selectServerAtMost(3));
+  const {data: donatedScans} = useGetDonatedScansQuery(undefined,
+      {skip: !ocrImportEnabled || cannotKeepScans, refetchOnMountOrArgChange: true});
 
   const saveDisplayName = (name: string) => {
     if (name === savedDisplayName) {
@@ -82,11 +89,12 @@ export const AccountSettingsScreen = (_props: Props) => {
       title: t('screens.settings.deleteAccount'),
       message: t('screens.settings.deleteAccountConfirmationQuestion'),
       destructive: true,
+      choice: donatedScans?.canOutliveAccount ? t('screens.settings.keepDonatedScans') : undefined,
       confirm: t('common.delete'),
-      onConfirm: () => {
+      onConfirm: (keepDonatedScans) => {
         // Signed out only once the account is actually gone: doing it first left somebody at
         // the login screen believing a request that had failed.
-        deleteAccount().unwrap()
+        deleteAccount({keepDonatedScans}).unwrap()
             .then(() => dispatch(logout()))
             .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
       },

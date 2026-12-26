@@ -4,6 +4,7 @@ import {
   BlockAnswer,
   boxAround,
   buildCorrections,
+  confirmedAreas,
   cropFromBox,
   hasCorrections,
   nextQuestion,
@@ -117,6 +118,16 @@ describe('what gets sent back', () => {
     }];
 
     expect(buildCorrections(answers).ingredients).toHaveLength(2);
+  });
+
+  it('knows the areas that were confirmed', () => {
+    const box = {left: 0.1, top: 0.2, right: 0.5, bottom: 0.9};
+    const found = {ingredients: [{pageIndex: 1, lineCount: 4, box}], steps: [{pageIndex: 0, lineCount: 9, box}]};
+
+    expect(confirmedAreas([
+      {kind: 'ingredients', answer: 'confirmed'},
+      {kind: 'steps', answer: 'absent'},
+    ], found)).toEqual({ingredients: [{pageIndex: 1, box: [0.1, 0.2, 0.5, 0.9]}]});
   });
 
   it('says nothing is worth sending when both were confirmed', () => {
