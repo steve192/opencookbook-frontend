@@ -13,12 +13,28 @@
   "labels": [
     "dependencies"
   ],
+  "lockFileMaintenance": {
+    "description": "Renovate only bumps direct dependencies. A weekly refresh of the lock files keeps the transitive ones current as well. A refresh has no release date, so with the default timestamp-required it would wait for minimumReleaseAge forever",
+    "enabled": true,
+    "automerge": true,
+    "minimumReleaseAgeBehaviour": "timestamp-optional"
+  },
   "packageRules": [
     {
       "description": "Safely automerge patch and digest updates",
       "matchUpdateTypes": [
         "patch",
         "digest"
+      ],
+      "automerge": true
+    },
+    {
+      "description": "Node minor updates, wherever the version is written",
+      "matchDepNames": [
+        "node"
+      ],
+      "matchUpdateTypes": [
+        "minor"
       ],
       "automerge": true
     },
