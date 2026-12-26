@@ -1,9 +1,12 @@
 name: CI
 
+# Other branches are checked by their pull request. Renovate merges most updates without one, once
+# the push to its branch is green.
 on:
   push:
     branches:
-      - "**"
+      - main
+      - "renovate/**"
   pull_request:
     types: [opened, synchronize, reopened]
   # Lets the expo-sdk-update workflow kick off a main CI run after it merges,
