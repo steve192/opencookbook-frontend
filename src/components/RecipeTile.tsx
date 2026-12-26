@@ -39,7 +39,6 @@ export const RecipeTile = (props: Props) => {
       <Surface style={styles.image}>
         <RecipeImageComponent
           useThumbnail={true}
-          forceFitScaling={true}
           uuid={props.coverImageUuid} />
       </Surface>
 

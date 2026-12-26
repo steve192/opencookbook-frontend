@@ -6,7 +6,6 @@ import {usePinchToZoom} from './usePinchToZoom';
 
 interface Props {
     uuid?: string
-    forceFitScaling?: boolean
     useThumbnail?: boolean
     blurredMode?: boolean
     zoomable?: boolean
@@ -19,8 +18,6 @@ export const RecipeImageComponent = React.memo(function RecipeImageComponent(pro
   const imageData = useRecipeImage(props.uuid, props.useThumbnail ? 'thumbnail' : 'full');
 
   const {imageRef, panHandlers, opacity, isDragging, overlayStyle} = usePinchToZoom();
-
-  const resizeMode = Platform.OS === 'web' && !props.forceFitScaling ? 'center' : 'cover';
 
   // Blurring is stronger on web, compensate
   const blurAmount = Platform.OS === 'web' ? 2 : 10;
@@ -38,7 +35,8 @@ export const RecipeImageComponent = React.memo(function RecipeImageComponent(pro
             ref={imageRef}
             blurRadius={props.blurredMode ? blurAmount : undefined}
             source={source}
-            style={[styles.recipeImage, {resizeMode: resizeMode}]} />
+            resizeMode="cover"
+            style={styles.recipeImage} />
         </Animated.View>
       </View>
       {isDragging &&

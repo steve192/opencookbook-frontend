@@ -1,7 +1,8 @@
 import React from 'react';
-import {Platform, StyleSheet, useWindowDimensions, View, ViewStyle} from 'react-native';
+import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {Surface} from 'react-native-paper';
-import CentralStyles from '../../styles/CentralStyles';
+import {useWindowSize} from '../../helper/useWindowSize';
+import CentralStyles, {stickyOnWeb} from '../../styles/CentralStyles';
 import {FloatingPanel} from '../FloatingPanel';
 import {PageFrame} from '../PageFrame';
 import {ScrollViewWithPosition} from '../ScrollPosition';
@@ -14,18 +15,18 @@ interface Props {
   stickyIndex?: number;
 }
 
-const WIDE_PX = 960;
 // The app header and the space above and below the panel.
 const PANEL_MARGIN_PX = 140;
 
 // Beside the floating result the page scrolls as a whole, so only the web can keep a child on top there.
-const STICKY = Platform.OS === 'web' ? {position: 'sticky', top: 0, zIndex: 1} as unknown as ViewStyle : undefined;
+const STICKY = [stickyOnWeb(0), {zIndex: 1}];
 
 // A tool's page: on wide screens the result floats beside the questions, as a configurator shows the price.
 export const ToolFrame = (props: Props) => {
-  const {width, height} = useWindowDimensions();
+  const {height} = useWindowDimensions();
+  const windowSize = useWindowSize();
   const children = React.Children.toArray(props.children);
-  if (width < WIDE_PX) {
+  if (windowSize !== 'wide') {
     return (
       <PageFrame stickyHeaderIndices={props.stickyIndex != null ? [props.stickyIndex] : undefined}>
         {children}{props.result}
@@ -35,12 +36,12 @@ export const ToolFrame = (props: Props) => {
   return (
     <Surface style={CentralStyles.screen}>
       <ScrollViewWithPosition>
-        <View style={styles.columns}>
-          <View style={styles.questions}>
+        <View style={CentralStyles.columns}>
+          <View style={[CentralStyles.mainColumn, styles.questions]}>
             {children.map((child, index) => index === props.stickyIndex ?
               <View key="sticky" style={STICKY}>{child}</View> : child)}
           </View>
-          <View style={styles.side}>
+          <View style={CentralStyles.sideColumn}>
             <FloatingPanel maxHeight={height - PANEL_MARGIN_PX}>{props.result}</FloatingPanel>
           </View>
         </View>
@@ -50,8 +51,5 @@ export const ToolFrame = (props: Props) => {
 };
 
 const styles = StyleSheet.create({
-  columns: {flexDirection: 'row', width: '100%', maxWidth: 1240, alignSelf: 'center', gap: 32,
-    paddingHorizontal: 16, paddingVertical: 24},
-  questions: {flex: 1, gap: 20},
-  side: {width: 440},
+  questions: {gap: 20},
 });

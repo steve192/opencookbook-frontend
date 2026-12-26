@@ -329,6 +329,8 @@
       "deleteMessage": "Die Gruppe wird gelöscht. Die Rezepte darin bleiben erhalten, gehören dann aber zu keiner Gruppe mehr."
     },
     "recipe": {
+      "previousImage": "Vorheriges Bild",
+      "nextImage": "Nächstes Bild",
       "servings": "Portionen",
       "loading": "Rezept wird geladen...",
       "startCookingButton": "Jetzt kochen",

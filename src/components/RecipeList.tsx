@@ -120,7 +120,6 @@ export const RecipeList = (props: Props) => {
         <Surface style={{flex: 1, height: '100%'}}>
           <RecipeImageComponent
             blurredMode={true}
-            forceFitScaling={true}
             useThumbnail={true}
             uuid={recipeGroup.coverImageUuid} />
         </Surface>

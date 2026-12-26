@@ -330,6 +330,8 @@
       "deleteMessage": "Le groupe sera supprimé. Ses recettes restent, elles ne seront simplement plus dans un groupe."
     },
     "recipe": {
+      "previousImage": "Image précédente",
+      "nextImage": "Image suivante",
       "servings": "Portions",
       "loading": "Chargement de la recette…",
       "startCookingButton": "Commencer à cuisiner",

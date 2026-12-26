@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet, ViewStyle} from 'react-native';
 import {MD3DarkTheme, MD3LightTheme, useTheme} from 'react-native-paper';
 
 /**
@@ -175,6 +175,11 @@ export const useAppTheme = () => useTheme<AppTheme>();
 export const OwnColors = {
   bluishGrey: '#8f9bb3',
 };
+
+// Keeps a view in sight while the page scrolls. Only the web can; elsewhere it scrolls along.
+export const stickyOnWeb = (top: number) =>
+  Platform.OS === 'web' ? {position: 'sticky', top} as unknown as ViewStyle : undefined;
+
 export default StyleSheet.create({
   // The outline every recipe card shares, whether an overview tile or a wider suggestion row
   recipeCardFrame: {
@@ -214,6 +219,21 @@ export default StyleSheet.create({
     paddingHorizontal: 16,
     maxWidth: 800,
   },
+  // A wide window's page: the main column, and a narrower one beside it.
+  columns: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: 1240,
+    alignSelf: 'center',
+    gap: 32,
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+  },
+  mainColumn: {flex: 1},
+  sideColumn: {width: 440},
+  // With contentContainer: a recipe's pictures above its text, which brings its own space
+  framedImageArea: {paddingBottom: 0},
+  framedImage: {height: 400, borderRadius: 16},
   smallContentContainer: {
     width: '100%',
     alignSelf: 'center',
