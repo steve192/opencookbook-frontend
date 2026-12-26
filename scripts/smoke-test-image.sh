@@ -18,21 +18,21 @@ fail() {
   exit 1
 }
 
-# start <landing enabled>: sets $base once nginx answers. Runs in the shell itself so the trap sees the container.
+# start <landing enabled>: sets $base once the image's own HEALTHCHECK passes. Runs in the shell itself so the trap sees the container.
 start() {
   local id port
   id=$(docker run -d -p 127.0.0.1::80 -e "LANDING_ENABLED=$1" "$image")
   containers+=("$id")
   port=$(docker port "$id" 80/tcp | head -n 1 | sed 's/.*://')
   for _ in $(seq 1 50); do
-    if curl -s -o /dev/null "http://127.0.0.1:$port/app/"; then
+    if [ "$(docker inspect -f '{{.State.Health.Status}}' "$id")" = healthy ]; then
       base="http://127.0.0.1:$port"
       return
     fi
     sleep 0.2
   done
   docker logs "$id" >&2
-  fail "nginx did not come up (LANDING_ENABLED=$1)"
+  fail "nginx did not become healthy (LANDING_ENABLED=$1)"
 }
 
 # check <label> <base> <path> <expected status> [expected pattern in headers+body]
