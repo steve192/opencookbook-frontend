@@ -74,9 +74,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/login-screen.png",
-          "resizeMode": "cover",
-          "backgroundColor": "#295700"
+          "image": "./assets/icon-transparent.png",
+          "imageWidth": 140,
+          "backgroundColor": "#f4f8ea",
+          "dark": {
+            "backgroundColor": "#1b1f14"
+          }
         }
       ],
       "expo-font",

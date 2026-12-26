@@ -26,20 +26,26 @@
       body {
         overflow: hidden;
       }
-      /* iOS paints the status bar of the installed app in the body color: the header color, until the app has started */
+      /* iOS paints the status bar of the installed app in the body color: the header color, until the app has started.
+         #root covers it with the page color, so nobody sees it while the app loads. */
       body {
+        margin: 0;
         background-color: #72B600;
-      }
-      @media (prefers-color-scheme: dark) {
-        body {
-          background-color: #518100;
-        }
       }
       /* These styles make the root element full-height */
       #root {
         display: flex;
         height: 100%;
         flex: 1;
+        background-color: #f4f8ea;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background-color: #518100;
+        }
+        #root {
+          background-color: #1b1f14;
+        }
       }
     </style>
   </head>
