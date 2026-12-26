@@ -14,7 +14,7 @@ import {
 const crop = (...corners: [number, number][]): Crop =>
   corners.map(([x, y]) => ({x, y})) as Crop;
 
-const page = (uri: string, region: Crop = fullPageCrop()): ScanPage => ({uri, crop: region});
+const page = (uri: string, region: Crop = fullPageCrop()): ScanPage => ({uri, crop: region, quarterTurns: 0});
 
 describe('the default crop', () => {
   it('starts just inside the picture so every handle can be grabbed', () => {
@@ -86,7 +86,7 @@ describe('a crop that is too small to read', () => {
 
 describe('the payload sent with the photographs', () => {
   it('sends no crop for a page nobody adjusted', () => {
-    const payload = JSON.parse(buildScanPayload([page('one.jpg')]));
+    const payload = JSON.parse(buildScanPayload([page('one.jpg')], {}));
 
     expect(payload.pages).toEqual([{}]);
   });
@@ -94,7 +94,7 @@ describe('the payload sent with the photographs', () => {
   it('sends the corners for a page that was cropped', () => {
     const adjusted = crop([0.2, 0.1], [0.8, 0.1], [0.8, 0.9], [0.2, 0.9]);
 
-    const payload = JSON.parse(buildScanPayload([page('one.jpg', adjusted)]));
+    const payload = JSON.parse(buildScanPayload([page('one.jpg', adjusted)], {}));
 
     expect(payload.pages[0].crop).toEqual([[0.2, 0.1], [0.8, 0.1], [0.8, 0.9], [0.2, 0.9]]);
   });
@@ -102,7 +102,7 @@ describe('the payload sent with the photographs', () => {
   it('describes one entry per page, in order', () => {
     const adjusted = crop([0.2, 0.1], [0.8, 0.1], [0.8, 0.9], [0.2, 0.9]);
 
-    const payload = JSON.parse(buildScanPayload([page('one.jpg'), page('two.jpg', adjusted)]));
+    const payload = JSON.parse(buildScanPayload([page('one.jpg'), page('two.jpg', adjusted)], {}));
 
     expect(payload.pages).toHaveLength(2);
     expect(payload.pages[0]).toEqual({});
@@ -112,19 +112,29 @@ describe('the payload sent with the photographs', () => {
   it('ignores a crop that selects almost nothing', () => {
     const sliver = crop([0.1, 0.1], [0.12, 0.1], [0.12, 0.9], [0.1, 0.9]);
 
-    expect(JSON.parse(buildScanPayload([page('one.jpg', sliver)])).pages).toEqual([{}]);
+    expect(JSON.parse(buildScanPayload([page('one.jpg', sliver)], {})).pages).toEqual([{}]);
+  });
+
+  it('says what the person had to put right only with training consent', () => {
+    const found = crop([0.2, 0.1], [0.8, 0.1], [0.8, 0.9], [0.2, 0.9]);
+    const corrected = {...page('one.jpg'), detectedCrop: found, quarterTurns: 3};
+
+    expect(JSON.parse(buildScanPayload([corrected], {})).pages).toEqual([{}]);
+    expect(JSON.parse(buildScanPayload([corrected], {trainingConsent: true})).pages).toEqual([
+      {quarterTurns: 3, detectedCrop: [[0.2, 0.1], [0.8, 0.1], [0.8, 0.9], [0.2, 0.9]]},
+    ]);
   });
 
   it('carries a language hint only when there is one', () => {
-    expect(JSON.parse(buildScanPayload([page('one.jpg')], 'de')).language).toBe('de');
-    expect(JSON.parse(buildScanPayload([page('one.jpg')])).language).toBeUndefined();
+    expect(JSON.parse(buildScanPayload([page('one.jpg')], {language: 'de'})).language).toBe('de');
+    expect(JSON.parse(buildScanPayload([page('one.jpg')], {})).language).toBeUndefined();
   });
 
   it('sends the corners in the order the server reads them', () => {
     const dragged = crop([0.8, 0.9], [0.2, 0.1], [0.8, 0.1], [0.2, 0.9]);
 
     const [topLeft, topRight, bottomRight, bottomLeft] =
-      JSON.parse(buildScanPayload([page('one.jpg', dragged)])).pages[0].crop;
+      JSON.parse(buildScanPayload([page('one.jpg', dragged)], {})).pages[0].crop;
 
     expect(topLeft).toEqual([0.2, 0.1]);
     expect(topRight).toEqual([0.8, 0.1]);

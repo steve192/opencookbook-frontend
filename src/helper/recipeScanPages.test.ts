@@ -11,7 +11,7 @@ import {
 } from './recipeScanPages';
 
 const withPages = (uris: string[], editing: number): ScanPages => ({
-  pages: uris.map((uri): ScanPage => ({uri, crop: fullPageCrop()})),
+  pages: uris.map((uri): ScanPage => ({uri, crop: fullPageCrop(), quarterTurns: 0})),
   editing,
 });
 
@@ -182,10 +182,31 @@ describe('turning a page', () => {
     // A band across the top of the page, which a quarter turn to the right puts down its side.
     const band = crop([0.1, 0.1], [0.9, 0.1], [0.9, 0.3], [0.1, 0.3]);
 
-    const state = after({pages: [{uri: 'a', crop: band}], editing: 0},
+    const state = after({pages: [{uri: 'a', crop: band, quarterTurns: 0}], editing: 0},
         {type: 'turned', uri: 'a', turnedUri: 'a-turned', turn: 'right'});
 
     expect(state.pages[0].crop.map(round))
         .toEqual(crop([0.7, 0.1], [0.9, 0.1], [0.9, 0.9], [0.7, 0.9]));
+  });
+});
+
+describe('what the person had to put right', () => {
+  it('remembers where the page was found after the crop was moved', () => {
+    const found = crop([0.2, 0.1], [0.8, 0.1], [0.8, 0.9], [0.2, 0.9]);
+
+    const state = after(withPages(['one.jpg'], 0),
+        {type: 'detected', uri: 'one.jpg', crop: found},
+        {type: 'cropped', crop: fullPageCrop()});
+
+    expect(editedPage(state)?.detectedCrop).toEqual(found);
+  });
+
+  it('counts turns clockwise and starts over after a full one', () => {
+    const turn = (turn: 'left' | 'right'): ScanPagesAction =>
+      ({type: 'turned', uri: 'one.jpg', turnedUri: 'one.jpg', turn});
+    const start = withPages(['one.jpg'], 0);
+
+    expect(editedPage(after(start, turn('left')))?.quarterTurns).toBe(3);
+    expect(editedPage(after(start, turn('left'), turn('right')))?.quarterTurns).toBe(0);
   });
 });

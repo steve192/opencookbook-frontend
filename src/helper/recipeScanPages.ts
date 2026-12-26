@@ -33,7 +33,7 @@ export type ScanPagesAction =
 export const scanPagesReducer = (state: ScanPages, action: ScanPagesAction): ScanPages => {
   switch (action.type) {
     case 'added': {
-      const pages = [...state.pages, {uri: action.uri, crop: fullPageCrop()}];
+      const pages = [...state.pages, {uri: action.uri, crop: fullPageCrop(), quarterTurns: 0}];
       return {pages, editing: pages.length - 1};
     }
 
@@ -70,11 +70,16 @@ export const scanPagesReducer = (state: ScanPages, action: ScanPagesAction): Sca
 
     case 'detected':
       return mapPage(state, (page) => page.uri === action.uri,
-          (page) => ({...page, crop: action.crop}));
+          (page) => ({...page, crop: action.crop, detectedCrop: action.crop}));
 
     case 'turned':
       return mapPage(state, (page) => page.uri === action.uri,
-          (page) => ({uri: action.turnedUri, crop: rotateCrop(page.crop, action.turn)}));
+          (page) => ({
+            uri: action.turnedUri,
+            crop: rotateCrop(page.crop, action.turn),
+            detectedCrop: page.detectedCrop && rotateCrop(page.detectedCrop, action.turn),
+            quarterTurns: (page.quarterTurns + (action.turn === 'right' ? 1 : 3)) % 4,
+          }));
   }
 };
 

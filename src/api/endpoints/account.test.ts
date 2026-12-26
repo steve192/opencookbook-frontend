@@ -12,12 +12,12 @@ vi.mock('../secureStorage');
 
 const request = vi.mocked(client.request);
 
-const signedOutStore = () => configureStore({
+const storeWith = (auth: {loggedIn: boolean}) => configureStore({
   reducer: {
     [api.reducerPath]: api.reducer,
     serverApiLevel,
     connectivity: () => ({online: true}),
-    auth: () => ({loggedIn: false}),
+    auth: () => auth,
   },
   middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
 });
@@ -32,7 +32,7 @@ describe('signing in', () => {
     request.mockImplementation(async (config: AxiosRequestConfig) => config.url?.endsWith('/instance/api-level') ?
       {data: {level: config.headers?.Authorization === 'Bearer new-access' ? 4 : 0, minClientLevel: 1}} :
       {data: {token: 'new-access', refreshToken: 'session.new-refresh'}});
-    const store = signedOutStore();
+    const store = storeWith({loggedIn: false});
 
     await store.dispatch(accountEndpoints.signIn.initiate({emailAddress: 'a@cookpal.invalid', password: 'x'}))
         .unwrap();
@@ -47,12 +47,26 @@ describe('signing in', () => {
       }
       return {data: {token: 'new-access', refreshToken: 'session.new-refresh'}};
     });
-    const store = signedOutStore();
+    const store = storeWith({loggedIn: false});
 
     await store.dispatch(accountEndpoints.signIn.initiate({emailAddress: 'a@cookpal.invalid', password: 'x'}))
         .unwrap();
 
     expect(store.getState().serverApiLevel.server).toBeNull();
     expect(secrets.get('authToken')).toBe('new-access');
+  });
+});
+
+describe('deleting the account', () => {
+  it('says whether the donated scans stay', async () => {
+    request.mockReset();
+    secrets.set('authToken', 'access');
+    request.mockResolvedValue({data: null});
+
+    await storeWith({loggedIn: true}).dispatch(accountEndpoints.deleteAccount.initiate({keepDonatedScans: true})).unwrap();
+
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({
+      method: 'DELETE', url: expect.stringMatching(/\/users\/self\?keepDonatedScans=true$/),
+    }));
   });
 });

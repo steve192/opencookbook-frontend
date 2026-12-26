@@ -2,7 +2,7 @@
 import {act, cleanup, renderHook} from '@testing-library/react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {ScanJob} from '../api/types/scan';
-import {ScanStatus} from './scanJob';
+import {GIVE_UP_AFTER_MS, ScanStatus} from './scanJob';
 import {useScanJob} from './useScanJob';
 
 const {fetchJob, cancelJob} = vi.hoisted(() => ({
@@ -158,7 +158,7 @@ describe('useScanJob', () => {
     expect(result.current.scan).toMatchObject({state: 'failed', failure: {retryable: true}});
   });
 
-  it('stops waiting after five minutes and stops the scan at the server', async () => {
+  it('stops waiting after a while and stops the scan at the server', async () => {
     fetchJob.mockResolvedValue(job('PROCESSING'));
     const {result} = renderHook(() => useScanJob());
 
@@ -166,7 +166,7 @@ describe('useScanJob', () => {
     act(() => {
       started = result.current.start(() => Promise.resolve(job('QUEUED')));
     });
-    await wait(5 * 60 * 1000 + 5000);
+    await wait(GIVE_UP_AFTER_MS + 5000);
 
     expect(await started).toBeUndefined();
     expect(cancelJob).toHaveBeenCalledWith('job-1');

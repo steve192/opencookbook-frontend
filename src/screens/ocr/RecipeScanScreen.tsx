@@ -14,7 +14,7 @@ import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {PhotoSource, pickPhoto} from '../../helper/pickPhoto';
 import {PromptUtil} from '../../helper/Prompt';
 import {holdDraft} from '../../helper/recipeDraftHandover';
-import {BlockAnswer, buildCorrections, hasCorrections} from '../../helper/recipeScanBlocks';
+import {BlockAnswer, BlockAreas, buildCorrections, confirmedAreas, hasCorrections} from '../../helper/recipeScanBlocks';
 import {buildScanPayload, Crop, cropFromDetection} from '../../helper/recipeScanCrop';
 import {editedPage, MAX_SCAN_PAGES, pagesOf, scanPagesReducer} from '../../helper/recipeScanPages';
 import {rotationDegrees, Turn} from '../../helper/recipeScanRotation';
@@ -123,35 +123,37 @@ export const RecipeScanScreen = (props: Props) => {
     const consent = await askAboutKeepingPhotos();
     await start(() => scanRecipe({
       imageUris: pages.map((entry) => entry.uri),
-      payload: buildScanPayload(pages, shownLanguage(i18n)),
+      payload: buildScanPayload(pages, {language: shownLanguage(i18n), trainingConsent: consent}),
       trainingConsent: consent,
     }).unwrap());
   };
 
-  const openInWizard = (finished: ScanJob) => {
+  const openInWizard = async (finished: ScanJob, confirmed: BlockAreas) => {
     if (!finished.recipe) {
       return;
     }
     // Handed over rather than saved: nothing reaches the cookbook until somebody presses save.
-    holdDraft(finished.recipe);
+    const donated = await AppPersistence.getScanTrainingConsent();
+    holdDraft(finished.recipe, donated ? {jobId: finished.id, confirmed} : undefined);
     props.navigation.replace('RecipeWizardScreen', {hasDraft: true});
   };
 
   // Applies the answers to the block questions, then opens the wizard.
   const applyCorrections = async (job: ScanJob, answers: BlockAnswer[]) => {
+    const confirmed = confirmedAreas(answers, job.blocks ?? {});
     if (!hasCorrections(answers)) {
-      openInWizard(job);
+      await openInWizard(job, confirmed);
       return;
     }
 
     setCorrecting(true);
     try {
       const corrected = await refineRecipeScan({jobId: job.id, corrections: buildCorrections(answers)}).unwrap();
-      openInWizard(corrected.recipe ? corrected : job);
+      await openInWizard(corrected.recipe ? corrected : job, confirmed);
     } catch {
       // The reading itself succeeded; a failed correction should not throw that away.
       SnackbarUtil.show({message: t('screens.recipeScan.correctionFailed')});
-      openInWizard(job);
+      await openInWizard(job, confirmed);
     }
   };
 
@@ -237,7 +239,9 @@ export const RecipeScanScreen = (props: Props) => {
             {t('scan.queuedBehind', {count: ahead})}
           </Text>
         }
-        <Text style={styles.hint}>{t('screens.recipeScan.takesAMoment')}</Text>
+        <Text style={styles.hint}>
+          {t(job?.readingHandwriting ? 'screens.recipeScan.readingHandwriting' : 'screens.recipeScan.takesAMoment')}
+        </Text>
       </View>
     );
   };

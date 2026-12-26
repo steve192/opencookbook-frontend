@@ -21,7 +21,7 @@ const GROWTH = 1.5;
 /** Beyond this the app is just being impatient at somebody else's expense. */
 const MAX_DELAY_MS = 4000;
 /** After this the app stops waiting, whatever the server still thinks. */
-export const GIVE_UP_AFTER_MS = 5 * 60 * 1000;
+export const GIVE_UP_AFTER_MS = 10 * 60 * 1000;
 
 export const isFinished = (status: ScanStatus): boolean =>
   status === 'COMPLETED' || status === 'FAILED' || status === 'CANCELLED';

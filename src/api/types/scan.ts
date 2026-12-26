@@ -37,5 +37,7 @@ export interface ScanJob {
   photo?: {usable: boolean; problem?: string | null; pageIndex?: number | null};
   /** How many scans are ahead of this one, while it is still waiting. */
   queuePosition?: number | null;
+  /** Whether handwriting is being read right now, which takes longer than print. */
+  readingHandwriting?: boolean;
   error?: {code: string; retryable: boolean};
 }

@@ -1,6 +1,8 @@
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {formImage} from '../formImage';
 import {imageForm, uploadRequest} from '../upload';
+import {BlockAreas} from '../../helper/recipeScanBlocks';
+import {DonatedScan} from '../../helper/recipeDraftHandover';
 import {DetectedPage, ScanJob} from '../types/scan';
 import {asRecipe} from './recipes';
 
@@ -43,15 +45,25 @@ const scanApi = api.injectEndpoints({
       keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
     }),
     // Relabels what has been read already rather than reading it again.
-    refineRecipeScan: builder.mutation<ScanJob, {jobId: string, corrections: Record<string, unknown>}>({
+    refineRecipeScan: builder.mutation<ScanJob, {jobId: string, corrections: BlockAreas}>({
       query: ({jobId, corrections}) => ({url: `/ml/jobs/${jobId}/refine`, method: 'POST', body: {blocks: corrections}}),
       transformResponse: asScanJob,
+    }),
+    // Kept by the server to improve recognition.
+    reportScanOutcome: builder.mutation<void, DonatedScan & {recipeId: number}>({
+      query: ({jobId, recipeId, confirmed}) =>
+        ({url: `/ml/jobs/${jobId}/outcome`, method: 'POST', body: {recipeId, blocks: confirmed}}),
     }),
     // Gives up a scan, so its place in the queue is not spent on something nobody wants.
     cancelScanJob: builder.mutation<void, string>({
       query: (jobId) => ({url: `/ml/jobs/${jobId}`, method: 'DELETE'}),
     }),
-    // Withdraws consent: the photographs kept for improving recognition are deleted.
+    // Whether there are donated scans that could stay when the account is deleted.
+    getDonatedScans: builder.query<{canOutliveAccount: boolean}, void>({
+      query: () => ({url: '/ml/training-data'}),
+      keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
+    }),
+    // Withdraws consent: the photographs kept for improving recognition are deleted, with all that came of them.
     deleteScanTrainingData: builder.mutation<void, void>({
       query: () => ({url: '/ml/training-data', method: 'DELETE'}),
     }),
@@ -64,6 +76,8 @@ export const {
   useDetectPageEdgesMutation,
   useLazyGetScanJobQuery,
   useRefineRecipeScanMutation,
+  useReportScanOutcomeMutation,
   useCancelScanJobMutation,
+  useGetDonatedScansQuery,
   useDeleteScanTrainingDataMutation,
 } = scanApi;

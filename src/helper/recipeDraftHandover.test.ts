@@ -12,7 +12,14 @@ describe('recipeDraftHandover', () => {
   it('hands the draft to whoever asks for it', () => {
     holdDraft(recipe('Apfelkuchen'));
 
-    expect(takeDraft()?.title).toBe('Apfelkuchen');
+    expect(takeDraft()?.recipe.title).toBe('Apfelkuchen');
+  });
+
+  it('hands over the scan it was read from', () => {
+    const donatedScan = {jobId: 'job-1', confirmed: {}};
+    holdDraft(recipe('Apfelkuchen'), donatedScan);
+
+    expect(takeDraft()?.donatedScan).toEqual(donatedScan);
   });
 
   it('hands it over once', () => {
@@ -32,6 +39,6 @@ describe('recipeDraftHandover', () => {
     holdDraft(recipe('first'));
     holdDraft(recipe('second'));
 
-    expect(takeDraft()?.title).toBe('second');
+    expect(takeDraft()?.recipe.title).toBe('second');
   });
 });
