@@ -65,7 +65,6 @@ export const WeekplanMealRow = (props: Props) => {
           {props.imageUuid ?
             <RecipeImageComponent
               useThumbnail={true}
-              forceFitScaling={true}
               uuid={props.imageUuid} /> :
             <View style={styles.thumbnailPlaceholder}>
               <Icon source="silverware-fork-knife" size={20} color={theme.colors.onSurfaceVariant} />

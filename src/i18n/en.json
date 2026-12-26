@@ -329,6 +329,8 @@
       "deleteMessage": "The group will be deleted. Its recipes stay, they just won't be in a group anymore."
     },
     "recipe": {
+      "previousImage": "Previous image",
+      "nextImage": "Next image",
       "servings": "Servings",
       "loading": "Loading recipe...",
       "startCookingButton": "Start cooking",

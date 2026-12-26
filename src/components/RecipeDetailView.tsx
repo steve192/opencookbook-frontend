@@ -1,13 +1,14 @@
 import React, {ReactNode, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Linking, StyleSheet, View} from 'react-native';
+import {Linking, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 import {Chip, Divider, List, Text} from 'react-native-paper';
 import {Recipe} from '../api/types/recipes';
 import {dietLabel} from '../helper/recipeDiet';
 import {formatNutrient} from '../helper/nutrition';
 import {formatDuration} from '../helper/recipeDuration';
 import {useCheckedIngredients} from '../helper/useCheckedIngredients';
-import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
+import {WindowSize, useWindowSize} from '../helper/useWindowSize';
+import CentralStyles, {stickyOnWeb, useAppTheme} from '../styles/CentralStyles';
 import {IngredientList} from './IngredientList';
 import {NutritionSheetProps} from './NutritionSheet';
 import {RecipeImageViewPager} from './RecipeImageViewPager';
@@ -15,8 +16,6 @@ import {SectionTitle} from './SectionTitle';
 import {TextBullet} from './TextBullet';
 import {AppScrollView} from './AppScrollView';
 import {shownLanguage} from '../i18n/languages';
-
-const IMAGE_HEIGHT = 300;
 
 const getDomain = (url: string) => {
   return url.replace('http://', '').replace('https://', '').split(/[/?#]/)[0];
@@ -52,6 +51,8 @@ interface Props {
 export const RecipeDetailView = (props: Props) => {
   const {t, i18n} = useTranslation('translation');
   const theme = useAppTheme();
+  const windowSize = useWindowSize();
+  const wide = windowSize === 'wide';
   const ingredientChecklist = useCheckedIngredients();
   const [nutritionOpen, setNutritionOpen] = useState(false);
 
@@ -167,16 +168,17 @@ export const RecipeDetailView = (props: Props) => {
 
   return (
     <AppScrollView contentContainerStyle={styles.scrollContent}>
-      <RecipeImageViewPager
-        style={{height: IMAGE_HEIGHT}}
-        images={props.recipe.images}
-      />
-      <View style={[CentralStyles.contentContainer, styles.content]}>
-        {renderFacts()}
-        {renderIngredientsSection()}
-        {renderNutritionRow() ?? <Divider />}
-        {renderStepsSection()}
-        {props.footer}
+      <View style={wide && CentralStyles.columns}>
+        <View style={IMAGE_AREA_STYLE[windowSize]}>
+          <RecipeImageViewPager style={IMAGE_STYLE[windowSize]} images={props.recipe.images} />
+        </View>
+        <View style={[wide ? CentralStyles.mainColumn : CentralStyles.contentContainer, styles.content]}>
+          {renderFacts()}
+          {renderIngredientsSection()}
+          {renderNutritionRow() ?? <Divider />}
+          {renderStepsSection()}
+          {props.footer}
+        </View>
       </View>
       {nutritionOpen && props.recipe.nutrition &&
         props.nutrition?.renderSheet({
@@ -188,6 +190,18 @@ export const RecipeDetailView = (props: Props) => {
       }
     </AppScrollView>
   );
+};
+
+// Across a phone, framed above the text, or beside it.
+const IMAGE_AREA_STYLE: Record<WindowSize, StyleProp<ViewStyle>> = {
+  narrow: undefined,
+  medium: [CentralStyles.contentContainer, CentralStyles.framedImageArea],
+  wide: CentralStyles.sideColumn,
+};
+const IMAGE_STYLE: Record<WindowSize, StyleProp<ViewStyle>> = {
+  narrow: {height: 300},
+  medium: CentralStyles.framedImage,
+  wide: [{aspectRatio: 1, borderRadius: 16}, stickyOnWeb(24)],
 };
 
 const styles = StyleSheet.create({

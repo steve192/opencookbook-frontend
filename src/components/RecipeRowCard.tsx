@@ -21,7 +21,6 @@ export const RecipeRowCard = (props: Props) => {
       <View style={[styles.cover, {backgroundColor: theme.colors.surfaceVariant}]}>
         <RecipeImageComponent
           useThumbnail={true}
-          forceFitScaling={true}
           uuid={titleImageUuid(props.recipe)} />
       </View>
       <View style={styles.details}>

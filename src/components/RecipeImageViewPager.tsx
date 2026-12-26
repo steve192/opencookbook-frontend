@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Image, Pressable, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
-import {Avatar, IconButton, IconButtonProps, Text} from 'react-native-paper';
+import {Image, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
+import {IconButton, IconButtonProps, Text} from 'react-native-paper';
 import {useUploadImageMutation} from '../api/endpoints/recipes';
 import {RecipeImage} from '../api/types/recipes';
 import {errorMessageKey} from '../helper/apiErrorMessage';
@@ -119,21 +119,25 @@ export const RecipeImageViewPager = (props: Props) => {
       </ViewPager>
 
       {showBackward &&
-        <Pressable
-          testID='recipe-image-viewpager-back'
-          onPress={() => setShownImageIndex((i) => Math.max(0, i - 1))}
-          style={styles.backwardButton}>
-          <Avatar.Icon icon="arrow-left" size={50} color="rgb(209,209,209)" />
-        </Pressable>
+        <View style={[styles.pageButton, styles.backwardButton]}>
+          <ImageButton
+            testID='recipe-image-viewpager-back'
+            accessibilityLabel={t('screens.recipe.previousImage')}
+            onPress={() => setShownImageIndex((i) => Math.max(0, i - 1))}
+            icon="chevron-left"
+          />
+        </View>
       }
 
       {showForward &&
-        <Pressable
-          testID='recipe-image-viewpager-forward'
-          style={styles.forwardButton}
-          onPress={() => setShownImageIndex((i) => Math.min(props.images.length - 1, i + 1))}>
-          <Avatar.Icon icon="arrow-right" size={50} color="rgb(209,209,209)" />
-        </Pressable>
+        <View style={[styles.pageButton, styles.forwardButton]}>
+          <ImageButton
+            testID='recipe-image-viewpager-forward'
+            accessibilityLabel={t('screens.recipe.nextImage')}
+            onPress={() => setShownImageIndex((i) => Math.min(props.images.length - 1, i + 1))}
+            icon="chevron-right"
+          />
+        </View>
       }
 
       {props.allowEdit &&
@@ -195,20 +199,16 @@ export const RecipeImageViewPager = (props: Props) => {
 };
 
 const styles = StyleSheet.create({
-  backwardButton: {
+  // As tall as the picture to centre the button, but swipes beside it still reach the pager.
+  pageButton: {
     position: 'absolute',
-    left: 0,
+    top: 0,
+    bottom: 0,
     justifyContent: 'center',
-    alignItems: 'flex-start',
-    height: '100%',
+    pointerEvents: 'box-none',
   },
-  forwardButton: {
-    position: 'absolute',
-    right: 0,
-    justifyContent: 'center',
-    alignItems: 'flex-end',
-    height: '100%',
-  },
+  backwardButton: {left: 4},
+  forwardButton: {right: 4},
   badge: {
     position: 'absolute',
     color: 'white',
@@ -229,8 +229,7 @@ const styles = StyleSheet.create({
   recipeImageContainer: {
     alignSelf: 'center',
     width: '100%',
-    height: '100%',
-    backgroundColor: 'rgb(161, 161, 161)',
+    overflow: 'hidden',
   },
   // One row so the buttons lay themselves out instead of each carrying its own offset
   editButtonRow: {

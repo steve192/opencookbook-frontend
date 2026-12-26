@@ -43,6 +43,7 @@ import {
 } from '../../helper/recipeEdits';
 import {useIngredientReading} from '../../helper/useIngredientReading';
 import {useProgressiveRender} from '../../helper/useProgressiveRender';
+import {useWindowSize} from '../../helper/useWindowSize';
 import {PromptUtil} from '../../helper/Prompt';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
@@ -70,6 +71,7 @@ const SAVED_ENTRY: Record<IngredientEntry, RecipeWrite['ingredientEntry']> = {te
 
 const RecipeWizardScreen = (props: Props) => {
   const theme = useAppTheme();
+  const framed = useWindowSize() !== 'narrow';
 
   const {t, i18n} = useTranslation('translation');
   const online = useIsOnline();
@@ -472,14 +474,16 @@ const RecipeWizardScreen = (props: Props) => {
   return (
     <Surface style={styles.screen}>
       <AppScrollView keyboardShouldPersistTaps='handled' contentContainerStyle={styles.scrollContent}>
-        <RecipeImageViewPager
-          style={{height: 260}}
-          onImageAdded={(uuid) => edit((recipe) => withImageAdded(recipe, uuid))}
-          onImageRemoved={(uuid) => edit((recipe) => withImageRemoved(recipe, uuid))}
-          onImagesReordered={(images) => edit((recipe) => withImages(recipe, images))}
-          images={recipeData.images}
-          allowEdit={true}
-        />
+        <View style={framed && [CentralStyles.contentContainer, CentralStyles.framedImageArea]}>
+          <RecipeImageViewPager
+            style={framed ? CentralStyles.framedImage : styles.image}
+            onImageAdded={(uuid) => edit((recipe) => withImageAdded(recipe, uuid))}
+            onImageRemoved={(uuid) => edit((recipe) => withImageRemoved(recipe, uuid))}
+            onImagesReordered={(images) => edit((recipe) => withImages(recipe, images))}
+            images={recipeData.images}
+            allowEdit={true}
+          />
+        </View>
         <View style={[CentralStyles.contentContainer, styles.form]}>
           <TextInput
             label={t('screens.editRecipe.title')}
@@ -529,6 +533,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 32,
   },
+  image: {height: 260},
   form: {
     gap: 16,
   },
