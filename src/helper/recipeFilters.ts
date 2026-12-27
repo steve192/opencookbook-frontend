@@ -1,7 +1,12 @@
 import {ParseKeys, TFunction} from 'i18next';
-import {RecipeCollection, RecipeFilters} from '../api/types/collections';
-import {RecipeDiet} from '../api/types/recipes';
-import {toggledIn, withToggled} from './choices';
+import {RecipeFilters} from '../api/types/collections';
+import {MacroStyle} from '../api/types/planning';
+import {MealType, RecipeDiet} from '../api/types/recipes';
+import {withToggled} from './choices';
+import type {ShownCollection} from './cookbook';
+import {comparableText} from './ingredientMatching';
+import {MACRO_STYLES, macroStyleLabel} from './macroStyles';
+import {MEAL_TYPES, mealTypeLabel, toggledMealType} from './mealTypes';
 import {dietLabel} from './recipeDiet';
 import {formatDuration} from './recipeDuration';
 
@@ -19,24 +24,33 @@ export interface FilterGroup {
   key: ParseKeys;
   /** What it is about, in a word. */
   name: ParseKeys;
+  /** What to know before choosing. */
+  hint?: ParseKeys;
   options: FilterOption[];
 }
 
 /** What a cookbook can be filtered by; a server may keep none of the optional ones. */
 export interface FilterSources {
-  collections: RecipeCollection[];
+  collections: Pick<ShownCollection, 'key' | 'title' | 'collections'>[];
   /** Whether there are favourites and cooked days. */
   personal: boolean;
   nutrition: boolean;
 }
 
+/** As many as the server keeps. */
+export const MAX_INGREDIENTS = 20;
+
 const MINUTES = [15, 30, 45, 60];
 const DIETS: RecipeDiet[] = ['VEGETARIAN', 'VEGAN'];
 const CALORIES = [300, 500, 700];
-const CARBOHYDRATES = [20, 40, 60];
+const MACRO_STYLE_ICONS: Partial<Record<MacroStyle, string>> = {
+  LOW_CARB: 'barley-off',
+  LOW_FAT: 'water-off-outline',
+  HIGH_PROTEIN: 'arm-flex-outline',
+};
 
 // One value of a field that takes only one.
-const single = <K extends 'maxMinutes' | 'diet' | 'maxCalories' | 'maxCarbohydrates'>(
+const single = <K extends 'maxMinutes' | 'diet' | 'maxCalories' | 'macroStyle'>(
   field: K, value: NonNullable<RecipeFilters[K]>, icon: string, label: string): FilterOption => ({
     key: `${field}-${value}`,
     label,
@@ -53,26 +67,58 @@ const flag = (field: 'favourite' | 'longNotCooked', icon: string, label: string)
   toggled: (filters) => ({...filters, [field]: !filters[field]}),
 });
 
-const inCollection = ({id, title}: RecipeCollection): FilterOption => ({
-  key: `collection-${id}`,
-  label: title,
-  icon: 'folder-outline',
-  isOn: ({collectionIds}) => collectionIds.includes(id),
-  toggled: (filters) => ({...filters, collectionIds: toggledIn(filters.collectionIds, id)}),
+const forMeal = (meal: MealType, label: string): FilterOption => ({
+  key: `meal-${meal}`,
+  label,
+  icon: 'silverware-fork-knife',
+  isOn: ({mealTypes}) => mealTypes.includes(meal),
+  toggled: (filters) => ({...filters, mealTypes: toggledMealType(filters.mealTypes, meal)}),
 });
+
+// What several members call the same is one option, for a recipe in any of theirs.
+const inCollection = (key: string, title: string, ids: number[]): FilterOption => {
+  const isOn = ({collectionIds}: RecipeFilters) => ids.every((id) => collectionIds.includes(id));
+  return {
+    key: `collection-${key}`,
+    label: title,
+    icon: 'folder-outline',
+    isOn,
+    toggled: (filters) => {
+      const others = filters.collectionIds.filter((id) => !ids.includes(id));
+      return isOn(filters) ?
+        {...filters, collectionIds: others} :
+        {...filters, collectionIds: [...others, ...ids], inEveryCollection: filters.inEveryCollection && ids.length === 1};
+    },
+  };
+};
+
+// The favourites have no collection behind them, and one that fills itself cannot be filtered by.
+const filledByHand = ({key, title, collections}: FilterSources['collections'][number]): FilterOption[] => {
+  const ids = collections.filter(({rule}) => !rule).map(({id}) => id);
+  return ids.length > 0 ? [inCollection(key, title!, ids)] : [];
+};
 
 /**
  * @param {TFunction} t the translation function
  * @param {string} ingredient the ingredient, or part of its name
  * @return {FilterOption} recipes with it
  */
-export const withIngredient = (t: TFunction, ingredient: string): FilterOption => ({
-  key: `ingredient-${ingredient}`,
-  label: t('screens.search.withIngredient', {name: ingredient}),
-  icon: 'food-apple-outline',
-  isOn: ({ingredients}) => ingredients.includes(ingredient),
-  toggled: (filters) => ({...filters, ingredients: toggledIn(filters.ingredients, ingredient)}),
-});
+export const withIngredient = (t: TFunction, ingredient: string): FilterOption => {
+  const isSame = (chosen: string) => comparableText(chosen) === comparableText(ingredient);
+  const isOn = ({ingredients}: RecipeFilters) => ingredients.some(isSame);
+  return {
+    key: `ingredient-${ingredient}`,
+    label: t('screens.search.withIngredient', {name: ingredient}),
+    icon: 'food-apple-outline',
+    isOn,
+    toggled: (filters) => ({
+      ...filters,
+      ingredients: isOn(filters) ?
+        filters.ingredients.filter((chosen) => !isSame(chosen)) :
+        [...filters.ingredients, ingredient],
+    }),
+  };
+};
 
 /**
  * Everything to filter by except ingredients, the same for searching and for collections that fill themselves.
@@ -85,6 +131,8 @@ export const filterGroups = (t: TFunction, {collections, personal, nutrition}: F
   const groups: FilterGroup[] = [
     {key: 'screens.search.time', name: 'screens.search.timeName', options: MINUTES.map((minutes) => single('maxMinutes', minutes, 'clock-outline',
         t('screens.search.upTo', {value: formatDuration(minutes)})))},
+    {key: 'screens.search.meal', name: 'screens.search.mealName', hint: 'screens.search.mealHint',
+      options: MEAL_TYPES.map((meal) => forMeal(meal, mealTypeLabel(t, meal)))},
     {key: 'screens.search.kind', name: 'screens.search.kindName', options: [
       ...DIETS.map((diet) => single('diet', diet, 'leaf', dietLabel(t, diet)!)),
       ...(personal ? [
@@ -92,13 +140,12 @@ export const filterGroups = (t: TFunction, {collections, personal, nutrition}: F
         flag('longNotCooked', 'history', t('screens.search.longNotCooked')),
       ] : []),
     ]},
-    {key: 'screens.search.nutrition', name: 'screens.search.nutrition', options: nutrition ? [
+    {key: 'screens.search.nutrition', name: 'screens.search.nutritionName', options: nutrition ? [
+      ...MACRO_STYLES.map((style) => single('macroStyle', style, MACRO_STYLE_ICONS[style]!, macroStyleLabel(t, style))),
       ...CALORIES.map((calories) => single('maxCalories', calories, 'fire',
           t('screens.search.upTo', {value: `${calories} kcal`}))),
-      ...CARBOHYDRATES.map((grams) => single('maxCarbohydrates', grams, 'barley',
-          t('screens.search.upToCarbohydrates', {grams}))),
     ] : []},
-    {key: 'screens.collections.title', name: 'screens.search.collectionName', options: collections.filter(({rule}) => !rule).map(inCollection)},
+    {key: 'screens.collections.title', name: 'screens.search.collectionName', options: collections.flatMap(filledByHand)},
   ];
   return groups.filter(({options}) => options.length > 0);
 };

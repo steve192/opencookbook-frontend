@@ -1,18 +1,21 @@
 import XDate from 'xdate';
 import {IngredientNames, RecipeFilters} from '../api/types/collections';
+import {MacroStyle} from '../api/types/planning';
 import {Recipe} from '../api/types/recipes';
 import {comparableText} from './ingredientMatching';
+import {macroStylesOf} from './macroStyles';
 import {recipeMinutes} from './recipeDuration';
 import {toDayKey} from './weekplan';
 
 export const NO_FILTERS: RecipeFilters = {
   maxMinutes: null,
+  mealTypes: [],
   diet: null,
   ingredients: [],
   favourite: false,
   longNotCooked: false,
   maxCalories: null,
-  maxCarbohydrates: null,
+  macroStyle: null,
   collectionIds: [],
   inEveryCollection: false,
 };
@@ -21,8 +24,8 @@ export const NO_FILTERS: RecipeFilters = {
  * @param {RecipeFilters} filters the filters
  * @return {boolean} whether any of them is on
  */
-export const narrowsDown = ({ingredients, collectionIds, inEveryCollection, ...values}: RecipeFilters): boolean =>
-  ingredients.length > 0 || collectionIds.length > 0 || Object.values(values).some((value) => !!value);
+export const narrowsDown = ({mealTypes, ingredients, collectionIds, inEveryCollection, ...values}: RecipeFilters): boolean =>
+  [mealTypes, ingredients, collectionIds].some((chosen) => chosen.length > 0) || Object.values(values).some((value) => !!value);
 
 /**
  * @param {string} json filters as an address carries them
@@ -51,16 +54,16 @@ export interface SearchableRecipe {
   minutes?: number;
   /** Per serving. Absent where the estimate is incomplete, which would make a recipe look lighter than it is. */
   calories?: number | null;
-  carbohydrates?: number | null;
+  macroStyles: MacroStyle[];
 }
 
 // "x\ny": a word at the start of any line counts as one at the start of a word.
 const joined = (names: string[]) => comparableText(names.join('\n'));
 
-const nutrientsOf = ({nutrition}: Recipe) =>
-  nutrition?.basis === 'SERVING' && nutrition.status === 'COMPLETE' ?
-    {calories: nutrition.values.energyKcal, carbohydrates: nutrition.values.carbohydrates} :
-    {};
+const nutritionOf = ({nutrition}: Recipe) => nutrition?.status === 'COMPLETE' ? {
+  calories: nutrition.basis === 'SERVING' ? nutrition.values.energyKcal : undefined,
+  macroStyles: macroStylesOf(nutrition.values),
+} : {macroStyles: []};
 
 /**
  * @param {Recipe[]} recipes the recipes to search
@@ -75,7 +78,7 @@ export const searchable = (recipes: Recipe[], otherNames: IngredientNames[]): Se
     ingredients: recipe.neededIngredients.map(({ingredient}) =>
       ({name: ingredient.name, words: joined([ingredient.name, ...namesById.get(ingredient.id ?? -1) ?? []])})),
     minutes: recipeMinutes(recipe),
-    ...nutrientsOf(recipe),
+    ...nutritionOf(recipe),
   }));
 };
 
@@ -102,19 +105,6 @@ const hasWord = (text: string, word: string): boolean => {
 export const mentions = (text: string, typed: string): boolean =>
   comparableText(typed).split(/\s+/).every((word) => hasWord(comparableText(text), word));
 
-const uses = (recipe: SearchableRecipe, ingredient: string): boolean => {
-  const words = comparableText(ingredient).trim();
-  return recipe.ingredients.some((candidate) => hasWord(candidate.words, words));
-};
-
-/**
- * @param {string | null | undefined} lastCookedOn the last day (yyyy-MM-dd) it was cooked, if ever
- * @param {string} today today's day
- * @return {boolean} whether that is a long time ago, or never happened
- */
-const longNotCooked = (lastCookedOn: string | null | undefined, today: string): boolean =>
-  !lastCookedOn || lastCookedOn < toDayKey(new XDate(today).addDays(-LONG_NOT_COOKED_DAYS));
-
 const atMost = (value: number | null | undefined, max: number | null) =>
   max === null || (value !== null && value !== undefined && value <= max);
 
@@ -130,21 +120,25 @@ export type CollectionMembers = ReadonlyMap<number, ReadonlySet<number>>;
  */
 export const meeting = (recipes: SearchableRecipe[], filters: RecipeFilters, members: CollectionMembers,
     today: string): SearchableRecipe[] => {
+  // Worked out once: this runs over the whole cookbook for every option offered.
+  const longAgo = toDayKey(new XDate(today).addDays(-LONG_NOT_COOKED_DAYS));
+  const wantedIngredients = filters.ingredients.map((ingredient) => comparableText(ingredient).trim());
   const inCollection = ({recipe}: SearchableRecipe) => (id: number) => members.get(id)?.has(recipe.id) ?? false;
   return recipes.filter((candidate) => {
     const {recipe} = candidate;
     return atMost(candidate.minutes, filters.maxMinutes) &&
+      (filters.mealTypes.length === 0 || filters.mealTypes.some((meal) => recipe.mealTypes?.includes(meal))) &&
       // A vegan recipe is vegetarian too.
       (filters.diet === null || recipe.recipeType === filters.diet ||
         (filters.diet === 'VEGETARIAN' && recipe.recipeType === 'VEGAN')) &&
       (!filters.favourite || recipe.favourite === true) &&
-      (!filters.longNotCooked || longNotCooked(recipe.lastCookedOn, today)) &&
+      (!filters.longNotCooked || !recipe.lastCookedOn || recipe.lastCookedOn < longAgo) &&
       atMost(candidate.calories, filters.maxCalories) &&
-      atMost(candidate.carbohydrates, filters.maxCarbohydrates) &&
+      (filters.macroStyle === null || candidate.macroStyles.includes(filters.macroStyle)) &&
       (filters.collectionIds.length === 0 || (filters.inEveryCollection ?
         filters.collectionIds.every(inCollection(candidate)) :
         filters.collectionIds.some(inCollection(candidate)))) &&
-      filters.ingredients.every((ingredient) => uses(candidate, ingredient));
+      wantedIngredients.every((wanted) => candidate.ingredients.some(({words}) => hasWord(words, wanted)));
   });
 };
 

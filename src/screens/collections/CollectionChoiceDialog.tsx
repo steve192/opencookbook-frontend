@@ -2,9 +2,12 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Checkbox, Text, TextInput} from 'react-native-paper';
-import {useChangeCollectionRecipesMutation} from '../../api/endpoints/collections';
+import {HintText} from '../../components/QuestionSection';
+import {SectionTitle} from '../../components/SectionTitle';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
+import {CollectionToFill} from '../../helper/cookbook';
 import {COLLECTION_NAME_MAX_LENGTH} from '../../helper/nameLimits';
+import {useFillCollection} from '../../helper/useFillCollection';
 import {withPortal} from '../../helper/withPortal';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {Popup, PopupButton} from '../../components/Popup';
@@ -21,8 +24,8 @@ export const CollectionChoiceDialog = withPortal(function CollectionChoiceDialog
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const {recipeIds} = props;
-  const {collections, statusOf, changed, choose, create, save: saveChoice} = useCollectionChoice(recipeIds);
-  const [changeRecipes] = useChangeCollectionRecipesMutation();
+  const {own, others, statusOf, isFixed, changed, choose, create, save: saveChoice} = useCollectionChoice(recipeIds);
+  const {fill} = useFillCollection();
   const [newName, setNewName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -33,16 +36,25 @@ export const CollectionChoiceDialog = withPortal(function CollectionChoiceDialog
       await saveChoice(recipeIds);
       const title = newName.trim();
       if (title !== '') {
-        const id = await create(title);
+        const ownId = await create(title);
         // Should the next step fail, trying again must not create it twice.
         setNewName('');
-        await changeRecipes({id, added: recipeIds, removed: []}).unwrap();
+        await fill({title, ownId}, recipeIds, []);
       }
       props.onDone();
     } catch (failure) {
       setError(failure);
       setSaving(false);
     }
+  };
+
+  const renderCollection = (collection: CollectionToFill) => {
+    const status = statusOf(collection);
+    return (
+      <Checkbox.Item key={collection.key} mode="android" position="leading" label={collection.title}
+        style={styles.collection} labelStyle={styles.label} status={status} disabled={isFixed(collection)}
+        onPress={() => choose(collection.key, status !== 'checked')} />
+    );
   };
 
   return (
@@ -54,16 +66,12 @@ export const CollectionChoiceDialog = withPortal(function CollectionChoiceDialog
           {t('common.done')}
         </PopupButton>
       </>}>
-      {collections.length > 0 &&
+      {own.length > 0 && <View>{own.map(renderCollection)}</View>}
+      {others.length > 0 &&
         <View>
-          {collections.map((collection) => {
-            const status = statusOf(collection);
-            return (
-              <Checkbox.Item key={collection.id} mode="android" position="leading" label={collection.title}
-                style={styles.collection} labelStyle={styles.label} status={status}
-                onPress={() => choose(collection.id, status !== 'checked')} />
-            );
-          })}
+          <SectionTitle>{t('screens.collections.ofHousehold')}</SectionTitle>
+          <HintText>{t('screens.collections.becomesYours')}</HintText>
+          {others.map(renderCollection)}
         </View>}
       <TextInput
         testID='new-collection-name'

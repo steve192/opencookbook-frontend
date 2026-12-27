@@ -4,6 +4,7 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Appbar, Divider, FAB, Menu, Surface} from 'react-native-paper';
+import {useGetCollectionsQuery} from '../api/endpoints/collections';
 import {RecipeFilters} from '../api/types/collections';
 import {Household} from '../api/types/households';
 import {CollectionView} from '../components/cookbook/CollectionView';
@@ -12,7 +13,7 @@ import {RecipePicker} from '../components/cookbook/RecipePicker';
 import {QueryFallback} from '../components/QueryFallback';
 import {ListedRecipe} from '../components/RecipeList';
 import {toggledIn} from '../helper/choices';
-import {collectionIn, FAVOURITES_KEY, ShownCollection} from '../helper/cookbook';
+import {collectionIn, FAVOURITES_KEY, ShownCollection, shownToFill} from '../helper/cookbook';
 import {collectionTitle} from '../helper/recipeListRows';
 import {NO_FILTERS} from '../helper/recipeSearch';
 import {useCookbook, useServerWithoutCollections} from '../helper/useCookbook';
@@ -51,10 +52,13 @@ const RecipeListScreen = (props: Props) => {
   const online = useIsOnline();
   const {ingredientScanEnabled} = useInstanceFeatures();
   const withoutCollections = useServerWithoutCollections();
-  const {cookbook, error, refreshing, refetch} = useCookbook(shownHousehold?.id);
+  const {cookbook, collectionsKnown, error, refreshing, refetch} = useCookbook(shownHousehold?.id);
   const collectionKey = props.route.params?.collection;
   const shownCollection = cookbook && collectionKey !== undefined ? collectionIn(cookbook, collectionKey) : undefined;
   const editable = shownCollection?.collections.find(({mine}) => mine);
+  const {data: allCollections} = useGetCollectionsQuery();
+  const toFill = shownCollection && !withoutCollections ? shownToFill(shownCollection, allCollections) : undefined;
+  const filledHere = shownCollection?.collections.some(({id}) => id === toFill?.ownId);
   const searchedWith = shownCollection && filtersOf(shownCollection);
 
   /** While picking several recipes, their ids. */
@@ -65,7 +69,7 @@ const RecipeListScreen = (props: Props) => {
 
   // Deleted, or no longer shown by the household.
   const cookbookKnown = known && (shownHouseholdId === undefined || householdsKnown);
-  const collectionGone = collectionKey !== undefined && cookbookKnown && cookbook !== undefined && !refreshing && !shownCollection;
+  const collectionGone = collectionKey !== undefined && cookbookKnown && cookbook !== undefined && collectionsKnown && !refreshing && !shownCollection;
   useEffect(() => {
     if (collectionGone) {
       props.navigation.goBack();
@@ -118,7 +122,7 @@ const RecipeListScreen = (props: Props) => {
                 color={theme.colors.onPrimary}
                 accessibilityLabel={t('screens.search.title')}
                 onPress={() => search(searchedWith)} />}
-              {editable && !editable.rule &&
+              {toFill &&
                 <Appbar.Action
                   testID="pick-recipes"
                   icon="playlist-plus"
@@ -152,7 +156,7 @@ const RecipeListScreen = (props: Props) => {
     };
     adjustActionbar();
     return props.navigation.addListener('focus', adjustActionbar);
-  }, [props.navigation, shownCollection, selected, households, shownHousehold, shownHouseholdId, online, t, theme]);
+  }, [props.navigation, shownCollection, toFill !== undefined, selected, households, shownHousehold, shownHouseholdId, online, t, theme]);
 
   const search = (filters?: RecipeFilters) =>
     props.navigation.navigate('RecipeSearchScreen', {householdId: shownHousehold?.id, filters});
@@ -189,7 +193,7 @@ const RecipeListScreen = (props: Props) => {
     }
     return shownCollection ?
       <CollectionView {...list} collection={shownCollection} refresh={{refreshing, onRefresh: refetch}}
-        onPickRecipes={online && editable && !editable.rule ? () => setPickingRecipes(true) : undefined} /> :
+        onPickRecipes={online && toFill ? () => setPickingRecipes(true) : undefined} /> :
       <QueryFallback error={error} onRetry={refetch} />;
   };
 
@@ -247,7 +251,9 @@ const RecipeListScreen = (props: Props) => {
             setChoosingCollections(false);
             setSelected(undefined);
           }} />}
-      {pickingRecipes && editable && <RecipePicker collection={editable} onClose={() => setPickingRecipes(false)} />}
+      {pickingRecipes && toFill &&
+        <RecipePicker collection={toFill} onClose={() => setPickingRecipes(false)}
+          savedMessage={filledHere ? undefined : t('screens.collections.savedInYours', {title: toFill.title})} />}
       {choosingKind &&
         <NewCollectionDialog onDismiss={() => setChoosingKind(false)} onChoose={(automatic) => {
           setChoosingKind(false);

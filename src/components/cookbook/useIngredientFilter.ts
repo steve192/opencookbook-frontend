@@ -4,9 +4,7 @@ import {uniqueBy} from '../../helper/arrays';
 import {toggledIn} from '../../helper/choices';
 import {Cookbook} from '../../helper/cookbook';
 import {comparableText} from '../../helper/ingredientMatching';
-
-/** As many as the server keeps. */
-const MAX_INGREDIENTS = 20;
+import {MAX_INGREDIENTS} from '../../helper/recipeFilters';
 
 /**
  * Filtering by ingredients, which are words: one stands for every ingredient containing it.

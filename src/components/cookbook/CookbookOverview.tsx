@@ -29,7 +29,7 @@ export const CookbookOverview = ({householdId, onNewCollection, ...list}: Props)
   const withoutCollections = useServerWithoutCollections();
   const {cookbook, error, refreshing, refetch} = useCookbook(householdId);
   const [allCollections, setAllCollections] = useState(false);
-  const canCreate = onNewCollection !== undefined && online && !withoutCollections && householdId === undefined;
+  const canCreate = onNewCollection !== undefined && online && !withoutCollections;
 
   const rows = useMemo(() => cookbook && overviewRows(t, {
     ...cookbook,

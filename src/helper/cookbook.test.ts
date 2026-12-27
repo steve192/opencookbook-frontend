@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {RecipeCollection, RecipeFilters} from '../api/types/collections';
 import {Recipe} from '../api/types/recipes';
-import {collectionIn, FAVOURITES_KEY, fillableByHand, selectCookbook} from './cookbook';
+import {collectionIn, FAVOURITES_KEY, fillableByHand, selectCookbook, shownToFill} from './cookbook';
 import {NO_FILTERS} from './recipeSearch';
 
 const TODAY = '2026-12-27';
@@ -80,5 +80,21 @@ describe('the cookbook', () => {
     expect(fillableByHand([collection(1, 'Pasta', []), collection(2, 'Schnell', [], filling({maxMinutes: 15})),
       samsCollection(3, 'Brot', []), collection(4, 'Asia', [])]).map(({title}) => title)).toEqual(['Asia', 'Pasta']);
     expect(fillableByHand()).toEqual([]);
+  });
+});
+
+describe('putting recipes into a collection of a household', () => {
+  const soups = samsCollection(8, 'Suppen', [2]);
+  const target = (collections: RecipeCollection[]) =>
+    shownToFill(collectionIn(cookbookOf([], collections, HOME), '8')!, collections);
+
+  it('fills yours of that name, also one the household does not show', () => {
+    expect(target([soups])).toMatchObject({ownId: undefined, title: 'Suppen', recipeIds: [], othersRecipeIds: [2]});
+    expect(target([soups, collection(7, 'suppen', [1])])).toMatchObject({ownId: 7, recipeIds: [1], othersRecipeIds: [2]});
+    expect(target([soups, collection(7, 'suppen', [1], {householdIds: []})])).toMatchObject({ownId: 7});
+  });
+
+  it('is not possible where it fills itself', () => {
+    expect(target([samsCollection(8, 'Schnell', [], filling({maxMinutes: 15}))])).toBeUndefined();
   });
 });

@@ -2,8 +2,9 @@ import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 import {Chip} from 'react-native-paper';
-import {QuestionSection} from '../../components/QuestionSection';
+import {HintText, QuestionSection} from '../../components/QuestionSection';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
+import {CollectionToFill} from '../../helper/cookbook';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {COLLECTION_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {TextPromptUtil} from '../../helper/TextPrompt';
@@ -19,18 +20,23 @@ export const CollectionsSection = ({choice}: {choice: CollectionChoice}) => {
   const create = (title: string) => choice.create(title)
       .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
 
+  const isChosen = (collection: CollectionToFill) => choice.statusOf(collection) === 'checked';
+
+  const renderCollection = (collection: CollectionToFill, icon?: string) => {
+    const chosen = isChosen(collection);
+    return (
+      <Chip key={collection.key} testID='edit-recipe-collection' icon={chosen ? undefined : icon} selected={chosen}
+        showSelectedCheck disabled={choice.isFixed(collection)} onPress={() => choice.choose(collection.key, !chosen)}>
+        {collection.title}
+      </Chip>
+    );
+  };
+
   return (
     <QuestionSection title={t('screens.collections.title')}>
       <View style={CentralStyles.chipRow}>
-        {choice.collections.map((collection) => {
-          const chosen = choice.statusOf(collection) === 'checked';
-          return (
-            <Chip key={collection.id} testID='edit-recipe-collection' selected={chosen} showSelectedCheck
-              onPress={() => choice.choose(collection.id, !chosen)}>
-              {collection.title}
-            </Chip>
-          );
-        })}
+        {choice.own.map((collection) => renderCollection(collection))}
+        {choice.others.map((collection) => renderCollection(collection, 'account-group-outline'))}
         <Chip testID='add-collection' mode="outlined" icon="plus" disabled={!online} onPress={() => TextPromptUtil.show({
           title: t('screens.collections.newTitle'),
           label: t('screens.collections.name'),
@@ -42,6 +48,8 @@ export const CollectionsSection = ({choice}: {choice: CollectionChoice}) => {
           {t('screens.collections.newTitle')}
         </Chip>
       </View>
+      {choice.others.some((collection) => isChosen(collection) && !choice.isFixed(collection)) &&
+        <HintText>{t('screens.collections.becomesYours')}</HintText>}
     </QuestionSection>
   );
 };

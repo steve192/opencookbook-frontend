@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {FlatList, Keyboard, StyleSheet} from 'react-native';
 import {Checkbox, Searchbar, Text} from 'react-native-paper';
 import {comparableText} from '../helper/ingredientMatching';
+import {INGREDIENT_WORD_MAX_LENGTH} from '../helper/nameLimits';
 import {searchByName} from '../helper/nameSearch';
 import {OwnIngredient} from '../helper/ownIngredients';
 import {withPortal} from '../helper/withPortal';
@@ -56,6 +57,7 @@ export const IngredientPicker = withPortal(function IngredientPicker(props: Prop
         autoFocus
         value={typed}
         onChangeText={setTyped}
+        maxLength={INGREDIENT_WORD_MAX_LENGTH}
         placeholder={t('ingredientPicker.search')} />
       <FlatList
         style={styles.list}

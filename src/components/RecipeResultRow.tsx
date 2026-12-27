@@ -12,15 +12,17 @@ interface Props {
   onPress: () => void;
   /** Whether it is ticked, where recipes are picked rather than opened. */
   chosen?: boolean;
+  /** Whether it stays ticked. */
+  fixed?: boolean;
 }
 
 // One recipe of a list to read down, such as what a search found.
-export const RecipeResultRow = ({recipe, onPress, chosen}: Props) => {
+export const RecipeResultRow = ({recipe, onPress, chosen, fixed}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const picking = chosen !== undefined;
   return (
-    <TouchableRipple testID='recipeResult' style={styles.fill} onPress={onPress}
+    <TouchableRipple testID='recipeResult' style={styles.fill} onPress={onPress} disabled={fixed}
       accessibilityRole={picking ? 'checkbox' : 'button'} aria-checked={chosen}>
       <View style={styles.row}>
         <View style={styles.photo}><RecipeImageComponent useThumbnail uuid={recipe.coverImageUuid} /></View>
@@ -31,7 +33,7 @@ export const RecipeResultRow = ({recipe, onPress, chosen}: Props) => {
         </View>
         {recipe.favourite && !picking &&
           <View accessibilityLabel={t('screens.collections.isFavourite')}><FavouriteHeart size={18} /></View>}
-        {picking && <Checkbox.Android status={chosen ? 'checked' : 'unchecked'} />}
+        {picking && <Checkbox.Android status={chosen ? 'checked' : 'unchecked'} disabled={fixed} />}
       </View>
     </TouchableRipple>
   );

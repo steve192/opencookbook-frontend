@@ -5,8 +5,9 @@ import {IconButton, Menu, Text} from 'react-native-paper';
 import {useGetCollectionsQuery} from '../../api/endpoints/collections';
 import {RecipeFilters} from '../../api/types/collections';
 import {Cookbook, fillableByHand} from '../../helper/cookbook';
-import {FilterOption, withIngredient} from '../../helper/recipeFilters';
-import {ListRow, resultRows, timeAndOwner} from '../../helper/recipeListRows';
+import {INGREDIENT_WORD_MAX_LENGTH} from '../../helper/nameLimits';
+import {FilterOption, MAX_INGREDIENTS, withIngredient} from '../../helper/recipeFilters';
+import {resultRows, timeAndOwner} from '../../helper/recipeListRows';
 import {meeting, mentions, narrowsDown, NO_FILTERS, searchRecipes} from '../../helper/recipeSearch';
 import {useCookbook} from '../../helper/useCookbook';
 import {todayKey} from '../../helper/weekplan';
@@ -14,13 +15,13 @@ import {searchedFor} from '../../redux/features/searchSlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 import {AppScrollView} from '../AppScrollView';
-import {EmptyNotice} from '../EmptyNotice';
 import {ListRow as Row} from '../ListRow';
 import {QueryFallback} from '../QueryFallback';
 import {QuestionSection} from '../QuestionSection';
-import {ListedRecipe, RecipeList} from '../RecipeList';
+import {ListedRecipe} from '../RecipeList';
 import {AskedQuestion, FilterBar} from './FilterBar';
 import {FilterOptionChips} from './FilterOptionChips';
+import {SearchResults} from './SearchResults';
 import {useFilterGroups} from './useFilterGroups';
 
 interface Props {
@@ -66,7 +67,7 @@ const Search = ({cookbook, initialFilters, onRecipePress, onSaveAsCollection}: P
   [cookbook, filters, today]);
   // What was typed may name a filter rather than a recipe.
   const suggestions = useMemo(() => text === '' ? [] : [
-    withIngredient(t, text),
+    ...(filters.ingredients.length < MAX_INGREDIENTS ? [withIngredient(t, text)] : []),
     ...groups.flatMap(({options}) => options).filter(({label}) => mentions(label, text)),
   ].filter((option) => !option.isOn(filters) && !isPointless(option)).slice(0, MAX_SUGGESTIONS),
   [groups, filters, text, isPointless, t]);
@@ -94,6 +95,7 @@ const Search = ({cookbook, initialFilters, onRecipePress, onSaveAsCollection}: P
           testID='recipe-search'
           autoFocus
           value={typed}
+          maxLength={INGREDIENT_WORD_MAX_LENGTH}
           onChangeText={setTyped}
           returnKeyType='search'
           accessibilityLabel={t('screens.search.placeholder')}
@@ -132,18 +134,11 @@ const Search = ({cookbook, initialFilters, onRecipePress, onSaveAsCollection}: P
             <Text variant="titleMedium" style={styles.count}>{t('screens.households.recipeCount', {count: recipeCount})}</Text>
             {onSaveAsCollection && savable && <SearchMenu onSaveAsCollection={() => onSaveAsCollection(filters)} />}
           </View>
-          <Results rows={rows} onRecipePress={open} />
+          <SearchResults rows={rows} search={text + JSON.stringify(filters)} onRecipePress={open} />
         </>
       }
     </View>
   );
-};
-
-const Results = ({rows, onRecipePress}: {rows: ListRow[], onRecipePress: (recipe: ListedRecipe) => void}) => {
-  const {t} = useTranslation('translation');
-  return rows.length > 0 ?
-    <RecipeList rows={rows} onRecipePress={onRecipePress} /> :
-    <EmptyNotice style={styles.page} icon="magnify-close" text={t('screens.search.nothingFound')} />;
 };
 
 const SearchMenu = ({onSaveAsCollection}: {onSaveAsCollection: () => void}) => {

@@ -1,9 +1,7 @@
 import {useState} from 'react';
-import {
-  useChangeCollectionRecipesMutation, useCreateCollectionMutation, useGetCollectionsQuery,
-} from '../../api/endpoints/collections';
-import {RecipeCollection} from '../../api/types/collections';
-import {fillableByHand} from '../../helper/cookbook';
+import {useGetCollectionsQuery} from '../../api/endpoints/collections';
+import {CollectionToFill, collectionsToFill} from '../../helper/cookbook';
+import {useFillCollection} from '../../helper/useFillCollection';
 
 /**
  * Which collections recipes are to be in. Nothing changes before it is saved.
@@ -12,38 +10,52 @@ import {fillableByHand} from '../../helper/cookbook';
  * @return {object} the collections to choose from, what is chosen, and how to change and save that
  */
 export const useCollectionChoice = (recipeIds: number[]) => {
-  const collections = fillableByHand(useGetCollectionsQuery().data);
-  const [createCollection] = useCreateCollectionMutation();
-  const [changeRecipes] = useChangeCollectionRecipesMutation();
+  const {own, others} = collectionsToFill(useGetCollectionsQuery().data);
+  const all = [...own, ...others];
+  const collections = useFillCollection();
   // Only what was tapped: a collection some of the recipes are in stays that way otherwise.
-  const [chosen, setChosen] = useState<Record<number, boolean>>({});
+  const [chosen, setChosen] = useState<Record<string, boolean>>({});
 
-  const countIn = (collection: RecipeCollection) => recipeIds.filter((id) => collection.recipeIds.includes(id)).length;
-  const allIn = (collection: RecipeCollection) => recipeIds.length > 0 && countIn(collection) === recipeIds.length;
+  const everyOneIn = (ids: number[]) => recipeIds.length > 0 && recipeIds.every((id) => ids.includes(id));
+  const idsIn = (collection: CollectionToFill) => [...collection.recipeIds, ...collection.othersRecipeIds];
+  const allIn = (collection: CollectionToFill) => everyOneIn(idsIn(collection));
 
-  const statusOf = (collection: RecipeCollection) => {
-    if (chosen[collection.id] ?? allIn(collection)) {
+  const statusOf = (collection: CollectionToFill) => {
+    if (chosen[collection.key] ?? allIn(collection)) {
       return 'checked';
     }
-    return chosen[collection.id] === undefined && countIn(collection) > 0 ? 'indeterminate' : 'unchecked';
+    return chosen[collection.key] === undefined && recipeIds.some((id) => idsIn(collection).includes(id)) ?
+      'indeterminate' :
+      'unchecked';
   };
 
-  const choose = (id: number, put: boolean) => setChosen((earlier) => ({...earlier, [id]: put}));
+  const choose = (key: string, put: boolean) => setChosen((earlier) => ({...earlier, [key]: put}));
+
+  // At once, still empty, and chosen: should filling it fail, trying again must not create it twice.
+  const create = async (title: string) => {
+    const id = await collections.create(title);
+    choose(String(id), true);
+    return id;
+  };
 
   return {
-    collections,
+    own,
+    others,
     statusOf,
-    changed: collections.some((collection) => (chosen[collection.id] ?? allIn(collection)) !== allIn(collection)),
+    // Only whoever put them there takes them out.
+    isFixed: ({othersRecipeIds}: CollectionToFill) => everyOneIn(othersRecipeIds),
+    changed: all.some((collection) => (chosen[collection.key] ?? allIn(collection)) !== allIn(collection)),
     choose,
-    // At once, still empty, and chosen.
-    create: async (title: string) => {
-      const {id} = await createCollection({title, onStartPage: true, rule: null, hiddenInHouseholdIds: []}).unwrap();
-      choose(id, true);
-      return id;
-    },
+    create,
     save: async (savedIds: number[]) => {
-      for (const [id, put] of Object.entries(chosen)) {
-        await changeRecipes({id: Number(id), added: put ? savedIds : [], removed: put ? [] : savedIds}).unwrap();
+      // One deleted meanwhile is left out, or it would keep the others from being saved.
+      for (const {key, title, ownId, othersRecipeIds} of all.filter((collection) => chosen[collection.key] !== undefined)) {
+        if (chosen[key]) {
+          await collections.fill({title, ownId: ownId ?? await create(title)},
+              savedIds.filter((id) => !othersRecipeIds.includes(id)), []);
+        } else if (ownId !== undefined) {
+          await collections.fill({title, ownId}, [], savedIds);
+        }
       }
     },
   };

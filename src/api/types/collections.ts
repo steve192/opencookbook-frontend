@@ -1,8 +1,11 @@
-import {RecipeDiet} from './recipes';
+import {MacroStyle} from './planning';
+import {MealType, RecipeDiet} from './recipes';
 
 /** What a recipe has to meet, all of it: while searching, and to be in a collection that fills itself. */
 export interface RecipeFilters {
   maxMinutes: number | null;
+  /** A recipe has to be marked for one of them. */
+  mealTypes: MealType[];
   diet: RecipeDiet | null;
   /** Words the ingredients have to contain. */
   ingredients: string[];
@@ -11,8 +14,7 @@ export interface RecipeFilters {
   longNotCooked: boolean;
   /** Per serving, in kcal. */
   maxCalories: number | null;
-  /** Per serving, in grams. */
-  maxCarbohydrates: number | null;
+  macroStyle: MacroStyle | null;
   /** Collections filled by hand. */
   collectionIds: number[];
   /** Whether a recipe has to be in all of them, or in any. */

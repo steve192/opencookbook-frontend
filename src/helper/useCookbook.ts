@@ -27,7 +27,8 @@ export const useCookbook = (householdId?: string) => {
   return {
     cookbook: recipes.data && selectCookbook(recipes.data, otherNames ?? NO_NAMES, collections.data ?? NO_COLLECTIONS,
         householdId, todayKey()),
-    error: recipes.error,
+    collectionsKnown: collections.data !== undefined,
+    error: recipes.error ?? collections.error,
     refreshing: recipes.isFetching || collections.isFetching,
     refetch: () => {
       void recipes.refetch();

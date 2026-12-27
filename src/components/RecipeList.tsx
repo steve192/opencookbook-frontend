@@ -1,4 +1,4 @@
-import React, {useMemo, useState} from 'react';
+import React, {ComponentRef, useEffect, useMemo, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {RefreshControl, StyleSheet, View} from 'react-native';
 import {Button, Icon, Text, TouchableRipple} from 'react-native-paper';
@@ -25,6 +25,10 @@ interface Props {
   onMorePress?: () => void;
   /** The ids of the recipes picked, while picking some. */
   selected?: ReadonlySet<number>;
+  /** Those of them that cannot be left out again. */
+  fixed?: ReadonlySet<number>;
+  /** What is listed. Something else is shown from its top. */
+  listed?: string;
   /** Without it the list cannot be pulled down. */
   refresh?: {refreshing: boolean, onRefresh: () => void};
 }
@@ -37,9 +41,13 @@ interface Props {
  */
 export const RecipeList = (props: Props) => {
   const [width, setWidth] = useState(0);
-  const {rows, selected} = props;
+  const {rows, selected, fixed} = props;
   // Unchanged rows are not drawn again and would keep an old one.
   const onRecipePress = useStableCallback(props.onRecipePress);
+
+  const searching = props.listed !== undefined;
+  const list = useRef<ComponentRef<typeof RecyclerListView>>(null);
+  useEffect(() => list.current?.scrollToTop(), [props.listed]);
 
   const dataProvider = useMemo(() => new DataProvider(listRowHasChanged).cloneWithRows(rows), [rows]);
 
@@ -47,11 +55,11 @@ export const RecipeList = (props: Props) => {
   // and re-anchors the scroll offset to the top edge of the first visible row. Building one
   // per render therefore snapped the list to a row boundary on every state change, which
   // showed up as a jump when entering multi selection mode while scrolled mid row.
-  const layoutProvider = useMemo(() => layoutProviderFor(rows, width), [rowTypesOf(rows), width]);
+  const layoutProvider = useMemo(() => layoutProviderFor(rows, width, !searching), [rowTypesOf(rows), width, searching]);
 
   // Which recipes are selected is not part of the row data. RecyclerListView repaints its rows for
   // exactly this case when the extended state changes identity.
-  const extendedState = useMemo(() => ({selected}), [selected]);
+  const extendedState = useMemo(() => ({selected, fixed}), [selected, fixed]);
 
   // Rows carry no key: RecyclerListView reuses a cell for another row, and a key that follows the row
   // would unmount and mount the whole tile again on every reuse, which is what recycling avoids.
@@ -69,7 +77,8 @@ export const RecipeList = (props: Props) => {
       case 'recipe':
         return renderTile(row);
       case 'result':
-        return <RecipeResultRow recipe={row} chosen={selected?.has(row.id)} onPress={() => onRecipePress(row)} />;
+        return <RecipeResultRow recipe={row} chosen={selected?.has(row.id)}
+          fixed={fixed?.has(row.id)} onPress={() => onRecipePress(row)} />;
     }
   };
 
@@ -89,6 +98,7 @@ export const RecipeList = (props: Props) => {
     <View style={styles.container} onLayout={({nativeEvent}) => setWidth(nativeEvent.layout.width)}>
       {width > 0 && rows.length > 0 &&
         <RecyclerListView
+          ref={list}
           style={styles.fill}
           suppressBoundedSizeException={true}
           layoutProvider={layoutProvider}
@@ -172,15 +182,20 @@ const columnsOf = (type: ListRow['type'], width: number): number => {
 const rowTypesOf = (rows: ListRow[]): string =>
   rows.map(({type}, index) => type === rows[index - 1]?.type ? '' : `${index}${type}`).join('');
 
-const layoutProviderFor = (rows: ListRow[], width: number) => new LayoutProvider(
-    // Asked again with more rows of the last type, which do not need a new provider.
-    (index) => (rows[index] ?? rows[rows.length - 1]).type,
-    (type, dimension) => {
-      const rowType = type as ListRow['type'];
-      dimension.width = width / columnsOf(rowType, width);
-      dimension.height = ROW_HEIGHTS[rowType];
-    },
-);
+const layoutProviderFor = (rows: ListRow[], width: number, keepsPosition: boolean) => {
+  const provider = new LayoutProvider(
+      // Asked again with more rows of the last type, which do not need a new provider.
+      (index) => (rows[index] ?? rows[rows.length - 1]).type,
+      (type, dimension) => {
+        const rowType = type as ListRow['type'];
+        dimension.width = width / columnsOf(rowType, width);
+        dimension.height = ROW_HEIGHTS[rowType];
+      },
+  );
+  // Otherwise it scrolls back to the row it was at, after the list went to its top.
+  provider.shouldRefreshWithAnchoring = keepsPosition;
+  return provider;
+};
 
 const styles = StyleSheet.create({
   container: {flex: 1, minHeight: 1, minWidth: 1},

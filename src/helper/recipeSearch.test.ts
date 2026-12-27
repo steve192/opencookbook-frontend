@@ -12,8 +12,11 @@ const recipe = (title: string, ingredients: string[] = [], more: Partial<Recipe>
   ...more,
 });
 
-const nutrition = (energyKcal: number, carbohydrates: number, more: Partial<NutritionSummary> = {}) =>
-  ({basis: 'SERVING', status: 'COMPLETE', values: {energyKcal, carbohydrates}, ...more} as NutritionSummary);
+const nutrition = (energyKcal: number, more: Partial<NutritionSummary> = {}) =>
+  ({basis: 'SERVING', status: 'COMPLETE', values: {energyKcal}, ...more} as NutritionSummary);
+
+const values = (carbohydrates: number, fat: number, protein: number) =>
+  ({energyKcal: 400, carbohydrates, fat, protein} as NutritionSummary['values']);
 
 const found = (recipes: Recipe[], typed: string) => {
   const {byName, byIngredient} = searchRecipes(searchable(recipes, []), typed);
@@ -78,11 +81,25 @@ describe('filtering', () => {
   });
 
   it('goes by nutrition per serving, and only by complete estimates', () => {
-    const recipes = [recipe('A', [], {nutrition: nutrition(400, 30)}), recipe('BB', [], {nutrition: nutrition(600, 10)}),
-      recipe('CCC', [], {nutrition: nutrition(100, 5, {status: 'INCOMPLETE'})}),
-      recipe('DDDD', [], {nutrition: nutrition(100, 5, {basis: 'RECIPE'})}), recipe('EEEEE')];
+    const recipes = [recipe('A', [], {nutrition: nutrition(400)}), recipe('BB', [], {nutrition: nutrition(600)}),
+      recipe('CCC', [], {nutrition: nutrition(100, {status: 'INCOMPLETE'})}),
+      recipe('DDDD', [], {nutrition: nutrition(100, {basis: 'RECIPE'})}), recipe('EEEEE')];
     expect(titles(recipes, {maxCalories: 500})).toEqual(['A']);
-    expect(titles(recipes, {maxCarbohydrates: 20})).toEqual(['BB']);
+  });
+
+  it('knows the style of a recipe by its complete nutrition, however large a serving is', () => {
+    const recipes = [recipe('A', [], {nutrition: nutrition(400, {basis: 'RECIPE', values: values(10, 20, 30)})}),
+      recipe('BB', [], {nutrition: nutrition(400, {values: values(80, 5, 10)})}),
+      recipe('CCC', [], {nutrition: nutrition(400, {status: 'INCOMPLETE', values: values(10, 20, 30)})}), recipe('DDDD')];
+    expect(titles(recipes, {macroStyle: 'LOW_CARB'})).toEqual(['A']);
+    expect(titles(recipes, {macroStyle: 'HIGH_PROTEIN'})).toEqual(['A']);
+    expect(titles(recipes, {macroStyle: 'LOW_FAT'})).toEqual(['BB']);
+  });
+
+  it('keeps what is marked for one of the meals, and nothing unmarked', () => {
+    const recipes = [recipe('A', [], {mealTypes: ['BREAKFAST']}), recipe('BB', [], {mealTypes: ['LUNCH', 'DINNER']}),
+      recipe('CCC', [], {mealTypes: []}), recipe('DDDD'), recipe('EEEEE', [], {mealTypes: ['DESSERT']})];
+    expect(titles(recipes, {mealTypes: ['BREAKFAST', 'DINNER']})).toEqual(['A', 'BB']);
   });
 
   it('takes any of the collections, or all of them', () => {

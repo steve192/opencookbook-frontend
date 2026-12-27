@@ -39,9 +39,11 @@ const favourites = (recipes: SearchableRecipe[]): ShownCollection => ({
   recipes: recipes.filter(({recipe}) => recipe.favourite),
 });
 
+const nameOf = ({title}: {title?: string}) => comparableText(title!.trim());
+
 // In a household several may have a collection for the same thing; they are one there.
 const mergedByTitle = (shown: ShownCollection[], order: SearchableRecipe[]): ShownCollection[] => {
-  return [...groupBy(shown, ({title}) => comparableText(title!.trim())).values()].map((same) => {
+  return [...groupBy(shown, nameOf).values()].map((same) => {
     if (same.length === 1) {
       return same[0];
     }
@@ -113,3 +115,58 @@ export const collectionIn = (shownCookbook: Cookbook, key: string): ShownCollect
  */
 export const fillableByHand = (collections: RecipeCollection[] = []): RecipeCollection[] =>
   collections.filter(({mine, rule}) => mine && !rule).sort((a, b) => alphabetical(a.title, b.title));
+
+/** A collection to put recipes into. Only you change yours, so what you add to someone else's goes into yours of that name. */
+export interface CollectionToFill {
+  key: string;
+  title: string;
+  /** Absent while you have none of that name. */
+  ownId?: number;
+  /** What is in yours. */
+  recipeIds: number[];
+  /** What others put into theirs, which only they take out. */
+  othersRecipeIds: number[];
+}
+
+const toFill = (own: RecipeCollection | undefined, others: RecipeCollection[]): CollectionToFill => {
+  const {title} = own ?? others[0];
+  return {
+    key: own ? String(own.id) : `others-${nameOf({title})}`,
+    title,
+    ownId: own?.id,
+    recipeIds: own?.recipeIds ?? [],
+    othersRecipeIds: others.flatMap(({recipeIds}) => recipeIds),
+  };
+};
+
+const othersByHand = (collections: RecipeCollection[]) =>
+  collections.filter(({ownerDisplayName, rule}) => ownerDisplayName !== null && !rule);
+
+/**
+ * @param {RecipeCollection[]} [collections] every collection you can see
+ * @return {object} yours, and those only others in your households have
+ */
+export const collectionsToFill = (collections: RecipeCollection[] = []): {own: CollectionToFill[], others: CollectionToFill[]} => {
+  const own = fillableByHand(collections);
+  const ownNames = new Set(own.map(nameOf));
+  const others = othersByHand(collections).filter((collection) => !ownNames.has(nameOf(collection)));
+  return {
+    own: own.map((collection) => toFill(collection, [])),
+    others: [...groupBy(others, nameOf).values()].map((same) => toFill(undefined, same))
+        .sort((a, b) => alphabetical(a.title, b.title)),
+  };
+};
+
+/**
+ * @param {ShownCollection} shown a collection as a cookbook shows it
+ * @param {RecipeCollection[]} [collections] every collection you can see
+ * @return {CollectionToFill | undefined} where recipes added to it go, unless it fills itself
+ */
+export const shownToFill = (shown: ShownCollection, collections?: RecipeCollection[]): CollectionToFill | undefined => {
+  const others = othersByHand(shown.collections);
+  const [shownOwn] = fillableByHand(shown.collections);
+  if (!shownOwn && others.length === 0) {
+    return undefined;
+  }
+  return toFill(shownOwn ?? fillableByHand(collections).find((own) => nameOf(own) === nameOf(shown)), others);
+};

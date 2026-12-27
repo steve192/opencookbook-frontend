@@ -1,5 +1,5 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useMemo, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, TextInput} from 'react-native-paper';
@@ -32,10 +32,18 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'CollectionEditScreen'>
 
 // A new collection, or the settings of one of yours. Which recipes one filled by hand has is not asked here.
 export const CollectionEditScreen = (props: Props) => {
-  const {data: collections, error, refetch} = useGetCollectionsQuery();
-  const {cookbook} = useCookbook();
+  const {data: collections} = useGetCollectionsQuery();
+  const {cookbook, error, refreshing, refetch} = useCookbook();
   const {collectionId, filters, automatic} = props.route.params ?? {};
   const existing = collections?.find(({id}) => id === collectionId);
+
+  // Deleted meanwhile, also by yourself on the way out.
+  const gone = collections !== undefined && !refreshing && collectionId !== undefined && !existing;
+  useEffect(() => {
+    if (gone && props.navigation.isFocused()) {
+      props.navigation.goBack();
+    }
+  }, [gone]);
 
   if (!cookbook || !collections || (collectionId !== undefined && !existing)) {
     return <QueryFallback error={error} onRetry={refetch} />;

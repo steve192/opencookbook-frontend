@@ -12,7 +12,7 @@ export const useFilterGroups = (cookbook: Cookbook) => {
   const {t} = useTranslation('translation');
   const personal = !useServerWithoutCollections();
   return useMemo(() => filterGroups(t, {
-    collections: cookbook.collections.flatMap(({collections}) => collections),
+    collections: cookbook.collections,
     personal,
     nutrition: cookbook.searched.some(({recipe}) => recipe.nutrition),
   }), [t, cookbook, personal]);

@@ -86,7 +86,7 @@ const lastCooked = (t: TFunction, today: string): RecipeDetail => ({recipe}) =>
  * @param {RecipeDetail} detail what to say about each
  * @return {ListRow[]} a tile for each
  */
-export const recipeTiles = (recipes: SearchableRecipe[], detail: RecipeDetail): ListRow[] =>
+const recipeTiles = (recipes: SearchableRecipe[], detail: RecipeDetail): ListRow[] =>
   recipes.map((recipe) => row('recipe', recipe, detail(recipe)));
 
 export const collectionTitle = (t: TFunction, {title}: ShownCollection): string =>
