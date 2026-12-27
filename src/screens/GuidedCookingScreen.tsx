@@ -7,6 +7,7 @@ import {StyleSheet, View} from 'react-native';
 import {Appbar, Button, Divider, Icon, Surface, Text} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {IngredientList} from '../components/IngredientList';
+import {NoteCard, RememberButton} from '../components/RecipeNote';
 import {PreparationStepText} from '../components/PreparationStepText';
 import {SectionTitle} from '../components/SectionTitle';
 import {StepProgressBar} from '../components/StepProgressBar';
@@ -55,6 +56,7 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
   ));
   const [textSizeIndex, setTextSizeIndex] = useState<number>(0);
   const [showOtherIngredients, setShowOtherIngredients] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   // Ticking off what has gone into the pot is at least as useful here as on the recipe page
   const ingredientChecklist = useCheckedIngredients();
 
@@ -125,6 +127,10 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
 
     return (
       <AppScrollView key={stepIndex} contentContainerStyle={[CentralStyles.contentContainer, styles.content]}>
+        {!!recipe.note &&
+          <NoteCard recipe={recipe} expanded={noteOpen} onPress={() => setNoteOpen(!noteOpen)} />
+        }
+
         <PreparationStepText
           style={{fontSize: TEXT_SIZES[textSizeIndex], lineHeight: TEXT_SIZES[textSizeIndex] * 1.4}}
           value={step}
@@ -177,6 +183,8 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
             {showOtherIngredients && renderIngredientList(otherIndexes, true)}
           </>
         }
+
+        {stepIndex === stepCount - 1 && <RememberButton recipe={recipe} />}
 
         <View style={styles.keepAwakeNote}>
           <Icon source="lightbulb-on-outline" size={14} color={theme.colors.onSurfaceVariant} />

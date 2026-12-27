@@ -342,6 +342,13 @@
       "noIngredients": "No ingredients yet",
       "noSteps": "No preparation steps yet",
       "editRecipe": "Edit recipe",
+      "note": {
+        "title": "My note",
+        "sharedTitle": "Our note",
+        "add": "Add a note",
+        "placeholder": "e.g. Less salt next time",
+        "remember": "Remember for next time"
+      },
       "moreActions": "More",
       "sharing": {
         "sectionTitle": "Sharing",

@@ -26,6 +26,8 @@ interface Props {
   /** Servings the amounts are currently shown for. */
   scaledServings: number;
   onScaledServingsChange: (servings: number) => void;
+  /** Shown above the ingredients. */
+  note?: ReactNode;
   /**
    * Anything the surrounding screen offers to do with the recipe, shown below the steps.
    * What that is depends on whether this is your recipe or somebody else's.
@@ -174,6 +176,7 @@ export const RecipeDetailView = (props: Props) => {
         </View>
         <View style={[wide ? CentralStyles.mainColumn : CentralStyles.contentContainer, styles.content]}>
           {renderFacts()}
+          {props.note}
           {renderIngredientsSection()}
           {renderNutritionRow() ?? <Divider />}
           {renderStepsSection()}
