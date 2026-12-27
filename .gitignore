@@ -11,8 +11,8 @@ web-build/
 dist/
 
 # Continuous Native Generation output (expo prebuild / eas build --local)
-android/
-ios/
+/android/
+/ios/
 
 # macOS
 .DS_Store

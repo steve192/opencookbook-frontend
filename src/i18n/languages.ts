@@ -3,7 +3,7 @@ import de from './de.json';
 import en from './en.json';
 import fr from './fr.json';
 
-/** Every language the app is translated into. Each file also names its language and holds the words its recipe steps are read with. */
+/** Every language the app is translated into. Each file also names its language and holds the words its recipe steps are read with and its spoken commands. */
 export const resources = {
   en: {
     translation: en,
@@ -36,7 +36,7 @@ export const shownLanguage = (i18n: I18n): string => i18n.resolvedLanguage ?? i1
 type Translation = (typeof resources)[AppLanguage]['translation'];
 
 /** The parts of a language file that hold its own words rather than a translation of English. */
-export const STEP_WORD_SECTIONS = ['stepMatching', 'stepDurations'] as const;
+export const OWN_WORD_SECTIONS = ['stepMatching', 'stepDurations', 'voiceControl'] as const;
 
 /**
  * A recipe may be written in any language, so every language's words count.
@@ -44,5 +44,13 @@ export const STEP_WORD_SECTIONS = ['stepMatching', 'stepDurations'] as const;
  * @param {string} key the part of the language files holding the words
  * @return {Array} that part of every language's file
  */
-export const wordsOfEveryLanguage = <K extends (typeof STEP_WORD_SECTIONS)[number]>(key: K): Translation[K][] =>
+export const wordsOfEveryLanguage = <K extends Exclude<(typeof OWN_WORD_SECTIONS)[number], 'voiceControl'>>(key: K): Translation[K][] =>
   Object.values(resources).map((language) => language.translation[key]);
+
+export type VoiceWords = Translation['voiceControl'];
+
+/**
+ * @param {I18n} i18n the app's i18next instance
+ * @return {VoiceWords} what the user can say in the language the app shows
+ */
+export const voiceWords = (i18n: I18n): VoiceWords => resources[shownLanguage(i18n) as AppLanguage].translation.voiceControl;

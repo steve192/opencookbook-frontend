@@ -1,0 +1,6 @@
+{
+  "name": "CLAPACK",
+  "license": "BSD-3-Clause",
+  "author": "The University of Tennessee",
+  "homepage": "https://www.netlib.org/clapack/"
+}

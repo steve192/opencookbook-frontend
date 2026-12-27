@@ -68,7 +68,7 @@
         {
           "photosPermission": "CookPal uses your photos to add them to your recipes and to scan recipes and ingredients.",
           "cameraPermission": "CookPal uses the camera to take photos of your recipes and to scan recipes and ingredients.",
-          "microphonePermission": false
+          "microphonePermission": "CookPal listens for your spoken commands while you cook, if you turn that on."
         }
       ],
       [
@@ -102,7 +102,8 @@
         }
       ],
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "react-native-vosk"
     ]
   }
 }

@@ -9,9 +9,12 @@ export const WRITE_TIMEOUT_MILLIS = 15_000;
 export const TRANSFER_TIMEOUT_MILLIS = 60_000;
 export const PROBE_TIMEOUT_MILLIS = 5_000;
 
+/** Tells the server which API level the app speaks; for requests made outside this client. */
+export const apiLevelHeader = {'CookPal-Api-Level': String(APP_API_LEVEL)};
+
 // Sent on every request, signed in or not, so the server answers in the user's language and API level.
 export const client = axios.create({
-  headers: {'Accept-Language': deviceLanguage, 'CookPal-Api-Level': String(APP_API_LEVEL)},
+  headers: {'Accept-Language': deviceLanguage, ...apiLevelHeader},
 });
 
 client.interceptors.response.use(refuseWebPage, readBinaryFailure);
