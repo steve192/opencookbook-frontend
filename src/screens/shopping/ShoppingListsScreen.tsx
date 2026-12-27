@@ -21,7 +21,7 @@ import {TextPromptUtil} from '../../helper/TextPrompt';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles from '../../styles/CentralStyles';
-import {useHouseholds} from '../households/useHouseholds';
+import {useHouseholds} from '../../helper/useHouseholds';
 import {AppScrollView} from '../../components/AppScrollView';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'ShoppingListsScreen'>;

@@ -39,7 +39,8 @@ const favourites = (recipes: SearchableRecipe[]): ShownCollection => ({
   recipes: recipes.filter(({recipe}) => recipe.favourite),
 });
 
-const nameOf = ({title}: {title?: string}) => comparableText(title!.trim());
+// What makes two collections the same for whoever reads them.
+export const nameOf = ({title}: {title?: string}) => comparableText(title!.trim());
 
 // In a household several may have a collection for the same thing; they are one there.
 const mergedByTitle = (shown: ShownCollection[], order: SearchableRecipe[]): ShownCollection[] => {
@@ -126,6 +127,8 @@ export interface CollectionToFill {
   recipeIds: number[];
   /** What others put into theirs, which only they take out. */
   othersRecipeIds: number[];
+  /** The households showing theirs, which are to show yours too once you have it; absent for one only you have. */
+  shownIn?: string[];
 }
 
 const toFill = (own: RecipeCollection | undefined, others: RecipeCollection[]): CollectionToFill => {
@@ -136,6 +139,7 @@ const toFill = (own: RecipeCollection | undefined, others: RecipeCollection[]): 
     ownId: own?.id,
     recipeIds: own?.recipeIds ?? [],
     othersRecipeIds: others.flatMap(({recipeIds}) => recipeIds),
+    shownIn: others.length > 0 ? others.flatMap(({householdIds}) => householdIds) : undefined,
   };
 };
 

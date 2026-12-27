@@ -12,6 +12,7 @@ import {useReadableRecipes} from '../../helper/useCookbook';
 import {useFillCollection} from '../../helper/useFillCollection';
 import {withPortal} from '../../helper/withPortal';
 import {Popup, PopupButton} from '../Popup';
+import {HintText} from '../QuestionSection';
 import {SearchResults} from './SearchResults';
 
 interface Props {
@@ -34,7 +35,8 @@ export const RecipePicker = withPortal(function RecipePicker({collection, savedM
   const [typed, setTyped] = useState('');
   const text = useDeferredValue(typed);
   const rows = useMemo(() => resultRows(t, searchRecipes(recipes, text), timeAndOwner(t)), [t, recipes, text]);
-  const selected = useMemo(() => new Set([...chosenIds, ...fixed]), [chosenIds, fixed]);
+  const chosen = useMemo(() => new Set(chosenIds), [chosenIds]);
+  const selected = useMemo(() => new Set([...chosen, ...fixed]), [chosen, fixed]);
 
   // Android hands the focus of a removed field to the field at the top of the screen.
   const close = () => {
@@ -44,8 +46,13 @@ export const RecipePicker = withPortal(function RecipePicker({collection, savedM
 
   const before = new Set(idsBefore);
   const added = chosenIds.filter((id) => !before.has(id));
-  const removed = idsBefore.filter((id) => !chosenIds.includes(id));
+  const removed = idsBefore.filter((id) => !chosen.has(id));
   const changed = added.length > 0 || removed.length > 0;
+
+  const hints = [
+    ...(collection.ownId === undefined ? [t('screens.collections.becomesYours')] : []),
+    ...(fixed.size > 0 ? [t('screens.collections.othersStay')] : []),
+  ];
 
   const save = async () => {
     if (!changed) {
@@ -72,6 +79,7 @@ export const RecipePicker = withPortal(function RecipePicker({collection, savedM
           {t('screens.collections.donePicking', {count: selected.size})}
         </PopupButton>}>
       <Searchbar value={typed} onChangeText={setTyped} placeholder={t('screens.search.recipePlaceholder')} />
+      {hints.length > 0 && <HintText>{hints.join(' ')}</HintText>}
       <SearchResults rows={rows} search={text} selected={selected} fixed={fixed}
         onRecipePress={({id}) => setChosenIds((ids) => toggledIn(ids, id))} />
     </Popup>

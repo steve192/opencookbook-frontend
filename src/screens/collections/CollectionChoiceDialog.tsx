@@ -7,7 +7,6 @@ import {SectionTitle} from '../../components/SectionTitle';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {CollectionToFill} from '../../helper/cookbook';
 import {COLLECTION_NAME_MAX_LENGTH} from '../../helper/nameLimits';
-import {useFillCollection} from '../../helper/useFillCollection';
 import {withPortal} from '../../helper/withPortal';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {Popup, PopupButton} from '../../components/Popup';
@@ -24,8 +23,7 @@ export const CollectionChoiceDialog = withPortal(function CollectionChoiceDialog
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const {recipeIds} = props;
-  const {own, others, statusOf, isFixed, changed, choose, create, save: saveChoice} = useCollectionChoice(recipeIds);
-  const {fill} = useFillCollection();
+  const {own, others, statusOf, isFixed, changed, choose, save: saveChoice} = useCollectionChoice(recipeIds);
   const [newName, setNewName] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -33,14 +31,7 @@ export const CollectionChoiceDialog = withPortal(function CollectionChoiceDialog
   const save = async () => {
     setSaving(true);
     try {
-      await saveChoice(recipeIds);
-      const title = newName.trim();
-      if (title !== '') {
-        const ownId = await create(title);
-        // Should the next step fail, trying again must not create it twice.
-        setNewName('');
-        await fill({title, ownId}, recipeIds, []);
-      }
+      await saveChoice(recipeIds, newName.trim());
       props.onDone();
     } catch (failure) {
       setError(failure);

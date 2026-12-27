@@ -25,7 +25,7 @@ import {useIsOnline} from '../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
 import {CollectionChoiceDialog} from './collections/CollectionChoiceDialog';
 import {NewCollectionDialog} from './collections/NewCollectionDialog';
-import {useHouseholds} from './households/useHouseholds';
+import {useHouseholds} from '../helper/useHouseholds';
 import {useShownCookbook} from './useShownCookbook';
 
 
@@ -43,8 +43,13 @@ const RecipeListScreen = (props: Props) => {
   const {t} = useTranslation('translation');
 
   const [fabOpen, setFabOpen] = useState(false);
-  const {shownHouseholdId, known, showCookbook} = useShownCookbook(
-      props.route.params?.householdId, () => props.navigation.setParams({householdId: undefined}));
+  const collectionKey = props.route.params?.collection;
+  const {shownHouseholdId, known, showCookbook} = useShownCookbook(props.route.params?.householdId, () => {
+    // The address of a collection keeps whose it is, for reloading it.
+    if (collectionKey === undefined) {
+      props.navigation.setParams({householdId: undefined});
+    }
+  });
   const {households, known: householdsKnown} = useHouseholds();
   // Resolved against the list, so a household left meanwhile falls back to your own cookbook.
   const shownHousehold = households.find((household) => household.id === shownHouseholdId);
@@ -53,7 +58,6 @@ const RecipeListScreen = (props: Props) => {
   const {ingredientScanEnabled} = useInstanceFeatures();
   const withoutCollections = useServerWithoutCollections();
   const {cookbook, collectionsKnown, error, refreshing, refetch} = useCookbook(shownHousehold?.id);
-  const collectionKey = props.route.params?.collection;
   const shownCollection = cookbook && collectionKey !== undefined ? collectionIn(cookbook, collectionKey) : undefined;
   const editable = shownCollection?.collections.find(({mine}) => mine);
   const {data: allCollections} = useGetCollectionsQuery();

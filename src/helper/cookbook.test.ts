@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {RecipeCollection, RecipeFilters} from '../api/types/collections';
 import {Recipe} from '../api/types/recipes';
-import {collectionIn, FAVOURITES_KEY, fillableByHand, selectCookbook, shownToFill} from './cookbook';
+import {collectionIn, FAVOURITES_KEY, collectionsToFill, fillableByHand, selectCookbook, shownToFill} from './cookbook';
 import {NO_FILTERS} from './recipeSearch';
 
 const TODAY = '2026-12-27';
@@ -92,6 +92,12 @@ describe('putting recipes into a collection of a household', () => {
     expect(target([soups])).toMatchObject({ownId: undefined, title: 'Suppen', recipeIds: [], othersRecipeIds: [2]});
     expect(target([soups, collection(7, 'suppen', [1])])).toMatchObject({ownId: 7, recipeIds: [1], othersRecipeIds: [2]});
     expect(target([soups, collection(7, 'suppen', [1], {householdIds: []})])).toMatchObject({ownId: 7});
+  });
+
+  it('offers one that several others have under the same name once', () => {
+    const {own, others} = collectionsToFill([soups, samsCollection(9, 'suppen', [3]), collection(7, 'Gäste', [1])]);
+    expect(own).toMatchObject([{ownId: 7}]);
+    expect(others).toMatchObject([{title: 'Suppen', ownId: undefined, othersRecipeIds: [2, 3]}]);
   });
 
   it('is not possible where it fills itself', () => {

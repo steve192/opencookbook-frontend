@@ -27,7 +27,12 @@ export const useShownCookbook = (asked: string | null | undefined, onAsked: () =
 
   useEffect(() => {
     if (asked !== undefined) {
-      showCookbook(asked ?? undefined);
+      // Your own is asked for only to show something in it, which is no choice to remember.
+      if (asked === null) {
+        setShown(null);
+      } else {
+        showCookbook(asked);
+      }
       onAsked();
     }
   }, [asked]);

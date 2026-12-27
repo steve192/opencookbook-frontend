@@ -25,7 +25,7 @@ import {todayKey} from '../../helper/weekplan';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {OfflineSaveHint} from '../../offline/OfflineSaveHint';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {useHouseholds} from '../households/useHouseholds';
+import {useHouseholds} from '../../helper/useHouseholds';
 import {openCollection} from './openCollection';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'CollectionEditScreen'>;

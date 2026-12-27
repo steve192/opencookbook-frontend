@@ -176,6 +176,7 @@
       "inEvery": "In all of them",
       "ofHousehold": "From your households",
       "becomesYours": "Add a recipe here and you get your own collection with the same name.",
+      "othersStay": "Only the others can take out what they added.",
       "savedInYours": "Saved to your collection “{{title}}”",
       "pickRecipes": "Pick recipes",
       "donePicking_one": "Done · {{count}} recipe",

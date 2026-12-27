@@ -17,15 +17,15 @@ export const CollectionsSection = ({choice}: {choice: CollectionChoice}) => {
   const {t} = useTranslation('translation');
   const online = useIsOnline();
 
-  const create = (title: string) => choice.create(title)
+  const create = (title: string) => choice.add(title)
       .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
 
   const isChosen = (collection: CollectionToFill) => choice.statusOf(collection) === 'checked';
 
-  const renderCollection = (collection: CollectionToFill, icon?: string) => {
+  const renderCollection = (collection: CollectionToFill, icon?: string, label?: string) => {
     const chosen = isChosen(collection);
     return (
-      <Chip key={collection.key} testID='edit-recipe-collection' icon={chosen ? undefined : icon} selected={chosen}
+      <Chip key={collection.key} testID='edit-recipe-collection' icon={chosen ? undefined : icon} selected={chosen} accessibilityLabel={label}
         showSelectedCheck disabled={choice.isFixed(collection)} onPress={() => choice.choose(collection.key, !chosen)}>
         {collection.title}
       </Chip>
@@ -36,7 +36,8 @@ export const CollectionsSection = ({choice}: {choice: CollectionChoice}) => {
     <QuestionSection title={t('screens.collections.title')}>
       <View style={CentralStyles.chipRow}>
         {choice.own.map((collection) => renderCollection(collection))}
-        {choice.others.map((collection) => renderCollection(collection, 'account-group-outline'))}
+        {choice.others.map((collection) => renderCollection(collection, 'account-group-outline',
+            `${collection.title}, ${t('screens.collections.ofHousehold')}`))}
         <Chip testID='add-collection' mode="outlined" icon="plus" disabled={!online} onPress={() => TextPromptUtil.show({
           title: t('screens.collections.newTitle'),
           label: t('screens.collections.name'),

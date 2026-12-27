@@ -51,7 +51,7 @@ import {
 import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {useOwnIngredients} from '../../helper/useOwnIngredients';
 import {useScanJob} from '../../helper/useScanJob';
-import {useHouseholds} from '../households/useHouseholds';
+import {useHouseholds} from '../../helper/useHouseholds';
 import {todayKey, weekKeyOf} from '../../helper/weekplan';
 import {emptyWeekplanDay, withRecipeAdded} from '../../helper/weekplanDay';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';

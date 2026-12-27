@@ -60,7 +60,7 @@ describe('useShownCookbook', () => {
     expect(result.current.shownHouseholdId).toBe('h2');
   });
 
-  it('knows at once what it is opened for, also your own cookbook, and otherwise once it is read', async () => {
+  it('knows at once what it is opened for, also your own cookbook, which is not remembered', async () => {
     stored = 'h1';
     const render = (householdId?: string | null) =>
       renderHook(() => useShownCookbook(householdId, onAsked)).result.current;
@@ -72,6 +72,6 @@ describe('useShownCookbook', () => {
     stored = 'h1';
     const {result} = await open(null);
     expect(result.current.shownHouseholdId).toBeUndefined();
-    expect((await open()).result.current.known).toBe(true);
+    expect((await open()).result.current.shownHouseholdId).toBe('h1');
   });
 });

@@ -38,7 +38,7 @@ import {buildWeekplanPrintHtml, PrintableMeal} from '../../helper/weekplanPrint'
 import {useLeftoversLabel} from '../../helper/leftovers';
 import {useWeekplanWeek} from '../../helper/useWeekplanWeek';
 import {usePlanTarget} from '../../components/PlanTargetDialog';
-import {useHouseholds} from '../households/useHouseholds';
+import {useHouseholds} from '../../helper/useHouseholds';
 import {useShoppingImport} from '../../helper/shopping/useShoppingImport';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps, OverviewNavigationProps} from '../../navigation/NavigationRoutes';
