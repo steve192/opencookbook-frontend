@@ -107,7 +107,6 @@
     },
     "accountActivationScreen": {
       "success": "Your account is activated. You can sign in now.",
-      "error": "That didn't work. The link may have expired or already been used.",
       "processing": "Activating your account..."
     },
     "login": {
@@ -427,7 +426,6 @@
       "loading": "Loading shared recipe...",
       "notFound": "This link doesn't work anymore. It was withdrawn or has expired.",
       "tooManyRequests": "This recipe is being opened very often right now. Please try again later.",
-      "loadFailed": "The shared recipe couldn't be loaded.",
       "importButton": "Save to my recipes",
       "importing": "Saving...",
       "imported": "Saved to your recipes",
@@ -979,7 +977,7 @@
   },
   "errors": {
     "unknown": "Something went wrong. Please try again.",
-    "offline": "Can't reach the server. Please check your connection.",
+    "offline": "The server can't be reached right now. Check your connection or try again later.",
     "serverError": "Something went wrong on the server. Please try again in a few minutes.",
     "validation": "Please check what you entered and try again.",
     "unsupportedMediaType": "The app sent something this server couldn't read.",
@@ -991,7 +989,7 @@
     "accessDenied": "You're not allowed to do that.",
     "emailAlreadyRegistered": "There's already an account for that email address.",
     "signupDisabled": "This server doesn't accept new accounts.",
-    "activationLinkInvalid": "This activation link isn't valid anymore.",
+    "activationLinkInvalid": "This activation link doesn't work anymore. It may have expired or already been used.",
     "passwordResetLinkInvalid": "This password reset link isn't valid anymore.",
     "lastAdministrator": "The last administrator of this server can't be removed.",
     "notFound": "That doesn't exist anymore.",
@@ -1058,6 +1056,7 @@
   "offline": {
     "noNetwork": "Offline",
     "unreachable": "Can't reach the CookPal server",
+    "unreachableHint": "This will load on its own once the server is back.",
     "since": "showing data from {{time}}",
     "outdated": "data from {{date}}, may be outdated",
     "notCached": "Not available offline yet",

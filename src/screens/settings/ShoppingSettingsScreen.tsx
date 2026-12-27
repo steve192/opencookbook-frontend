@@ -10,6 +10,7 @@ import {useShoppingSettings} from '../../helper/shopping/useShoppingSettings';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {PageFrame} from '../../components/PageFrame';
+import {QueryFallback} from '../../components/QueryFallback';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'ShoppingSettingsScreen'>;
 
@@ -23,6 +24,10 @@ export const ShoppingSettingsScreen = (props: Props) => {
   const choose = (provider: ShoppingProvider) => () => {
     shopping.chooseProvider(provider).catch(failed);
   };
+
+  if (shopping.provider === undefined) {
+    return <QueryFallback error={shopping.error} onRetry={shopping.reload} />;
+  }
 
   return (
     <PageFrame grouped>

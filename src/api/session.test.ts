@@ -32,7 +32,7 @@ describe('session', () => {
   it('takes the renewal another tab made instead of spending the refresh token again', async () => {
     request.mockImplementation(async (config) => {
       if (config.headers?.Authorization === 'Bearer expired-access') {
-        throw new AxiosError('expired', undefined, undefined, undefined, {status: 401} as AxiosResponse);
+        throw new AxiosError('expired', undefined, undefined, undefined, {status: 401, data: {code: 'AUTHENTICATION_REQUIRED'}} as AxiosResponse);
       }
       return {data: config.headers?.Authorization};
     });
@@ -56,9 +56,17 @@ describe('readServerApiLevel', () => {
   });
 
   it('takes a server without the endpoint for one from before API levels', async () => {
-    request.mockRejectedValue(new AxiosError('missing', undefined, undefined, undefined, {status: 404} as AxiosResponse));
+    request.mockRejectedValue(new AxiosError('missing', undefined, undefined, undefined,
+        {status: 404, data: {code: 'RESOURCE_NOT_FOUND'}} as AxiosResponse));
 
     expect(await readServerApiLevel()).toEqual(PRE_HANDSHAKE_SERVER);
+  });
+
+  it('does not take a proxy that does not find the server for an old server', async () => {
+    request.mockRejectedValue(new AxiosError('missing', undefined, undefined, undefined,
+        {status: 404, data: '404 page not found'} as AxiosResponse));
+
+    await expect(readServerApiLevel()).rejects.toThrow('missing');
   });
 
   it('passes on any other failure', async () => {

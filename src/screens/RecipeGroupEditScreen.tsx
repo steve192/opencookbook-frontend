@@ -8,6 +8,7 @@ import {
   useCreateRecipeGroupMutation, useDeleteRecipeGroupMutation, useGetRecipeGroupsQuery, useUpdateRecipeGroupMutation,
 } from '../api/endpoints/recipes';
 import {RecipeGroup} from '../api/types/recipes';
+import {QueryFallback} from '../components/QueryFallback';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {PromptUtil} from '../helper/Prompt';
@@ -19,12 +20,19 @@ import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeGroupEditScreen'>;
 
 export const RecipeGroupEditScreen = (props: Props) => {
+  const {data: groups, error, refetch} = useGetRecipeGroupsQuery();
+  const {recipeGroupId} = props.route.params;
+
+  if (recipeGroupId !== undefined && !groups) {
+    return <QueryFallback error={error} onRetry={refetch} />;
+  }
+  return <RecipeGroupForm {...props} existingRecipeGroup={groups?.find((group) => group.id === recipeGroupId)} />;
+};
+
+const RecipeGroupForm = ({existingRecipeGroup, ...props}: Props & {existingRecipeGroup?: RecipeGroup}) => {
   const {t} = useTranslation('translation');
   const theme = useAppTheme();
   const online = useIsOnline();
-
-  const existingRecipeGroup = useGetRecipeGroupsQuery().data
-      ?.find((group) => group.id === props.route.params.recipeGroupId);
 
   const [recipeGroupData, setRecipeGroupData] = useState<RecipeGroup>(
       existingRecipeGroup ?? {title: '', type: 'RecipeGroup'},

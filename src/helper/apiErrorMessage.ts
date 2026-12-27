@@ -78,8 +78,7 @@ const UNKNOWN: ErrorMessageKey = 'errors.unknown';
 /**
  * Which message explains a code the server sent.
  *
- * The fallback is only reached for a code this app has no name for - a server newer than
- * itself, or a proxy answering in its place.
+ * The fallback is only reached for a code this app has no name for, sent by a server newer than itself.
  *
  * @param {string} code what the server called the failure
  * @param {string} fallback what to say when the code has no message of its own

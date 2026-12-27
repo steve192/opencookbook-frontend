@@ -1,7 +1,8 @@
 import {FontAwesome} from '@expo/vector-icons';
 import React, {ReactElement} from 'react';
+import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
-import {MD3Colors, ProgressBar, Text} from 'react-native-paper';
+import {Button, MD3Colors, ProgressBar, Text} from 'react-native-paper';
 import Spacer from 'react-spacer';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
 
@@ -12,15 +13,19 @@ interface Props {
     errorContent: string | ReactElement;
     successContent: string | ReactElement;
     pendingContent: string | ReactElement;
+    /** Offers to try again below the error. */
+    onRetry?: () => void;
 }
 export const SuccessErrorBanner = (props: Props) => {
   const theme = useAppTheme();
+  const {t} = useTranslation('translation');
 
   const renderError =
   <>
     <FontAwesome style={{textAlign: 'center'}} name="exclamation-circle" size={30} color={theme.colors.error} />
     <Spacer height={20}/>
-    <Text style={{fontWeight: 'bold', color: theme.colors.error, textAlign: 'center'}}>{props.errorContent}</Text>
+    <Text accessibilityRole="alert" style={{fontWeight: 'bold', color: theme.colors.error, textAlign: 'center'}}>{props.errorContent}</Text>
+    {props.onRetry && <Button theme={{dark: true}} onPress={props.onRetry}>{t('common.retry')}</Button>}
   </>;
   const renderSuccess =
   <>

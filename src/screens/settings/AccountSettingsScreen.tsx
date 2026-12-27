@@ -11,6 +11,7 @@ import {InitialsAvatar} from '../../components/InitialsAvatar';
 import {ListGroup} from '../../components/ListGroup';
 import {ListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
+import {QueryFallback} from '../../components/QueryFallback';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {DISPLAY_NAME_MAX_LENGTH} from '../../helper/nameLimits';
@@ -30,7 +31,7 @@ export const AccountSettingsScreen = (_props: Props) => {
   const dispatch = useAppDispatch();
   const {t} = useTranslation('translation');
   const online = useIsOnline();
-  const {data: userInfo} = useGetUserInfoQuery();
+  const {data: userInfo, error: loadError, refetch} = useGetUserInfoQuery();
   const emailAddress = userInfo?.email ?? '';
   const savedDisplayName = userInfo?.displayName ?? '';
   const shownName = savedDisplayName || emailAddress;
@@ -101,6 +102,10 @@ export const AccountSettingsScreen = (_props: Props) => {
       cancel: t('common.cancel'),
     });
   };
+
+  if (!userInfo) {
+    return <QueryFallback error={loadError} onRetry={refetch} />;
+  }
 
   return (
     <PageFrame grouped>

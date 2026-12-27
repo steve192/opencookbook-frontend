@@ -16,11 +16,13 @@ export interface WeekplanWeek {
   plans: WeekplanDay[][];
   /** Every plan day read around the shown week, which leftovers can come from. */
   loadedDays: WeekplanDay[];
+  /** Whether the shown week was ever read. If not, its days only look empty, and saving one would replace its meals. */
+  known: boolean;
+  /** What reading the shown week last failed with. */
+  error: unknown;
   loading: boolean;
   reload: () => void;
 }
-
-const NO_DAYS: WeekplanDay[] = [];
 
 /**
  * One week of the plan, with the weeks either side: the one before for leftovers carried over the
@@ -35,13 +37,14 @@ export const useWeekplanWeek = (weekOffset: number): WeekplanWeek => {
   const weekStartKey = toDayKey(weekStart);
   const days = useMemo(() => weekDays(weekStart), [weekStartKey]);
 
+  // currentData, as data would still be the week shown before while this one was not read.
   const previous = useGetWeekplanWeekQuery(toDayKey(addWeeks(weekStart, -1)));
   const shown = useGetWeekplanWeekQuery(weekStartKey);
   const next = useGetWeekplanWeekQuery(toDayKey(addWeeks(weekStart, 1)));
 
   const loadedDays = useMemo(
-      () => [...(previous.data ?? NO_DAYS), ...(shown.data ?? NO_DAYS), ...(next.data ?? NO_DAYS)],
-      [previous.data, shown.data, next.data]);
+      () => [previous, shown, next].flatMap((week) => week.currentData ?? []),
+      [previous.currentData, shown.currentData, next.currentData]);
 
   // A day the server does not know about yet is an empty plan, not a missing one, so callers never
   // have to deal with undefined.
@@ -64,5 +67,6 @@ export const useWeekplanWeek = (weekOffset: number): WeekplanWeek => {
     void next.refetch();
   }, [previous.refetch, shown.refetch, next.refetch]);
 
-  return {today, weekStart, days, plans, loadedDays, loading: shown.isFetching, reload};
+  return {today, weekStart, days, plans, loadedDays, known: shown.currentData !== undefined, error: shown.error,
+    loading: shown.isFetching, reload};
 };

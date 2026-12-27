@@ -1,6 +1,7 @@
 import axios from 'axios';
 import AppPersistence from '../AppPersistence';
 import {deviceLanguage} from '../i18n/locale';
+import {readBinaryFailure, refuseWebPage} from './answers';
 import {APP_API_LEVEL} from './apiLevel';
 
 export const READ_TIMEOUT_MILLIS = 8_000;
@@ -12,6 +13,8 @@ export const PROBE_TIMEOUT_MILLIS = 5_000;
 export const client = axios.create({
   headers: {'Accept-Language': deviceLanguage, 'CookPal-Api-Level': String(APP_API_LEVEL)},
 });
+
+client.interceptors.response.use(refuseWebPage, readBinaryFailure);
 
 /** @param {string} language what the server answers in from now on */
 export const askServerIn = (language: string) => {

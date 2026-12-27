@@ -22,16 +22,23 @@ const serverReachable = async () => {
 };
 
 export const registerOfflineListeners = () => {
+  let attempt = 0;
+  let backOnlineAt = 0;
+
   // Until the server answers again: soon at first, then once a minute, and at once when asked.
+  // Going offline again right after carries on where it was, so one path a proxy blocks does not cause a sync every 5 s.
   startAppListening({
     predicate: (_action, current, previous) => selectIsOnline(previous) && !selectIsOnline(current),
     effect: async (_action, listenerApi) => {
       listenerApi.cancelActiveListeners();
-      let attempt = 0;
+      if (Date.now() - backOnlineAt > STEADY_PROBE_MILLIS) {
+        attempt = 0;
+      }
       while (!selectIsOnline(listenerApi.getState())) {
         await listenerApi.condition(probeRequested.match, PROBE_DELAYS_MILLIS[attempt] ?? STEADY_PROBE_MILLIS);
         attempt++;
         if (await serverReachable()) {
+          backOnlineAt = Date.now();
           listenerApi.dispatch(wentOnline());
         }
       }

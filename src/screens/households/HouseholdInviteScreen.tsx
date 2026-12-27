@@ -3,7 +3,7 @@ import React, {useCallback, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
-import {answeredByServer} from '../../api/ApiError';
+import {toApiError} from '../../api/ApiError';
 import {useAcceptHouseholdInviteMutation, usePreviewHouseholdInviteQuery} from '../../api/endpoints/households';
 import {QueryFallback} from '../../components/QueryFallback';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
@@ -43,8 +43,7 @@ export const HouseholdInviteScreen = (props: Props) => {
     }
   }, [householdName, props.navigation, shareRecipes, t, token]);
 
-  // The server answered: the invite is not valid, as opposed to the server not being reached.
-  if (loadError && answeredByServer(loadError)) {
+  if (loadError && toApiError(loadError).code === 'INVITE_INVALID') {
     return (
       <Surface style={CentralStyles.screen}>
         <View style={CentralStyles.contentContainer}>

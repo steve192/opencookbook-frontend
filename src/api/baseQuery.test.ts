@@ -12,14 +12,17 @@ const request = vi.mocked(client.request);
 const post = vi.mocked(client.post);
 
 const answer = (data: unknown) => ({data});
-const failure = (status?: number, data: unknown = {}) => new AxiosError('failed', undefined, undefined, undefined,
+// Named, as the server names every failure it sends.
+const failure = (status?: number, data: unknown = {code: 'NAMED'}) => new AxiosError('failed', undefined, undefined, undefined,
     status === undefined ? undefined : {status, data} as AxiosResponse);
 
-const run = async (state: {online?: boolean, loggedIn?: boolean} = {}, sent: Partial<ApiRequest> = {}) => {
+const run = async (state: {online?: boolean, loggedIn?: boolean} = {}, sent: Partial<ApiRequest> = {},
+    type: 'query' | 'mutation' = 'query') => {
   const dispatch = vi.fn();
   const result = await baseQuery({url: '/recipes', ...sent}, {
     getState: () => ({connectivity: {online: state.online ?? true}, auth: {loggedIn: state.loggedIn ?? true}}),
     dispatch,
+    type,
   } as never, {});
   return {result, dispatch};
 };
@@ -41,6 +44,32 @@ describe('baseQuery', () => {
     const {result} = await run({online: false});
     expect(result.error).toMatchObject({code: 'NETWORK_UNREACHABLE'});
     expect(request).not.toHaveBeenCalled();
+  });
+
+  describe('something submitted signed out while offline', () => {
+    const submit = () => run({online: false, loggedIn: false}, {url: '/users/login', method: 'POST', anonymous: true},
+        'mutation');
+
+    it('is still sent, and an answer brings the app back online', async () => {
+      request.mockResolvedValue(answer({}));
+      const {result, dispatch} = await submit();
+      expect(result.data).toEqual({});
+      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOnline'}));
+    });
+
+    it('brings the app back online when the server refuses it', async () => {
+      request.mockRejectedValue(failure(401));
+      const {result, dispatch} = await submit();
+      expect(result.error).toMatchObject({code: 'NAMED'});
+      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOnline'}));
+    });
+
+    it('leaves the app offline when nothing answers', async () => {
+      request.mockRejectedValue(failure());
+      const {result, dispatch} = await submit();
+      expect(result.error).toMatchObject({code: 'NETWORK_UNREACHABLE'});
+      expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOnline'}));
+    });
   });
 
   it('reads nothing as an account that signed out', async () => {
@@ -76,8 +105,8 @@ describe('baseQuery', () => {
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOffline'}));
   });
 
-  it.each([502, 522])('takes a proxy that cannot reach the server for being offline (%i)', async (status) => {
-    request.mockRejectedValue(failure(status, 'Bad Gateway'));
+  it.each([401, 404, 502, 522])('takes a proxy that does not reach the server for being offline (%i)', async (status) => {
+    request.mockRejectedValue(failure(status, 'page not found'));
     const {result, dispatch} = await run();
     expect(result.error).toMatchObject({code: 'NETWORK_UNREACHABLE'});
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({type: 'connectivity/wentOffline'}));
@@ -126,7 +155,7 @@ describe('baseQuery', () => {
 
     const {result} = await run();
 
-    expect(result.error).toMatchObject({code: 'AUTHENTICATION_REQUIRED'});
+    expect(result.error).toMatchObject({code: 'NAMED', status: 401});
     expect(rejected).toHaveBeenCalledOnce();
   });
 
@@ -141,6 +170,16 @@ describe('baseQuery', () => {
     expect(secrets.get('refreshToken')).toBe('session.old-refresh');
   });
 
+  it.each([400, 401])('keeps the sign in when a proxy refuses the renewal (%i)', async (status) => {
+    request.mockRejectedValue(failure(401));
+    post.mockRejectedValue(failure(status, 'Unauthorized'));
+
+    const {result} = await run();
+
+    expect(result.error).toMatchObject({code: 'NETWORK_UNREACHABLE'});
+    expect(rejected).not.toHaveBeenCalled();
+  });
+
   it('keeps the sign in when the server fails while renewing', async () => {
     request.mockRejectedValue(failure(401));
     post.mockRejectedValue(failure(503));
@@ -153,7 +192,7 @@ describe('baseQuery', () => {
   it('leaves a failure that is not about the token as the server said it', async () => {
     request.mockRejectedValue(failure(404));
     const {result} = await run();
-    expect(result.error).toMatchObject({code: 'RESOURCE_NOT_FOUND', status: 404});
+    expect(result.error).toMatchObject({code: 'NAMED', status: 404});
     expect(post).not.toHaveBeenCalled();
   });
 });

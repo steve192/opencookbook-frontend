@@ -50,7 +50,7 @@ export const HouseholdScreen = (props: Props) => {
 
   const {data: household, error: loadError, refetch} = useGetHouseholdQuery(householdId);
   const invites = useGetHouseholdInvitesQuery(householdId).data ?? [];
-  const recipeCount = useCookbookRecipes(householdId).data?.length ?? 0;
+  const recipeCount = useCookbookRecipes(householdId).data?.length;
   const ownRecipeCount = useOwnRecipeCount();
 
   const [renameHousehold, renaming] = useRenameHouseholdMutation();
@@ -129,7 +129,7 @@ export const HouseholdScreen = (props: Props) => {
 
       <ListGroup title={t('screens.households.shared')}>
         <ListRow opensPage icon="book-open-variant" title={t('screens.households.cookbook')}
-          value={t('screens.households.recipeCount', {count: recipeCount})}
+          value={recipeCount === undefined ? undefined : t('screens.households.recipeCount', {count: recipeCount})}
           onPress={() => props.navigation.popTo('OverviewScreen', {screen: 'RecipesListScreen',
             params: {screen: 'RecipeListDetailScreen', pop: true, params: {householdId}}})} />
         <ListRow opensPage icon="calendar" title={t('screens.weekplan.screenTitle')}

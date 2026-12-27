@@ -1,9 +1,10 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useEffect} from 'react';
+import React from 'react';
 import {useTranslation} from 'react-i18next';
 
 import {Button, List, Surface} from 'react-native-paper';
 import {usePlanTarget} from '../../components/PlanTargetDialog';
+import {QueryFallback} from '../../components/QueryFallback';
 import {actionsSide, iconSide, SideAction} from '../../components/listSides';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {
@@ -14,12 +15,11 @@ import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {PromptUtil} from '../../helper/Prompt';
 import {listIcon} from '../../helper/shopping/lists';
-import {loadShoppingLists} from '../../helper/shopping/shoppingSync';
 import {useListName} from '../../helper/shopping/useListName';
+import {useShoppingLists} from '../../helper/shopping/useShoppingLists';
 import {TextPromptUtil} from '../../helper/TextPrompt';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import CentralStyles from '../../styles/CentralStyles';
 import {useHouseholds} from '../households/useHouseholds';
 import {AppScrollView} from '../../components/AppScrollView';
@@ -31,23 +31,18 @@ const NAME_MAX_LENGTH = 64;
 // Your lists and your households': start one, rename one, or delete one that is not a default list.
 export const ShoppingListsScreen = (props: Props) => {
   const {t} = useTranslation('translation');
-  const dispatch = useAppDispatch();
   const online = useIsOnline();
   const [createShoppingList] = useCreateShoppingListMutation();
   const [renameShoppingList] = useRenameShoppingListMutation();
   const [deleteShoppingList] = useDeleteShoppingListMutation();
-  const lists = useAppSelector((state) => state.shopping.lists);
+  const {lists, known, error: loadError, reload} = useShoppingLists();
   const {households} = useHouseholds();
   const scope = usePlanTarget(households);
   const nameOf = useListName();
 
-  useEffect(() => {
-    dispatch(loadShoppingLists()).catch(() => undefined);
-  }, []);
-
   const run = (action: () => Promise<unknown>) => {
     action()
-        .then(() => dispatch(loadShoppingLists()))
+        .then(reload)
         .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
   };
 
@@ -78,6 +73,10 @@ export const ShoppingListsScreen = (props: Props) => {
       [{icon: 'delete-outline', label: t('screens.shopping.deleteList'), onPress: () => remove(list),
         disabled: !online}]),
   ];
+
+  if (!known) {
+    return <QueryFallback error={loadError} onRetry={reload} />;
+  }
 
   return (
     <Surface style={CentralStyles.screen}>
