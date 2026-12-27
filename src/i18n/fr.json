@@ -343,6 +343,13 @@
       "noIngredients": "Pas encore d’ingrédients",
       "noSteps": "Pas encore d’étapes de préparation",
       "editRecipe": "Modifier la recette",
+      "note": {
+        "title": "Ma note",
+        "sharedTitle": "Notre note",
+        "add": "Ajouter une note",
+        "placeholder": "p. ex. Moins de sel la prochaine fois",
+        "remember": "À retenir pour la prochaine fois"
+      },
       "moreActions": "Plus",
       "sharing": {
         "sectionTitle": "Partage",

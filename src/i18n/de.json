@@ -342,6 +342,13 @@
       "noIngredients": "Noch keine Zutaten",
       "noSteps": "Noch keine Zubereitungsschritte",
       "editRecipe": "Rezept bearbeiten",
+      "note": {
+        "title": "Meine Notiz",
+        "sharedTitle": "Unsere Notiz",
+        "add": "Notiz hinzufügen",
+        "placeholder": "z. B. Nächstes Mal weniger Salz",
+        "remember": "Fürs nächste Mal merken"
+      },
       "moreActions": "Mehr",
       "sharing": {
         "sectionTitle": "Teilen",

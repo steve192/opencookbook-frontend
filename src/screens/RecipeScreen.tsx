@@ -11,6 +11,7 @@ import {RecipeNutritionSheet} from '../components/NutritionSheets';
 import {QueryFallback} from '../components/QueryFallback';
 import {RecipeDetailView} from '../components/RecipeDetailView';
 import {AddToShoppingListButton} from '../components/shopping/AddToShoppingListButton';
+import {RecipeNote} from '../components/RecipeNote';
 import {RecipeShareDialog} from '../components/RecipeShareDialog';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
@@ -120,6 +121,7 @@ export const RecipeScreen = (props: Props) => {
           recipe={displayedRecipe}
           scaledServings={scaledServings}
           onScaledServingsChange={setScaledServings}
+          note={<RecipeNote recipe={displayedRecipe} />}
           footer={renderFooterActions()}
           nutrition={{canCorrect: mine,
             renderSheet: (sheetProps) => <RecipeNutritionSheet {...sheetProps} recipeId={recipeId} />}}

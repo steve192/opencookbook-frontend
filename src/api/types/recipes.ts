@@ -34,6 +34,8 @@ export interface Recipe {
     recipeGroups: RecipeGroup[];
     type: 'Recipe'
     recipeSource?: string;
+    /** One for everybody who reads the recipe; saved on its own, never with the recipe. */
+    note?: string | null;
     // The server stores these and accepts them back on every write. Leaving them off the
     // client type meant the app sent null for all three, so saving a recipe erased the
     // times an import had found for it.

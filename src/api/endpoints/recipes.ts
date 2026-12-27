@@ -32,6 +32,19 @@ const recipesApi = api.injectEndpoints({
       transformResponse: asRecipe,
       invalidatesTags: [...RECIPE_CHANGED],
     }),
+    saveRecipeNote: builder.mutation<void, {recipeId: number, note: string}>({
+      query: ({recipeId, note}) => ({url: `/recipes/${recipeId}/note`, method: 'PUT', body: {note}}),
+      // A note shows up nowhere but on its recipe, so the cookbook is not fetched again for it.
+      // A failure is the caller's to report.
+      onQueryStarted: ({recipeId, note}, {dispatch, queryFulfilled}) => {
+        queryFulfilled.then(() => dispatch(recipesApi.util.updateQueryData('getRecipes', undefined, (recipes) => {
+          const recipe = recipes.find((candidate) => candidate.id === recipeId);
+          if (recipe) {
+            recipe.note = note;
+          }
+        })), () => undefined);
+      },
+    }),
     deleteRecipe: builder.mutation<void, number>({
       query: (recipeId) => ({url: `/recipes/${recipeId}`, method: 'DELETE'}),
       invalidatesTags: [...RECIPE_CHANGED],
@@ -105,6 +118,7 @@ export const {
   useGetRecipesQuery,
   useCreateRecipeMutation,
   useUpdateRecipeMutation,
+  useSaveRecipeNoteMutation,
   useDeleteRecipeMutation,
   useImportRecipeMutation,
   useSaveRecipeCopyMutation,
