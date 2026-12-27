@@ -23,6 +23,8 @@ const takeReturn = (): {idToken: string, invitation?: string} | undefined => {
 // Taken on load, before React Navigation rewrites the address and drops the fragment.
 let returned = takeReturn();
 
+export const isGoogleReturnPending = () => returned !== undefined;
+
 export const googleClientId = (clients: GoogleClients | null): string | undefined => clients?.clientId;
 
 export const useGoogleIdToken = (clientId: string, invitation: string | undefined,
