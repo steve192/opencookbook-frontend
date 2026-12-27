@@ -24,7 +24,7 @@ module.exports = {
 	// nginx answers the miss with index.html, and the browser dies on "Unexpected token '<'".
 	maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
 
-	// A new version waits until the app offers it and the reader takes it (workbox-window), so
+	// A new version waits until the app switches to it at its next start (serviceWorker.web.ts), so
 	// nothing reloads in the middle of an edit.
 	skipWaiting: false,
 	clientsClaim: true,

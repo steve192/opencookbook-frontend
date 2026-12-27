@@ -61,6 +61,7 @@ import {LegalDocumentScreen} from '../screens/legal/LegalDocumentScreen';
 import {WeeklyRecipeListScreen} from '../screens/weeklyrecipelist/WeeklyRecipeListScreen';
 import RecipeWizardScreen from '../screens/wizard/RecipeWizardScreen';
 import {useAppTheme} from '../styles/CentralStyles';
+import {UPDATE_NOTICE_ENABLED} from '../updateNotice';
 import {LINKING_SCREENS} from './linking';
 import {RETIRED_HOSTED_INSTANCE_URL} from '../hostedInstance';
 import {addBasePath, restoreBasePathInState, stripBasePath} from './basePath';
@@ -355,11 +356,12 @@ const restartIntoUpdate = () => {
 };
 
 /**
- * Fetches a newer app version if there is one, and offers to restart into it.
+ * Fetches a newer app version if there is one. It runs from the next start, or at once if the update notice is
+ * enabled and the reader accepts.
  *
  * @param {TFunction} t the translations for the offer
  */
-const offerUpdate = async (t: TFunction) => {
+const fetchUpdate = async (t: TFunction) => {
   // Development builds have no updates to fetch.
   if (!Updates.isEnabled) {
     return;
@@ -373,7 +375,9 @@ const offerUpdate = async (t: TFunction) => {
   }
   console.log('Download update');
   await Updates.fetchUpdateAsync();
-  console.log('Restarting app');
+  if (!UPDATE_NOTICE_ENABLED) {
+    return;
+  }
   SnackbarUtil.show({
     message: t('common.update.restartprompt'),
     action: t('common.update.restartbutton'),
@@ -394,7 +398,7 @@ const MainNavigation = () => {
       return;
     }
     updateChecked.current = true;
-    offerUpdate(t).catch((error) => {
+    fetchUpdate(t).catch((error) => {
       console.info('Update check failed', error);
       updateChecked.current = false;
     });

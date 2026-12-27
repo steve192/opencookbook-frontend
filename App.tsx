@@ -18,6 +18,7 @@ import './src/i18n/config';
 import MainNavigation from './src/navigation/MainNavigation';
 import {ConnectivityWatcher} from './src/offline/ConnectivityWatcher';
 import {usePageBackground} from './src/pwa/pageBackground';
+import {startInNewestVersion} from './src/pwa/serviceWorker';
 import {ServiceWorkerUpdates} from './src/pwa/ServiceWorkerUpdates';
 import {bootstrap} from './src/redux/sessionThunks';
 import {persistor, RootState, store} from './src/redux/store';
@@ -26,6 +27,11 @@ import {StyleSheet, useColorScheme} from 'react-native';
 
 enableScreens();
 
+const start = async () => {
+  await startInNewestVersion();
+  await store.dispatch(bootstrap());
+};
+
 export default () => {
   return (
     // Gestures are only recognised inside this, so it sits above everything that might use one.
@@ -33,7 +39,7 @@ export default () => {
       <KeyboardProvider>
         <Provider store={store}>
           {/* Nothing renders before what the device stored is back, so no empty list flashes up. */}
-          <PersistGate persistor={persistor} onBeforeLift={() => store.dispatch(bootstrap())}>
+          <PersistGate persistor={persistor} onBeforeLift={start}>
             <ReduxWrappedApp />
           </PersistGate>
         </Provider>
