@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
-import {Button, Chip, Dialog, Menu, Text, TextInput} from 'react-native-paper';
+import {StyleSheet} from 'react-native';
+import {Button, Chip, Menu, Text, TextInput} from 'react-native-paper';
 import XDate from 'xdate';
 import {ShoppingIcon} from '../../components/shopping/ShoppingIcon';
 import {PRIORITY_ICON} from '../../components/shopping/ShoppingItemTile';
@@ -9,9 +9,9 @@ import {Aisle, AISLES} from '../../api/aisles';
 import {MealLabel, ShoppingItem, ShoppingOp} from '../../api/types/shopping';
 import {formatShortWeekday} from '../../helper/weekplan';
 import {withPortal} from '../../helper/withPortal';
-import {overlayStyles, useAppTheme} from '../../styles/CentralStyles';
-import {AppScrollView} from '../../components/AppScrollView';
+import {useAppTheme} from '../../styles/CentralStyles';
 import {shownLanguage} from '../../i18n/languages';
+import {Popup, PopupButton} from '../../components/Popup';
 
 /** What the dialog lets a person change: an update op without its ids. */
 export type ItemEdit = Pick<Extract<ShoppingOp, {type: 'UPDATE'}>, 'name' | 'spec' | 'aisle' | 'prioritized'>;
@@ -49,32 +49,36 @@ export const ShoppingItemDialog = withPortal(function ShoppingItemDialog({item, 
   };
 
   return (
-    <Dialog visible style={overlayStyles.dialogView} onDismiss={onDismiss}>
-      <Dialog.Title>{t('screens.shopping.itemTitle')}</Dialog.Title>
-      <Dialog.ScrollArea>
-        <AppScrollView contentContainerStyle={styles.content}>
-          <TextInput mode="outlined" label={t('screens.shopping.itemName')} value={name} onChangeText={setName}
-            maxLength={120} />
-          <TextInput mode="outlined" label={t('screens.shopping.itemSpec')} value={spec} onChangeText={setSpec}
-            maxLength={200} />
-          <Menu
-            visible={aisleMenuOpen}
-            onDismiss={() => setAisleMenuOpen(false)}
-            anchor={
-              <Button mode="outlined" onPress={() => setAisleMenuOpen(true)}
-                icon={aisleIcon(aisle)}>
-                {`${t('screens.shopping.aisle')}: ${aisleName(aisle)}`}
-              </Button>}>
-            {AISLES.map((option) => (
-              <Menu.Item key={option} title={aisleName(option)}
-                leadingIcon={aisleIcon(option)}
-                onPress={() => {
-                  setAisle(option);
-                  setAisleMenuOpen(false);
-                }} />
-            ))}
-          </Menu>
-          {item.status === 'ACTIVE' &&
+    <Popup title={t('screens.shopping.itemTitle')} onDismiss={onDismiss}
+      actions={<>
+        <PopupButton icon="delete-outline" onPress={() => {
+          onRemove();
+          onDismiss();
+        }}>{t('screens.shopping.removeItem')}</PopupButton>
+        <PopupButton mode="contained" onPress={save}>{t('common.save')}</PopupButton>
+      </>}>
+      <TextInput mode="outlined" label={t('screens.shopping.itemName')} value={name} onChangeText={setName}
+        maxLength={120} />
+      <TextInput mode="outlined" label={t('screens.shopping.itemSpec')} value={spec} onChangeText={setSpec}
+        maxLength={200} />
+      <Menu
+        visible={aisleMenuOpen}
+        onDismiss={() => setAisleMenuOpen(false)}
+        anchor={
+          <Button mode="outlined" onPress={() => setAisleMenuOpen(true)}
+            icon={aisleIcon(aisle)}>
+            {`${t('screens.shopping.aisle')}: ${aisleName(aisle)}`}
+          </Button>}>
+        {AISLES.map((option) => (
+          <Menu.Item key={option} title={aisleName(option)}
+            leadingIcon={aisleIcon(option)}
+            onPress={() => {
+              setAisle(option);
+              setAisleMenuOpen(false);
+            }} />
+        ))}
+      </Menu>
+      {item.status === 'ACTIVE' &&
             <Chip icon={PRIORITY_ICON} selected={prioritized} showSelectedCheck={false}
               mode={prioritized ? 'flat' : 'outlined'}
               selectedColor={prioritized ? theme.colors.error : theme.colors.onSurfaceVariant}
@@ -82,24 +86,12 @@ export const ShoppingItemDialog = withPortal(function ShoppingItemDialog({item, 
               onPress={() => setPrioritized(!prioritized)}>
               {t('screens.shopping.prioritized')}
             </Chip>}
-          {item.sources.length > 0 &&
+      {item.sources.length > 0 &&
             <Text variant="bodyMedium">
               {t('screens.shopping.forMeals', {meals: item.sources.map(sourceLabel).join(', ')})}
             </Text>}
-          {item.addedBy && <Text variant="bodySmall">{t('screens.shopping.addedBy', {name: item.addedBy})}</Text>}
-        </AppScrollView>
-      </Dialog.ScrollArea>
-      <Dialog.Actions>
-        <View style={styles.grow}>
-          <Button icon="delete-outline" onPress={() => {
-            onRemove();
-            onDismiss();
-          }}>{t('screens.shopping.removeItem')}</Button>
-        </View>
-        <Button onPress={onDismiss}>{t('common.cancel')}</Button>
-        <Button onPress={save}>{t('common.save')}</Button>
-      </Dialog.Actions>
-    </Dialog>
+      {item.addedBy && <Text variant="bodySmall">{t('screens.shopping.addedBy', {name: item.addedBy})}</Text>}
+    </Popup>
   );
 });
 
@@ -108,7 +100,5 @@ const aisleIcon = (aisle: Aisle) => function AisleIcon() {
 };
 
 const styles = StyleSheet.create({
-  content: {gap: 12, paddingVertical: 8},
-  grow: {flex: 1, alignItems: 'flex-start'},
   chip: {alignSelf: 'flex-start'},
 });

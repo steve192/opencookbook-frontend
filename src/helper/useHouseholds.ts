@@ -1,6 +1,6 @@
-import {useGetHouseholdsQuery} from '../../api/endpoints/households';
-import {Household} from '../../api/types/households';
-import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
+import {useGetHouseholdsQuery} from '../api/endpoints/households';
+import {Household} from '../api/types/households';
+import {useInstanceFeatures} from './useInstanceFeatures';
 
 const NONE: Household[] = [];
 

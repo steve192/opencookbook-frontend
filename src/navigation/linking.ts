@@ -5,6 +5,7 @@
  */
 
 import {LINK_SEGMENTS} from '../helper/appLink';
+import {filtersFromAddress} from '../helper/recipeSearch';
 
 const flag = (value: string): boolean => value === 'true';
 
@@ -26,7 +27,12 @@ export const LINKING_SCREENS = {
       RequestPasswordResetScreen: 'requestResetPassword',
       RecipeScreen: {path: 'recipe', parse: {recipeId: Number}},
       RecipeWizardScreen: {path: 'editRecipe', parse: {recipeId: Number, editing: flag, hasDraft: flag}},
-      RecipeGroupEditScreen: {path: 'editRecipeGroup', parse: {recipeGroupId: Number, editing: flag}},
+      CollectionEditScreen: {
+        path: 'editCollection',
+        parse: {collectionId: Number, automatic: flag, filters: filtersFromAddress},
+        stringify: {filters: JSON.stringify},
+      },
+      RecipeSearchScreen: {path: 'search', parse: {filters: filtersFromAddress}, stringify: {filters: JSON.stringify}},
       WeekplanWizardScreen: {path: 'planWeek', parse: {weekOffset: Number}},
       PlanDraftScreen: {path: 'planDraft', parse: {draftId: Number}},
       GuidedCookingScreen: {path: 'cook', parse: {recipeId: Number, scaledServings: Number, initialStep: Number}},
@@ -54,7 +60,7 @@ export const LINKING_SCREENS = {
           ShoppingScreen: 'shopping',
           RecipesListScreen: {
             screens: {
-              RecipeListDetailScreen: {path: 'myRecipes', parse: {shownRecipeGroupId: Number}},
+              RecipeListDetailScreen: 'myRecipes',
             },
           },
         },

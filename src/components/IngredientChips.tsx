@@ -22,6 +22,8 @@ interface Props {
   photoIds?: number[];
   addLabel: string;
   onToggle: (ingredientId: number) => void;
+  /** Offers any typed word too, not only the ingredients. */
+  onAddWord?: (word: string) => void;
   /** Further ways to add ingredients, beside picking them. */
   children?: React.ReactNode;
 }
@@ -55,6 +57,7 @@ export const IngredientChips = (props: Props) => {
         max={props.max}
         chosenChips={<View style={CentralStyles.chipRow}>{chips}</View>}
         onToggle={props.onToggle}
+        onAddWord={props.onAddWord}
         onClose={() => setPickerOpen(false)} />}
     </View>
   );

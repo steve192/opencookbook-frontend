@@ -70,7 +70,7 @@ describe('store persistence', () => {
 
     const second = await start();
 
-    expect(second.cachedRecipes()).toEqual([{id: 1, title: 'Lasagne', images: [], mine: true, type: 'Recipe'}]);
+    expect(second.cachedRecipes()).toEqual([{id: 1, title: 'Lasagne', images: [], mine: true}]);
   });
 
   it('drops the cache a different app version read, but keeps the shopping lists', async () => {

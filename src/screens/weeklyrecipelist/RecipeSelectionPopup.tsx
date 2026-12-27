@@ -1,18 +1,19 @@
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Appbar, Button, Icon, List, Modal, Text, TextInput, TouchableRipple} from 'react-native-paper';
+import {Button, Icon, List, Text, TextInput} from 'react-native-paper';
 import XDate from 'xdate';
 import {iconSide} from '../../components/listSides';
-import {RecipeList} from '../../components/RecipeList';
-import {Recipe, RecipeGroup} from '../../api/types/recipes';
+import {OptionCard} from '../../components/OptionCard';
+import {Recipe} from '../../api/types/recipes';
 import {LEFTOVERS_ICON} from '../../helper/leftovers';
 import {formatWeekdayAndDate} from '../../helper/weekplan';
 import {LEFTOVER_DAYS, LeftoverSource} from '../../helper/weekplanDay';
 import {withPortal} from '../../helper/withPortal';
-import {overlayStyles, useAppTheme} from '../../styles/CentralStyles';
-import {AppScrollView} from '../../components/AppScrollView';
+import {useAppTheme} from '../../styles/CentralStyles';
 import {shownLanguage} from '../../i18n/languages';
+import {OVERVIEW, RecipeChoice, RecipeView} from './RecipeChoice';
+import {Popup} from '../../components/Popup';
 
 interface Props {
   visible: boolean;
@@ -32,7 +33,7 @@ type SelectionType = 'simple' | 'normal' | 'leftovers';
 
 export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(props: Props) {
   const [selectionType, setSelectionType] = useState<SelectionType>();
-  const [shownRecipeGroup, setShownRecipeGroup] = useState<RecipeGroup>();
+  const [recipeView, setRecipeView] = useState<RecipeView>(OVERVIEW);
   const [simpleRecipeName, setSimpleRecipeName] = useState('');
 
   const {t, i18n} = useTranslation('translation');
@@ -40,68 +41,45 @@ export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(pro
 
   useEffect(() => {
     setSelectionType(undefined);
-    setShownRecipeGroup(undefined);
+    setRecipeView(OVERVIEW);
     setSimpleRecipeName('');
   }, [props.visible]);
 
-  // One step back at a time: out of a group, then out of the chosen mode, and
+  // One step back at a time: out of a collection or the search, then out of the chosen mode, and
   // only the explicit close button dismisses the whole popup. Previously the
-  // back action existed only while inside a group, so the other steps were
-  // one-way and a group could feel like a dead end.
+  // back action existed only while inside a collection, so the other steps
+  // were one-way.
   const goBack = () => {
-    if (shownRecipeGroup) {
-      setShownRecipeGroup(undefined);
+    if (recipeView.kind !== 'overview') {
+      setRecipeView(OVERVIEW);
       return;
     }
     setSelectionType(undefined);
   };
 
   const headerTitle = () => {
-    if (shownRecipeGroup) return shownRecipeGroup.title;
+    if (recipeView.kind === 'collection') return recipeView.title;
+    if (recipeView.kind === 'search') return t('screens.search.title');
     if (selectionType === 'normal') return t('screens.recipeselectionpopup.normal');
     if (selectionType === 'simple') return t('screens.recipeselectionpopup.simple');
     if (selectionType === 'leftovers') return t('screens.recipeselectionpopup.leftovers');
     return t('screens.recipeselectionpopup.title');
   };
 
-  const renderModeOption = (
-      type: SelectionType,
-      icon: string,
-      title: string,
-      description: string,
-  ) => (
-    <TouchableRipple style={styles.modeOption} onPress={() => setSelectionType(type)}>
-      <View style={styles.modeOptionContent}>
-        <View style={[styles.modeIcon, {backgroundColor: theme.colors.primaryContainer}]}>
-          <Icon source={icon} size={26} color={theme.colors.onPrimaryContainer} />
-        </View>
-        <View style={styles.modeTexts}>
-          <Text variant="titleMedium" style={styles.modeTitle}>{title}</Text>
-          <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{description}</Text>
-        </View>
-        <Icon source="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
-      </View>
-    </TouchableRipple>
-  );
-
   const renderContent = () => {
     if (selectionType === 'normal') {
       return (
-        <RecipeList
-          // Remounting on group changes clears the search term, which otherwise
-          // keeps filtering inside the group the user just opened - typically
-          // down to nothing, because the term matched the group name.
-          key={shownRecipeGroup?.id ?? 'all'}
+        <RecipeChoice
+          view={recipeView}
+          onViewChange={setRecipeView}
           householdId={props.householdId ?? undefined}
-          shownRecipeGroupId={shownRecipeGroup?.id}
-          onRecipeClick={props.onRecipeSelected}
-          onRecipeGroupClick={setShownRecipeGroup} />
+          onRecipePress={props.onRecipeSelected} />
       );
     }
 
     if (selectionType === 'simple') {
       return (
-        <View style={styles.simpleContent}>
+        <View style={styles.simple}>
           <TextInput
             value={simpleRecipeName}
             onChangeText={setSimpleRecipeName}
@@ -112,7 +90,6 @@ export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(pro
             mode="contained"
             icon="check"
             disabled={simpleRecipeName.trim().length === 0}
-            style={styles.simpleSaveButton}
             onPress={() => props.onSimpleRecipeSelected(simpleRecipeName.trim())}>
             {t('screens.recipeselectionpopup.savesimplerecipe')}
           </Button>
@@ -122,7 +99,7 @@ export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(pro
 
     if (selectionType === 'leftovers') {
       return (
-        <AppScrollView contentContainerStyle={styles.leftovers}>
+        <View>
           {props.leftoverSources.length === 0 &&
             <Text variant="bodyMedium">{t('screens.recipeselectionpopup.noLeftovers', {days: LEFTOVER_DAYS})}</Text>}
           {props.leftoverSources.map((source) => (
@@ -134,52 +111,28 @@ export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(pro
               left={iconSide(LEFTOVERS_ICON)}
               onPress={() => props.onLeftoversSelected(source)} />
           ))}
-        </AppScrollView>
+        </View>
       );
     }
 
     return (
       <View style={styles.modeChooser}>
-        {renderModeOption(
-            'normal',
-            'book-open-variant',
-            t('screens.recipeselectionpopup.normal'),
-            t('screens.recipeselectionpopup.normaldescription'))}
-        {renderModeOption(
-            'simple',
-            'lightning-bolt-outline',
-            t('screens.recipeselectionpopup.simple'),
-            t('screens.recipeselectionpopup.simpledescription'))}
-        {renderModeOption(
-            'leftovers',
-            LEFTOVERS_ICON,
-            t('screens.recipeselectionpopup.leftovers'),
-            t('screens.recipeselectionpopup.leftoversdescription', {days: LEFTOVER_DAYS}))}
+        <OptionCard icon="book-open-variant" title={t('screens.recipeselectionpopup.normal')}
+          description={t('screens.recipeselectionpopup.normaldescription')}
+          onPress={() => setSelectionType('normal')} />
+        <OptionCard icon="lightning-bolt-outline" title={t('screens.recipeselectionpopup.simple')}
+          description={t('screens.recipeselectionpopup.simpledescription')}
+          onPress={() => setSelectionType('simple')} />
+        <OptionCard icon={LEFTOVERS_ICON} title={t('screens.recipeselectionpopup.leftovers')}
+          description={t('screens.recipeselectionpopup.leftoversdescription', {days: LEFTOVER_DAYS})}
+          onPress={() => setSelectionType('leftovers')} />
       </View>
     );
   };
 
   return (
-    <Modal
-      visible={props.visible}
-      onDismiss={props.onClose}
-      contentContainerStyle={[overlayStyles.modalView, styles.modal, {backgroundColor: theme.colors.elevation.level3}]}>
-      {/* The popup is not under the system status bar, so the header must
-          not reserve room for it. */}
-      <Appbar.Header statusBarHeight={0} style={styles.header}>
-        {selectionType !== undefined &&
-          <Appbar.BackAction
-            accessibilityLabel={t('screens.recipeselectionpopup.back')}
-            onPress={goBack} />
-        }
-        <Appbar.Content title={headerTitle()} />
-        <Appbar.Action
-          icon="close"
-          accessibilityLabel={t('screens.recipeselectionpopup.close')}
-          onPress={props.onClose} />
-      </Appbar.Header>
-      {/* Appbar.Content drops its subtitle under MD3, so the day this is
-          planning for gets its own line. */}
+    <Popup visible={props.visible} title={headerTitle()} tall={selectionType === 'normal'} onDismiss={props.onClose}
+      onBack={selectionType === undefined ? undefined : goBack}>
       {props.dayLabel ?
         <View style={styles.dayContext}>
           <Icon source="calendar-outline" size={16} color={theme.colors.onSurfaceVariant} />
@@ -189,62 +142,12 @@ export const RecipeSelectionPopup = withPortal(function RecipeSelectionPopup(pro
         </View> :
         null}
       {renderContent()}
-    </Modal>
+    </Popup>
   );
 });
 
 const styles = StyleSheet.create({
-  modal: {
-    padding: 0,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  header: {
-    backgroundColor: 'transparent',
-  },
-  dayContext: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-  },
-  modeChooser: {
-    flex: 1,
-    padding: 12,
-    gap: 12,
-  },
-  modeOption: {
-    borderRadius: 12,
-  },
-  modeOptionContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    padding: 12,
-  },
-  modeIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modeTexts: {
-    flex: 1,
-  },
-  modeTitle: {
-    fontWeight: 'bold',
-  },
-  simpleContent: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 16,
-  },
-  leftovers: {
-    padding: 8,
-  },
-  simpleSaveButton: {
-    marginTop: 20,
-  },
+  dayContext: {flexDirection: 'row', alignItems: 'center', gap: 6},
+  modeChooser: {gap: 12},
+  simple: {gap: 16},
 });

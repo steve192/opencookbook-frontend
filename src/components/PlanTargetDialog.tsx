@@ -1,9 +1,9 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Dialog, List, Portal} from 'react-native-paper';
+import {List, Portal} from 'react-native-paper';
 import {Household} from '../api/types/households';
-import {overlayStyles} from '../styles/CentralStyles';
 import {iconSide} from './listSides';
+import {Popup} from './Popup';
 
 interface Props {
   visible: boolean;
@@ -30,23 +30,20 @@ export const PlanTargetDialog = (props: Props) => {
 
   return (
     <Portal>
-      <Dialog visible={props.visible} style={overlayStyles.dialogView} onDismiss={props.onDismiss}>
-        <Dialog.Title>{props.title}</Dialog.Title>
-        <Dialog.Content>
+      <Popup visible={props.visible} title={props.title} onDismiss={props.onDismiss}>
+        <List.Item
+          testID="planTargetMine"
+          title={t('screens.weekplan.myPlan')}
+          left={iconSide('account')}
+          onPress={() => choose(undefined)} />
+        {props.households.map((household) => (
           <List.Item
-            testID="planTargetMine"
-            title={t('screens.weekplan.myPlan')}
-            left={iconSide('account')}
-            onPress={() => choose(undefined)} />
-          {props.households.map((household) => (
-            <List.Item
-              key={household.id}
-              title={household.name}
-              left={iconSide('account-group')}
-              onPress={() => choose(household.id)} />
-          ))}
-        </Dialog.Content>
-      </Dialog>
+            key={household.id}
+            title={household.name}
+            left={iconSide('account-group')}
+            onPress={() => choose(household.id)} />
+        ))}
+      </Popup>
     </Portal>
   );
 };

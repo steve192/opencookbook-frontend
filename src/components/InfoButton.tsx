@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {StyleSheet} from 'react-native';
-import {Button, Dialog, IconButton, Portal, Text} from 'react-native-paper';
+import {IconButton, Portal, Text} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
+import {Popup} from './Popup';
 
 interface Props {
   /** Finished texts: what is explained, and the explanation. */
@@ -18,11 +19,9 @@ export const InfoButton = (props: Props) => {
       <IconButton icon="information-outline" size={18} style={styles.button}
         accessibilityLabel={t('common.moreAbout', {topic: props.title})} onPress={() => setOpen(true)} />
       <Portal>
-        <Dialog visible={open} onDismiss={() => setOpen(false)}>
-          <Dialog.Title>{props.title}</Dialog.Title>
-          <Dialog.Content><Text variant="bodyMedium">{props.text}</Text></Dialog.Content>
-          <Dialog.Actions><Button onPress={() => setOpen(false)}>{t('common.ok')}</Button></Dialog.Actions>
-        </Dialog>
+        <Popup visible={open} title={props.title} onDismiss={() => setOpen(false)}>
+          <Text variant="bodyMedium">{props.text}</Text>
+        </Popup>
       </Portal>
     </>
   );

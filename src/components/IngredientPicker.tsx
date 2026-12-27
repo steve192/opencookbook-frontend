@@ -1,13 +1,14 @@
 import React, {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {FlatList, Keyboard, StyleSheet} from 'react-native';
-import {Button, Checkbox, Modal, Searchbar, Text} from 'react-native-paper';
+import {Checkbox, Searchbar, Text} from 'react-native-paper';
+import {comparableText} from '../helper/ingredientMatching';
+import {INGREDIENT_WORD_MAX_LENGTH} from '../helper/nameLimits';
 import {searchByName} from '../helper/nameSearch';
 import {OwnIngredient} from '../helper/ownIngredients';
 import {withPortal} from '../helper/withPortal';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
 import {AppScrollView} from './AppScrollView';
-import {KeyboardAvoidingScreen} from './KeyboardAvoidingScreen';
+import {Popup, PopupButton} from './Popup';
 
 interface Props {
   ingredients: OwnIngredient[];
@@ -17,18 +18,22 @@ interface Props {
   /** The chosen ingredients as chips, shown below the list so its rows stay put when one is added. */
   chosenChips: React.ReactNode;
   onToggle: (ingredientId: number) => void;
+  /** Offers what was typed as well, where a word can stand for every ingredient containing it. */
+  onAddWord?: (word: string) => void;
   onClose: () => void;
 }
 
 // Any number of the cook's own ingredients, ticked one after the other; every tick counts at once.
 export const IngredientPicker = withPortal(function IngredientPicker(props: Props) {
   const {t} = useTranslation('translation');
-  const theme = useAppTheme();
   const [typed, setTyped] = useState('');
   const found = useMemo(
       () => searchByName(props.ingredients, typed, (ingredient) => ingredient.name),
       [props.ingredients, typed],
   );
+  const word = typed.trim();
+  const wordOffered = props.onAddWord && word !== '' &&
+    !found.some(({name}) => comparableText(name) === comparableText(word));
   const count = props.chosenIds.length;
   const full = props.max !== undefined && count >= props.max;
 
@@ -46,50 +51,52 @@ export const IngredientPicker = withPortal(function IngredientPicker(props: Prop
   };
 
   return (
-    <KeyboardAvoidingScreen>
-      <Modal
-        visible
-        onDismiss={close}
-        contentContainerStyle={[overlayStyles.modalView, styles.modal, {backgroundColor: theme.colors.elevation.level3}]}>
-        <Searchbar
-          autoFocus
-          value={typed}
-          onChangeText={setTyped}
-          placeholder={t('ingredientPicker.search')}
-          style={{backgroundColor: theme.colors.surface}} />
-        <FlatList
-          style={styles.list}
-          data={found}
-          extraData={props.chosenIds}
-          keyExtractor={(ingredient) => String(ingredient.id)}
-          keyboardShouldPersistTaps="handled"
-          renderScrollComponent={(scrollProps) => <AppScrollView {...scrollProps} />}
-          ListEmptyComponent={<Text variant="bodyMedium" style={styles.nothing}>{t('ingredientPicker.nothingFound')}</Text>}
-          renderItem={({item}) => {
-            const chosen = props.chosenIds.includes(item.id);
-            return (
-              <Checkbox.Item
-                mode="android"
-                position="leading"
-                labelStyle={styles.label}
-                label={item.name}
-                status={chosen ? 'checked' : 'unchecked'}
-                disabled={full && !chosen}
-                onPress={() => props.onToggle(item.id)} />
-            );
-          }} />
-        {count > 0 &&
+    <Popup tall title={t('ingredientPicker.title')} onDismiss={close}
+      actions={<PopupButton mode="contained" onPress={close}>{doneLabel()}</PopupButton>}>
+      <Searchbar
+        autoFocus
+        value={typed}
+        onChangeText={setTyped}
+        maxLength={INGREDIENT_WORD_MAX_LENGTH}
+        placeholder={t('ingredientPicker.search')} />
+      <FlatList
+        style={styles.list}
+        data={found}
+        extraData={props.chosenIds}
+        keyExtractor={(ingredient) => String(ingredient.id)}
+        keyboardShouldPersistTaps="handled"
+        renderScrollComponent={(scrollProps) => <AppScrollView {...scrollProps} />}
+        ListHeaderComponent={wordOffered ?
+          <Checkbox.Item
+            mode="android"
+            position="leading"
+            labelStyle={styles.label}
+            label={t('ingredientPicker.everythingWith', {word})}
+            status="unchecked"
+            disabled={full}
+            onPress={() => props.onAddWord?.(word)} /> :
+          undefined}
+        ListEmptyComponent={<Text variant="bodyMedium" style={styles.nothing}>{t('ingredientPicker.nothingFound')}</Text>}
+        renderItem={({item}) => {
+          const chosen = props.chosenIds.includes(item.id);
+          return (
+            <Checkbox.Item
+              mode="android"
+              position="leading"
+              labelStyle={styles.label}
+              label={item.name}
+              status={chosen ? 'checked' : 'unchecked'}
+              disabled={full && !chosen}
+              onPress={() => props.onToggle(item.id)} />
+          );
+        }} />
+      {count > 0 &&
           <AppScrollView keyboardShouldPersistTaps="handled" style={styles.chosen}>{props.chosenChips}</AppScrollView>}
-        <Button mode="contained" onPress={close}>
-          {doneLabel()}
-        </Button>
-      </Modal>
-    </KeyboardAvoidingScreen>
+    </Popup>
   );
 });
 
 const styles = StyleSheet.create({
-  modal: {padding: 16, gap: 12},
   // A long choice scrolls on its own, so the list always keeps most of the room.
   chosen: {flexGrow: 0, maxHeight: 88},
   list: {flex: 1},

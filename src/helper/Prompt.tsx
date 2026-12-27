@@ -1,9 +1,9 @@
 import React, {useState} from 'react';
-import {StyleSheet} from 'react-native';
-import {Button, Checkbox, Dialog, Portal, Text} from 'react-native-paper';
-import {AppScrollView} from '../components/AppScrollView';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {StyleSheet, View} from 'react-native';
+import {Checkbox, Portal, Text} from 'react-native-paper';
+import {useAppTheme} from '../styles/CentralStyles';
 import {createGlobalOverlay} from './globalOverlay';
+import {Popup, PopupButton} from '../components/Popup';
 
 interface Options {
   title: string;
@@ -51,38 +51,33 @@ export const Prompt = () => {
 
   return (
     <Portal>
-      <Dialog visible style={overlayStyles.dialogView} onDismiss={() => answer(options.onCancel)}>
-        <Dialog.Title>{options.title}</Dialog.Title>
-        <Dialog.Content>
-          <Text variant="bodyMedium">{options.message}</Text>
-        </Dialog.Content>
+      <Popup title={options.title} onDismiss={() => answer(options.onCancel)}
+        actions={<>
+          {options.cancel !== undefined &&
+            <PopupButton onPress={() => answer(options.onCancel)}>{options.cancel}</PopupButton>
+          }
+          {options.confirm !== undefined &&
+            <PopupButton
+              mode="contained"
+              buttonColor={options.destructive ? theme.colors.destructive : undefined}
+              textColor={options.destructive ? theme.colors.onDestructive : undefined}
+              onPress={() => answer(() => options.onConfirm?.(chosen))}>
+              {options.confirm}
+            </PopupButton>
+          }
+        </>}>
+        <Text variant="bodyMedium">{options.message}</Text>
         {options.items &&
-          <Dialog.ScrollArea>
-            <AppScrollView contentContainerStyle={styles.items}>
-              {options.items.map((item, index) => <Text key={index} variant="bodyMedium" style={styles.item}>{item}</Text>)}
-            </AppScrollView>
-          </Dialog.ScrollArea>
+          <View style={styles.items}>
+            {options.items.map((item, index) => <Text key={index} variant="bodyMedium" style={styles.item}>{item}</Text>)}
+          </View>
         }
         {options.choice !== undefined &&
           <Checkbox.Item mode="android" position="leading" label={options.choice}
             style={styles.choice} labelVariant="bodyMedium" labelStyle={styles.choiceLabel}
             status={chosen ? 'checked' : 'unchecked'} onPress={() => setChosen(!chosen)} />
         }
-        <Dialog.Actions style={overlayStyles.dialogActions}>
-          {options.cancel !== undefined &&
-            <Button onPress={() => answer(options.onCancel)}>{options.cancel}</Button>
-          }
-          {options.confirm !== undefined &&
-            <Button
-              mode="contained"
-              buttonColor={options.destructive ? theme.colors.destructive : undefined}
-              textColor={options.destructive ? theme.colors.onDestructive : undefined}
-              onPress={() => answer(() => options.onConfirm?.(chosen))}>
-              {options.confirm}
-            </Button>
-          }
-        </Dialog.Actions>
-      </Dialog>
+      </Popup>
     </Portal>
   );
 };
@@ -98,8 +93,8 @@ export const PromptUtil = {
 };
 
 const styles = StyleSheet.create({
-  items: {gap: 4, paddingVertical: 12},
+  items: {gap: 4},
   item: {fontWeight: 'bold'},
-  choice: {marginBottom: 12},
+  choice: {paddingHorizontal: 0},
   choiceLabel: {textAlign: 'left'},
 });

@@ -1,16 +1,16 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Linking, StyleSheet, View} from 'react-native';
-import {ActivityIndicator, Button, Divider, Icon, IconButton, Modal, Portal, Text, TouchableRipple} from 'react-native-paper';
+import {ActivityIndicator, Button, Divider, Icon, Portal, Text, TouchableRipple} from 'react-native-paper';
 import {NutritionLine, NutritionSummary, RecipeNutrition} from '../api/types/nutrition';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {canWeighPieces, formatEstimate, formatNutrient, lineNoteKeys, linesWarningFirst, NUTRIENT_ROWS, nutritionColumns} from '../helper/nutrition';
 import {useIsOnline} from '../offline/useIsOnline';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {useAppTheme} from '../styles/CentralStyles';
 import {IngredientLinkDialog} from './IngredientLinkDialog';
 import {OwnPortionDialog} from './OwnPortionDialog';
-import {AppScrollView} from './AppScrollView';
 import {shownLanguage} from '../i18n/languages';
+import {Popup} from './Popup';
 
 export interface NutritionSheetProps {
   summary: NutritionSummary;
@@ -49,44 +49,36 @@ export const NutritionSheet = (props: Props) => {
 
   return (
     <Portal>
-      <Modal
-        visible={true}
-        onDismiss={props.onDismiss}
-        contentContainerStyle={[overlayStyles.sheetView, {backgroundColor: theme.colors.elevation.level3}]}>
-        <View style={styles.header}>
-          <Text variant="titleLarge" style={styles.title}>{t('nutrition.sheetTitle')}</Text>
-          <IconButton icon="close" accessibilityLabel={t('common.close')} onPress={props.onDismiss} />
-        </View>
-        <AppScrollView contentContainerStyle={styles.body} testID='nutrition-sheet'>
-          <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.estimateNotice')}</Text>
-          <SummaryNotice summary={summary} canCorrect={props.canCorrect} />
-          {summary.status !== 'UNAVAILABLE' && <ValueTable summary={summary} scaledServings={props.scaledServings} />}
+      <Popup testID='nutrition-sheet' title={t('nutrition.sheetTitle')} onDismiss={props.onDismiss}>
+        <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.estimateNotice')}</Text>
+        <SummaryNotice summary={summary} canCorrect={props.canCorrect} />
+        {summary.status !== 'UNAVAILABLE' && <ValueTable summary={summary} scaledServings={props.scaledServings} />}
 
-          <Divider />
-          <Text variant="titleMedium">{t('nutrition.ingredients')}</Text>
-          {canCorrect && <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.tapToCorrect')}</Text>}
-          {failure &&
+        <Divider />
+        <Text variant="titleMedium">{t('nutrition.ingredients')}</Text>
+        {canCorrect && <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.tapToCorrect')}</Text>}
+        {failure &&
             <View style={styles.failure}>
               <Text style={{color: theme.colors.error}}>{failure}</Text>
               <Button icon="refresh" onPress={props.onRetry}>{t('nutrition.retry')}</Button>
             </View>
-          }
-          {!details && !failure && <ActivityIndicator animating={true} />}
-          {details && linesWarningFirst(details.lines).map((line, index) => (
-            <LineRow
-              key={index}
-              line={line}
-              onPress={canCorrect && line.ingredientId !== null ? () => setCorrecting(line) : undefined}
-              onWeigh={canCorrect && canWeighPieces(line) ? () => setWeighing(line) : undefined} />
-          ))}
+        }
+        {!details && !failure && <ActivityIndicator animating={true} />}
+        {details && linesWarningFirst(details.lines).map((line, index) => (
+          <LineRow
+            key={index}
+            line={line}
+            onPress={canCorrect && line.ingredientId !== null ? () => setCorrecting(line) : undefined}
+            onWeigh={canCorrect && canWeighPieces(line) ? () => setWeighing(line) : undefined} />
+        ))}
 
-          <View style={styles.sources}>
-            <Divider />
-            <Text variant="labelMedium">{t('nutrition.limitsTitle')}</Text>
-            <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.limitsNotice')}</Text>
-          </View>
+        <View style={styles.sources}>
+          <Divider />
+          <Text variant="labelMedium">{t('nutrition.limitsTitle')}</Text>
+          <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.limitsNotice')}</Text>
+        </View>
 
-          {details && details.attributions.length > 0 &&
+        {details && details.attributions.length > 0 &&
             <View style={styles.sources}>
               <Divider />
               <Text variant="labelMedium">{t('nutrition.sources')}</Text>
@@ -102,9 +94,8 @@ export const NutritionSheet = (props: Props) => {
                 </Text>
               ))}
             </View>
-          }
-        </AppScrollView>
-      </Modal>
+        }
+      </Popup>
       {correcting?.ingredientId != null &&
         <IngredientLinkDialog
           ingredientId={correcting.ingredientId}
@@ -218,20 +209,6 @@ const LineRow = (props: {line: NutritionLine, onPress?: () => void, onWeigh?: ()
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 20,
-    paddingTop: 8,
-  },
-  title: {
-    flex: 1,
-  },
-  body: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    gap: 12,
-  },
   notice: {
     flexDirection: 'row',
     gap: 8,

@@ -1,4 +1,4 @@
-import {IngredientUse, Recipe, RecipeDiet, RecipeGroup, RecipeImage} from '../api/types/recipes';
+import {IngredientUse, Recipe, RecipeDiet, RecipeImage} from '../api/types/recipes';
 import {parseOptionalNumber} from './choices';
 import {moveItem} from './listOrder';
 import {toggledMealType} from './mealTypes';
@@ -36,9 +36,6 @@ export const emptyRecipe = (): Recipe => ({
   preparationSteps: [''],
   images: [],
   servings: 1,
-  // Starts without a group rather than with a blank one that saving had to strip out again
-  recipeGroups: [],
-  type: 'Recipe',
 });
 
 /**
@@ -70,16 +67,6 @@ export const withSuitToggled = (recipe: Recipe, suit: RecipeSuit): Recipe => {
   }
   return {...recipe, mealTypes: toggledMealType(recipe.mealTypes, suit), dishRole: null};
 };
-
-/**
- * The app carries one group per recipe, even though the server allows several.
- *
- * @param {Recipe} recipe the recipe being edited
- * @param {RecipeGroup} [group] the group, or nothing to belong to none
- * @return {Recipe} a new recipe in that group
- */
-export const withGroup = (recipe: Recipe, group?: RecipeGroup): Recipe =>
-  ({...recipe, recipeGroups: group ? [group] : []});
 
 /**
  * @param {Recipe} recipe the recipe being edited
@@ -277,16 +264,13 @@ const isUntouchedIngredientLine = (line: IngredientUse): boolean =>
 /**
  * What is sent when the recipe is saved.
  *
- * A group the user never picked is left behind as a blank entry, which the server would
- * store as a group with no name. The editor's blank ingredient line is left out too, and so is
- * what was typed into a row.
+ * Without the editor's blank ingredient line and without what was typed into a row.
  *
  * @param {EditedRecipe} recipe the recipe being edited
  * @return {Recipe} the recipe as it should be stored
  */
 export const forSaving = (recipe: EditedRecipe): Recipe => ({
   ...recipe,
-  recipeGroups: recipe.recipeGroups.filter((group) => group.title !== ''),
   neededIngredients: recipe.neededIngredients
       .filter((line) => !isUntouchedIngredientLine(line))
       .map(({ingredient, amount, unit, note}) => ({ingredient, amount, unit, note})),

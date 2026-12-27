@@ -1,159 +1,94 @@
+import {TFunction} from 'i18next';
 import {describe, expect, it} from 'vitest';
-import {Recipe, RecipeGroup, RecipeImage} from '../api/types/recipes';
-import {cookbookRows, ListRow, listRowHasChanged, toRecipeGroupRow, toRecipeRow} from './recipeListRows';
+import {RecipeCollection} from '../api/types/collections';
+import {Recipe} from '../api/types/recipes';
+import {Cookbook, FAVOURITES_KEY, ShownCollection} from './cookbook';
+import {collectionRows, listRowHasChanged, overviewRows, resultRows, timeAndOwner} from './recipeListRows';
+import {NO_FILTERS, searchable, SearchableRecipe} from './recipeSearch';
 
-const image = (uuid: string): RecipeImage => ({uuid} as RecipeImage);
+const t = ((key: string, values?: object) => values ? `${key} ${JSON.stringify(values)}` : key) as unknown as TFunction;
 
-const group = (id: number, title = 'Desserts'): RecipeGroup =>
-  ({id, title, type: 'RecipeGroup'});
+const recipe = (id: number, more: Partial<Recipe> = {}): SearchableRecipe => searchable([
+  {id, title: `Recipe ${id}`, neededIngredients: [], preparationSteps: [], images: [], servings: 1, ...more}], [])[0];
 
-const recipe = (id: number, options: {images?: string[], groups?: RecipeGroup[], title?: string} = {}): Recipe => ({
-  id,
-  title: options.title ?? `Recipe ${id}`,
-  neededIngredients: [],
-  preparationSteps: [],
-  images: (options.images ?? []).map(image),
-  servings: 1,
-  recipeGroups: options.groups ?? [],
-  type: 'Recipe',
+const shown = (key: string, more: Partial<ShownCollection> = {}): ShownCollection =>
+  ({key, title: `Collection ${key}`, onStartPage: true, collections: [], recipes: [], ...more});
+
+const cookbook = (recipes: SearchableRecipe[], collections: ShownCollection[]): Cookbook =>
+  ({recipes, searched: recipes, collections, members: new Map()});
+
+const FOLDED = {allCollections: false, canCreate: true};
+const typesOf = (rows: {type: string}[]) => rows.map(({type}) => type);
+
+describe('the start page of a cookbook', () => {
+  it('has the search, then the collections, then every recipe', () => {
+    const rows = overviewRows(t, cookbook([recipe(1), recipe(2)], [shown('a')]), FOLDED);
+    expect(typesOf(rows)).toEqual(['search', 'heading', 'collection', 'heading', 'recipe', 'recipe']);
+  });
+
+  it('shows a collection with its count and the first picture there is', () => {
+    const recipes = [recipe(1), recipe(2, {images: [{uuid: 'pie'}]})];
+    expect(overviewRows(t, cookbook(recipes, [shown('a', {recipes})]), FOLDED)[2])
+        .toMatchObject({title: 'Collection a', recipeCount: 2, coverImageUuid: 'pie'});
+  });
+
+  it('names the favourites itself and marks what fills itself', () => {
+    const rule = {rule: NO_FILTERS} as RecipeCollection;
+    const rows = overviewRows(t, cookbook([], [
+      shown(FAVOURITES_KEY, {title: undefined}), shown('a', {collections: [rule]}), shown('b')]), FOLDED);
+    expect(rows.slice(2, 5)).toMatchObject(
+        [{key: FAVOURITES_KEY, title: 'screens.collections.favourites'}, {icon: 'auto-fix'}, {icon: undefined}]);
+  });
+
+  it('folds more than two rows of collections, and those kept off the start page', () => {
+    const many = [...'abcdefg'].map((key) => shown(key));
+    expect(typesOf(overviewRows(t, cookbook([], many), FOLDED)).filter((type) => type === 'collection')).toHaveLength(6);
+
+    const hidden = cookbook([], [shown('a'), shown('b', {onStartPage: false})]);
+    expect(typesOf(overviewRows(t, hidden, FOLDED))).toEqual(['search', 'heading', 'collection', 'more']);
+    expect(typesOf(overviewRows(t, hidden, {...FOLDED, allCollections: true})))
+        .toEqual(['search', 'heading', 'collection', 'subheading', 'collection', 'more']);
+  });
+
+  it('says nothing of collections where there are none and none can be made', () => {
+    expect(typesOf(overviewRows(t, cookbook([recipe(1)], []), {allCollections: false, canCreate: false})))
+        .toEqual(['search', 'heading', 'recipe']);
+  });
 });
 
-describe('toRecipeRow', () => {
-  it('takes the first image as the cover', () => {
-    expect(toRecipeRow(recipe(1, {images: ['a', 'b']})).coverImageUuid).toBe('a');
+describe('a recipe', () => {
+  it('says how long it takes and whose it is', () => {
+    expect(timeAndOwner(t)(recipe(1, {totalTime: 90, ownerDisplayName: 'Sam'})))
+        .toBe('1 h 30 min · screens.households.ownedBy {"name":"Sam"}');
+    expect(timeAndOwner(t)(recipe(1))).toBeUndefined();
   });
 
-  it('has no cover when the recipe has no images', () => {
-    expect(toRecipeRow(recipe(1)).coverImageUuid).toBeUndefined();
-  });
-
-  it('keeps the recipe itself intact', () => {
-    expect(toRecipeRow(recipe(7, {title: 'Lasagne'}))).toMatchObject({id: 7, title: 'Lasagne', type: 'Recipe'});
+  it('says when it was last cooked where that is why it is in the collection', () => {
+    const longAgo = {rule: {...NO_FILTERS, longNotCooked: true}} as RecipeCollection;
+    const rows = collectionRows(t, shown('a', {collections: [longAgo], recipes: [recipe(1)]}), '2026-12-27');
+    expect(rows).toMatchObject([{type: 'recipe', detail: 'cooked.never'}]);
   });
 });
 
-describe('toRecipeGroupRow', () => {
-  const desserts = group(3);
-
-  it('counts only the recipes of that group', () => {
-    const row = toRecipeGroupRow(desserts, [
-      recipe(1, {groups: [desserts]}),
-      recipe(2),
-      recipe(3, {groups: [desserts]}),
+describe('the results of a search', () => {
+  it('lists names first, then what has it in the ingredients', () => {
+    const rows = resultRows(t, {byName: [recipe(1)], byIngredient: [{recipe: recipe(2), ingredient: 'Kürbis'}]}, () => 'd');
+    expect(rows).toMatchObject([
+      {type: 'result', id: 1, detail: 'd'},
+      {type: 'subheading'},
+      {type: 'result', id: 2, detail: 'screens.search.withIngredient {"name":"Kürbis"}'},
     ]);
-    expect(row.recipeCount).toBe(2);
-  });
-
-  it('is empty when no recipe belongs to the group', () => {
-    const row = toRecipeGroupRow(desserts, [recipe(1), recipe(2)]);
-    expect(row.recipeCount).toBe(0);
-    expect(row.coverImageUuid).toBeUndefined();
-  });
-
-  it('covers itself with the first image it can find in the group', () => {
-    const row = toRecipeGroupRow(desserts, [
-      recipe(1, {groups: [desserts]}),
-      recipe(2, {groups: [desserts], images: ['cover']}),
-    ]);
-    expect(row.coverImageUuid).toBe('cover');
-  });
-
-  it('ignores images of recipes outside the group', () => {
-    const row = toRecipeGroupRow(desserts, [recipe(1, {images: ['elsewhere']})]);
-    expect(row.coverImageUuid).toBeUndefined();
-  });
-
-  it('keeps the group itself intact', () => {
-    expect(toRecipeGroupRow(desserts, [])).toMatchObject({id: 3, title: 'Desserts', type: 'RecipeGroup'});
   });
 });
 
 describe('listRowHasChanged', () => {
-  const desserts = group(3);
-  const inGroup = recipe(1, {groups: [desserts], images: ['cover']});
+  const row = {type: 'recipe', id: 1, title: 'Pie', favourite: false} as const;
 
-  /**
-   * The groups and the recipes are fetched separately. A group therefore renders once
-   * before the recipes it covers exist, and the list has to be told that the row is now
-   * a different one - otherwise the tile keeps its empty cover until scrolling out of the
-   * viewport recycles the row, which is exactly what it used to do.
-   */
-  it('reports a group as changed once the recipes behind it arrive', () => {
-    const before = toRecipeGroupRow(desserts, []);
-    const after = toRecipeGroupRow(desserts, [inGroup]);
-    expect(listRowHasChanged(before, after)).toBe(true);
-  });
-
-  it('reports a recipe as changed when its picture changes', () => {
-    expect(listRowHasChanged(
-        toRecipeRow(recipe(1)),
-        toRecipeRow(recipe(1, {images: ['new']})),
-    )).toBe(true);
-  });
-
-  it('reports a group as changed when a recipe is added to it', () => {
-    const before = toRecipeGroupRow(desserts, [inGroup]);
-    const after = toRecipeGroupRow(desserts, [inGroup, recipe(2, {groups: [desserts]})]);
-    expect(listRowHasChanged(before, after)).toBe(true);
-  });
-
-  it('reports a recipe as changed when its owner is renamed', () => {
-    expect(listRowHasChanged(
-        toRecipeRow({...recipe(1), ownerDisplayName: 'Anna'}),
-        toRecipeRow({...recipe(1), ownerDisplayName: 'Anne'}),
-    )).toBe(true);
-  });
-
-  it('reports a renamed row as changed', () => {
-    expect(listRowHasChanged(
-        toRecipeRow(recipe(1, {title: 'before'})),
-        toRecipeRow(recipe(1, {title: 'after'})),
-    )).toBe(true);
-  });
-
-  // Ids are handed out per kind, so a group and a recipe can share one
-  it('keeps a group and a recipe of the same id apart', () => {
-    expect(listRowHasChanged(
-        toRecipeGroupRow(group(1, 'same name'), []),
-        toRecipeRow(recipe(1, {title: 'same name'})),
-    )).toBe(true);
-  });
-
-  it('reports an unchanged row as unchanged', () => {
-    const row = toRecipeGroupRow(desserts, [inGroup]);
-    expect(listRowHasChanged(row, toRecipeGroupRow(desserts, [inGroup]))).toBe(false);
-  });
-
-  it('reports an unchanged recipe as unchanged', () => {
-    expect(listRowHasChanged(toRecipeRow(inGroup), toRecipeRow(inGroup))).toBe(false);
-  });
-
-  // The list is led by an empty item that offsets the rows below the search field
-  it('leaves the leading spacer row alone', () => {
-    expect(listRowHasChanged({} as ListRow, {} as ListRow)).toBe(false);
-  });
-});
-
-describe('cookbookRows', () => {
-  const desserts = group(3);
-  const cake = recipe(1, {groups: [desserts], title: 'Cake'});
-  const soup = recipe(2, {title: 'Soup'});
-  const titles = (rows: ListRow[]) => rows.map((row) => row.title);
-
-  it('shows the groups and the recipes in none of them', () => {
-    expect(titles(cookbookRows([cake, soup], [desserts], undefined, false))).toEqual(['Desserts', 'Soup']);
-  });
-
-  it('shows only its recipes inside a group', () => {
-    expect(titles(cookbookRows([cake, soup], [desserts], 3, false))).toEqual(['Cake']);
-  });
-
-  it('looks into the groups while searching', () => {
-    expect(titles(cookbookRows([cake, soup], [desserts], undefined, true))).toEqual(['Desserts', 'Cake', 'Soup']);
-  });
-
-  // A household cookbook shows no groups: they are their owner's own
-  it('shows every recipe of a cookbook without groups', () => {
-    expect(titles(cookbookRows([cake, soup], [], undefined, false))).toEqual(['Cake', 'Soup']);
+  it('is true for anything a row shows', () => {
+    expect(listRowHasChanged(row, {...row})).toBe(false);
+    expect(listRowHasChanged(row, {...row, favourite: true})).toBe(true);
+    expect(listRowHasChanged(row, {...row, coverImageUuid: 'a'})).toBe(true);
+    expect(listRowHasChanged({...row, detail: '30 min'}, row)).toBe(true);
+    expect(listRowHasChanged(row, {type: 'search'})).toBe(true);
   });
 });

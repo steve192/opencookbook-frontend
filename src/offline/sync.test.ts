@@ -18,6 +18,7 @@ vi.useFakeTimers({now: NOW, toFake: ['Date']});
 const {api} = await import('../api/api');
 const {syncThumbnails, syncForOffline, SYNCED_WEEKS} = await import('./sync');
 const {default: connectivity, wentOffline} = await import('./connectivitySlice');
+const {default: serverApiLevel} = await import('../redux/features/serverApiLevelSlice');
 const {default: auth, login, logout} = await import('../redux/features/authSlice');
 
 const request = vi.mocked(client.request);
@@ -31,7 +32,8 @@ const SERVER: Record<string, unknown> = {
     {id: 2, title: 'Salat', images: [], mine: false},
     {id: 3, title: 'Pizza', images: [{uuid: 'pizza-cover'}], mine: true},
   ],
-  '/recipe-groups': [],
+  '/recipe-collections': [],
+  '/ingredients/other-names': [],
   '/households': [],
   '/recipes/nutrition': [],
 };
@@ -65,7 +67,7 @@ const serveCookbookOfSix = () => request.mockImplementation(async (config) =>
 
 const signedInStore = () => {
   const store = configureStore({
-    reducer: combineReducers({auth, connectivity, [api.reducerPath]: api.reducer}),
+    reducer: combineReducers({auth, connectivity, serverApiLevel, [api.reducerPath]: api.reducer}),
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(api.middleware),
   });
   store.dispatch(login());
@@ -94,7 +96,8 @@ describe('syncForOffline', () => {
     await sync(store);
 
     expect(requested()).toEqual(expect.arrayContaining(
-        ['/users/self', '/instance', '/recipes', '/recipe-groups', '/households', '/recipes/nutrition']));
+        ['/users/self', '/instance', '/recipes', '/recipe-collections', '/ingredients/other-names',
+          '/households', '/recipes/nutrition']));
     expect(requested().filter((path) => path.startsWith('/weekplan/'))).toHaveLength(SYNCED_WEEKS.length);
     expect(store.getState().connectivity.lastSyncedAt).not.toBeNull();
     expect(prefetched()).toEqual(['lasagne-cover', 'pizza-cover', 'lasagne-step']);
@@ -217,7 +220,7 @@ describe('syncForOffline', () => {
     const cached = cachedQueries(store);
     store.dispatch(api.internalActions.onOnline());
 
-    expect(cached).toHaveLength(6 + SYNCED_WEEKS.length);
+    expect(cached).toHaveLength(7 + SYNCED_WEEKS.length);
     expect(cachedQueries(store)).toEqual(cached);
   });
 

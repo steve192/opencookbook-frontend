@@ -145,6 +145,14 @@ export const HouseholdScreen = (props: Props) => {
           value={household.shareRecipes}
           disabled={controlsDisabled}
           onChange={(value) => change(() => setHouseholdSharing({householdId, shareRecipes: value}).unwrap())} />
+        {household.shareCooking !== undefined &&
+          <SwitchListRow icon="pot-steam-outline"
+            title={t('screens.households.shareCooking')}
+            description={t('screens.households.shareCookingExplanation')}
+            value={household.shareCooking}
+            disabled={controlsDisabled}
+            onChange={(value) => change(() => setHouseholdSharing(
+                {householdId, shareRecipes: household.shareRecipes, shareCooking: value}).unwrap())} />}
       </ListGroup>
 
       <ListGroup title={t('screens.households.members')}>

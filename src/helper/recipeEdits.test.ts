@@ -9,7 +9,6 @@ import {
   unnamedIngredientTexts,
   unreadIngredientTexts,
   withDiet,
-  withGroup,
   withImageAdded,
   withImageRemoved,
   withImages,
@@ -44,11 +43,6 @@ describe('emptyRecipe', () => {
     expect(emptyRecipe().neededIngredients).toHaveLength(1);
     expect(emptyRecipe().preparationSteps).toEqual(['']);
   });
-
-  // A blank group used to be seeded here and stripped out again on save
-  it('belongs to no group', () => {
-    expect(emptyRecipe().recipeGroups).toEqual([]);
-  });
 });
 
 describe('editing a recipe', () => {
@@ -82,12 +76,6 @@ describe('editing a recipe', () => {
   it('sets a number field and clears it again', () => {
     expect(withNumberField(recipe(), 'totalTime', '35').totalTime).toBe(35);
     expect(withNumberField(recipe({totalTime: 35}), 'totalTime', '').totalTime).toBeUndefined();
-  });
-
-  it('puts the recipe in a group, and takes it out again', () => {
-    const group = {title: 'Desserts', type: 'RecipeGroup' as const};
-    expect(withGroup(recipe(), group).recipeGroups).toEqual([group]);
-    expect(withGroup(recipe({recipeGroups: [group]}), undefined).recipeGroups).toEqual([]);
   });
 
   describe('ingredients', () => {
@@ -236,15 +224,9 @@ describe('editing a recipe', () => {
 });
 
 describe('forSaving', () => {
-  // The group picker leaves a blank entry behind, which would be stored as a nameless group
-  it('drops a group that was never picked', () => {
-    const withBlank = recipe({recipeGroups: [{title: '', type: 'RecipeGroup'}]});
-    expect(forSaving(withBlank).recipeGroups).toEqual([]);
-  });
-
-  it('keeps a real group', () => {
-    const group = {title: 'Desserts', type: 'RecipeGroup' as const};
-    expect(forSaving(recipe({recipeGroups: [group]})).recipeGroups).toEqual([group]);
+  it('hands back the groups of a server that stores them with the recipe', () => {
+    const recipeGroups = [{id: 3, title: 'Desserts'}];
+    expect(forSaving(recipe({recipeGroups})).recipeGroups).toEqual(recipeGroups);
   });
 
   // The editor always offers a blank ingredient line to type into

@@ -60,6 +60,8 @@ export const plannableDays = (weekStart: XDate, today: XDate): XDate[] => {
  */
 export const toDayKey = (date: XDate): string => date.toString(DAY_KEY_FORMAT);
 
+export const todayKey = (): string => toDayKey(new XDate());
+
 /**
  * ISO 8601 week number.
  *

@@ -1,3 +1,4 @@
+import {api, TAG_TYPES} from '../api/api';
 import {readServerApiLevel} from '../api/session';
 import {probeRequested, selectIsOnline, wentOnline} from '../offline/connectivitySlice';
 import {logout, selectLoggedIn, sessionRestored} from './features/authSlice';
@@ -16,8 +17,14 @@ export const registerServerApiLevelListeners = () => {
         return;
       }
       const server = await listenerApi.pause(readServerApiLevel()).catch(() => null);
-      if (server) {
-        listenerApi.dispatch(serverApiLevelRead(server));
+      if (!server) {
+        return;
+      }
+      const known = listenerApi.getState().serverApiLevel.server;
+      listenerApi.dispatch(serverApiLevelRead(server));
+      if (known && known.level !== server.level) {
+        // What was read so far was asked for and understood the way the old server needed it.
+        listenerApi.dispatch(api.util.invalidateTags([...TAG_TYPES]));
       }
     },
   });

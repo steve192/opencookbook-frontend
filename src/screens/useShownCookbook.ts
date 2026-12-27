@@ -4,30 +4,38 @@ import AppPersistence from '../AppPersistence';
 /**
  * Which cookbook the recipe list shows, remembered on this device.
  *
- * @param {string | undefined} askedHouseholdId the household it was opened for, if it was
+ * @param {string | null | undefined} asked the household it was opened for, null for your own cookbook
  * @param {Function} onAsked called once that is shown, to forget the request, so the same one can be asked for again
- * @return {object} the household whose cookbook is shown, undefined for your own, and how to show another
+ * @return {object} the household whose cookbook is shown, undefined for your own, whether that is known yet, and how to
+ * show another
  */
-export const useShownCookbook = (askedHouseholdId: string | undefined, onAsked: () => void) => {
-  const [shownHouseholdId, setShownHouseholdId] = useState(askedHouseholdId);
+export const useShownCookbook = (asked: string | null | undefined, onAsked: () => void) => {
+  // Undefined until it is known.
+  const [shown, setShown] = useState(asked);
 
   const showCookbook = useCallback((householdId: string | undefined) => {
-    setShownHouseholdId(householdId);
+    setShown(householdId ?? null);
     void AppPersistence.setShownCookbook(householdId);
   }, []);
 
   useEffect(() => {
-    if (askedHouseholdId === undefined) {
-      void AppPersistence.getShownCookbook().then((stored) => setShownHouseholdId((shown) => shown ?? stored));
+    if (asked === undefined) {
+      void AppPersistence.getShownCookbook().then((stored) =>
+        setShown((current) => current === undefined ? stored ?? null : current));
     }
   }, []);
 
   useEffect(() => {
-    if (askedHouseholdId !== undefined) {
-      showCookbook(askedHouseholdId);
+    if (asked !== undefined) {
+      // Your own is asked for only to show something in it, which is no choice to remember.
+      if (asked === null) {
+        setShown(null);
+      } else {
+        showCookbook(asked);
+      }
       onAsked();
     }
-  }, [askedHouseholdId]);
+  }, [asked]);
 
-  return {shownHouseholdId, showCookbook};
+  return {shownHouseholdId: shown ?? undefined, known: shown !== undefined, showCookbook};
 };

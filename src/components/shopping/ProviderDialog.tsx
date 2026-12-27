@@ -1,9 +1,9 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {Avatar, Dialog, List, Portal, Text} from 'react-native-paper';
+import {Avatar, List, Portal, Text} from 'react-native-paper';
 import {ShoppingProvider} from '../../api/types/shopping';
-import {overlayStyles} from '../../styles/CentralStyles';
 import {iconSide} from '../listSides';
+import {Popup} from '../Popup';
 
 interface Props {
   visible: boolean;
@@ -22,24 +22,21 @@ export const ProviderDialog = (props: Props) => {
   };
   return (
     <Portal>
-      <Dialog visible={props.visible} style={overlayStyles.dialogView} onDismiss={props.onDismiss}>
-        <Dialog.Title>{t('screens.shopping.provider.question')}</Dialog.Title>
-        <Dialog.Content>
-          <List.Item
-            title={t('screens.shopping.provider.cookpal')}
-            description={t('screens.shopping.provider.cookpalDescription')}
-            descriptionNumberOfLines={3}
-            left={iconSide('cart-outline')}
-            onPress={() => choose('COOKPAL')} />
-          <List.Item
-            title={t('screens.shopping.provider.bring')}
-            description={t('screens.shopping.provider.bringDescription')}
-            descriptionNumberOfLines={3}
-            left={BringLogo}
-            onPress={() => choose('BRING')} />
-          <Text variant="bodySmall">{t('screens.shopping.provider.explanation')}</Text>
-        </Dialog.Content>
-      </Dialog>
+      <Popup visible={props.visible} title={t('screens.shopping.provider.question')} onDismiss={props.onDismiss}>
+        <List.Item
+          title={t('screens.shopping.provider.cookpal')}
+          description={t('screens.shopping.provider.cookpalDescription')}
+          descriptionNumberOfLines={3}
+          left={iconSide('cart-outline')}
+          onPress={() => choose('COOKPAL')} />
+        <List.Item
+          title={t('screens.shopping.provider.bring')}
+          description={t('screens.shopping.provider.bringDescription')}
+          descriptionNumberOfLines={3}
+          left={BringLogo}
+          onPress={() => choose('BRING')} />
+        <Text variant="bodySmall">{t('screens.shopping.provider.explanation')}</Text>
+      </Popup>
     </Portal>
   );
 };

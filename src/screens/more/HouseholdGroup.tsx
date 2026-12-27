@@ -11,7 +11,7 @@ import {ListRow} from '../../components/ListRow';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {MemberAvatars} from '../households/MemberAvatars';
-import {useHouseholds} from '../households/useHouseholds';
+import {useHouseholds} from '../../helper/useHouseholds';
 import {useInviteToHousehold} from '../households/useInviteToHousehold';
 import {useStartHousehold} from '../households/useStartHousehold';
 

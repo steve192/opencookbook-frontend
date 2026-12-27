@@ -6,10 +6,9 @@ import {Option, SelectionPopupModal} from './SelectionPopupModal';
 
 interface Props {
     value: string,
-    label?: string,
+    label: string,
     options: Option[],
     onValueChanged?: (newValue: Option) => void,
-    placeholder?: string,
     dense?: boolean,
     style?: StyleProp<ViewStyle>
 }
@@ -49,17 +48,16 @@ export const SelectionPopup = (props: Props) => {
             dense={props.dense}
             mode="outlined"
             editable={false}
-            placeholder={props.placeholder}
             value={props.value}/>
         </View>
       </Pressable>
 
       {modalVisible && <SelectionPopupModal
+        title={props.label}
         modalVisible={modalVisible}
         options={props.options}
         onClose={closeModal}
         onSelection={applySelection}
-        placeholder={props.placeholder}
       />
       }
     </>

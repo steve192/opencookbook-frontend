@@ -8,11 +8,13 @@ const KEEP_FOR_OFFLINE_SECONDS = 30 * 24 * 60 * 60;
 /** For lookups only wanted once, which are not worth keeping on the device. */
 export const KEEP_BRIEFLY_SECONDS = 60;
 
+export const TAG_TYPES = ['UserInfo', 'InstanceInfo', 'Recipe', 'RecipeCollection', 'Nutrition', 'Weekplan', 'Household',
+  'HouseholdInvite', 'PlanningProfile', 'ApiKey', 'Share', 'Ingredient', 'Staple', 'ShoppingRegular'] as const;
+
 export const api = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['UserInfo', 'InstanceInfo', 'Recipe', 'RecipeGroup', 'Nutrition', 'Weekplan', 'Household',
-    'HouseholdInvite', 'PlanningProfile', 'ApiKey', 'Share', 'Ingredient', 'Staple', 'ShoppingRegular'],
+  tagTypes: TAG_TYPES,
   keepUnusedDataFor: KEEP_FOR_OFFLINE_SECONDS,
   // An opened screen shows what is cached at once and refreshes it once that is a minute old.
   refetchOnMountOrArgChange: 60,

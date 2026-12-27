@@ -1,24 +1,31 @@
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
 import {CompositeScreenProps} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Appbar, Divider, FAB, Menu, Surface} from 'react-native-paper';
-import {useGetRecipeGroupsQuery, useOwnRecipes, useUpdateRecipeMutation} from '../api/endpoints/recipes';
+import {useGetCollectionsQuery} from '../api/endpoints/collections';
+import {RecipeFilters} from '../api/types/collections';
 import {Household} from '../api/types/households';
-import {RecipeList} from '../components/RecipeList';
-import {Option, SelectionPopupModal} from '../components/SelectionPopupModal';
-import {Recipe, RecipeGroup} from '../api/types/recipes';
-import {errorMessageKey} from '../helper/apiErrorMessage';
-import {SnackbarUtil} from '../helper/GlobalSnackbar';
-import {findRecipeGroupByOption, moveRecipesToGroup, toRecipeGroupOptions} from '../helper/recipeGroups';
+import {CollectionView} from '../components/cookbook/CollectionView';
+import {CookbookOverview} from '../components/cookbook/CookbookOverview';
+import {RecipePicker} from '../components/cookbook/RecipePicker';
+import {QueryFallback} from '../components/QueryFallback';
+import {ListedRecipe} from '../components/RecipeList';
+import {toggledIn} from '../helper/choices';
+import {collectionIn, FAVOURITES_KEY, ShownCollection, shownToFill} from '../helper/cookbook';
+import {collectionTitle} from '../helper/recipeListRows';
+import {NO_FILTERS} from '../helper/recipeSearch';
+import {useCookbook, useServerWithoutCollections} from '../helper/useCookbook';
 import {useInstanceFeatures} from '../helper/useInstanceFeatures';
 import {VibrationUtils} from '../helper/VibrationUtil';
 import {setAppbarOptions} from '../navigation/appbarOptions';
 import {MainNavigationProps, OverviewNavigationProps, RecipeScreenNavigation} from '../navigation/NavigationRoutes';
 import {useIsOnline} from '../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
-import {useHouseholds} from './households/useHouseholds';
+import {CollectionChoiceDialog} from './collections/CollectionChoiceDialog';
+import {NewCollectionDialog} from './collections/NewCollectionDialog';
+import {useHouseholds} from '../helper/useHouseholds';
 import {useShownCookbook} from './useShownCookbook';
 
 
@@ -36,26 +43,42 @@ const RecipeListScreen = (props: Props) => {
   const {t} = useTranslation('translation');
 
   const [fabOpen, setFabOpen] = useState(false);
-  const {shownHouseholdId, showCookbook} = useShownCookbook(
-      props.route.params?.householdId, () => props.navigation.setParams({householdId: undefined}));
-  const {households} = useHouseholds();
-  // Resolved against the list, so a household left meanwhile falls back to your own cookbook. A
-  // recipe group is always your own, whatever the list shows.
-  const shownHousehold = props.route.params?.shownRecipeGroupId === undefined ?
-    households.find((household) => household.id === shownHouseholdId) :
-    undefined;
+  const collectionKey = props.route.params?.collection;
+  const {shownHouseholdId, known, showCookbook} = useShownCookbook(props.route.params?.householdId, () => {
+    // The address of a collection keeps whose it is, for reloading it.
+    if (collectionKey === undefined) {
+      props.navigation.setParams({householdId: undefined});
+    }
+  });
+  const {households, known: householdsKnown} = useHouseholds();
+  // Resolved against the list, so a household left meanwhile falls back to your own cookbook.
+  const shownHousehold = households.find((household) => household.id === shownHouseholdId);
 
   const online = useIsOnline();
   const {ingredientScanEnabled} = useInstanceFeatures();
-  const [updateRecipe] = useUpdateRecipeMutation();
-  const allRecipeGroups = useGetRecipeGroupsQuery().data ?? [];
-  const allRecipes = useOwnRecipes().data ?? [];
-  const shownRecipeGroup = allRecipeGroups.find((recipeGroup) => recipeGroup.id === props.route.params?.shownRecipeGroupId);
+  const withoutCollections = useServerWithoutCollections();
+  const {cookbook, collectionsKnown, error, refreshing, refetch} = useCookbook(shownHousehold?.id);
+  const shownCollection = cookbook && collectionKey !== undefined ? collectionIn(cookbook, collectionKey) : undefined;
+  const editable = shownCollection?.collections.find(({mine}) => mine);
+  const {data: allCollections} = useGetCollectionsQuery();
+  const toFill = shownCollection && !withoutCollections ? shownToFill(shownCollection, allCollections) : undefined;
+  const filledHere = shownCollection?.collections.some(({id}) => id === toFill?.ownId);
+  const searchedWith = shownCollection && filtersOf(shownCollection);
 
-  const [selectedRecipes, setSelectedRecipes] = useState(new Set<number>());
-  const [multiSelectionModeActive, setMultiSelectionModeActive] = useState(false);
+  /** While picking several recipes, their ids. */
+  const [selected, setSelected] = useState<ReadonlySet<number>>();
+  const [choosingCollections, setChoosingCollections] = useState(false);
+  const [pickingRecipes, setPickingRecipes] = useState(false);
+  const [choosingKind, setChoosingKind] = useState(false);
 
-  const [recipeGroupSelectionOpened, setRecipeGroupSelectionOpened] = useState(false);
+  // Deleted, or no longer shown by the household.
+  const cookbookKnown = known && (shownHouseholdId === undefined || householdsKnown);
+  const collectionGone = collectionKey !== undefined && cookbookKnown && cookbook !== undefined && collectionsKnown && !refreshing && !shownCollection;
+  useEffect(() => {
+    if (collectionGone) {
+      props.navigation.goBack();
+    }
+  }, [collectionGone]);
 
   useEffect(() => {
     // The header is rendered by the MainStack (two parents up from the inner
@@ -64,41 +87,62 @@ const RecipeListScreen = (props: Props) => {
     const mainStackNav = props.navigation.getParent()?.getParent();
 
     const adjustActionbar = () => {
-      if (multiSelectionModeActive) {
+      if (selected) {
         setAppbarOptions(mainStackNav, {
-          title: t('common.selected', {count: selectedRecipes.size}),
+          title: t('common.selected', {count: selected.size}),
           actions: (
             <Appbar.Action
-              icon="group"
+              testID="collect-selected"
+              icon="folder-plus-outline"
               color={theme.colors.onPrimary}
-              disabled={!online}
-              onPress={() => setRecipeGroupSelectionOpened(true)} />
+              accessibilityLabel={t('screens.collections.choiceTitle')}
+              disabled={!online || selected.size === 0}
+              onPress={() => setChoosingCollections(true)} />
           ),
           leading: (
             <Appbar.Action
               icon="close"
               color={theme.colors.onPrimary}
-              onPress={clearMultiSelectionMode} />
+              accessibilityLabel={t('common.cancel')}
+              onPress={() => setSelected(undefined)} />
           ),
         });
-      } else if (shownRecipeGroup !== undefined) {
-        // Inside a group: surface a back button that exits the group view. Without
-        // this the only way out is the system back gesture/button, since the inner
-        // RecipeStack has its header hidden and the outer header's nav.back is
-        // false at this depth.
+      } else if (shownCollection !== undefined) {
+        // Inside a collection: surface a back button that exits it. Without this the only way
+        // out is the system back gesture/button, since the inner RecipeStack has its header
+        // hidden and the outer header's nav.back is false at this depth.
         setAppbarOptions(mainStackNav, {
-          title: shownRecipeGroup.title,
+          title: collectionTitle(t, shownCollection),
           leading: (
             <Appbar.BackAction
               color={theme.colors.onPrimary}
               onPress={() => props.navigation.goBack()} />
           ),
           actions: (
-            <Appbar.Action
-              icon="pencil-outline"
-              color={theme.colors.onPrimary}
-              disabled={!online}
-              onPress={() => shownRecipeGroup.id && props.navigation.navigate('RecipeGroupEditScreen', {editing: true, recipeGroupId: shownRecipeGroup.id})} />
+            <>
+              {searchedWith && <Appbar.Action
+                testID="search-collection"
+                icon="magnify"
+                color={theme.colors.onPrimary}
+                accessibilityLabel={t('screens.search.title')}
+                onPress={() => search(searchedWith)} />}
+              {toFill &&
+                <Appbar.Action
+                  testID="pick-recipes"
+                  icon="playlist-plus"
+                  color={theme.colors.onPrimary}
+                  accessibilityLabel={t('screens.collections.pickRecipes')}
+                  disabled={!online}
+                  onPress={() => setPickingRecipes(true)} />}
+              {editable &&
+                <Appbar.Action
+                  testID="edit-collection"
+                  icon="pencil-outline"
+                  color={theme.colors.onPrimary}
+                  accessibilityLabel={t('screens.collections.editTitle')}
+                  disabled={!online}
+                  onPress={() => props.navigation.navigate('CollectionEditScreen', {collectionId: editable.id})} />}
+            </>
           ),
         });
       } else {
@@ -116,76 +160,51 @@ const RecipeListScreen = (props: Props) => {
     };
     adjustActionbar();
     return props.navigation.addListener('focus', adjustActionbar);
-  }, [props.navigation, shownRecipeGroup, multiSelectionModeActive, selectedRecipes,
-    households, shownHousehold, shownHouseholdId, online]);
+  }, [props.navigation, shownCollection, toFill !== undefined, selected, households, shownHousehold, shownHouseholdId, online, t, theme]);
 
-  // Memoize so RecipeList can React.memo its rows without busting on every parent
-  // re-render (which the searchbar, multi-select state, etc. trigger).
-  const openRecipe = useCallback((recipe: Recipe) => {
-    if (recipe.id) {
-      props.navigation.push('RecipeScreen', {
-        recipeId: recipe.id,
-      });
-    }
-  }, [props.navigation]);
+  const search = (filters?: RecipeFilters) =>
+    props.navigation.navigate('RecipeSearchScreen', {householdId: shownHousehold?.id, filters});
 
-  const openRecipeGroup = useCallback((recipeGroup: RecipeGroup) => {
-    props.navigation.push('RecipeListDetailScreen', {shownRecipeGroupId: recipeGroup.id});
-  }, [props.navigation]);
-
-  const clearMultiSelectionMode = useCallback(() => {
-    setRecipeGroupSelectionOpened(false);
-    setSelectedRecipes(new Set());
-    setMultiSelectionModeActive(false);
-  }, []);
-
-  const onMoveSelectedRecipesToGroup = (selectedOption: Option) => {
-    const recipesToMove = allRecipes.filter((recipe) => recipe.id !== undefined && selectedRecipes.has(recipe.id));
-    const targetGroup = findRecipeGroupByOption(allRecipeGroups, selectedOption);
-
-    const movedRecipes = moveRecipesToGroup(recipesToMove, targetGroup);
-    Promise.all(movedRecipes.map((movedRecipe) => updateRecipe(movedRecipe).unwrap()))
-        .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
-    clearMultiSelectionMode();
+  const list = {
+    selected,
+    onRecipePress: ({id}: ListedRecipe) => {
+      if (selected) {
+        setSelected(new Set(toggledIn([...selected], id)));
+      } else {
+        props.navigation.push('RecipeScreen', {recipeId: id});
+      }
+    },
+    // Selecting is for putting recipes into collections.
+    onRecipeLongPress: withoutCollections ? undefined : ({id}: ListedRecipe) => {
+      setSelected(selected ? undefined : new Set([id]));
+      VibrationUtils.longPressFeedbackVibration();
+    },
   };
 
-  const toggleMultiSelectionMode = (firstSelectedRecipe: Recipe) => {
-    setMultiSelectionModeActive(!multiSelectionModeActive);
-    setSelectedRecipes(new Set([firstSelectedRecipe.id!]));
-    VibrationUtils.longPressFeedbackVibration();
-  };
-
-  const onRecipeSelected = (selectedRecipe: number) => {
-    const selectedRecipesCopy = new Set(selectedRecipes);
-    if (selectedRecipesCopy.has(selectedRecipe)) {
-      selectedRecipesCopy.delete(selectedRecipe);
-    } else {
-      selectedRecipesCopy.add(selectedRecipe);
+  const renderList = () => {
+    if (collectionKey === undefined) {
+      return (
+        <CookbookOverview
+          {...list}
+          // Another cookbook starts at its top.
+          key={shownHousehold?.id ?? 'own'}
+          householdId={shownHousehold?.id}
+          onCollectionPress={(collection) => props.navigation.push('RecipeListDetailScreen',
+              {collection, householdId: shownHousehold?.id ?? null})}
+          onSearchPress={() => search()}
+          onNewCollection={() => setChoosingKind(true)} />
+      );
     }
-    setSelectedRecipes(selectedRecipesCopy);
+    return shownCollection ?
+      <CollectionView {...list} collection={shownCollection} refresh={{refreshing, onRefresh: refetch}}
+        onPickRecipes={online && toFill ? () => setPickingRecipes(true) : undefined} /> :
+      <QueryFallback error={error} onRetry={refetch} />;
   };
 
   return (
     <>
       <Surface testID="recipeListScreen" style={CentralStyles.screen}>
-        <RecipeList
-          // Another cookbook starts with an empty search.
-          key={shownHousehold?.id ?? 'own'}
-          householdId={shownHousehold?.id}
-          // Route params coming from deep links are strings; from in-app
-          // navigation they're numbers. Coerce once here.
-          shownRecipeGroupId={(() => {
-            const raw = props.route.params?.shownRecipeGroupId;
-            if (raw == null) return undefined;
-            return typeof raw === 'string' ? Number.parseInt(raw, 10) : raw;
-          })()}
-          onRecipeClick={openRecipe}
-          onRecipeGroupClick={openRecipeGroup}
-          // Selecting is for moving recipes into your own groups.
-          onMultiSelectionModeToggled={shownHousehold ? undefined : toggleMultiSelectionMode}
-          multiSelectionModeActive={multiSelectionModeActive}
-          onRecipeSelected={onRecipeSelected}
-          selectedRecipes={selectedRecipes} />
+        {renderList()}
 
         <FAB.Group
           icon="plus"
@@ -217,11 +236,11 @@ const RecipeListScreen = (props: Props) => {
               label: t('screens.overview.addRecipe'),
               onPress: () => props.navigation.navigate('RecipeWizardScreen', {}),
             },
-            {
-              icon: 'group',
-              label: t('screens.overview.addRecipeGroup'),
-              onPress: () => props.navigation.navigate('RecipeGroupEditScreen', {editing: false}),
-            },
+            ...(withoutCollections ? [] : [{
+              icon: 'folder-plus-outline',
+              label: t('screens.collections.newTitle'),
+              onPress: () => setChoosingKind(true),
+            }]),
             {
               icon: 'import',
               label: t('screens.overview.importRecipe'),
@@ -230,15 +249,34 @@ const RecipeListScreen = (props: Props) => {
           ]}
         />
       </Surface>
-      {recipeGroupSelectionOpened && <SelectionPopupModal
-        modalVisible={recipeGroupSelectionOpened}
-        options={toRecipeGroupOptions(allRecipeGroups, t('common.noRecipeGroup'))}
-        onClose={() => setRecipeGroupSelectionOpened(false)}
-        onSelection={onMoveSelectedRecipesToGroup} /> }
+      {choosingCollections && selected &&
+        <CollectionChoiceDialog recipeIds={[...selected]} onDismiss={() => setChoosingCollections(false)}
+          onDone={() => {
+            setChoosingCollections(false);
+            setSelected(undefined);
+          }} />}
+      {pickingRecipes && toFill &&
+        <RecipePicker collection={toFill} onClose={() => setPickingRecipes(false)}
+          savedMessage={filledHere ? undefined : t('screens.collections.savedInYours', {title: toFill.title})} />}
+      {choosingKind &&
+        <NewCollectionDialog onDismiss={() => setChoosingKind(false)} onChoose={(automatic) => {
+          setChoosingKind(false);
+          props.navigation.navigate('CollectionEditScreen', {automatic});
+        }} />}
     </>
   );
 };
 
+// Searching inside a collection is searching with what fills it. Filters cannot say what several rules fill together.
+const filtersOf = ({key, collections}: ShownCollection): RecipeFilters | undefined => {
+  if (key === FAVOURITES_KEY) {
+    return {...NO_FILTERS, favourite: true};
+  }
+  if (collections.every(({rule}) => !rule)) {
+    return {...NO_FILTERS, collectionIds: collections.map(({id}) => id)};
+  }
+  return collections.length === 1 ? collections[0].rule! : undefined;
+};
 
 /**
  * Which cookbook the list shows. A component of its own because app bar actions cannot hold hooks.

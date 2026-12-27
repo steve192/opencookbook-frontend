@@ -4,6 +4,7 @@ import {isAxiosError} from 'axios';
 import XDate from 'xdate';
 import {failureName, wasUnreachable} from '../api/ApiError';
 import {accountEndpoints} from '../api/endpoints/account';
+import {collectionEndpoints} from '../api/endpoints/collections';
 import {householdEndpoints} from '../api/endpoints/households';
 import {nutritionEndpoints} from '../api/endpoints/nutrition';
 import {recipeEndpoints} from '../api/endpoints/recipes';
@@ -56,7 +57,8 @@ const {getUserInfo, getInstanceInfo} = accountEndpoints;
 // Everything the app needs offline, in the order it is fetched.
 const SYNCED: ((state: RootState) => SyncedQuery[])[] = [
   () => [query(getUserInfo, undefined), query(getInstanceInfo, undefined)],
-  () => [query(recipeEndpoints.getRecipes, undefined), query(recipeEndpoints.getRecipeGroups, undefined)],
+  () => [query(recipeEndpoints.getRecipes, undefined), query(collectionEndpoints.getCollections, undefined),
+    query(collectionEndpoints.getOtherIngredientNames, undefined)],
   weeks,
   (state) => getInstanceInfo.select()(state).data?.householdsEnabled ?
     [query(householdEndpoints.getHouseholds, undefined)] : [],

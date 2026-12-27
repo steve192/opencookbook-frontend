@@ -1,4 +1,5 @@
 import {NavigatorScreenParams} from '@react-navigation/native';
+import {RecipeFilters} from '../api/types/collections';
 import {LegalDocument} from '../api/types/legal';
 import {WebShare} from '../helper/sharedContent';
 import {ShoppingImportTarget} from '../helper/shopping/importTarget';
@@ -46,7 +47,10 @@ export type MainNavigationProps = {
     RecipeScreen: { recipeId: number }
     /** The web share target's parameters; Android keeps its shares in expo-sharing. */
     ImportScreen: WebShare | undefined,
-    RecipeGroupEditScreen: { recipeGroupId?: number, editing: boolean}
+    /** A new collection without an id: `automatic` or with `filters` it fills itself. */
+    CollectionEditScreen: { collectionId?: number, automatic?: boolean, filters?: RecipeFilters } | undefined
+    /** Searches your own cookbook, or the household's. */
+    RecipeSearchScreen: { householdId?: string, filters?: RecipeFilters } | undefined
     /** By id rather than the recipe itself: parameters go into the address bar, where a recipe is "[object Object]". */
     /** Without scaledServings, cooking is for the servings the recipe itself says. */
     GuidedCookingScreen: { recipeId: number, scaledServings?: number, initialStep?: number }
@@ -75,6 +79,9 @@ export type OverviewNavigationProps = {
 }
 
 export type RecipeScreenNavigation = {
-    /** `householdId` shows that household's cookbook instead of the one shown last. */
-    RecipeListDetailScreen: { shownRecipeGroupId?: number, householdId?: string }
+    /**
+     * `householdId` shows that household's cookbook instead of the one shown last, null your own; `collection` opens one
+     * of its collections.
+     */
+    RecipeListDetailScreen: { collection?: string, householdId?: string | null }
 }

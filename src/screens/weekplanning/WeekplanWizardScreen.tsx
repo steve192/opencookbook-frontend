@@ -32,7 +32,7 @@ import {ExtrasSection} from './wizard/ExtrasSection';
 import {FoodSection} from './wizard/FoodSection';
 import {HouseholdSection} from './wizard/HouseholdSection';
 import {WeekSection} from './wizard/WeekSection';
-import {useHouseholds} from '../households/useHouseholds';
+import {useHouseholds} from '../../helper/useHouseholds';
 import {AppScrollView} from '../../components/AppScrollView';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'WeekplanWizardScreen'>;

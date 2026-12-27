@@ -1,94 +1,169 @@
-import {Recipe, RecipeGroup} from '../api/types/recipes';
+import {TFunction} from 'i18next';
+import {Cookbook, ShownCollection} from './cookbook';
+import {lastCookedText} from './lastCooked';
+import {formatRecipeTime} from './recipeDuration';
 import {titleImageUuid} from './recipeImages';
+import {SearchableRecipe, SearchResult} from './recipeSearch';
 
 /**
- * A row of the recipe list carries everything that row shows.
+ * A row of a recipe list carries everything that row shows.
  *
  * RecyclerListView decides whether to repaint a row by comparing row data alone, so a tile
  * that reads what it shows from somewhere else keeps whatever it was first rendered with
  * until scrolling recycles it.
  */
-export interface RecipeRow extends Recipe {
-  coverImageUuid?: string
+export type ListRow = SearchRow | HeadingRow | CollectionRow | MoreRow | RecipeRow;
+
+/** The way into searching. */
+interface SearchRow {
+  type: 'search';
 }
 
-export interface RecipeGroupRow extends RecipeGroup {
-  coverImageUuid?: string
-  recipeCount: number
+export interface HeadingRow {
+  type: 'heading' | 'subheading';
+  title: string;
+  /** What can be done about it, at the right. */
+  action?: string;
 }
 
-export type ListRow = RecipeRow | RecipeGroupRow;
+export interface CollectionRow {
+  type: 'collection';
+  key: string;
+  title: string;
+  recipeCount: number;
+  coverImageUuid?: string;
+  icon?: string;
+}
+
+/** Unfolds the collections that are not all shown at first. */
+export interface MoreRow {
+  type: 'more';
+  label: string;
+  open: boolean;
+}
+
+export interface RecipeRow {
+  /** A tile to browse, or a line in the results of a search. */
+  type: 'recipe' | 'result';
+  id: number;
+  title: string;
+  coverImageUuid?: string;
+  detail?: string;
+  favourite: boolean;
+}
+
+/** With the favourites two rows on a phone. */
+const COLLECTIONS_AT_FIRST = 6;
+
+/** What a recipe's row says under its title. */
+export type RecipeDetail = (recipe: SearchableRecipe) => string | undefined;
+
+const row = (type: RecipeRow['type'], {recipe}: SearchableRecipe, detail: string | undefined): RecipeRow => ({
+  type,
+  id: recipe.id,
+  title: recipe.title,
+  coverImageUuid: titleImageUuid(recipe),
+  detail,
+  favourite: recipe.favourite === true,
+});
+
+const details = (...parts: (string | undefined)[]) => parts.filter((part) => part !== undefined).join(' · ') || undefined;
 
 /**
- * A recipe as the list shows it.
+ * How long it takes, and whose it is where that is not you.
  *
- * @param {Recipe} recipe recipe to show
- * @return {RecipeRow} the row for it
+ * @param {TFunction} t the translation function
+ * @return {RecipeDetail} what to say about a recipe
  */
-export const toRecipeRow = (recipe: Recipe): RecipeRow =>
-  ({...recipe, coverImageUuid: titleImageUuid(recipe)});
+export const timeAndOwner = (t: TFunction): RecipeDetail => ({recipe}) => details(formatRecipeTime(recipe),
+    recipe.ownerDisplayName ? t('screens.households.ownedBy', {name: recipe.ownerDisplayName}) : undefined);
+
+const lastCooked = (t: TFunction, today: string): RecipeDetail => ({recipe}) =>
+  lastCookedText(t, recipe.lastCookedOn, today);
 
 /**
- * A group as the list shows it: with the cover and the count of the recipes in it.
- *
- * Resolving this up front also keeps the per-group scan of every recipe out of the row
- * renderer, where it ran on every repaint while scrolling.
- *
- * @param {RecipeGroup} recipeGroup group to show
- * @param {Recipe[]} recipes all recipes, of which the ones in the group are used
- * @return {RecipeGroupRow} the row for it
+ * @param {SearchableRecipe[]} recipes the recipes
+ * @param {RecipeDetail} detail what to say about each
+ * @return {ListRow[]} a tile for each
  */
-export const toRecipeGroupRow = (recipeGroup: RecipeGroup, recipes: Recipe[]): RecipeGroupRow => {
-  const groupRecipes = recipes.filter(
-      (recipe) => recipe.recipeGroups.some((group) => group.id === recipeGroup.id),
-  );
-  return {
-    ...recipeGroup,
-    recipeCount: groupRecipes.length,
-    coverImageUuid: groupRecipes.map(titleImageUuid).find((uuid) => uuid !== undefined),
-  };
-};
+const recipeTiles = (recipes: SearchableRecipe[], detail: RecipeDetail): ListRow[] =>
+  recipes.map((recipe) => row('recipe', recipe, detail(recipe)));
+
+export const collectionTitle = (t: TFunction, {title}: ShownCollection): string =>
+  title ?? t('screens.collections.favourites');
+
+const collectionTile = (t: TFunction, shown: ShownCollection): ListRow => ({
+  type: 'collection',
+  key: shown.key,
+  title: collectionTitle(t, shown),
+  recipeCount: shown.recipes.length,
+  coverImageUuid: shown.recipes.map(({recipe}) => titleImageUuid(recipe)).find((uuid) => uuid !== undefined),
+  icon: shown.collections.some(({rule}) => rule) ? 'auto-fix' : undefined,
+});
 
 /**
- * The rows of a cookbook: inside a group, its recipes; otherwise the groups and the recipes in none of
- * them, or every recipe while searching. Without groups, as in a household cookbook, every recipe.
+ * The start page of a cookbook: searching, its collections, its recipes.
  *
- * @param {Recipe[]} recipes the cookbook's recipes
- * @param {RecipeGroup[]} groups the groups it shows
- * @param {number} [shownGroupId] the group opened, if any
- * @param {boolean} searching whether the rows are searched, which looks into the groups too
+ * @param {TFunction} t the translation function
+ * @param {Cookbook} cookbook the cookbook
+ * @param {object} options whether every collection is shown, and whether new ones can be made
  * @return {ListRow[]} the rows
  */
-export const cookbookRows = (recipes: Recipe[], groups: RecipeGroup[], shownGroupId: number | undefined,
-    searching: boolean): ListRow[] => {
-  if (shownGroupId) {
-    return recipes.filter((recipe) => recipe.recipeGroups.some((group) => group.id === shownGroupId)).map(toRecipeRow);
-  }
-  const shownGroupIds = new Set(groups.map((group) => group.id));
-  const outsideShownGroups = (recipe: Recipe) => !recipe.recipeGroups.some((group) => shownGroupIds.has(group.id));
+export const overviewRows = (t: TFunction, {collections, recipes}: Cookbook,
+    options: {allCollections: boolean, canCreate: boolean}): ListRow[] => {
+  const onStartPage = collections.filter((shown) => shown.onStartPage);
+  const others = collections.filter((shown) => !shown.onStartPage);
+  const foldable = others.length > 0 || onStartPage.length > COLLECTIONS_AT_FIRST;
+  const {allCollections} = options;
+  const tile = (shown: ShownCollection) => collectionTile(t, shown);
+  const heading: ListRow = {type: 'heading', title: t('screens.collections.title'),
+    action: options.canCreate ? t('screens.collections.new') : undefined};
   return [
-    ...groups.map((group) => toRecipeGroupRow(group, recipes)),
-    ...(searching ? recipes : recipes.filter(outsideShownGroups)).map(toRecipeRow),
+    {type: 'search'},
+    ...(collections.length > 0 || options.canCreate ? [heading] : []),
+    ...(allCollections ? onStartPage : onStartPage.slice(0, COLLECTIONS_AT_FIRST)).map(tile),
+    ...(allCollections && others.length > 0 ?
+      [{type: 'subheading', title: t('screens.collections.notOnStartPage')} as const, ...others.map(tile)] :
+      []),
+    ...(foldable ? [{type: 'more', open: allCollections, label: allCollections ?
+      t('screens.collections.showFewer') :
+      t('screens.collections.showAll', {count: collections.length})} as const] : []),
+    ...(recipes.length > 0 ?
+      [{type: 'heading', title: t('screens.overview.allRecipes', {count: recipes.length})} as const] :
+      []),
+    ...recipeTiles(recipes, timeAndOwner(t)),
   ];
 };
 
 /**
- * Whether a row has to be repainted.
- *
- * A group and a recipe can carry the same id, and while searching both kinds share one
- * list, so the type is part of the comparison. So are the cover and the count: a group's
- * come from its recipes, which arrive in a fetch of their own, and leaving them out left
- * groups showing an empty cover until scrolling recycled the row. A household cookbook shows
- * the owner's name as well.
- *
- * @param {ListRow} row1 the row as it was
- * @param {ListRow} row2 the row as it is now
- * @return {boolean} true when the two differ in anything the row shows
+ * @param {TFunction} t the translation function
+ * @param {ShownCollection} shown an opened collection
+ * @param {string} today today's day (yyyy-MM-dd)
+ * @return {ListRow[]} its recipes, saying when they were last cooked where that is why they are in it
  */
-export const listRowHasChanged = (row1: ListRow, row2: ListRow): boolean =>
-  row1.type !== row2.type ||
-  row1.id !== row2.id ||
-  row1.title !== row2.title ||
-  row1.coverImageUuid !== row2.coverImageUuid ||
-  (row1 as RecipeGroupRow).recipeCount !== (row2 as RecipeGroupRow).recipeCount ||
-  (row1 as RecipeRow).ownerDisplayName !== (row2 as RecipeRow).ownerDisplayName;
+export const collectionRows = (t: TFunction, {collections, recipes}: ShownCollection, today: string): ListRow[] =>
+  recipeTiles(recipes, collections.some(({rule}) => rule?.longNotCooked) ? lastCooked(t, today) : timeAndOwner(t));
+
+/**
+ * @param {TFunction} t the translation function
+ * @param {SearchResult} result what a search found
+ * @param {RecipeDetail} detail what to say about a recipe found by its name
+ * @return {ListRow[]} a line for each recipe
+ */
+export const resultRows = (t: TFunction, {byName, byIngredient}: SearchResult, detail: RecipeDetail): ListRow[] => [
+  ...byName.map((recipe) => row('result', recipe, detail(recipe))),
+  ...(byIngredient.length > 0 ? [{type: 'subheading', title: t('screens.search.inIngredients')} as const] : []),
+  ...byIngredient.map(({recipe, ingredient}) =>
+    row('result', recipe, t('screens.search.withIngredient', {name: ingredient}))),
+];
+
+/**
+ * @param {ListRow} before the row as it was
+ * @param {ListRow} now the row as it is now
+ * @return {boolean} whether it shows anything else
+ */
+export const listRowHasChanged = (before: ListRow, now: ListRow): boolean => {
+  const old = before as object as Record<string, unknown>;
+  const current = now as object as Record<string, unknown>;
+  return [...Object.keys(old), ...Object.keys(current)].some((key) => old[key] !== current[key]);
+};

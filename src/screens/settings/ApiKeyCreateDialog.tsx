@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
-import {Button, Checkbox, Dialog, Text, TextInput} from 'react-native-paper';
+import {Checkbox, Text, TextInput} from 'react-native-paper';
 import {useCreateApiKeyMutation} from '../../api/endpoints/account';
 import {ApiScope, IssuedApiKey} from '../../api/types/account';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
@@ -10,8 +10,7 @@ import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {withPortal} from '../../helper/withPortal';
 import {OfflineSaveHint} from '../../offline/OfflineSaveHint';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {overlayStyles} from '../../styles/CentralStyles';
-import {AppScrollView} from '../../components/AppScrollView';
+import {Popup, PopupButton} from '../../components/Popup';
 
 const NAME_MAX_LENGTH = 60;
 
@@ -34,38 +33,33 @@ export const ApiKeyCreateDialog = withPortal(function ApiKeyCreateDialog({onDism
   };
 
   return (
-    <Dialog visible style={overlayStyles.dialogView} onDismiss={onDismiss}>
-      <Dialog.Title>{t('screens.apiKeys.create')}</Dialog.Title>
-      <Dialog.ScrollArea>
-        <AppScrollView contentContainerStyle={styles.content}>
-          <OfflineSaveHint />
-          <TextInput mode="outlined" label={t('screens.apiKeys.name')} value={name} onChangeText={setName}
-            maxLength={NAME_MAX_LENGTH} />
-          {API_SCOPE_GROUPS.map((group) => (
-            <React.Fragment key={group.labelKey}>
-              <Text variant="titleSmall">{t(group.labelKey)}</Text>
-              {group.scopes.map((scope) => (
-                <Checkbox.Item key={scope} mode="android" position="leading" labelStyle={styles.label}
-                  label={t(scopeLabelKey(scope))}
-                  status={scopes.includes(scope) ? 'checked' : 'unchecked'}
-                  onPress={() => setScopes(toggleScope(scopes, scope))} />
-              ))}
-            </React.Fragment>
-          ))}
-        </AppScrollView>
-      </Dialog.ScrollArea>
-      <Dialog.Actions>
-        <Button onPress={onDismiss}>{t('common.cancel')}</Button>
-        <Button onPress={create} loading={saving}
+    <Popup title={t('screens.apiKeys.create')} busy={saving} onDismiss={onDismiss}
+      actions={<>
+        <PopupButton onPress={onDismiss}>{t('common.cancel')}</PopupButton>
+        <PopupButton mode="contained" onPress={create} loading={saving}
           disabled={saving || !online || name.trim() === '' || scopes.length === 0}>
           {t('common.create')}
-        </Button>
-      </Dialog.Actions>
-    </Dialog>
+        </PopupButton>
+      </>}>
+      <OfflineSaveHint />
+      <TextInput mode="outlined" label={t('screens.apiKeys.name')} value={name} onChangeText={setName}
+        maxLength={NAME_MAX_LENGTH} />
+      {API_SCOPE_GROUPS.map((group) => (
+        <React.Fragment key={group.labelKey}>
+          <Text variant="titleSmall">{t(group.labelKey)}</Text>
+          {group.scopes.map((scope) => (
+            <Checkbox.Item key={scope} mode="android" position="leading" style={styles.scope} labelStyle={styles.label}
+              label={t(scopeLabelKey(scope))}
+              status={scopes.includes(scope) ? 'checked' : 'unchecked'}
+              onPress={() => setScopes(toggleScope(scopes, scope))} />
+          ))}
+        </React.Fragment>
+      ))}
+    </Popup>
   );
 });
 
 const styles = StyleSheet.create({
-  content: {gap: 8, paddingVertical: 8},
+  scope: {paddingHorizontal: 0},
   label: {textAlign: 'left'},
 });

@@ -12,6 +12,8 @@ export interface Household {
   name: string;
   /** Whether your own cookbook is in this household. All of it or none of it. */
   shareRecipes: boolean;
+  /** Whether what you cook counts for the others, and what they cook for you. Absent on older servers. */
+  shareCooking?: boolean;
   memberCount: number;
   members?: HouseholdMember[] | null;
 }

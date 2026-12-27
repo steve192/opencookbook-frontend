@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Chip, ChipProps, Icon} from 'react-native-paper';
 
-interface Props extends Pick<ChipProps, 'icon' | 'compact' | 'accessibilityLabel'> {
+interface Props extends Pick<ChipProps, 'icon' | 'compact' | 'accessibilityLabel' | 'onPress'> {
   name: string;
   onRemove: () => void;
 }
@@ -13,10 +13,10 @@ const RoomyCloseIcon = ({size, color}: {size: number, color: string}) =>
   <View style={styles.touchArea}><Icon source="close" size={size} color={color} /></View>;
 
 // Something chosen, with a cross a finger can hit.
-export const RemovableChip = ({name, onRemove, icon, compact, accessibilityLabel}: Props) => {
+export const RemovableChip = ({name, onRemove, icon, compact, accessibilityLabel, onPress}: Props) => {
   const {t} = useTranslation('translation');
   return (
-    <Chip icon={icon} compact={compact} accessibilityLabel={accessibilityLabel}
+    <Chip icon={icon} compact={compact} onPress={onPress} accessibilityLabel={accessibilityLabel}
       closeIcon={RoomyCloseIcon} onClose={onRemove}
       closeIconAccessibilityLabel={t('common.removeNamed', {name})}>
       {name}

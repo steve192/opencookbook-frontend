@@ -3,9 +3,9 @@ import {queryString} from '../queryString';
 import {NutritionSummary, RecipeNutrition} from '../types/nutrition';
 import {IngredientUse, Recipe, RecipeDiet, RecipeImage} from '../types/recipes';
 import {RecipeShare} from '../types/sharing';
-import {asRecipe, RECIPE_CHANGED} from './recipes';
+import {RECIPE_CHANGED} from './recipes';
 
-/** No ids, no owner and no groups: none of that is a link recipient's business. */
+/** No ids, and no owner: none of that is a link recipient's business. */
 interface SharedRecipeResponse {
   title: string;
   neededIngredients: IngredientUse[];
@@ -19,15 +19,13 @@ interface SharedRecipeResponse {
   nutrition?: NutritionSummary | null;
 }
 
-// Without an id and groups a shared recipe cannot be edited or planned by accident.
+// Without an id a shared recipe cannot be edited or planned by accident.
 const sharedRecipeToRecipe = (shared: SharedRecipeResponse): Recipe => ({
   title: shared.title,
   neededIngredients: shared.neededIngredients,
   preparationSteps: shared.preparationSteps,
   images: shared.images,
   servings: shared.servings,
-  recipeGroups: [],
-  type: 'Recipe',
   recipeSource: shared.recipeSource,
   preparationTime: shared.preparationTime,
   totalTime: shared.totalTime,
@@ -62,7 +60,6 @@ const sharingApi = api.injectEndpoints({
     }),
     importSharedRecipe: builder.mutation<Recipe, string>({
       query: (shareId) => ({url: `/shares/${shareId}/import`, method: 'POST', body: {}}),
-      transformResponse: asRecipe,
       invalidatesTags: [...RECIPE_CHANGED],
     }),
   }),

@@ -60,3 +60,26 @@ describe('saving a recipe\'s note', () => {
     expect(notes()).toEqual([null, 'More lime']);
   });
 });
+
+describe('a favourite', () => {
+  it('is taken back on its own recipe when saving fails, wherever that is by then', async () => {
+    let listings = 0;
+    request.mockImplementation(async ({method}: AxiosRequestConfig) => {
+      if (method === 'GET') {
+        return {data: ++listings === 1 ? [{id: 1}, {id: 2}] : [{id: 2}, {id: 1}]};
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      throw new Error('Network Error');
+    });
+    const {store} = await storeWithCookbook();
+    const favourites = () => recipeEndpoints.getRecipes.select()(store.getState()).data
+        ?.filter(({favourite}) => favourite).map(({id}) => id);
+
+    const saving = store.dispatch(recipeEndpoints.setFavourite.initiate({recipeId: 1, favourite: true})).unwrap();
+    expect(favourites()).toEqual([1]);
+    await store.dispatch(recipeEndpoints.getRecipes.initiate(undefined, {forceRefetch: true}));
+    await expect(saving).rejects.toBeDefined();
+
+    expect(favourites()).toEqual([]);
+  });
+});

@@ -11,11 +11,14 @@ import connectivityReducer, {selectIsOnline} from '../offline/connectivitySlice'
 import {registerOfflineListeners} from '../offline/listeners';
 import {persistStorage} from '../offline/storage';
 import authSlice, {logout} from './features/authSlice';
+import cookingReducer, {cookingSlice} from './features/cookingSlice';
+import searchReducer, {searchSlice} from './features/searchSlice';
 import settingsReducer, {settingsSlice} from './features/settingsSlice';
 import serverApiLevelSlice from './features/serverApiLevelSlice';
 import shoppingSlice from './features/shoppingSlice';
 import timersSlice from './features/timersSlice';
 import toolsSlice from './features/toolsSlice';
+import {registerCookingListeners} from './cookingListeners';
 import {registerLanguageListeners} from './languageListeners';
 import {listenerMiddleware} from './listenerMiddleware';
 import {registerServerApiLevelListeners} from './serverApiLevelListeners';
@@ -41,6 +44,9 @@ const rootReducer = combineReducers({
   timers: timersSlice,
   // Unsent shopping changes survive app updates; only the cache is tied to a version.
   shopping: persisted('shopping', shoppingSlice),
+  // Unsent answers survive app updates too.
+  cooking: persisted(cookingSlice.name, cookingReducer),
+  search: persisted(searchSlice.name, searchReducer),
   tools: persisted('tools', toolsSlice),
   // Survives app updates, so the first requests after one already suit the server.
   serverApiLevel: persisted('serverApiLevel', serverApiLevelSlice, {whitelist: ['server']}),
@@ -62,6 +68,7 @@ export const persistor = persistStore(store);
 registerOfflineListeners();
 registerServerApiLevelListeners();
 registerLanguageListeners();
+registerCookingListeners();
 
 // The server refused the refresh token: the sign in is over, wherever the app happens to be.
 onSessionRejected(() => store.dispatch(logout()));
