@@ -12,6 +12,9 @@ const outputPath = path.join(root, 'src', 'legal', 'openSourceComponents.generat
 // Development dependencies whose content ends up in the app anyway: the shopping icons are rendered from it.
 const SHIPPED_DEV_PACKAGES = new Set(['@iconify-json/fluent-emoji-flat']);
 
+// Native libraries and data that come with a package without being one: a folder each, laid out as a package.
+const NATIVE_COMPONENTS = path.join('src', 'legal', 'nativeComponents');
+
 const LICENSE_FILES = ['LICENSE', 'LICENCE', 'COPYING'];
 const NOTICE_FILES = ['NOTICE', 'AUTHORS'];
 
@@ -29,6 +32,9 @@ const authorOf = (author) => typeof author === 'object' && author !== null ?
 
 const repositoryOf = (repository) => typeof repository === 'object' && repository !== null ?
   (repository.url ?? '') : (repository ?? '');
+
+// Many packages name this license without its text, which it asks to be passed on.
+const APACHE_LICENSE = fs.readFileSync(path.join(root, 'src', 'legal', 'Apache-2.0.txt'), 'utf8').trim();
 
 const textFiles = (directory, prefixes) => fs.readdirSync(directory)
     .filter((name) => prefixes.some((prefix) => name.toUpperCase().startsWith(prefix)))
@@ -81,14 +87,15 @@ const componentOf = (packagePath, lockEntry) => {
   const packageFile = path.join(directory, 'package.json');
   if (!fs.existsSync(packageFile)) return null;
   const packageJson = readJson(packageFile);
+  const license = licenseOf(packageJson.license ?? lockEntry.license);
   const component = {
     name: packageJson.name ?? lockEntry.name,
-    license: licenseOf(packageJson.license ?? lockEntry.license),
+    license,
     licenseUrl: '',
     author: authorOf(packageJson.author),
     homepage: packageJson.homepage ?? repositoryOf(packageJson.repository),
     noticeText: textFiles(directory, NOTICE_FILES),
-    licenseText: textFiles(directory, LICENSE_FILES),
+    licenseText: textFiles(directory, LICENSE_FILES) || (license === 'Apache-2.0' ? APACHE_LICENSE : ''),
   };
   const artwork = SHIPPED_DEV_PACKAGES.has(component.name) ? iconSetLicense(directory) : null;
   return artwork ? {...component, ...artwork} : component;
@@ -103,6 +110,11 @@ for (const [packagePath, lockEntry] of Object.entries(readJson(path.join(root, '
   if (component?.name && !byName.has(component.name)) {
     byName.set(component.name, component);
   }
+}
+
+for (const folder of fs.readdirSync(path.join(root, NATIVE_COMPONENTS))) {
+  const component = componentOf(path.join(NATIVE_COMPONENTS, folder), {});
+  byName.set(component.name, component);
 }
 
 const components = [...byName.values()].sort((first, second) => first.name.localeCompare(second.name));

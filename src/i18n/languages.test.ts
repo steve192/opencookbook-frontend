@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {APP_LANGUAGES, resources, STEP_WORD_SECTIONS} from './languages';
+import {APP_LANGUAGES, OWN_WORD_SECTIONS, resources} from './languages';
 
 const PLURAL = /_(zero|one|two|few|many|other)$/;
 /** Counts of everyday life: French has a form of its own from a million on, which no text here reaches. */
@@ -19,7 +19,7 @@ const placeholders = (text: unknown) =>
 const english = leaves(resources.en.translation);
 
 const isTranslation = (path: string) =>
-  !STEP_WORD_SECTIONS.some((section) => path === section || path.startsWith(`${section}.`));
+  !OWN_WORD_SECTIONS.some((section) => path === section || path.startsWith(`${section}.`));
 
 describe.each(APP_LANGUAGES.filter((language) => language !== 'en'))('%s', (language) => {
   const texts = leaves(resources[language].translation);
@@ -56,6 +56,10 @@ describe.each(APP_LANGUAGES.filter((language) => language !== 'en'))('%s', (lang
     expect(translation.stepMatching.inflectionEndings.length).toBeGreaterThan(0);
     for (const words of Object.values(translation.stepDurations)) {
       expect(words.length).toBeGreaterThan(0);
+    }
+    expect(translation.voiceControl.wakePhrase).not.toBe('');
+    for (const phrases of Object.values(translation.voiceControl.commands)) {
+      expect(phrases.length).toBeGreaterThan(0);
     }
   });
 });

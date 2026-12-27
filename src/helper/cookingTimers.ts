@@ -1,4 +1,5 @@
 import {TFunction} from 'i18next';
+import type {StepDuration} from './recipeDuration';
 import type {TimerNotificationTexts} from './timerNotifications';
 
 /** A preparation step of a recipe; the step is zero based, so it is shown as stepIndex + 1. */
@@ -24,6 +25,16 @@ export interface CookingTimer {
   /** When it goes off, as a wall clock timestamp */
   endsAt: number;
   /** What it belongs to as the user knows it: the recipe's title or the tool's name */
+  title: string;
+  target: TimerNotificationTarget;
+}
+
+/** A timer the user can start. */
+export interface OfferedTimer {
+  /** Made by timerKey or toolTimerKey: one timer per step or tool and duration. */
+  timerKey: string;
+  duration: StepDuration;
+  /** The recipe's title or the tool's name. */
   title: string;
   target: TimerNotificationTarget;
 }

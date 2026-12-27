@@ -449,7 +449,34 @@
       "stopAlarm": "Arrêter",
       "alarmUnavailable": "Autorise les alarmes pour que les minuteurs sonnent à l’heure, même app fermée",
       "allowAlarms": "Autoriser",
-      "openRecipe": "Ouvrir"
+      "openRecipe": "Ouvrir",
+      "voice": {
+        "turnOff": "Désactiver la commande vocale",
+        "downloadTitle": "Cuisine sans toucher ton téléphone",
+        "downloadMessage": "Avance dans la recette, lance les minuteurs et fais-toi lire les étapes, le tout à la voix. Pour cela, CookPal télécharge une seule fois un pack vocal ({{size}} Mo). Ce que tu dis reste sur ton appareil.",
+        "downloading": "Téléchargement du pack vocal : {{percent}} %",
+        "downloadFailed": "Le pack vocal n’a pas pu être téléchargé. Réessaie plus tard.",
+        "microphoneNeeded": "CookPal a besoin du micro pour t’entendre.",
+        "openSettings": "Paramètres",
+        "failed": "La commande vocale s’est arrêtée. Il suffit de la réactiver.",
+        "starting": "Un instant…",
+        "listening": "« {{wakePhrase}}, {{next}} ». Ou bien : {{back}}, {{read}}, {{startTimer}}",
+        "awaitingCommand": "Oui ? « {{next}} », « {{back}} », « {{read}} » ou « {{startTimer}} »",
+        "firstStep": "Tu es déjà à la première étape",
+        "lastStep": "C’est la dernière étape",
+        "noTimer": "Cette étape n’a pas de minuteur",
+        "timerRunsAlready": "Le minuteur tourne déjà",
+        "noTimerRunning": "Aucun minuteur ne tourne dans cette étape",
+        "timerStarted": "Minuteur lancé : {{label}}",
+        "timerStopped": "Minuteur arrêté : {{label}}",
+        "enable": "Activer",
+        "notNow": "Pas maintenant",
+        "off": "Les mains prises ? Utilise ta voix.",
+        "cancelDownload": "Annuler le téléchargement",
+        "reading": "Je te lis l’étape. Dis « {{wakePhrase}} » pour m’interrompre.",
+        "stopReading": "Arrêter",
+        "noVoice": "Ton téléphone n’a pas encore de voix française. Tu peux en ajouter une dans les paramètres Android, sous « Synthèse vocale »."
+      }
     },
     "weekplan": {
       "screenTitle": "Plan de la semaine",
@@ -2134,6 +2161,49 @@
     "rangeWords": [
       "à"
     ]
+  },
+  "voiceControl": {
+    "wakePhrase": "Dis chef",
+    "commands": {
+      "next": [
+        "suivant"
+      ],
+      "back": [
+        "retour"
+      ],
+      "read": [
+        "lire",
+        "lis l'étape"
+      ],
+      "startTimer": [
+        "lancer le minuteur",
+        "minuteur"
+      ],
+      "stopTimer": [
+        "arrêter le minuteur",
+        "stop"
+      ]
+    },
+    "otherWords": [
+      "le",
+      "la",
+      "les",
+      "un",
+      "est",
+      "de",
+      "dans",
+      "tu",
+      "peux",
+      "me",
+      "donner",
+      "on",
+      "va",
+      "salut",
+      "bonjour",
+      "ça",
+      "passer"
+    ],
+    "downloadMegabytes": 42
   },
   "cooked": {
     "question": "Tu as cuisiné cette recette ?",

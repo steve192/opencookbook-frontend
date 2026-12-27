@@ -447,7 +447,34 @@
       "stopAlarm": "Stop",
       "alarmUnavailable": "Allow alarms so timers ring on time even when the app is closed",
       "allowAlarms": "Allow",
-      "openRecipe": "Open"
+      "openRecipe": "Open",
+      "voice": {
+        "turnOff": "Turn off voice control",
+        "downloadTitle": "Cook without touching your phone",
+        "downloadMessage": "Move through the recipe, start timers and have steps read to you, just by talking. CookPal downloads a voice pack for it once ({{size}} MB). What you say stays on your device.",
+        "downloading": "Downloading the voice pack: {{percent}}%",
+        "downloadFailed": "The voice pack could not be downloaded. Please try again later.",
+        "microphoneNeeded": "CookPal needs the microphone to hear you.",
+        "openSettings": "Settings",
+        "failed": "Voice control stopped. Just turn it on again.",
+        "starting": "One moment …",
+        "listening": "Say “{{wakePhrase}}, {{next}}”. Or: {{back}}, {{read}}, {{startTimer}}",
+        "awaitingCommand": "Yes? “{{next}}”, “{{back}}”, “{{read}}” or “{{startTimer}}”",
+        "firstStep": "You are already at the first step",
+        "lastStep": "This is the last step",
+        "noTimer": "This step has no timer",
+        "timerRunsAlready": "The timer is already running",
+        "noTimerRunning": "No timer is running in this step",
+        "timerStarted": "Timer started: {{label}}",
+        "timerStopped": "Timer stopped: {{label}}",
+        "enable": "Turn on",
+        "notNow": "Not now",
+        "off": "Hands full? Just use your voice.",
+        "cancelDownload": "Cancel download",
+        "reading": "Reading to you. Say “{{wakePhrase}}” to interrupt.",
+        "stopReading": "Stop",
+        "noVoice": "Your phone has no English voice yet. You can add one in the Android settings under “Text-to-speech”."
+      }
     },
     "weekplan": {
       "screenTitle": "Week plan",
@@ -2132,6 +2159,49 @@
     "rangeWords": [
       "to"
     ]
+  },
+  "voiceControl": {
+    "wakePhrase": "Hey cookbook",
+    "commands": {
+      "next": [
+        "next"
+      ],
+      "back": [
+        "go back"
+      ],
+      "read": [
+        "read aloud",
+        "read it"
+      ],
+      "startTimer": [
+        "start timer"
+      ],
+      "stopTimer": [
+        "stop timer"
+      ]
+    },
+    "otherWords": [
+      "the",
+      "a",
+      "is",
+      "in",
+      "can",
+      "you",
+      "please",
+      "pass",
+      "me",
+      "back",
+      "again",
+      "that",
+      "it",
+      "one",
+      "okay",
+      "put",
+      "start",
+      "stop",
+      "timer"
+    ],
+    "downloadMegabytes": 41
   },
   "cooked": {
     "question": "Did you cook this?",

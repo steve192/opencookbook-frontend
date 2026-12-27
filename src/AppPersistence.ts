@@ -55,6 +55,18 @@ export default class AppPersistence {
   }
 
   /**
+   * @return {Promise<boolean | undefined>} whether the cooking screen listens for commands, or undefined if it was never asked
+   */
+  static async getVoiceControlEnabled(): Promise<boolean | undefined> {
+    const stored = await AsyncStorage.getItem('voice_control');
+    return stored === null ? undefined : stored === 'true';
+  }
+
+  static async setVoiceControlEnabled(enabled: boolean) {
+    await AsyncStorage.setItem('voice_control', enabled ? 'true' : 'false');
+  }
+
+  /**
    * @return {Promise<string | undefined>} the household whose cookbook was shown last; undefined for your own
    */
   static async getShownCookbook(): Promise<string | undefined> {

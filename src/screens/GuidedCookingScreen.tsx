@@ -13,14 +13,18 @@ import {SectionTitle} from '../components/SectionTitle';
 import {StepProgressBar} from '../components/StepProgressBar';
 import {TimerControl} from '../components/TimerControl';
 import {ViewPager} from '../components/ViewPager';
+import {VoiceControlBox} from '../components/VoiceControlBox';
 import {QueryFallback} from '../components/QueryFallback';
 import {IngredientUse, Recipe} from '../api/types/recipes';
-import {runningTimerCount, timerKey} from '../helper/cookingTimers';
+import {OfferedTimer, runningTimerCount, timerKey} from '../helper/cookingTimers';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {findIngredientsWithoutStep, matchIngredientsInStep} from '../helper/ingredientMatching';
 import {useCheckedIngredients} from '../helper/useCheckedIngredients';
 import {useAskWhetherCooked} from '../helper/useCookedQuestion';
 import {findStepDurations} from '../helper/recipeDuration';
+import {useTimerActions} from '../helper/useTimerActions';
+import {useVoiceControl} from '../helper/useVoiceControl';
+import {VoiceCommand} from '../helper/voiceCommands';
 import {MainNavigationProps} from '../navigation/NavigationRoutes';
 import {setAppbarOptions} from '../navigation/appbarOptions';
 import {useAppSelector} from '../redux/hooks';
@@ -91,6 +95,65 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
       [steps, recipe.neededIngredients],
   );
 
+  // Timers are identified by the recipe they belong to, so an unsaved recipe - which cooking
+  // mode is never reached from - simply offers none
+  const timersOfStep = (stepIndex: number): OfferedTimer[] => {
+    const recipeId = recipe.id;
+    return recipeId === undefined ? [] : findStepDurations(steps[stepIndex]).map((duration) => ({
+      timerKey: timerKey(recipeId, stepIndex, duration.seconds),
+      duration,
+      title: recipe.title,
+      target: {recipeId, stepIndex},
+    }));
+  };
+
+  const timerActions = useTimerActions();
+  const isLastStep = currentStep >= stepCount - 1;
+
+  // Each answers with what to say, for what the screen does not show by itself.
+  const voiceActions: Record<VoiceCommand, () => string | void> = {
+    next: () => {
+      if (isLastStep) {
+        return t('screens.guidedCooking.voice.lastStep');
+      }
+      setCurrentStep(currentStep + 1);
+    },
+    back: () => {
+      if (currentStep === 0) {
+        return t('screens.guidedCooking.voice.firstStep');
+      }
+      setCurrentStep(currentStep - 1);
+    },
+    read: () => {
+      voice?.read(steps[currentStep]);
+    },
+    startTimer: () => {
+      const timers = timersOfStep(currentStep);
+      const timer = timers.find((offered) => !runningTimers[offered.timerKey]);
+      if (!timer) {
+        return t(timers.length > 0 ? 'screens.guidedCooking.voice.timerRunsAlready' : 'screens.guidedCooking.voice.noTimer');
+      }
+      timerActions.start(timer);
+      return t('screens.guidedCooking.voice.timerStarted', {label: timer.duration.label});
+    },
+    stopTimer: () => {
+      const timer = timersOfStep(currentStep).find((offered) => runningTimers[offered.timerKey]);
+      if (!timer) {
+        return t('screens.guidedCooking.voice.noTimerRunning');
+      }
+      timerActions.stop(timer.timerKey);
+      return t('screens.guidedCooking.voice.timerStopped', {label: timer.duration.label});
+    },
+  };
+  const voice = useVoiceControl((command) => {
+    const message = voiceActions[command]();
+    if (message) {
+      SnackbarUtil.show({message});
+    }
+  });
+  // What is read belongs to the step that was left.
+  useEffect(() => voice?.stopReading(), [currentStep]);
+
   useLayoutEffect(() => {
     setAppbarOptions(props.navigation, {
       // The row of numbered bullets gave every step a fixed width in a row that did not
@@ -125,7 +188,6 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
     const otherIndexes = recipe.neededIngredients
         .map((unused: IngredientUse, index: number) => index)
         .filter((index) => !usedIngredientIndexes.includes(index) && !orphanIndexes.includes(index));
-    const timers = findStepDurations(step);
 
     return (
       <AppScrollView key={stepIndex} contentContainerStyle={[CentralStyles.contentContainer, styles.content]}>
@@ -138,15 +200,8 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
           value={step}
           ingredients={recipe.neededIngredients} />
 
-        {/* Timers are identified by the recipe they belong to, so an unsaved recipe -
-            which cooking mode is never reached from - simply offers none */}
-        {recipe.id !== undefined && timers.map((duration) => (
-          <TimerControl
-            key={`${duration.seconds}-${duration.label}`}
-            timerKey={timerKey(recipe.id as number, stepIndex, duration.seconds)}
-            duration={duration}
-            title={recipe.title}
-            target={{recipeId: recipe.id as number, stepIndex}} />
+        {timersOfStep(stepIndex).map((timer) => (
+          <TimerControl key={`${timer.duration.seconds}-${timer.duration.label}`} {...timer} />
         ))}
 
         <Divider />
@@ -198,7 +253,6 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
     );
   };
 
-  const isLastStep = currentStep >= stepCount - 1;
   const finish = () => {
     askWhetherCooked();
     props.navigation.goBack();
@@ -209,6 +263,7 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
       <View style={styles.progressRow}>
         <StepProgressBar progress={stepCount > 0 ? (currentStep + 1) / stepCount : 0} />
       </View>
+      {voice && <VoiceControlBox voice={voice} />}
 
       {/* Swiping between steps is how this is used with messy hands, so the steps are pages
           rather than one screen that redraws. Keeping every step mounted also means a timer

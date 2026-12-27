@@ -1,5 +1,4 @@
 import {useEffect, useRef, useState} from 'react';
-import {AppState} from 'react-native';
 import {shoppingLiveUrl} from '../../api/endpoints/shopping';
 import {currentAccessToken, renewTokens} from '../../api/session';
 import {LiveChannel} from '../../helper/shopping/liveChannel';
@@ -11,6 +10,7 @@ import {
   syncShoppingListBehind,
 } from '../../helper/shopping/shoppingSync';
 import {useShoppingSettings} from '../../helper/shopping/useShoppingSettings';
+import {useForeground} from '../../helper/useForeground';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 
@@ -32,15 +32,10 @@ export const ShoppingSyncRunner = () => {
   const isOnline = useIsOnline();
   const lists = useAppSelector((state) => state.shopping.lists);
   const activeListId = useAppSelector((state) => state.shopping.activeListId);
-  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const foreground = useForeground();
   const [hearing, setHearing] = useState(false);
   const channel = useRef<LiveChannel | null>(null);
   const running = provider === 'COOKPAL' && isOnline && foreground;
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => setForeground(state === 'active'));
-    return () => subscription.remove();
-  }, []);
 
   useEffect(() => {
     if (!running) {

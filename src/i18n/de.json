@@ -447,7 +447,34 @@
       "stopAlarm": "Stopp",
       "alarmUnavailable": "Erlaube Wecker, damit Timer auch bei geschlossener App pünktlich klingeln",
       "allowAlarms": "Erlauben",
-      "openRecipe": "Öffnen"
+      "openRecipe": "Öffnen",
+      "voice": {
+        "turnOff": "Sprachsteuerung ausschalten",
+        "downloadTitle": "Kochen, ohne das Handy anzufassen",
+        "downloadMessage": "Blättere per Zuruf durch das Rezept, starte Timer und lass dir Schritte vorlesen. Dafür lädt CookPal einmalig ein Sprachpaket ({{size}} MB). Was du sagst, bleibt auf deinem Gerät.",
+        "downloading": "Sprachpaket wird geladen: {{percent}} %",
+        "downloadFailed": "Das Sprachpaket konnte nicht geladen werden. Versuche es später noch einmal.",
+        "microphoneNeeded": "Damit CookPal dich hört, braucht es Zugriff auf das Mikrofon.",
+        "openSettings": "Einstellungen",
+        "failed": "Die Sprachsteuerung hat aufgehört. Schalte sie einfach wieder ein.",
+        "starting": "Einen Moment noch …",
+        "listening": "Sag „{{wakePhrase}}, {{next}}“. Oder: {{back}}, {{read}}, {{startTimer}}",
+        "awaitingCommand": "Ja? „{{next}}“, „{{back}}“, „{{read}}“ oder „{{startTimer}}“",
+        "firstStep": "Du bist schon beim ersten Schritt",
+        "lastStep": "Das ist der letzte Schritt",
+        "noTimer": "In diesem Schritt gibt es keinen Timer",
+        "timerRunsAlready": "Der Timer läuft schon",
+        "noTimerRunning": "In diesem Schritt läuft kein Timer",
+        "timerStarted": "Timer gestartet: {{label}}",
+        "timerStopped": "Timer gestoppt: {{label}}",
+        "enable": "Einschalten",
+        "notNow": "Nicht jetzt",
+        "off": "Hände voll? Koch einfach per Zuruf.",
+        "cancelDownload": "Download abbrechen",
+        "reading": "Ich lese vor. „{{wakePhrase}}“ unterbricht mich.",
+        "stopReading": "Stopp",
+        "noVoice": "Dein Handy hat noch keine Stimme für Deutsch. Du findest sie in den Android-Einstellungen unter „Sprachausgabe“."
+      }
     },
     "weekplan": {
       "screenTitle": "Wochenplan",
@@ -2139,6 +2166,48 @@
     "rangeWords": [
       "bis"
     ]
+  },
+  "voiceControl": {
+    "wakePhrase": "Hey Kochbuch",
+    "commands": {
+      "next": [
+        "weiter"
+      ],
+      "back": [
+        "zurück"
+      ],
+      "read": [
+        "vorlesen"
+      ],
+      "startTimer": [
+        "Timer starten"
+      ],
+      "stopTimer": [
+        "Timer stoppen"
+      ]
+    },
+    "otherWords": [
+      "das",
+      "der",
+      "den",
+      "die",
+      "im",
+      "ist",
+      "es",
+      "geht",
+      "mir",
+      "mal",
+      "gib",
+      "wieder",
+      "gleich",
+      "doch",
+      "mach",
+      "leg",
+      "bitte",
+      "in",
+      "timer"
+    ],
+    "downloadMegabytes": 46
   },
   "cooked": {
     "question": "Hast du das gekocht?",

@@ -169,6 +169,7 @@ const de: Content = {
         'Timer starten direkt aus den Schritten.',
         'Die Portionen rechnest du auf deine Personenzahl um.',
         'Der Bildschirm bleibt an, auch mit Mehl an den Fingern.',
+        'Klebrige Finger? Dann sag einfach „Hey Kochbuch, weiter“. In der Android-App blättert CookPal auf Zuruf um, startet den Timer und liest dir den Schritt noch einmal vor.',
       ],
     },
     {
@@ -272,6 +273,11 @@ const de: Content = {
         question: 'Gibt es eine iPhone-App?',
         answer:
           'Nicht im App Store. Die Web-App läuft aber im Browser und lässt sich auf dem iPhone über „Zum Home-Bildschirm“ wie eine App installieren. Für Android gibt es die App bei Google Play.',
+      },
+      {
+        question: 'Kann ich CookPal beim Kochen mit der Stimme steuern?',
+        answer:
+          'Ja, in der Android-App. Mit „Hey Kochbuch“ hört CookPal dir zu, danach sagst du zum Beispiel „weiter“, „zurück“, „vorlesen“ oder „Timer starten“. Beim ersten Mal lädt die App ein Sprachpaket, danach klappt das auch ohne Internet. Und was du in der Küche redest, bleibt auf deinem Handy.',
       },
       {
         question: 'Funktioniert CookPal offline?',
@@ -415,6 +421,7 @@ const en: Content = {
         'Timers start right from the steps.',
         'Servings are scaled to the number of people you cook for.',
         'The screen stays on, even with flour on your fingers.',
+        'Sticky hands? Just say “Hey cookbook, next”. In the Android app, CookPal turns the page when you ask, starts the timer and reads the step out to you again.',
       ],
     },
     {
@@ -518,6 +525,11 @@ const en: Content = {
         question: 'Is there an iPhone app?',
         answer:
           'Not in the App Store. The web app runs in the browser though, and on the iPhone you can install it like an app with "Add to Home Screen". For Android there is an app on Google Play.',
+      },
+      {
+        question: 'Can I control CookPal with my voice while I cook?',
+        answer:
+          'Yes, in the Android app. Say “Hey cookbook” to get its attention, then “next”, “go back”, “read aloud” or “start timer”. The app downloads a voice pack the first time, and after that it works without internet too. Whatever is said in your kitchen stays on your phone.',
       },
       {
         question: 'Does CookPal work offline?',
@@ -661,6 +673,7 @@ const fr: Content = {
         'Les minuteurs se lancent directement depuis les étapes.',
         'Les quantités s’adaptent au nombre de personnes pour qui tu cuisines.',
         'L’écran reste allumé, même avec de la farine plein les doigts.',
+        'Les doigts qui collent ? Un simple « Dis chef, suivant » suffit. Dans l’app Android, CookPal passe à l’étape d’après, lance le minuteur et te relit l’étape à voix haute.',
       ],
     },
     {
@@ -764,6 +777,11 @@ const fr: Content = {
         question: 'Y a-t-il une app iPhone ?',
         answer:
           'Pas dans l’App Store. L’app web marche cependant dans le navigateur, et sur iPhone tu peux l’installer comme une app avec « Sur l’écran d’accueil ». Pour Android, il y a une app sur Google Play.',
+      },
+      {
+        question: 'Est-ce que je peux piloter CookPal à la voix pendant que je cuisine ?',
+        answer:
+          'Oui, dans l’app Android. « Dis chef », et CookPal t’écoute : tu continues avec « suivant », « retour », « lire » ou « lancer le minuteur ». La première fois, l’app télécharge un pack vocal, ensuite ça marche aussi sans Internet. Et ce qui se dit dans ta cuisine reste sur ton téléphone.',
       },
       {
         question: 'CookPal marche-t-il hors ligne ?',
