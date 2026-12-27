@@ -48,6 +48,7 @@ import {RecipeSelectionPopup} from './RecipeSelectionPopup';
 import {useMealRemoval} from './useMealRemoval';
 import {WeekplanDayCard} from './WeekplanDayCard';
 import {AppScrollView} from '../../components/AppScrollView';
+import {QueryFallback} from '../../components/QueryFallback';
 
 
 type Props =
@@ -86,7 +87,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
   const planTarget = usePlanTarget(households);
   const shoppingImport = useShoppingImport();
 
-  const {today, weekStart, days, plans, loadedDays, loading, reload} = useWeekplanWeek(weekOffset);
+  const {today, weekStart, days, plans, loadedDays, known, error, loading, reload} = useWeekplanWeek(weekOffset);
   const weekStartKey = toDayKey(weekStart);
   // Only what is still ahead can be planned; a week that is over gets no plan action at all
   const todayKey = toDayKey(today);
@@ -157,6 +158,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
             <Appbar.Action
               icon="printer-outline"
               color={theme.colors.onPrimary}
+              disabled={!known}
               accessibilityLabel={t('screens.weekplan.print')}
               onPress={printWeek} />
           </>
@@ -171,7 +173,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
       // old screen only ever loaded once on mount.
       reload();
     });
-  }, [props.navigation, t, theme, reload, printWeek, plannable, weekOffset, households, shoppingImport.provider, online]);
+  }, [props.navigation, t, theme, reload, printWeek, plannable, weekOffset, households, shoppingImport.provider, online, known]);
 
   // Every change goes through the same path: build the new day, then persist it.
   const persist = (day: WeekplanDay): Promise<WeekplanDay | undefined> => setWeekplanDay(day).unwrap()
@@ -262,7 +264,8 @@ export const WeeklyRecipeListScreen = (props: Props) => {
         <View style={styles.weekLabel}>
           <Text variant="titleMedium" style={styles.weekTitle}>{weekTitle()}</Text>
           <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
-            {formatWeekRange(weekStart)} · {t('screens.weekplan.mealsPlanned', {count: countMeals(plans.flat())})}
+            {formatWeekRange(weekStart)}
+            {known && ` · ${t('screens.weekplan.mealsPlanned', {count: countMeals(plans.flat())})}`}
           </Text>
         </View>
         <IconButton
@@ -282,7 +285,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
         </Button>
       }
 
-      <AppScrollView
+      {known ? <AppScrollView
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} />}>
         {week.map(({date, dayPlans, weekdayName}) => (
@@ -301,7 +304,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
             leftoverSourcesOf={leftoverSourcesOf}
             onLeftoverChange={changeLeftover} />
         ))}
-      </AppScrollView>
+      </AppScrollView> : <QueryFallback error={error} onRetry={reload} />}
 
       {planTarget.dialog}
       {shoppingImport.dialog}

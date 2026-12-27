@@ -83,6 +83,20 @@ describe('the probe while offline', () => {
 
     expect(get).toHaveBeenCalledTimes(2);
   });
+
+  it('waits longer when the app goes offline again right after coming back', async () => {
+    get.mockResolvedValue({data: {}});
+    const store = offlineStore();
+    store.dispatch(wentOffline('unreachable'));
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(store.getState().connectivity.online).toBe(true);
+
+    store.dispatch(wentOffline('unreachable'));
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(store.getState().connectivity.online).toBe(false);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(store.getState().connectivity.online).toBe(true);
+  });
 });
 
 describe('opening the app again after an incomplete sync', () => {

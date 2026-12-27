@@ -2,8 +2,7 @@ import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import {Button, Icon, Surface, Text} from 'react-native-paper';
-import {errorMessageKey} from '../helper/apiErrorMessage';
-import {useIsOnline} from '../offline/useIsOnline';
+import {useLoadFailure} from '../offline/useLoadFailure';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
 import {LoadingScreen} from './LoadingScreen';
 
@@ -14,7 +13,7 @@ interface Props {
 }
 
 /**
- * What a screen shows while it has nothing cached: loading, offline without the data, or the failure.
+ * What a screen shows while it has nothing cached: loading, no server or network to get it from, or the failure.
  *
  * @param {Props} props what reading the data ended with so far
  * @return {JSX.Element} the placeholder
@@ -22,21 +21,17 @@ interface Props {
 export const QueryFallback = (props: Props) => {
   const {t} = useTranslation('translation');
   const theme = useAppTheme();
-  const online = useIsOnline();
+  const failure = useLoadFailure(props.error, props.onRetry);
 
-  if (online && !props.error) {
+  if (!failure) {
     return <LoadingScreen />;
   }
   return (
     <Surface style={[CentralStyles.screen, styles.centered]}>
-      <Icon source={online ? 'alert-circle-outline' : 'cloud-off-outline'} size={40}
-        color={theme.colors.onSurfaceVariant} />
-      <Text variant="titleMedium" style={styles.text}>
-        {online ? t(errorMessageKey(props.error)) : t('offline.notCached')}
-      </Text>
-      {online ?
-        <Button onPress={props.onRetry}>{t('common.retry')}</Button> :
-        <Text variant="bodyMedium" style={styles.text}>{t('offline.notCachedHint')}</Text>}
+      <Icon source={failure.icon} size={40} color={theme.colors.onSurfaceVariant} />
+      <Text variant="titleMedium" style={styles.text} accessibilityRole="alert">{failure.message}</Text>
+      {failure.hint && <Text variant="bodyMedium" style={styles.text}>{failure.hint}</Text>}
+      {failure.retry && <Button onPress={failure.retry}>{t('common.retry')}</Button>}
     </Surface>
   );
 };

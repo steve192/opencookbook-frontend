@@ -3,8 +3,8 @@ import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {Button} from 'react-native-paper';
 import {useGetInstanceInfoQuery} from '../../api/endpoints/account';
-import {LoadingScreen} from '../../components/LoadingScreen';
 import {Notice} from '../../components/Notice';
+import {QueryFallback} from '../../components/QueryFallback';
 import {instanceFeatures} from '../../helper/instanceFeatures';
 import {selectLoggedIn} from '../../redux/features/authSlice';
 import {useAppSelector} from '../../redux/hooks';
@@ -20,8 +20,8 @@ export const ToolsGate = ({children}: {children: React.ReactNode}) => {
   if (loggedIn || instanceFeatures(instanceInfo.data).toolsPublic) {
     return <>{children}</>;
   }
-  if (instanceInfo.isLoading) {
-    return <LoadingScreen />;
+  if (!instanceInfo.data) {
+    return <QueryFallback error={instanceInfo.error} onRetry={instanceInfo.refetch} />;
   }
   return (
     <PageFrame>

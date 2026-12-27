@@ -17,8 +17,11 @@ const connectivitySlice = createSlice({
   initialState,
   reducers: {
     wentOffline: (state, action: PayloadAction<OfflineReason>) => {
+      // Without a network every request fails too, which says nothing about the server.
+      if (state.online || action.payload === 'no-network') {
+        state.reason = action.payload;
+      }
       state.online = false;
-      state.reason = action.payload;
     },
     wentOnline: (state) => {
       state.online = true;
@@ -43,5 +46,8 @@ const connectivitySlice = createSlice({
 export const {wentOffline, wentOnline, probeRequested, synced} = connectivitySlice.actions;
 
 export const selectIsOnline = (state: {connectivity: ConnectivityState}) => state.connectivity.online;
+
+export const selectIsServerUnreachable = (state: {connectivity: ConnectivityState}) =>
+  state.connectivity.reason === 'unreachable';
 
 export default connectivitySlice.reducer;

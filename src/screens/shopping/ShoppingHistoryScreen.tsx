@@ -4,14 +4,17 @@ import React, {useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ActivityIndicator, RefreshControl, SectionList, StyleSheet} from 'react-native';
 import {List, Surface, Text} from 'react-native-paper';
+import {ApiError} from '../../api/ApiError';
 import {useGetShoppingHistoryInfiniteQuery} from '../../api/endpoints/shopping';
 import {AppScrollView} from '../../components/AppScrollView';
 import {shoppingIconSide} from '../../components/listSides';
 import {QueryFallback} from '../../components/QueryFallback';
 import {historyDays, useHistoryTexts} from '../../helper/shopping/history';
+import {useShoppingLists} from '../../helper/shopping/useShoppingLists';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
-import {useAppSelector} from '../../redux/hooks';
 import CentralStyles from '../../styles/CentralStyles';
+
+const LIST_GONE: ApiError = {code: 'RESOURCE_NOT_FOUND', retryable: false};
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'ShoppingHistoryScreen'>;
 
@@ -19,10 +22,14 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'ShoppingHistoryScreen'
 export const ShoppingHistoryScreen = ({route}: Props) => {
   const {t} = useTranslation('translation');
   const texts = useHistoryTexts();
-  const list = useAppSelector((state) => state.shopping.lists.find((each) => each.id === route.params.listId));
+  const {lists, known, error, reload} = useShoppingLists();
+  const list = lists.find((each) => each.id === route.params.listId);
   const history = useGetShoppingHistoryInfiniteQuery(list ?? skipToken);
   const days = useMemo(() => historyDays(history.data?.pages.flatMap((page) => page.events) ?? []), [history.data]);
 
+  if (!list) {
+    return <QueryFallback error={known ? LIST_GONE : error} onRetry={reload} />;
+  }
   if (!history.data) {
     return <QueryFallback error={history.error} onRetry={history.refetch} />;
   }

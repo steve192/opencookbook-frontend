@@ -14,14 +14,17 @@ describe('reading what a failed request means', () => {
     expect(toApiError(new Error('Network Error')).code).toBe(NETWORK_UNREACHABLE);
   });
 
-  it('falls back to the status when the answer carries no code', () => {
-    expect(toApiError(answered(404)).code).toBe('RESOURCE_NOT_FOUND');
-    expect(toApiError(answered(500, '<html>error</html>')).code).toBe('INTERNAL_ERROR');
-  });
+  it.each([200, 400, 401, 403, 404, 502, 503, 504, 522])(
+      'takes an answer the server did not name for an unreachable server (%i)', (status) => {
+        expect(toApiError(answered(status, '404 page not found'))).toEqual({code: NETWORK_UNREACHABLE, retryable: true});
+      });
 
-  it('takes a gateway error of a proxy for an unreachable server', () => {
-    expect(toApiError(answered(502, '<html>bad gateway</html>'))).toEqual({code: NETWORK_UNREACHABLE, retryable: true});
-    expect(toApiError(answered(504)).code).toBe(NETWORK_UNREACHABLE);
+  it.each([
+    [413, 'FILE_TOO_LARGE'],
+    [429, 'RATE_LIMITED'],
+    [500, 'INTERNAL_ERROR'],
+  ])('keeps what an unnamed %i says about the request', (status, code) => {
+    expect(toApiError(answered(status, '<html>error</html>'))).toMatchObject({code, status});
   });
 
   it('keeps a gateway status the server named itself', () => {
@@ -37,7 +40,7 @@ describe('reading what a failed request means', () => {
 
   it('treats a server side failure as worth retrying and a rejected request as not', () => {
     expect(toApiError(answered(500)).retryable).toBe(true);
-    expect(toApiError(answered(400)).retryable).toBe(false);
+    expect(toApiError(answered(413)).retryable).toBe(false);
   });
 });
 

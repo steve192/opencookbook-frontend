@@ -2,11 +2,12 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {ScrollViewInstance, StyleSheet, View} from 'react-native';
-import {ActivityIndicator, Button, List, Surface, Text} from 'react-native-paper';
+import {Button, List, Surface, Text} from 'react-native-paper';
 import {
   useGeneratePlanDraftMutation, useGetPlanningProfilesQuery, useSavePlanningProfileMutation,
 } from '../../api/endpoints/planning';
 import {MealTypeCoverageWarning} from '../../components/MealTypeCoverageWarning';
+import {QueryFallback} from '../../components/QueryFallback';
 import {HintText} from '../../components/QuestionSection';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {SectionTitle} from '../../components/SectionTitle';
@@ -72,16 +73,16 @@ export const WeekplanWizardScreen = (props: Props) => {
 
   // The saved answers, once, as the start of this week's; without any the questions are asked in turn.
   useEffect(() => {
-    if (profile || (!profiles.data && !profiles.isError)) {
+    if (profile || !profiles.data) {
       return;
     }
-    const saved = profiles.data?.find((candidate) => candidate.defaultProfile) ?? profiles.data?.[0];
+    const saved = profiles.data.find((candidate) => candidate.defaultProfile) ?? profiles.data[0];
     setProfile(saved ?? newPlanningProfile(t('screens.planning.defaultProfileName')));
     setGuidedStep(saved ? undefined : 0);
-  }, [profiles.data, profiles.isError]);
+  }, [profiles.data]);
 
   if (!profile) {
-    return <Surface style={styles.screen}><ActivityIndicator style={styles.loading} /></Surface>;
+    return <QueryFallback error={profiles.error} onRetry={profiles.refetch} />;
   }
 
   const plan = async () => {
@@ -188,7 +189,6 @@ export const WeekplanWizardScreen = (props: Props) => {
 
 const styles = StyleSheet.create({
   screen: {flex: 1},
-  loading: {marginTop: 32},
   scrollContent: {paddingBottom: 16},
   content: {gap: 20, paddingTop: 16},
   stepHeader: {gap: 6},

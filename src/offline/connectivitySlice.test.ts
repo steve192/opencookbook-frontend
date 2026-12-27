@@ -14,6 +14,16 @@ describe('connectivitySlice', () => {
     expect(reducer(offline, wentOnline())).toMatchObject({online: true, reason: null});
   });
 
+  it('does not blame the server for a request that failed without a network', () => {
+    const offline = reducer(initialState(), wentOffline('no-network'));
+    expect(reducer(offline, wentOffline('unreachable')).reason).toBe('no-network');
+  });
+
+  it('notices the network going while the server is unreachable', () => {
+    const offline = reducer(initialState(), wentOffline('unreachable'));
+    expect(reducer(offline, wentOffline('no-network')).reason).toBe('no-network');
+  });
+
   it('forgets the last sync on signing out, with the data it described', () => {
     const synchronised = reducer(initialState(), synced());
     expect(synchronised.lastSyncedAt).not.toBeNull();

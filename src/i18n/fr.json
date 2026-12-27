@@ -108,7 +108,6 @@
     },
     "accountActivationScreen": {
       "success": "Ton compte est activé. Tu peux te connecter.",
-      "error": "Ça n’a pas marché. Le lien a peut-être expiré ou déjà servi.",
       "processing": "Activation de ton compte…"
     },
     "login": {
@@ -428,7 +427,6 @@
       "loading": "Chargement de la recette partagée…",
       "notFound": "Ce lien ne marche plus. Il a été retiré ou a expiré.",
       "tooManyRequests": "Cette recette est très demandée en ce moment. Réessaie plus tard.",
-      "loadFailed": "La recette partagée n’a pas pu être chargée.",
       "importButton": "Ajouter à mes recettes",
       "importing": "Enregistrement…",
       "imported": "Ajoutée à tes recettes",
@@ -980,7 +978,7 @@
   },
   "errors": {
     "unknown": "Quelque chose n’a pas marché. Réessaie.",
-    "offline": "Impossible de joindre le serveur. Vérifie ta connexion.",
+    "offline": "Le serveur est injoignable pour le moment. Vérifie ta connexion ou réessaie plus tard.",
     "serverError": "Le serveur a rencontré un problème. Réessaie dans quelques minutes.",
     "validation": "Vérifie ce que tu as saisi et réessaie.",
     "unsupportedMediaType": "L’app a envoyé quelque chose que ce serveur ne sait pas lire.",
@@ -992,7 +990,7 @@
     "accessDenied": "Tu n’as pas le droit de faire ça.",
     "emailAlreadyRegistered": "Un compte existe déjà avec cette adresse e-mail.",
     "signupDisabled": "Ce serveur n’accepte pas de nouveaux comptes.",
-    "activationLinkInvalid": "Ce lien d’activation n’est plus valable.",
+    "activationLinkInvalid": "Ce lien d’activation ne fonctionne plus. Il a peut-être expiré ou déjà servi.",
     "passwordResetLinkInvalid": "Ce lien de réinitialisation n’est plus valable.",
     "lastAdministrator": "Le dernier administrateur de ce serveur ne peut pas être retiré.",
     "notFound": "Ça n’existe plus.",
@@ -1059,6 +1057,7 @@
   "offline": {
     "noNetwork": "Hors ligne",
     "unreachable": "Le serveur CookPal est injoignable",
+    "unreachableHint": "Tout reprendra automatiquement dès qu’il sera de retour.",
     "since": "données de {{time}}",
     "outdated": "données du {{date}}, peut-être plus à jour",
     "notCached": "Pas encore disponible hors ligne",

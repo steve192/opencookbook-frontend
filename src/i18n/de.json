@@ -107,7 +107,6 @@
     },
     "accountActivationScreen": {
       "success": "Dein Konto ist aktiviert. Du kannst dich jetzt anmelden.",
-      "error": "Das hat nicht geklappt. Vielleicht ist der Link abgelaufen oder wurde schon benutzt.",
       "processing": "Dein Konto wird aktiviert..."
     },
     "login": {
@@ -427,7 +426,6 @@
       "loading": "Geteiltes Rezept wird geladen...",
       "notFound": "Dieser Link funktioniert nicht mehr. Er wurde zurückgezogen oder ist abgelaufen.",
       "tooManyRequests": "Dieses Rezept wird gerade sehr oft geöffnet. Bitte versuche es später noch einmal.",
-      "loadFailed": "Das geteilte Rezept konnte nicht geladen werden.",
       "importButton": "Zu meinen Rezepten hinzufügen",
       "importing": "Wird gespeichert...",
       "imported": "Zu deinen Rezepten hinzugefügt",
@@ -979,7 +977,7 @@
   },
   "errors": {
     "unknown": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
-    "offline": "Der Server ist nicht erreichbar. Bitte prüf deine Verbindung.",
+    "offline": "Der Server ist gerade nicht erreichbar. Prüf deine Verbindung oder versuch es später noch einmal.",
     "serverError": "Auf dem Server ist ein Fehler aufgetreten. Bitte versuch es in ein paar Minuten noch einmal.",
     "validation": "Bitte prüf deine Eingaben und versuch es noch einmal.",
     "unsupportedMediaType": "Die App hat etwas gesendet, das dieser Server nicht lesen kann.",
@@ -991,7 +989,7 @@
     "accessDenied": "Dazu hast du keine Berechtigung.",
     "emailAlreadyRegistered": "Für diese E-Mail-Adresse gibt es schon ein Konto.",
     "signupDisabled": "Auf diesem Server sind keine neuen Konten möglich.",
-    "activationLinkInvalid": "Dieser Aktivierungslink ist nicht mehr gültig.",
+    "activationLinkInvalid": "Dieser Aktivierungslink funktioniert nicht mehr. Vielleicht ist er abgelaufen oder wurde schon benutzt.",
     "passwordResetLinkInvalid": "Dieser Link zum Zurücksetzen des Passworts ist nicht mehr gültig.",
     "lastAdministrator": "Der letzte Administrator dieses Servers kann nicht entfernt werden.",
     "notFound": "Das gibt es nicht mehr.",
@@ -1058,6 +1056,7 @@
   "offline": {
     "noNetwork": "Offline",
     "unreachable": "CookPal-Server nicht erreichbar",
+    "unreachableHint": "Sobald er wieder da ist, geht es automatisch weiter.",
     "since": "Stand {{time}}",
     "outdated": "Stand {{date}}, eventuell veraltet",
     "notCached": "Offline noch nicht verfügbar",

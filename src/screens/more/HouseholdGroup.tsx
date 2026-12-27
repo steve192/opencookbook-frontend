@@ -4,10 +4,10 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 import {useGetHouseholdQuery} from '../../api/endpoints/households';
 import {Household} from '../../api/types/households';
+import {GroupFallback} from '../../components/GroupFallback';
 import {IconBadge} from '../../components/IconBadge';
 import {ListGroup} from '../../components/ListGroup';
 import {ListRow} from '../../components/ListRow';
-import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {MemberAvatars} from '../households/MemberAvatars';
@@ -27,13 +27,7 @@ export const HouseholdGroup = ({onOpen}: Props) => {
   const {start, starting} = useStartHousehold(onOpen);
 
   if (!known) {
-    return online && !error ? null : (
-      <ListGroup title={t('screens.households.screenTitle')}>
-        <ListRow icon={online ? 'alert-circle-outline' : 'cloud-off-outline'}
-          title={online ? t(errorMessageKey(error)) : t('offline.notCached')} />
-        {online && <ListRow tone="accent" icon="refresh" title={t('common.retry')} onPress={refetch} />}
-      </ListGroup>
-    );
+    return <GroupFallback title={t('screens.households.screenTitle')} error={error} onRetry={refetch} />;
   }
   if (households.length === 0) {
     return <HouseholdIntroduction disabled={!online || starting} loading={starting} onStart={start} />;

@@ -16,7 +16,6 @@ import {activeItems, recentlyBought, visibleItems} from '../../helper/shopping/l
 import {additionOf} from '../../helper/shopping/suggestions';
 import {
   changeShoppingList,
-  loadShoppingLists,
   moveShoppingItems,
   ShoppingChange,
   syncShoppingList,
@@ -26,6 +25,7 @@ import {TILE_AREA_PADDING} from '../../helper/shopping/tileLayout';
 import {indexTiles, Offer} from '../../helper/shopping/tiles';
 import {useEarlierEntries} from '../../helper/shopping/useEarlierEntries';
 import {useListName} from '../../helper/shopping/useListName';
+import {useShoppingLists} from '../../helper/shopping/useShoppingLists';
 import {useShoppingVocabulary} from '../../helper/shopping/useShoppingVocabulary';
 import {useStableCallback} from '../../helper/useStableCallback';
 import {shownLanguage} from '../../i18n/languages';
@@ -51,6 +51,7 @@ import {useWebFlip} from './useWebFlip';
 import {AppScrollView} from '../../components/AppScrollView';
 import {EmptyNotice} from '../../components/EmptyNotice';
 import {ILLUSTRATIONS} from '../../components/illustrations';
+import {QueryFallback} from '../../components/QueryFallback';
 
 type Props =
     CompositeScreenProps<
@@ -64,7 +65,7 @@ export const ShoppingListScreen = (props: Props) => {
   const theme = useAppTheme();
   const dispatch = useAppDispatch();
   const isOnline = useIsOnline();
-  const lists = useAppSelector((state) => state.shopping.lists);
+  const {lists, known, error, reload} = useShoppingLists();
   const activeListId = useAppSelector((state) => state.shopping.activeListId);
   const held = useAppSelector((state) => activeListId === null ? undefined : state.shopping.sync[activeListId]);
   const boughtCollapsed = useAppSelector((state) => state.settings.recentlyBoughtCollapsed);
@@ -96,12 +97,12 @@ export const ShoppingListScreen = (props: Props) => {
     if (!isOnline) {
       return;
     }
-    await dispatch(loadShoppingLists()).catch(() => undefined);
+    await reload();
     if (activeListId !== null) {
       suggestions.reload();
       await dispatch(syncShoppingList(activeListId));
     }
-  }, [isOnline, activeListId, suggestions.reload]);
+  }, [isOnline, activeListId, suggestions.reload, reload]);
 
   const chooseList = (list: ShoppingList) => {
     dispatch(shoppingListChosen(list.id));
@@ -234,6 +235,10 @@ export const ShoppingListScreen = (props: Props) => {
     change({type: 'DELETE', itemId: item.id});
     SnackbarUtil.show({message: t('screens.shopping.itemRemoved', {name: item.name})});
   };
+
+  if (!known) {
+    return <QueryFallback error={error} onRetry={reload} />;
+  }
 
   return (
     <Surface style={CentralStyles.screen}>

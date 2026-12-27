@@ -9,6 +9,7 @@ import {
   OpenSourceComponent,
   OpenSourceSection,
 } from '../../legal/openSourceComponents';
+import {useLoadFailure} from '../../offline/useLoadFailure';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 import {AppScrollView} from '../../components/AppScrollView';
 
@@ -42,7 +43,8 @@ const ComponentDetails = ({component}: {component: OpenSourceComponent}) => {
 export const OpenSourceLicensesScreen = () => {
   const {t} = useTranslation('translation');
   const app = useMemo(appSection, []);
-  const {data: server, isError, isFetching, refetch} = useGetOpenSourceSectionsQuery();
+  const {data: server, error, isFetching, refetch} = useGetOpenSourceSectionsQuery();
+  const failure = useLoadFailure(error, refetch);
   const [query, setQuery] = useState('');
 
   const sections = useMemo(
@@ -73,10 +75,10 @@ export const OpenSourceLicensesScreen = () => {
         ListFooterComponent={
           <View style={styles.footer}>
             {!server && isFetching && <ActivityIndicator />}
-            {!server && isError && !isFetching &&
+            {!server && failure && !isFetching &&
               <>
                 <Text variant="bodyMedium">{t('screens.licenses.serverUnavailable')}</Text>
-                <Button mode="outlined" onPress={refetch}>{t('screens.licenses.retry')}</Button>
+                {failure.retry && <Button mode="outlined" onPress={failure.retry}>{t('screens.licenses.retry')}</Button>}
               </>}
           </View>} />
     </Surface>

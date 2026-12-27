@@ -1,5 +1,6 @@
-import {AxiosError, AxiosRequestConfig, AxiosResponse} from 'axios';
+import {AxiosRequestConfig, AxiosResponse} from 'axios';
 import {withTabLock} from '../helper/tabLock';
+import {toApiError} from './ApiError';
 import {PRE_HANDSHAKE_SERVER} from './apiLevel';
 import {apiUrl, bearer, client, READ_TIMEOUT_MILLIS, WRITE_TIMEOUT_MILLIS} from './client';
 import {readSecure, removeSecure, writeSecure} from './secureStorage';
@@ -35,8 +36,8 @@ export const clearTokens = async () => {
   await removeSecure('refreshToken');
 };
 
-// 400 is a token the server cannot read, 401 one it will not accept: both are final.
-const isRefusal = (error: unknown) => [400, 401].includes((error as AxiosError).response?.status ?? 0);
+// 400 is a token the server cannot read, 401 one it will not accept: both are final. A proxy's have no status here.
+const isRefusal = (error: unknown) => [400, 401].includes(toApiError(error).status ?? 0);
 
 const renewOnce = async () => {
   const presented = await readSecure('refreshToken');
@@ -79,7 +80,7 @@ const sendAuthorized = async <T>(config: AxiosRequestConfig): Promise<AxiosRespo
   try {
     return await send();
   } catch (error) {
-    if ((error as AxiosError).response?.status !== 401) {
+    if (toApiError(error).status !== 401) {
       throw error;
     }
     await renewTokens();
@@ -105,7 +106,7 @@ export const readServerApiLevel = async (): Promise<ServerApiLevel> => {
     return (await sendRequest<ServerApiLevel>({url: await apiUrl('/instance/api-level'),
       timeout: READ_TIMEOUT_MILLIS})).data;
   } catch (error) {
-    if ((error as AxiosError).response?.status === 404) {
+    if (toApiError(error).status === 404) {
       return PRE_HANDSHAKE_SERVER;
     }
     throw error;

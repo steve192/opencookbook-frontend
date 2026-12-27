@@ -9,6 +9,7 @@ import {useGetSharedRecipeQuery, useImportSharedRecipeMutation} from '../api/end
 import {SharedImageAccess} from '../components/ImageAccessContext';
 import {SharedNutritionSheet} from '../components/NutritionSheets';
 import {askForPlanningDetails} from '../components/PlanningDetailsPrompt';
+import {QueryFallback} from '../components/QueryFallback';
 import {RecipeDetailView} from '../components/RecipeDetailView';
 import {LINK_SEGMENTS} from '../helper/appLink';
 import {useAppLinkOrigin} from '../helper/useAppLinkOrigin';
@@ -22,7 +23,7 @@ import {useAppSelector} from '../redux/hooks';
 import CentralStyles from '../styles/CentralStyles';
 
 /** Why a share could not be shown. Each one needs its own thing said about it. */
-type LoadFailure = 'gone' | 'elsewhere' | 'tooManyRequests' | 'failed';
+type LoadFailure = 'notFound' | 'otherInstance' | 'tooManyRequests';
 
 type Props = NativeStackScreenProps<BaseNavigatorProps, 'SharedRecipeScreen'>;
 
@@ -92,23 +93,26 @@ export const SharedRecipeScreen = (props: Props) => {
     // A share only ever resolves against the server this app talks to, so "not found" has two
     // quite different causes - and which one it was is decided here, where both the link and
     // the configured server are known, rather than in the loader.
-    const shown = failure === 'gone' && linkOrigin && !isSameInstance(linkOrigin, signedInInstance) ?
-      'elsewhere' :
+    const shown = failure === 'notFound' && linkOrigin && !isSameInstance(linkOrigin, signedInInstance) ?
+      'otherInstance' :
       failure;
-    const canRetry = shown === 'tooManyRequests' || shown === 'failed';
 
     return (
       <Surface style={[styles.screen, styles.centered]}>
         <Text style={styles.message}>
-          {t(`screens.sharedRecipe.${messageKeyFor(shown)}`, {instance: linkOrigin})}
+          {t(`screens.sharedRecipe.${shown}`, {instance: linkOrigin})}
         </Text>
-        {canRetry &&
+        {shown === 'tooManyRequests' &&
           <Button mode="contained-tonal" icon="refresh" onPress={refetch}>
             {t('screens.sharedRecipe.retryButton')}
           </Button>
         }
       </Surface>
     );
+  }
+
+  if (!recipe && error) {
+    return <QueryFallback error={error} onRetry={refetch} />;
   }
 
   if (!recipe) {
@@ -193,29 +197,16 @@ const ImportAction = (props: {
  * What went wrong, as far as the request itself can say.
  *
  * @param {unknown} error what the request failed with
- * @return {LoadFailure} what happened
+ * @return {LoadFailure | undefined} what happened, undefined when it is no fault of the share
  */
-const failureFor = (error: unknown): LoadFailure => {
+const failureFor = (error: unknown): LoadFailure | undefined => {
   switch (toApiError(error).code) {
     case 'RATE_LIMITED':
       return 'tooManyRequests';
     case 'RESOURCE_NOT_FOUND':
-      return 'gone';
-    default:
-      return 'failed';
-  }
-};
-
-const messageKeyFor = (failure: LoadFailure) => {
-  switch (failure) {
-    case 'gone':
       return 'notFound';
-    case 'elsewhere':
-      return 'otherInstance';
-    case 'tooManyRequests':
-      return 'tooManyRequests';
     default:
-      return 'loadFailed';
+      return undefined;
   }
 };
 

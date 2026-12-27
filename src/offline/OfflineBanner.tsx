@@ -6,7 +6,7 @@ import XDate from 'xdate';
 import {formatDayAndMonth} from '../helper/weekplan';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
 import {useAppTheme} from '../styles/CentralStyles';
-import {probeRequested} from './connectivitySlice';
+import {probeRequested, selectIsServerUnreachable} from './connectivitySlice';
 import {shownLanguage} from '../i18n/languages';
 
 // Older than this, the data is said to be possibly outdated.
@@ -21,12 +21,13 @@ export const OfflineBanner = () => {
   const {t, i18n} = useTranslation('translation');
   const theme = useAppTheme();
   const dispatch = useAppDispatch();
-  const {online, reason, lastSyncedAt} = useAppSelector((state) => state.connectivity);
+  const {online, lastSyncedAt} = useAppSelector((state) => state.connectivity);
+  const unreachable = useAppSelector(selectIsServerUnreachable);
 
   if (online) {
     return null;
   }
-  const state = reason === 'unreachable' ? t('offline.unreachable') : t('offline.noNetwork');
+  const state = t(unreachable ? 'offline.unreachable' : 'offline.noNetwork');
   let age = '';
   if (lastSyncedAt !== null) {
     const synced = new XDate(lastSyncedAt);

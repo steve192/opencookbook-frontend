@@ -27,10 +27,15 @@ interface ErrorBody {
   link?: unknown;
 }
 
-const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
+export const UNREACHABLE: ApiError = {code: NETWORK_UNREACHABLE, retryable: true};
 
-// Answered by a proxy in front of the server when the server itself is down or too slow; from 520 on by Cloudflare.
-const GATEWAY_STATUS = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 530]);
+// The server names every failure it sends, so an unnamed one comes from something in front of it, such as a proxy
+// that does not find the server. Only these say something about the request itself.
+const UNNAMED: Record<number, ApiError> = {
+  413: {code: 'FILE_TOO_LARGE', status: 413, retryable: false},
+  429: {code: 'RATE_LIMITED', status: 429, retryable: true},
+  500: {code: 'INTERNAL_ERROR', status: 500, retryable: true},
+};
 
 const isApiError = (error: unknown): error is ApiError =>
   typeof (error as ApiError)?.code === 'string' && typeof (error as ApiError)?.retryable === 'boolean';
@@ -38,8 +43,8 @@ const isApiError = (error: unknown): error is ApiError =>
 /**
  * Reads whatever a failed request threw as an {@link ApiError}.
  *
- * Written to survive answers it does not recognise: a proxy that returned html, or a failure that
- * never was a request at all.
+ * Written to survive answers it does not recognise: a proxy answering in the server's place, or a failure
+ * that never was a request at all.
  *
  * @param {unknown} error what the call rejected with
  * @return {ApiError} what to tell the reader, as a code
@@ -50,45 +55,21 @@ export const toApiError = (error: unknown): ApiError => {
   }
   const response = (error as AxiosError<ErrorBody>)?.response;
   if (!response) {
-    return {code: NETWORK_UNREACHABLE, retryable: true};
+    return UNREACHABLE;
   }
 
   const body = response.data;
-  const named = typeof body?.code === 'string';
-  // The server names every failure it sends, so an unnamed gateway status means it was not reached.
-  if (!named && GATEWAY_STATUS.has(response.status)) {
-    return {code: NETWORK_UNREACHABLE, retryable: true};
+  if (typeof body?.code !== 'string') {
+    return UNNAMED[response.status] ?? UNREACHABLE;
   }
-  const code = named ? body?.code as string : statusCode(response.status);
-  const retryable = typeof body?.retryable === 'boolean' ?
-    body.retryable :
-    RETRYABLE_STATUS.has(response.status);
+  const link = typeof body.link === 'string' ? body.link : undefined;
 
-  const link = typeof body?.link === 'string' ? body.link : undefined;
-
-  return {code, status: response.status, retryable, link};
-};
-
-// What to call a failure the server did not name. Those come from something in front of it, such as a proxy or
-// the web server.
-const statusCode = (status: number): string => {
-  switch (status) {
-    case 401: return 'AUTHENTICATION_REQUIRED';
-    case 403: return 'ACCESS_DENIED';
-    case 404: return 'RESOURCE_NOT_FOUND';
-    case 409: return 'CONFLICT';
-    case 413: return 'FILE_TOO_LARGE';
-    case 429: return 'RATE_LIMITED';
-    default: return status >= 500 ? 'INTERNAL_ERROR' : 'MALFORMED_REQUEST';
-  }
+  return {code: body.code, status: response.status, retryable: body.retryable === true, link};
 };
 
 // What to log of a failure, never the error itself: an AxiosError carries the request and with it the token.
 export const failureName = (error: unknown): string =>
   error instanceof Error && !isAxiosError(error) ? error.name : toApiError(error).code;
-
-// A server answered, as opposed to none being reached.
-export const answeredByServer = (error: unknown): boolean => toApiError(error).status !== undefined;
 
 // A request that reached no server, as opposed to a failure that never was a request.
 export const wasUnreachable = (error: unknown): boolean =>
