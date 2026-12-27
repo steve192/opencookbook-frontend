@@ -187,7 +187,7 @@ const de: SelfHostingContent = {
         },
         {
           type: 'p',
-          text: 'An derselben Stelle spielst du ein Backup wieder ein, auch auf einem neuen Server. Er muss dieselbe Datenbankversion haben, nimm also am besten die CookPal-Version, mit der das Backup erstellt wurde. Deine Einstellungen in `.env` und die Rechtstexte in `LEGAL_DIR` kopierst du selbst.',
+          text: 'An derselben Stelle spielst du ein Backup wieder ein. Auf einem neuen Server geht das gleich bei der Einrichtung unter `/admin`: Wähle dort „Restore a backup instead“. Backups aus älteren CookPal-Versionen werden dabei auf den neuesten Stand gebracht. Stammt ein Backup aus einer neueren Version, aktualisiere zuerst den Server. Deine Einstellungen in `.env` und die Rechtstexte in `LEGAL_DIR` kopierst du selbst.',
         },
       ],
     },
@@ -353,7 +353,7 @@ const en: SelfHostingContent = {
         },
         {
           type: 'p',
-          text: 'You restore a backup in the same place, on a new server too. It needs the same database version, so it is best to use the CookPal version the backup was taken with. Copy your settings in `.env` and the legal texts in `LEGAL_DIR` yourself.',
+          text: 'You restore a backup in the same place. On a new server you can do it right during the setup at `/admin`: choose “Restore a backup instead”. Backups from older CookPal versions are brought up to date along the way. If a backup comes from a newer version, update the server first. Copy your settings in `.env` and the legal texts in `LEGAL_DIR` yourself.',
         },
       ],
     },
@@ -519,7 +519,7 @@ const fr: SelfHostingContent = {
         },
         {
           type: 'p',
-          text: 'Tu restaures une sauvegarde au même endroit, même sur un nouveau serveur. Il lui faut la même version de base de données : le mieux est d’utiliser la version de CookPal avec laquelle la sauvegarde a été faite. Copie toi-même tes réglages dans `.env` et les textes légaux dans `LEGAL_DIR`.',
+          text: 'Tu restaures une sauvegarde au même endroit. Sur un nouveau serveur, tu peux le faire dès l’installation, sur `/admin` : choisis « Restore a backup instead ». Les sauvegardes d’anciennes versions de CookPal sont mises à jour au passage. Si une sauvegarde vient d’une version plus récente, mets d’abord le serveur à jour. Copie toi-même tes réglages dans `.env` et les textes légaux dans `LEGAL_DIR`.',
         },
       ],
     },
