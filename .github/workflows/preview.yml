@@ -44,7 +44,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      DEFAULT_API_URL: https://preview.cookpal.io
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1

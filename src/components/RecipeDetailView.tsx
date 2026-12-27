@@ -6,6 +6,8 @@ import {Recipe} from '../api/types/recipes';
 import {dietLabel} from '../helper/recipeDiet';
 import {formatNutrient} from '../helper/nutrition';
 import {formatDuration} from '../helper/recipeDuration';
+import {lastCookedShort} from '../helper/lastCooked';
+import {todayKey} from '../helper/weekplan';
 import {useCheckedIngredients} from '../helper/useCheckedIngredients';
 import {WindowSize, useWindowSize} from '../helper/useWindowSize';
 import CentralStyles, {stickyOnWeb, useAppTheme} from '../styles/CentralStyles';
@@ -26,13 +28,14 @@ interface Props {
   /** Servings the amounts are currently shown for. */
   scaledServings: number;
   onScaledServingsChange: (servings: number) => void;
-  /** Shown above the ingredients. */
+  /** On top of the pictures. */
+  imageButtons?: ReactNode;
+  /** What can be done with the ingredients, shown below them. */
+  ingredientActions?: ReactNode;
+  /** The recipe's note, or the way to write one. */
   note?: ReactNode;
-  /**
-   * Anything the surrounding screen offers to do with the recipe, shown below the steps.
-   * What that is depends on whether this is your recipe or somebody else's.
-   */
-  footer?: ReactNode;
+  /** The collections it is in, at the very end. */
+  collections?: ReactNode;
   nutrition?: {
     /** Whether the lines may be corrected, which only a recipe of your own may. */
     canCorrect: boolean;
@@ -83,9 +86,15 @@ export const RecipeDetailView = (props: Props) => {
         {prepTime &&
           <Chip icon="knife" compact>{t('screens.recipe.prepTime', {duration: prepTime})}</Chip>
         }
-        {props.recipe.servings > 0 &&
+        {/* Otherwise they stand below the ingredients, where they can be changed. */}
+        {props.recipe.neededIngredients.length === 0 && props.recipe.servings > 0 &&
           <Chip icon="silverware-fork-knife" compact>
             {t('screens.recipe.servingsCount', {count: props.recipe.servings})}
+          </Chip>
+        }
+        {props.recipe.lastCookedOn &&
+          <Chip icon="pot-steam-outline" compact>
+            {lastCookedShort(t, props.recipe.lastCookedOn, todayKey())}
           </Chip>
         }
         {diet && <Chip icon="leaf" compact>{diet}</Chip>}
@@ -148,6 +157,7 @@ export const RecipeDetailView = (props: Props) => {
           onIngredientToggle={ingredientChecklist.toggle}
           onServingScaleChange={props.onScaledServingsChange}
         />}
+      {props.ingredientActions}
     </View>
   );
 
@@ -172,15 +182,17 @@ export const RecipeDetailView = (props: Props) => {
     <AppScrollView contentContainerStyle={styles.scrollContent}>
       <View style={wide && CentralStyles.columns}>
         <View style={IMAGE_AREA_STYLE[windowSize]}>
-          <RecipeImageViewPager style={IMAGE_STYLE[windowSize]} images={props.recipe.images} />
+          <RecipeImageViewPager style={IMAGE_STYLE[windowSize]} images={props.recipe.images} buttons={props.imageButtons} />
         </View>
         <View style={[wide ? CentralStyles.mainColumn : CentralStyles.contentContainer, styles.content]}>
           {renderFacts()}
-          {props.note}
           {renderIngredientsSection()}
           {renderNutritionRow() ?? <Divider />}
+          {/* Read before cooking; an offer to write one only gets in the way there. */}
+          {props.recipe.note && props.note}
           {renderStepsSection()}
-          {props.footer}
+          {!props.recipe.note && props.note}
+          {props.collections}
         </View>
       </View>
       {nutritionOpen && props.recipe.nutrition &&

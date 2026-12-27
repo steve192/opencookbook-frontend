@@ -31,8 +31,8 @@ export interface Recipe {
     preparationSteps: string[];
     images: RecipeImage[];
     servings: number;
-    recipeGroups: RecipeGroup[];
-    type: 'Recipe'
+    /** Only from a server without collections, which stores them with the recipe: saving hands them back. */
+    recipeGroups?: RecipeGroup[];
     recipeSource?: string;
     /** One for everybody who reads the recipe; saved on its own, never with the recipe. */
     note?: string | null;
@@ -54,6 +54,10 @@ export interface Recipe {
     ownerDisplayName?: string | null;
     /** Your households whose cookbook shows it; only in the cookbook listing. */
     householdIds?: string[];
+    /** Whether it is one of your favourites, also when it is somebody else's. */
+    favourite?: boolean;
+    /** The last day (yyyy-MM-dd) you or somebody you cook with cooked it. */
+    lastCookedOn?: string | null;
 }
 
 /** A recipe as written back; only the editor says how its ingredients were typed. */
@@ -68,9 +72,8 @@ export interface RecipeImport {
 }
 
 export interface RecipeGroup {
-    id?: number;
+    id: number;
     title: string;
-    type: 'RecipeGroup'
 }
 
 /** What deleting a recipe would take with it. */

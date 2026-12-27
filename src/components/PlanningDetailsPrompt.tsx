@@ -1,7 +1,6 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet} from 'react-native';
-import {Button, Dialog, Portal, Text} from 'react-native-paper';
+import {Portal, Text} from 'react-native-paper';
 import AppPersistence from '../AppPersistence';
 import {useUpdateRecipeMutation} from '../api/endpoints/recipes';
 import {Recipe, RecipeDiet} from '../api/types/recipes';
@@ -14,8 +13,8 @@ import {RecipeSuit} from '../helper/recipeSuits';
 import {useDerivedDiet} from '../helper/useDerivedDiet';
 import {OfflineSaveHint} from '../offline/OfflineSaveHint';
 import {useIsOnline} from '../offline/useIsOnline';
-import {overlayStyles} from '../styles/CentralStyles';
 import {PlanningDetailsFields} from './PlanningDetailsFields';
+import {Popup, PopupButton} from './Popup';
 
 interface Options {
   /** Asks even where the cook switched the question off, for a question they brought up themselves. */
@@ -91,33 +90,26 @@ export const PlanningDetailsPrompt = () => {
 
   return (
     <Portal>
-      <Dialog visible style={overlayStyles.dialogView} onDismiss={close}>
-        <Dialog.Title>{t('planningDetails.title')}</Dialog.Title>
-        <Dialog.Content style={styles.content}>
-          <Text variant="bodyMedium">{t('planningDetails.explanation', {title: recipe.title})}</Text>
-          <PlanningDetailsFields
-            recipe={recipe}
-            dietDerived={dietDerived}
-            onDietChosen={(diet: RecipeDiet | null) => {
-              setDietDerived(false);
-              setDietChosen(true);
-              setRecipe(withDiet(recipe, diet));
-            }}
-            onSuitToggled={(suit: RecipeSuit) => setRecipe(withSuitToggled(recipe, suit))} />
-          <OfflineSaveHint />
-        </Dialog.Content>
-        <Dialog.Actions style={overlayStyles.dialogActions}>
-          {!insisted && <Button onPress={neverAgain}>{t('planningDetails.neverAgain')}</Button>}
-          <Button onPress={close}>{t('planningDetails.later')}</Button>
-          <Button mode="contained" loading={saving} disabled={saving || !online} onPress={save}>
+      <Popup title={t('planningDetails.title')} busy={saving} onDismiss={close}
+        actions={<>
+          {!insisted && <PopupButton onPress={neverAgain}>{t('planningDetails.neverAgain')}</PopupButton>}
+          <PopupButton onPress={close}>{t('planningDetails.later')}</PopupButton>
+          <PopupButton mode="contained" loading={saving} disabled={saving || !online} onPress={save}>
             {t('common.save')}
-          </Button>
-        </Dialog.Actions>
-      </Dialog>
+          </PopupButton>
+        </>}>
+        <Text variant="bodyMedium">{t('planningDetails.explanation', {title: recipe.title})}</Text>
+        <PlanningDetailsFields
+          recipe={recipe}
+          dietDerived={dietDerived}
+          onDietChosen={(diet: RecipeDiet | null) => {
+            setDietDerived(false);
+            setDietChosen(true);
+            setRecipe(withDiet(recipe, diet));
+          }}
+          onSuitToggled={(suit: RecipeSuit) => setRecipe(withSuitToggled(recipe, suit))} />
+        <OfflineSaveHint />
+      </Popup>
     </Portal>
   );
 };
-
-const styles = StyleSheet.create({
-  content: {gap: 12},
-});

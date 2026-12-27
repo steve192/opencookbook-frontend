@@ -4,11 +4,6 @@ import {imageForm, uploadRequest} from '../upload';
 import {BlockAreas} from '../../helper/recipeScanBlocks';
 import {DonatedScan} from '../../helper/recipeDraftHandover';
 import {DetectedPage, ScanJob} from '../types/scan';
-import {asRecipe} from './recipes';
-
-// The server does not send the discriminator the app's own Recipe type carries.
-const asScanJob = (job: ScanJob): ScanJob =>
-  job.recipe ? {...job, recipe: asRecipe(job.recipe)} : job;
 
 const scanApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -22,7 +17,7 @@ const scanApi = api.injectEndpoints({
         body.append('payload', payload);
         body.append('trainingConsent', String(trainingConsent));
         const result = await baseQuery(uploadRequest('/ml/recipe-ocr', body));
-        return result.error ? {error: result.error} : {data: asScanJob(result.data as ScanJob)};
+        return result.error ? {error: result.error} : {data: result.data as ScanJob};
       },
     }),
     // Shares the daily allowance of recipe scans; the photo is never kept for improving recognition.
@@ -41,13 +36,11 @@ const scanApi = api.injectEndpoints({
     }),
     getScanJob: builder.query<ScanJob, string>({
       query: (jobId) => ({url: `/ml/jobs/${jobId}`}),
-      transformResponse: asScanJob,
       keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
     }),
     // Relabels what has been read already rather than reading it again.
     refineRecipeScan: builder.mutation<ScanJob, {jobId: string, corrections: BlockAreas}>({
       query: ({jobId, corrections}) => ({url: `/ml/jobs/${jobId}/refine`, method: 'POST', body: {blocks: corrections}}),
-      transformResponse: asScanJob,
     }),
     // Kept by the server to improve recognition.
     reportScanOutcome: builder.mutation<void, DonatedScan & {recipeId: number}>({

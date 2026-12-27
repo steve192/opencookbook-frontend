@@ -2,7 +2,7 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Linking, StyleSheet, TextInputInstance, View} from 'react-native';
-import {Button, Card, IconButton, Modal, Text, TextInput} from 'react-native-paper';
+import {Button, IconButton, Text, TextInput} from 'react-native-paper';
 import Spacer from 'react-spacer';
 import {useGetInstanceInfoQuery, useSignInMutation} from '../../api/endpoints/account';
 import {FormErrorMessage} from '../../components/FormErrorMessage';
@@ -20,6 +20,7 @@ import {login} from '../../redux/features/authSlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import CentralStyles, {OwnColors} from '../../styles/CentralStyles';
 import {LoginBackdrop, LoginColumn, LoginNotice} from './LoginBackdrop';
+import {Popup, PopupButton} from '../../components/Popup';
 
 
 const SETUP_POLL_INTERVAL_MS = 10_000;
@@ -159,22 +160,17 @@ const ServerAddressModal = withPortal(function ServerAddressModal(props: {visibl
   useEffect(() => setServerUrl(backendUrl), [backendUrl]);
 
   return (
-    <Modal
-      visible={props.visible}
-      onDismiss={props.onDismiss}
-      // `style` is the full screen wrapper, the card belongs in the content style
-      contentContainerStyle={CentralStyles.smallContentContainer}>
-      <Card>
-        <TextInput label={t('screens.login.serverAddress')} value={serverUrl} onChangeText={setServerUrl} />
-        <Button onPress={() => {
+    <Popup visible={props.visible} title={t('screens.login.serverAddress')} onDismiss={props.onDismiss}
+      actions={
+        <PopupButton mode="contained" onPress={() => {
           dispatch(switchServer(serverUrl))
               .then(props.onDismiss)
               .catch((error) => console.error('Saving the server address failed', error));
         }}>
           {t('common.save')}
-        </Button>
-      </Card>
-    </Modal>
+        </PopupButton>}>
+      <TextInput mode="outlined" accessibilityLabel={t('screens.login.serverAddress')} value={serverUrl} onChangeText={setServerUrl} />
+    </Popup>
   );
 });
 

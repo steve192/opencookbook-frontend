@@ -1,9 +1,8 @@
 import React, {useState} from 'react';
-import {StyleSheet} from 'react-native';
-import {Button, Dialog, Text, TextInput} from 'react-native-paper';
-import {overlayStyles} from '../styles/CentralStyles';
+import {Text, TextInput} from 'react-native-paper';
 import {createGlobalOverlay} from './globalOverlay';
 import {withPortal} from './withPortal';
+import {Popup, PopupButton} from '../components/Popup';
 
 interface Options {
   title: string;
@@ -51,35 +50,24 @@ const TextPromptDialog = withPortal(function TextPromptDialog({options, onClose}
   };
 
   return (
-    <Dialog visible style={overlayStyles.dialogView} onDismiss={onClose}>
-      <Dialog.Title>{options.title}</Dialog.Title>
-      <Dialog.Content>
-        {options.message !== undefined &&
-          <Text variant="bodyMedium" style={styles.message}>{options.message}</Text>
-        }
-        <TextInput
-          mode="outlined"
-          autoFocus
-          label={options.label}
-          value={value}
-          maxLength={options.maxLength}
-          onChangeText={setValue}
-          onSubmitEditing={() => answered && confirm()} />
-      </Dialog.Content>
-      <Dialog.Actions style={overlayStyles.dialogActions}>
-        <Button onPress={onClose}>{options.cancel}</Button>
-        <Button mode="contained" disabled={!answered} onPress={confirm}>
-          {options.confirm}
-        </Button>
-      </Dialog.Actions>
-    </Dialog>
+    <Popup title={options.title} onDismiss={onClose}
+      actions={<>
+        <PopupButton onPress={onClose}>{options.cancel}</PopupButton>
+        <PopupButton mode="contained" disabled={!answered} onPress={confirm}>{options.confirm}</PopupButton>
+      </>}>
+      {options.message !== undefined &&
+          <Text variant="bodyMedium">{options.message}</Text>
+      }
+      <TextInput
+        mode="outlined"
+        autoFocus
+        label={options.label}
+        value={value}
+        maxLength={options.maxLength}
+        onChangeText={setValue}
+        onSubmitEditing={() => answered && confirm()} />
+    </Popup>
   );
-});
-
-const styles = StyleSheet.create({
-  message: {
-    marginBottom: 12,
-  },
 });
 
 export const TextPromptUtil = {

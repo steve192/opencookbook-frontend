@@ -1,11 +1,10 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
-import {Button, Dialog, Portal, Text, TextInput} from 'react-native-paper';
+import {Button, Portal, Text, TextInput} from 'react-native-paper';
 import {IssuedApiKey} from '../../api/types/account';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {SHARE_TEXT_COPIES, shareText} from '../../helper/shareText';
-import {overlayStyles} from '../../styles/CentralStyles';
+import {Popup, PopupButton} from '../../components/Popup';
 
 interface Props {
   issued: IssuedApiKey;
@@ -27,25 +26,14 @@ export const ApiKeyCreatedDialog = ({issued, onDismiss}: Props) => {
 
   return (
     <Portal>
-      <Dialog visible dismissable={false} style={overlayStyles.dialogView}>
-        <Dialog.Title>{t('screens.apiKeys.createdTitle')}</Dialog.Title>
-        <Dialog.Content>
-          <View style={styles.content}>
-            <Text variant="bodyMedium">{t('screens.apiKeys.createdMessage', {name: issued.key.name})}</Text>
-            <TextInput mode="outlined" value={issued.secret} readOnly selectTextOnFocus />
-            <Button icon={SHARE_TEXT_COPIES ? 'content-copy' : 'share-variant'} onPress={handOver}>
-              {SHARE_TEXT_COPIES ? t('screens.apiKeys.copy') : t('screens.apiKeys.share')}
-            </Button>
-          </View>
-        </Dialog.Content>
-        <Dialog.Actions>
-          <Button onPress={onDismiss}>{t('common.done')}</Button>
-        </Dialog.Actions>
-      </Dialog>
+      <Popup title={t('screens.apiKeys.createdTitle')}
+        actions={<PopupButton mode="contained" onPress={onDismiss}>{t('common.done')}</PopupButton>}>
+        <Text variant="bodyMedium">{t('screens.apiKeys.createdMessage', {name: issued.key.name})}</Text>
+        <TextInput mode="outlined" value={issued.secret} readOnly selectTextOnFocus />
+        <Button icon={SHARE_TEXT_COPIES ? 'content-copy' : 'share-variant'} onPress={handOver}>
+          {SHARE_TEXT_COPIES ? t('screens.apiKeys.copy') : t('screens.apiKeys.share')}
+        </Button>
+      </Popup>
     </Portal>
   );
 };
-
-const styles = StyleSheet.create({
-  content: {gap: 12},
-});

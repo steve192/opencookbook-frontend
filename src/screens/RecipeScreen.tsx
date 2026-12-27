@@ -2,7 +2,7 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useKeepAwake} from 'expo-keep-awake';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet} from 'react-native';
 import {Appbar, Button, Surface} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRecipe, useSaveRecipeCopyMutation} from '../api/endpoints/recipes';
@@ -15,11 +15,15 @@ import {RecipeNote} from '../components/RecipeNote';
 import {RecipeShareDialog} from '../components/RecipeShareDialog';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
+import {useAskWhetherCookedOnLeaving} from '../helper/useCookedQuestion';
 import {useInstanceFeatures} from '../helper/useInstanceFeatures';
 import {MainNavigationProps} from '../navigation/NavigationRoutes';
 import {setAppbarOptions} from '../navigation/appbarOptions';
 import {useIsOnline} from '../offline/useIsOnline';
 import {useAppTheme} from '../styles/CentralStyles';
+import {FavouriteButton} from './collections/FavouriteButton';
+import {openCollection} from './collections/openCollection';
+import {RecipeCollections} from './collections/RecipeCollections';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeScreen'>;
 export const RecipeScreen = (props: Props) => {
@@ -38,6 +42,7 @@ export const RecipeScreen = (props: Props) => {
   const theme = useAppTheme();
 
   useKeepAwake();
+  useAskWhetherCookedOnLeaving(recipeId);
 
   // Deleted, unshared or never readable: there is nothing to show.
   useEffect(() => {
@@ -97,19 +102,6 @@ export const RecipeScreen = (props: Props) => {
     }
   }, [props.navigation, recipeId, t]);
 
-  // What can be done with the recipe, below the steps. Sharing is not here: it is an action you
-  // go and take, not something to read past on the way to the preparation steps.
-  const renderFooterActions = () => {
-    if (!displayedRecipe?.id) {
-      return null;
-    }
-    return (
-      <View style={styles.exportRow}>
-        <AddToShoppingListButton style={styles.exportButton} recipeId={displayedRecipe.id} servings={scaledServings} />
-      </View>
-    );
-  };
-
   if (!displayedRecipe) {
     return <QueryFallback error={error} onRetry={refetch} />;
   }
@@ -121,8 +113,11 @@ export const RecipeScreen = (props: Props) => {
           recipe={displayedRecipe}
           scaledServings={scaledServings}
           onScaledServingsChange={setScaledServings}
+          imageButtons={<FavouriteButton recipe={displayedRecipe} />}
+          ingredientActions={
+            <AddToShoppingListButton style={styles.shoppingButton} recipeId={recipeId} servings={scaledServings} />}
           note={<RecipeNote recipe={displayedRecipe} />}
-          footer={renderFooterActions()}
+          collections={<RecipeCollections recipeId={recipeId} onOpen={(key) => openCollection(props.navigation, key)} />}
           nutrition={{canCorrect: mine,
             renderSheet: (sheetProps) => <RecipeNutritionSheet {...sheetProps} recipeId={recipeId} />}}
         />
@@ -176,11 +171,8 @@ const styles = StyleSheet.create({
   saveButton: {
     marginBottom: 8,
   },
-  exportRow: {
-    alignItems: 'center',
-    paddingTop: 4,
-  },
-  exportButton: {
+  shoppingButton: {
+    alignSelf: 'center',
     maxWidth: '100%',
   },
 });

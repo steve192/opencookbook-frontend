@@ -247,38 +247,3 @@ export default StyleSheet.create({
   // The root of a screen: a percentage height ignores the header and cuts off the bottom.
   screen: {flex: 1},
 });
-
-export const overlayStyles = StyleSheet.create({
-  // For popups holding a list: a definite height, because the list measures its parent.
-  modalView: {
-    width: '90%',
-    maxWidth: 600,
-    height: '80%',
-    maxHeight: 800,
-    alignSelf: 'center',
-    borderRadius: 16,
-    overflow: 'hidden',
-    padding: 10,
-  },
-  // For popups as tall as what is in them.
-  sheetView: {
-    width: '100%',
-    maxWidth: 640,
-    maxHeight: '90%',
-    alignSelf: 'center',
-    margin: 16,
-    borderRadius: 16,
-    overflow: 'hidden',
-  },
-  // Dialogs bring their own surface; this only stops them spanning a wide window.
-  dialogView: {
-    width: '90%',
-    maxWidth: 600,
-    alignSelf: 'center',
-    maxHeight: '90%',
-  },
-  dialogActions: {
-    flexWrap: 'wrap',
-    gap: 4,
-  },
-});

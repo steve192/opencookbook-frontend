@@ -2,7 +2,7 @@ import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {Household, HouseholdInvite} from '../types/households';
 
 // Who is in a household decides which recipes, nutrition and plans the account can read.
-const MEMBERSHIP_CHANGED = ['Household', 'Recipe', 'Nutrition', 'Weekplan'] as const;
+const MEMBERSHIP_CHANGED = ['Household', 'Recipe', 'RecipeCollection', 'Ingredient', 'Nutrition', 'Weekplan'] as const;
 
 const householdsApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -23,12 +23,13 @@ const householdsApi = api.injectEndpoints({
       query: ({householdId, name}) => ({url: `/households/${householdId}`, method: 'PUT', body: {name}}),
       invalidatesTags: ['Household'],
     }),
-    // Puts your whole cookbook into a household, or takes it back out.
-    setHouseholdSharing: builder.mutation<Household, {householdId: string, shareRecipes: boolean}>({
-      query: ({householdId, shareRecipes}) => ({url: `/households/${householdId}/sharing`, method: 'PUT',
-        body: {shareRecipes}}),
-      invalidatesTags: [...MEMBERSHIP_CHANGED],
-    }),
+    // Your whole cookbook, and what you cook.
+    setHouseholdSharing: builder.mutation<Household,
+      {householdId: string, shareRecipes: boolean, shareCooking?: boolean}>({
+        query: ({householdId, shareRecipes, shareCooking}) => ({url: `/households/${householdId}/sharing`, method: 'PUT',
+          body: {shareRecipes, shareCooking}}),
+        invalidatesTags: [...MEMBERSHIP_CHANGED],
+      }),
     // Leaves a household, or removes somebody else.
     removeHouseholdMember: builder.mutation<void, {householdId: string, memberUserId: number}>({
       query: ({householdId, memberUserId}) => ({url: `/households/${householdId}/members/${memberUserId}`,

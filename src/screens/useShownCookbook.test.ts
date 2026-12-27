@@ -13,8 +13,8 @@ vi.mock('../AppPersistence', () => ({default: {
 
 const onAsked = vi.fn();
 
-const open = async (asked?: string) => {
-  const hook = renderHook(({householdId}) => useShownCookbook(householdId, onAsked), {
+const open = async (asked?: string | null) => {
+  const hook = renderHook(({householdId}: {householdId?: string | null}) => useShownCookbook(householdId, onAsked), {
     initialProps: {householdId: asked},
   });
   await act(async () => undefined);
@@ -58,5 +58,20 @@ describe('useShownCookbook', () => {
 
     rerender({householdId: 'h2'});
     expect(result.current.shownHouseholdId).toBe('h2');
+  });
+
+  it('knows at once what it is opened for, also your own cookbook, and otherwise once it is read', async () => {
+    stored = 'h1';
+    const render = (householdId?: string | null) =>
+      renderHook(() => useShownCookbook(householdId, onAsked)).result.current;
+
+    expect(render(undefined)).toMatchObject({known: false});
+    expect(render('h2')).toMatchObject({known: true, shownHouseholdId: 'h2'});
+    expect(render(null)).toMatchObject({known: true, shownHouseholdId: undefined});
+
+    stored = 'h1';
+    const {result} = await open(null);
+    expect(result.current.shownHouseholdId).toBeUndefined();
+    expect((await open()).result.current.known).toBe(true);
   });
 });

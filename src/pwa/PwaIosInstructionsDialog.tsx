@@ -1,8 +1,9 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Button, Dialog, Icon, Portal, Text} from 'react-native-paper';
+import {Icon, Portal, Text} from 'react-native-paper';
 import {useAppTheme} from '../styles/CentralStyles';
+import {Popup} from '../components/Popup';
 
 interface Props {
   visible: boolean;
@@ -23,24 +24,17 @@ export const PwaIosInstructionsDialog = (props: Props) => {
   );
   return (
     <Portal>
-      <Dialog visible={props.visible} onDismiss={props.onDismiss}>
-        <Dialog.Title>{t('pwa.install.iosTitle')}</Dialog.Title>
-        <Dialog.Content>
-          <Text variant="bodyMedium" style={styles.intro}>{t('pwa.install.iosIntro')}</Text>
-          {step('export-variant', t('pwa.install.iosStep1'))}
-          {step('plus-box-outline', t('pwa.install.iosStep2'))}
-        </Dialog.Content>
-        <Dialog.Actions>
-          <Button onPress={props.onDismiss}>{t('common.dismiss')}</Button>
-        </Dialog.Actions>
-      </Dialog>
+      <Popup visible={props.visible} title={t('pwa.install.iosTitle')} onDismiss={props.onDismiss}>
+        <Text variant="bodyMedium">{t('pwa.install.iosIntro')}</Text>
+        {step('export-variant', t('pwa.install.iosStep1'))}
+        {step('plus-box-outline', t('pwa.install.iosStep2'))}
+      </Popup>
     </Portal>
   );
 };
 
 const styles = StyleSheet.create({
   iconFrame: {alignItems: 'center', borderRadius: 10, height: 36, justifyContent: 'center', width: 36},
-  intro: {marginBottom: 16},
-  step: {alignItems: 'center', flexDirection: 'row', gap: 12, marginTop: 12},
+  step: {alignItems: 'center', flexDirection: 'row', gap: 12},
   stepText: {flex: 1},
 });

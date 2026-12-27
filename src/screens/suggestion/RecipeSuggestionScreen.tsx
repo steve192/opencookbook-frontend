@@ -52,7 +52,7 @@ import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {useOwnIngredients} from '../../helper/useOwnIngredients';
 import {useScanJob} from '../../helper/useScanJob';
 import {useHouseholds} from '../households/useHouseholds';
-import {toDayKey, weekKeyOf} from '../../helper/weekplan';
+import {todayKey, weekKeyOf} from '../../helper/weekplan';
 import {emptyWeekplanDay, withRecipeAdded} from '../../helper/weekplanDay';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {selectServerAtMost} from '../../redux/features/serverApiLevelSlice';
@@ -70,8 +70,8 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeSuggestionScreen
 export const RecipeSuggestionScreen = (props: Props) => {
   const {t} = useTranslation('translation');
   const online = useIsOnline();
-  const todayKey = toDayKey(new XDate());
-  const thisWeek = useGetWeekplanWeekQuery(weekKeyOf(todayKey)).data;
+  const today = todayKey();
+  const thisWeek = useGetWeekplanWeekQuery(weekKeyOf(today)).data;
   const [suggestRecipes, {isLoading: searching}] = useSuggestRecipesMutation();
   const [setWeekplanDay] = useSetWeekplanDayMutation();
   const ingredients = useOwnIngredients();
@@ -154,9 +154,9 @@ export const RecipeSuggestionScreen = (props: Props) => {
   const search = () => draw(forNewDraw(request));
 
   const addToToday = async (recipe: Recipe) => {
-    const planned = thisWeek?.find((day) => day.day === todayKey && !day.householdId);
+    const planned = thisWeek?.find((day) => day.day === today && !day.householdId);
     try {
-      await setWeekplanDay(withRecipeAdded(planned ?? emptyWeekplanDay(todayKey), recipe)).unwrap();
+      await setWeekplanDay(withRecipeAdded(planned ?? emptyWeekplanDay(today), recipe)).unwrap();
       setAddedRecipeIds((added) => new Set(added).add(recipe.id!));
     } catch (e) {
       SnackbarUtil.show({message: t(errorMessageKey(e))});

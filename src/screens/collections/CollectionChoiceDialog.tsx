@@ -1,0 +1,84 @@
+import React, {useState} from 'react';
+import {useTranslation} from 'react-i18next';
+import {StyleSheet, View} from 'react-native';
+import {Checkbox, Text, TextInput} from 'react-native-paper';
+import {useChangeCollectionRecipesMutation} from '../../api/endpoints/collections';
+import {errorMessageKey} from '../../helper/apiErrorMessage';
+import {COLLECTION_NAME_MAX_LENGTH} from '../../helper/nameLimits';
+import {withPortal} from '../../helper/withPortal';
+import {useAppTheme} from '../../styles/CentralStyles';
+import {Popup, PopupButton} from '../../components/Popup';
+import {useCollectionChoice} from './useCollectionChoice';
+
+interface Props {
+  recipeIds: number[];
+  onDone: () => void;
+  onDismiss: () => void;
+}
+
+// Which collections one or several recipes are in. Nothing changes before it is confirmed.
+export const CollectionChoiceDialog = withPortal(function CollectionChoiceDialog(props: Props) {
+  const {t} = useTranslation('translation');
+  const {colors} = useAppTheme();
+  const {recipeIds} = props;
+  const {collections, statusOf, changed, choose, create, save: saveChoice} = useCollectionChoice(recipeIds);
+  const [changeRecipes] = useChangeCollectionRecipesMutation();
+  const [newName, setNewName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<unknown>();
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await saveChoice(recipeIds);
+      const title = newName.trim();
+      if (title !== '') {
+        const id = await create(title);
+        // Should the next step fail, trying again must not create it twice.
+        setNewName('');
+        await changeRecipes({id, added: recipeIds, removed: []}).unwrap();
+      }
+      props.onDone();
+    } catch (failure) {
+      setError(failure);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Popup testID='collection-choice' title={t('screens.collections.choiceTitle')} busy={saving}
+      dismissable={!changed && newName.trim() === ''} onDismiss={props.onDismiss}
+      actions={<>
+        <PopupButton disabled={saving} onPress={props.onDismiss}>{t('common.cancel')}</PopupButton>
+        <PopupButton testID='save-collection-choice' mode="contained" loading={saving} disabled={saving} onPress={save}>
+          {t('common.done')}
+        </PopupButton>
+      </>}>
+      {collections.length > 0 &&
+        <View>
+          {collections.map((collection) => {
+            const status = statusOf(collection);
+            return (
+              <Checkbox.Item key={collection.id} mode="android" position="leading" label={collection.title}
+                style={styles.collection} labelStyle={styles.label} status={status}
+                onPress={() => choose(collection.id, status !== 'checked')} />
+            );
+          })}
+        </View>}
+      <TextInput
+        testID='new-collection-name'
+        mode="outlined"
+        dense
+        label={t('screens.collections.newTitle')}
+        maxLength={COLLECTION_NAME_MAX_LENGTH}
+        value={newName}
+        onChangeText={setNewName} />
+      {error !== undefined && <Text style={{color: colors.error}}>{t(errorMessageKey(error))}</Text>}
+    </Popup>
+  );
+});
+
+const styles = StyleSheet.create({
+  collection: {paddingHorizontal: 0},
+  label: {textAlign: 'left'},
+});

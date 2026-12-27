@@ -19,6 +19,7 @@ import {runningTimerCount, timerKey} from '../helper/cookingTimers';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {findIngredientsWithoutStep, matchIngredientsInStep} from '../helper/ingredientMatching';
 import {useCheckedIngredients} from '../helper/useCheckedIngredients';
+import {useAskWhetherCooked} from '../helper/useCookedQuestion';
 import {findStepDurations} from '../helper/recipeDuration';
 import {MainNavigationProps} from '../navigation/NavigationRoutes';
 import {setAppbarOptions} from '../navigation/appbarOptions';
@@ -67,6 +68,7 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
   const steps = recipe.preparationSteps;
   const stepCount = steps.length;
   useKeepAwake();
+  const askWhetherCooked = useAskWhetherCooked(props.route.params.recipeId);
 
   // Timers outlive this screen, so leaving is not a warning but a reminder: they are still
   // counting and will still announce themselves.
@@ -197,6 +199,10 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
   };
 
   const isLastStep = currentStep >= stepCount - 1;
+  const finish = () => {
+    askWhetherCooked();
+    props.navigation.goBack();
+  };
 
   return (
     <Surface style={styles.screen}>
@@ -227,7 +233,7 @@ const GuidedCooking = (props: Props & {recipe: Recipe}) => {
           mode="contained"
           icon={isLastStep ? 'check' : 'chevron-right'}
           contentStyle={styles.nextContent}
-          onPress={() => isLastStep ? props.navigation.goBack() : setCurrentStep(currentStep + 1)}>
+          onPress={() => isLastStep ? finish() : setCurrentStep(currentStep + 1)}>
           {isLastStep ? t('screens.guidedCooking.finish') : t('common.next')}
         </Button>
       </View>

@@ -126,7 +126,7 @@ const de: Content = {
         'Instagram-Beiträge und Reels per Link importieren: Die Beschreibung wird zum Rezept, das Foto zu seinem Bild. Auch kopierten Rezepttext liest CookPal ein.',
         'In der Android-App durchstöberst du Rezeptseiten direkt in der App und importierst, was du gerade ansiehst.',
         'Rezepte aus dem Kochbuch digitalisieren: Gedruckte Rezepte abfotografieren, CookPal liest sie, du prüfst vor dem Speichern. Ein Rezept darf über mehrere Fotos gehen.',
-        'Eigene Rezepte schreiben, zum Beispiel die Familienrezepte, die bisher nur im Kopf stehen. In Gruppen ordnen und per Suche wiederfinden.',
+        'Eigene Rezepte schreiben, zum Beispiel die Familienrezepte, die bisher nur im Kopf stehen. In Sammlungen ordnen und per Suche wiederfinden.',
       ],
     },
     {
@@ -372,7 +372,7 @@ const en: Content = {
         'Import Instagram posts and reels by link: the caption becomes the recipe and the photo its picture. CookPal reads copied recipe text too.',
         'In the Android app you can browse recipe sites inside the app and import what you are looking at.',
         'Digitize recipes from your cookbooks: photograph a cookbook page, CookPal reads it and you check it before saving. A recipe may span several photos.',
-        'Write your own recipes, for example the family recipes that only live in your head. Sort them into groups and find them again with search.',
+        'Write your own recipes, for example the family recipes that only live in your head. Sort them into collections and find them again with search.',
       ],
     },
     {
@@ -618,7 +618,7 @@ const fr: Content = {
         'Importe des publications et des reels Instagram par lien : la légende devient la recette et la photo son image. CookPal lit aussi le texte d’une recette copiée.',
         'Dans l’app Android, tu peux parcourir les sites de recettes directement dans l’app et importer ce que tu regardes.',
         'Numérise les recettes de tes livres de cuisine : photographie une page, CookPal la lit et tu vérifies avant d’enregistrer. Une recette peut tenir sur plusieurs photos.',
-        'Écris tes propres recettes, par exemple celles de la famille qui n’existent que dans ta tête. Range-les en groupes et retrouve-les avec la recherche.',
+        'Écris tes propres recettes, par exemple celles de la famille qui n’existent que dans ta tête. Range-les dans des collections et retrouve-les avec la recherche.',
       ],
     },
     {

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {ReactNode, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Image, StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 import {IconButton, IconButtonProps, Text} from 'react-native-paper';
@@ -22,13 +22,15 @@ interface Props {
     onImagesReordered?: (images: RecipeImage[]) => void,
     images: RecipeImage[],
     allowEdit?: boolean,
+    /** {@link ImageButton}s on top of the pictures. */
+    buttons?: ReactNode,
     style: StyleProp<ViewStyle>
 }
 
 // Lies on a photo, so its colors do not follow the app's theme.
 const IMAGE_BUTTON_THEME = {colors: {onSurfaceVariant: 'white', onSurfaceDisabled: 'rgba(255,255,255,0.4)'}};
 
-const ImageButton = (props: IconButtonProps) =>
+export const ImageButton = (props: IconButtonProps) =>
   <IconButton {...props} theme={IMAGE_BUTTON_THEME} style={styles.imageButton} />;
 
 export const RecipeImageViewPager = (props: Props) => {
@@ -140,8 +142,10 @@ export const RecipeImageViewPager = (props: Props) => {
         </View>
       }
 
+      {props.buttons && <View style={styles.buttonRow}>{props.buttons}</View>}
+
       {props.allowEdit &&
-        <View style={styles.editButtonRow}>
+        <View style={styles.buttonRow}>
           {hasImages && <>
             <ImageButton
               testID='recipe-image-viewpager-move-back'
@@ -232,7 +236,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   // One row so the buttons lay themselves out instead of each carrying its own offset
-  editButtonRow: {
+  buttonRow: {
     position: 'absolute',
     bottom: 16,
     right: 16,

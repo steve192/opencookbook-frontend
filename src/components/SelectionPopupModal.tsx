@@ -1,12 +1,10 @@
 import React, {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {View} from 'react-native';
-import {Divider, List, Modal, TextInput} from 'react-native-paper';
-import Spacer from 'react-spacer';
+import {List, Searchbar} from 'react-native-paper';
 import {searchByName} from '../helper/nameSearch';
 import {withPortal} from '../helper/withPortal';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
 import {DataProvider, LayoutProvider, RecyclerListView} from 'recyclerlistview';
+import {Popup} from './Popup';
 
 
 export interface Option {
@@ -23,14 +21,13 @@ interface Props {
     modalVisible: boolean;
     options: Option[];
     onClose: () => void;
-    placeholder?: string;
+    title: string;
     onSelection: (selectedValue: Option) => void;
 }
 
 
 export const SelectionPopupModal = withPortal(function SelectionPopupModal(props: Props) {
   const [value, setValue] = useState<string>('');
-  const theme = useAppTheme();
 
 
   const {t} = useTranslation('translation');
@@ -73,20 +70,8 @@ export const SelectionPopupModal = withPortal(function SelectionPopupModal(props
     onPress={() => data.option.newlyCreated ? props.onSelection({key: '', value: value, newlyCreated: true}) : props.onSelection(data.option)} />;
 
   return (
-    <Modal
-      visible={props.modalVisible}
-      onDismiss={props.onClose}
-      contentContainerStyle={[overlayStyles.modalView, {backgroundColor: theme.colors.elevation.level3}]}>
-      <View style={{flexDirection: 'row', alignContent: 'center'}}>
-        <TextInput
-          autoFocus={true}
-          placeholder={props.placeholder}
-          onChangeText={onSearchInputChange}
-          style={{flex: 1}}
-          value={value} />
-        <Spacer width={10} />
-      </View>
-      <Divider style={{paddingVertical: 2, marginVertical: 10}} />
+    <Popup tall title={props.title} onDismiss={props.onClose}>
+      <Searchbar autoFocus placeholder={props.title} value={value} onChangeText={onSearchInputChange} />
       {dataProvider.getSize() > 0 && <RecyclerListView
         style={{flex: 1}}
         keyboardShouldPersistTaps={true}
@@ -104,7 +89,7 @@ export const SelectionPopupModal = withPortal(function SelectionPopupModal(props
         )}
       >
       </RecyclerListView>}
-    </Modal>
+    </Popup>
   );
 });
 

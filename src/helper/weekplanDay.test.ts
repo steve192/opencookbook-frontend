@@ -22,7 +22,7 @@ const titlesOf = (day: WeekplanDay) => day.recipes.map((meal) => meal.title);
 
 const recipe = (id: number, title: string): Recipe => ({
   id, title, neededIngredients: [], preparationSteps: [], images: [],
-  servings: 1, recipeGroups: [], type: 'Recipe',
+  servings: 1,
 });
 
 describe('weekplanDay', () => {

@@ -9,3 +9,6 @@ export const INGREDIENT_LINE_MAX_LENGTH = 500;
 
 /** As long as the server's recipe note column. */
 export const RECIPE_NOTE_MAX_LENGTH = 2000;
+
+/** As long as the server's collection name column. */
+export const COLLECTION_NAME_MAX_LENGTH = 64;

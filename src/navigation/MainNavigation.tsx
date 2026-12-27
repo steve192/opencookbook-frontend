@@ -24,7 +24,8 @@ import {RequestPasswordResetScreen} from '../screens/LoginScreen/RequestPassword
 import {SignupScreen} from '../screens/LoginScreen/SignupScreen';
 import {SplashScreen} from '../screens/LoginScreen/SplashScreen';
 import {PasswordResetScreen} from '../screens/PasswordResetScreen';
-import {RecipeGroupEditScreen} from '../screens/RecipeGroupEditScreen';
+import {CollectionEditScreen} from '../screens/collections/CollectionEditScreen';
+import {RecipeSearchScreen} from '../screens/RecipeSearchScreen';
 import {RecipeImportBrowser} from '../screens/RecipeImportBrowser';
 import RecipeListScreen from '../screens/RecipeListScreen';
 import {RecipeScreen} from '../screens/RecipeScreen';
@@ -115,8 +116,9 @@ const RecipeStackNavigation = () => {
       <RecipeStack.Screen
         name="RecipeListDetailScreen"
         component={RecipeListScreen}
-        // Opening a household's cookbook goes back to the list from an open group, instead of turning the group into it.
-        getId={({params}) => params?.shownRecipeGroupId === undefined ? 'list' : `group-${params.shownRecipeGroupId}`}
+        // Opening a household's cookbook goes back to the list from an open collection, instead of turning
+        // that into it.
+        getId={({params}) => params?.collection === undefined ? 'list' : `collection-${params.collection}`}
         options={{headerShown: false, title: t('screens.overview.myRecipes')}} />
     </RecipeStack.Navigator>
   );
@@ -239,13 +241,18 @@ const MainStackNavigation = () => {
           options={{title: t('navigation.screenTitleRecipeScan')}}
         />
         <MainStack.Screen
-          name="RecipeGroupEditScreen"
-          component={RecipeGroupEditScreen}
+          name="CollectionEditScreen"
+          component={CollectionEditScreen}
           options={({route}) => ({
-            title: route.params?.editing ?
-              t('navigation.screenTitleEditRecipeGroup') :
-              t('navigation.screenTitleCreateRecipeGroup'),
+            title: route.params?.collectionId === undefined ?
+              t('screens.collections.newTitle') :
+              t('screens.collections.editTitle'),
           })}
+        />
+        <MainStack.Screen
+          name="RecipeSearchScreen"
+          component={RecipeSearchScreen}
+          options={{title: t('screens.search.title')}}
         />
         <MainStack.Screen
           name="GuidedCookingScreen"

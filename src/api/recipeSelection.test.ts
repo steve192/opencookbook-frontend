@@ -1,10 +1,9 @@
 import {describe, expect, it} from 'vitest';
-import {ownRecipesOf, recipeInListing, recipesShownIn} from './recipeSelection';
+import {isInCookbook, recipeInListing} from './recipeSelection';
 import {Recipe} from './types/recipes';
 
 const recipe = (id: number, mine: boolean, householdIds: string[] = []): Recipe => ({
-  id, title: 'Recipe ' + id, neededIngredients: [], preparationSteps: [], images: [], servings: 2, recipeGroups: [],
-  type: 'Recipe', mine, householdIds,
+  id, title: 'Recipe ' + id, neededIngredients: [], preparationSteps: [], images: [], servings: 2, mine, householdIds,
 });
 
 describe('recipeSelection', () => {
@@ -15,13 +14,16 @@ describe('recipeSelection', () => {
     recipe(4, true),
   ];
 
+  const inCookbook = (householdId?: string) =>
+    listing.filter((each) => isInCookbook(each, householdId)).map((each) => each.id);
+
   it('takes your own recipes out of everything you can read', () => {
-    expect(ownRecipesOf(listing).map((each) => each.id)).toEqual([1, 4]);
+    expect(inCookbook()).toEqual([1, 4]);
   });
 
   it('shows in a household what that household shows, your own shared recipes included', () => {
-    expect(recipesShownIn(listing, 'home').map((each) => each.id)).toEqual([1, 2]);
-    expect(recipesShownIn(listing, 'club').map((each) => each.id)).toEqual([2, 3]);
+    expect(inCookbook('home')).toEqual([1, 2]);
+    expect(inCookbook('club')).toEqual([2, 3]);
   });
 });
 

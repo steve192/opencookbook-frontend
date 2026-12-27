@@ -1,15 +1,16 @@
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
-import {ActivityIndicator, Button, Dialog, List, Searchbar, Text} from 'react-native-paper';
+import {List, Searchbar, Text} from 'react-native-paper';
 import {useSearchCatalogueQuery} from '../api/endpoints/catalogue';
 import {useLinkIngredientMutation} from '../api/endpoints/nutrition';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {formatNutrient} from '../helper/nutrition';
 import {withPortal} from '../helper/withPortal';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {useAppTheme} from '../styles/CentralStyles';
 import {AppScrollView} from './AppScrollView';
 import {shownLanguage} from '../i18n/languages';
+import {Popup, PopupButton} from './Popup';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -52,61 +53,47 @@ export const IngredientLinkDialog = withPortal(function IngredientLinkDialog(pro
   };
 
   return (
-    <Dialog visible={true} onDismiss={props.onDismiss} style={overlayStyles.dialogView} testID='ingredient-link-dialog'>
-      <Dialog.Title>{t('nutrition.link.title', {ingredient: props.ingredientName})}</Dialog.Title>
-      <Dialog.Content style={styles.content}>
-        <Searchbar
-          testID='ingredient-link-search'
-          placeholder={t('nutrition.link.searchPlaceholder')}
-          value={query}
-          onChangeText={setQuery}
-          loading={searching} />
-        <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
-          {t('nutrition.link.appliesEverywhere')}
-        </Text>
-        {failure && <Text style={{color: theme.colors.error}}>{failure}</Text>}
-      </Dialog.Content>
-      <Dialog.ScrollArea style={styles.results}>
-        <AppScrollView keyboardShouldPersistTaps="handled">
-          {foods.length === 0 && !searching && query.trim() !== '' &&
+    <Popup testID='ingredient-link-dialog' tall title={t('nutrition.link.title', {ingredient: props.ingredientName})}
+      busy={saving} onDismiss={props.onDismiss}
+      actions={
+        <PopupButton testID='ingredient-link-exclude' loading={saving} disabled={saving} onPress={() => link(null)}>
+          {t('nutrition.link.excludeButton')}
+        </PopupButton>}>
+      <Searchbar
+        testID='ingredient-link-search'
+        placeholder={t('nutrition.link.searchPlaceholder')}
+        value={query}
+        onChangeText={setQuery}
+        loading={searching} />
+      <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
+        {t('nutrition.link.appliesEverywhere')}
+      </Text>
+      {failure && <Text style={{color: theme.colors.error}}>{failure}</Text>}
+      <AppScrollView keyboardShouldPersistTaps="handled">
+        {foods.length === 0 && !searching && query.trim() !== '' &&
             <Text style={[styles.noResults, {color: theme.colors.onSurfaceVariant}]}>{t('nutrition.link.noResults')}</Text>
-          }
-          {foods.map((food) => (
-            <List.Item
-              key={food.id}
-              testID='ingredient-link-result'
-              disabled={saving}
-              title={food.displayName}
-              titleNumberOfLines={2}
-              description={[
+        }
+        {foods.map((food) => (
+          <List.Item
+            key={food.id}
+            testID='ingredient-link-result'
+            disabled={saving}
+            title={food.displayName}
+            titleNumberOfLines={2}
+            description={[
                 food.sourceName !== food.displayName ? food.sourceName : null,
                 food.energyKcal === null ? null :
                   t('nutrition.link.per100g', {energy: formatNutrient(food.energyKcal, 'kcal', shownLanguage(i18n))}),
-              ].filter(Boolean).join(' · ')}
-              descriptionNumberOfLines={2}
-              onPress={() => link(food.id)} />
-          ))}
-        </AppScrollView>
-      </Dialog.ScrollArea>
-      <Dialog.Actions style={overlayStyles.dialogActions}>
-        {saving && <ActivityIndicator animating={true} />}
-        <Button testID='ingredient-link-exclude' disabled={saving} onPress={() => link(null)}>
-          {t('nutrition.link.excludeButton')}
-        </Button>
-        <Button disabled={saving} onPress={props.onDismiss}>{t('common.cancel')}</Button>
-      </Dialog.Actions>
-    </Dialog>
+            ].filter(Boolean).join(' · ')}
+            descriptionNumberOfLines={2}
+            onPress={() => link(food.id)} />
+        ))}
+      </AppScrollView>
+    </Popup>
   );
 });
 
 const styles = StyleSheet.create({
-  content: {
-    gap: 8,
-  },
-  results: {
-    maxHeight: 360,
-    paddingHorizontal: 0,
-  },
   noResults: {
     padding: 16,
   },

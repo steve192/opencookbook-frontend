@@ -21,12 +21,15 @@ export const formatDuration = (minutes?: number | null): string | undefined => {
   return remainder === 0 ? `${hours} h` : `${hours} h ${remainder} min`;
 };
 
+export const recipeMinutes = (recipe: Recipe): number | undefined =>
+  recipe.totalTime ?? recipe.preparationTime ?? undefined;
+
 /**
  * @param {Recipe} recipe the recipe
  * @return {string | undefined} how long it takes in all, falling back to its preparation time
  */
 export const formatRecipeTime = (recipe: Recipe): string | undefined =>
-  formatDuration(recipe.totalTime ?? recipe.preparationTime);
+  formatDuration(recipeMinutes(recipe));
 
 /** A duration mentioned in a preparation step, offered as a timer. */
 export interface StepDuration {

@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {ActivityIndicator, Button, Dialog, Portal, Text} from 'react-native-paper';
+import {ActivityIndicator, Portal, Text} from 'react-native-paper';
 import {useGetSharesOfRecipeQuery, useRevokeShareMutation, useShareRecipeMutation} from '../api/endpoints/sharing';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
@@ -9,8 +9,9 @@ import {PromptUtil} from '../helper/Prompt';
 import {formatShareExpiry} from '../helper/recipeSharing';
 import {shareLink} from '../helper/shareLink';
 import {useIsOnline} from '../offline/useIsOnline';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {useAppTheme} from '../styles/CentralStyles';
 import {shownLanguage} from '../i18n/languages';
+import {Popup, PopupButton} from './Popup';
 
 interface Props {
   recipeId: number;
@@ -89,10 +90,29 @@ export const RecipeShareDialog = (props: Props) => {
 
   return (
     <Portal>
-      <Dialog style={overlayStyles.dialogView} visible={props.visible} onDismiss={props.onDismiss} testID='recipe-share-dialog'>
-        <Dialog.Title>{t('screens.recipe.sharing.sectionTitle')}</Dialog.Title>
-        <Dialog.Content style={styles.content}>
-          {loading ?
+      <Popup testID='recipe-share-dialog' visible={props.visible} title={t('screens.recipe.sharing.sectionTitle')}
+        busy={busy} onDismiss={props.onDismiss}
+        actions={<>
+          {share &&
+            <PopupButton
+              testID='recipe-stop-sharing-button'
+              icon="link-off"
+              disabled={busy || !online}
+              onPress={stopSharing}>
+              {t('screens.recipe.sharing.stopSharingButton')}
+            </PopupButton>
+          }
+          <PopupButton
+            testID='recipe-share-button'
+            mode="contained"
+            icon="share-variant"
+            loading={busy}
+            disabled={busy || loading || !online}
+            onPress={shareRecipe}>
+            {share ? t('screens.recipe.sharing.shareAgainButton') : t('screens.recipe.sharing.shareButton')}
+          </PopupButton>
+        </>}>
+        {loading ?
             <ActivityIndicator animating={true} /> :
             <>
               <Text style={{color: theme.colors.onSurfaceVariant}}>
@@ -119,38 +139,13 @@ export const RecipeShareDialog = (props: Props) => {
                 </Text>
               }
             </>
-          }
-        </Dialog.Content>
-        <Dialog.Actions style={overlayStyles.dialogActions}>
-          {share &&
-            <Button
-              testID='recipe-stop-sharing-button'
-              icon="link-off"
-              disabled={busy || !online}
-              onPress={stopSharing}>
-              {t('screens.recipe.sharing.stopSharingButton')}
-            </Button>
-          }
-          <Button onPress={props.onDismiss} disabled={busy}>{t('common.close')}</Button>
-          <Button
-            testID='recipe-share-button'
-            mode="contained"
-            icon="share-variant"
-            loading={busy}
-            disabled={busy || loading || !online}
-            onPress={shareRecipe}>
-            {share ? t('screens.recipe.sharing.shareAgainButton') : t('screens.recipe.sharing.shareButton')}
-          </Button>
-        </Dialog.Actions>
-      </Dialog>
+        }
+      </Popup>
     </Portal>
   );
 };
 
 const styles = StyleSheet.create({
-  content: {
-    gap: 12,
-  },
   linkDetails: {
     gap: 4,
   },

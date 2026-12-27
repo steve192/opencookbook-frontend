@@ -1,24 +1,26 @@
 import React from 'react';
+import {useTranslation} from 'react-i18next';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {RadioButton, Surface, Text} from 'react-native-paper';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
+import {FavouriteHeart} from './FavouriteHeart';
 import {RecipeImageComponent} from './RecipeImageComponent';
 
 interface Props {
   title: string
   coverImageUuid?: string
-  /** A second line under the title, for lists where whose recipe it is matters. */
+  /** Under the title: how long it takes, whose recipe it is. */
   subtitle?: string
+  favourite?: boolean
   onPress: () => void
   onLongPress?: () => void
   /** Draws the multi-selection radio button. */
   selectable?: boolean
   selected?: boolean
-  testID?: string
 }
 
 const IMAGE_HEIGHT = 180;
-const TITLE_HEIGHT = 60;
+const TITLE_HEIGHT = 64;
 
 /**
  * One recipe tile of a cookbook. Its height is what {@link ../helper/recipeGrid.RECIPE_TILE_HEIGHT} reserves.
@@ -27,11 +29,12 @@ const TITLE_HEIGHT = 60;
  * @return {React.JSX.Element} the tile
  */
 export const RecipeTile = (props: Props) => {
+  const {t} = useTranslation('translation');
   const theme = useAppTheme();
 
   return (
     <Pressable
-      testID={props.testID ?? 'recipeListItem'}
+      testID='recipeListItem'
       style={[styles.tile, props.selected && {backgroundColor: theme.colors.primary}]}
       onPress={props.onPress}
       onLongPress={props.onLongPress}>
@@ -40,10 +43,15 @@ export const RecipeTile = (props: Props) => {
         <RecipeImageComponent
           useThumbnail={true}
           uuid={props.coverImageUuid} />
+        {props.favourite &&
+          <View style={styles.favourite} accessibilityLabel={t('screens.collections.isFavourite')}>
+            <FavouriteHeart size={16} />
+          </View>
+        }
       </Surface>
 
       <View style={styles.caption}>
-        <Text numberOfLines={props.subtitle ? 1 : 2} style={styles.title}>
+        <Text numberOfLines={2} style={styles.title}>
           {props.title}
         </Text>
         {props.subtitle !== undefined &&
@@ -78,6 +86,14 @@ const styles = StyleSheet.create({
     height: IMAGE_HEIGHT,
     borderRadius: 16,
     overflow: 'hidden',
+  },
+  favourite: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    padding: 5,
+    borderRadius: 13,
+    backgroundColor: 'rgba(0,0,0,0.45)',
   },
   caption: {
     height: TITLE_HEIGHT,

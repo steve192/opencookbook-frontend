@@ -2,12 +2,13 @@ import {LinearGradient} from 'expo-linear-gradient';
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {LayoutChangeEvent, StyleSheet, useWindowDimensions, View} from 'react-native';
-import {IconButton, Modal, Portal, Text} from 'react-native-paper';
+import {IconButton, Portal, Text} from 'react-native-paper';
 import {InfoButton} from '../../../components/InfoButton';
 import {HintText} from '../../../components/QuestionSection';
 import {useAppTheme} from '../../../styles/CentralStyles';
 import {Taste} from '../../../tools/coffee/coffee';
 import {shownLanguage} from '../../../i18n/languages';
+import {Popup} from '../../../components/Popup';
 
 interface Props {
   taste: Taste;
@@ -268,43 +269,35 @@ const Legend = () => {
 
 export const TasteChart = (props: Props) => {
   const {t} = useTranslation('translation');
-  const theme = useAppTheme();
   const screen = useWindowDimensions();
   const [enlarged, setEnlarged] = useState(false);
   const title = t('tools.coffee.taste.chartTitle');
-  const header = (action: React.ReactNode) => (
-    <View style={styles.header}>
-      <Text variant="titleSmall" style={styles.title}>{title}</Text>
-      <InfoButton title={title} text={t('tools.coffee.taste.legend')} />
-      {action}
-    </View>
-  );
   return (
     <View style={styles.container}>
-      {header(<IconButton icon="fullscreen" size={22} style={styles.action}
-        accessibilityLabel={t('tools.coffee.taste.enlarge')} onPress={() => setEnlarged(true)} />)}
+      <View style={styles.header}>
+        <Text variant="titleSmall" style={styles.title}>{title}</Text>
+        <InfoButton title={title} text={t('tools.coffee.taste.legend')} />
+        <IconButton icon="fullscreen" size={22} style={styles.action}
+          accessibilityLabel={t('tools.coffee.taste.enlarge')} onPress={() => setEnlarged(true)} />
+      </View>
       <Plot {...props} height={PLANE_HEIGHT} />
       <Legend />
       {props.note && <HintText>{props.note}</HintText>}
       <Portal>
-        <Modal visible={enlarged} onDismiss={() => setEnlarged(false)} contentContainerStyle={[styles.modal,
-          {width: Math.min(screen.width - 24, MODAL_WIDTH), backgroundColor: theme.colors.surface}]}>
-          {header(<IconButton icon="close" size={22} style={styles.action} accessibilityLabel={t('common.close')}
-            onPress={() => setEnlarged(false)} />)}
-          <Plot {...props} height={clamp(screen.height - MODAL_CHROME, PLANE_HEIGHT, MODAL_PLANE_HEIGHT)} />
+        <Popup wide visible={enlarged} title={title} onDismiss={() => setEnlarged(false)}>
+          <Plot {...props} height={clamp(screen.height - POPUP_CHROME, PLANE_HEIGHT, POPUP_PLANE_HEIGHT)} />
           <Legend />
           {props.note && <HintText>{props.note}</HintText>}
-        </Modal>
+        </Popup>
       </Portal>
     </View>
   );
 };
 
 const PLANE_HEIGHT = 240;
-const MODAL_PLANE_HEIGHT = 640;
-// The modal's header, axes, legend and margins.
-const MODAL_CHROME = 230;
-const MODAL_WIDTH = 960;
+const POPUP_PLANE_HEIGHT = 640;
+// The popup's header, axes, legend and margins.
+const POPUP_CHROME = 300;
 const DOT = 14;
 const HALO = 30;
 const AXIS_TEXT = 14;
@@ -350,5 +343,4 @@ const styles = StyleSheet.create({
   legendLine: {width: 18, height: 2.5},
   legendDashed: {height: 2, borderWidth: 1, borderStyle: 'dashed'},
   legendBox: {width: 14, height: 10, borderWidth: 1, borderRadius: 2},
-  modal: {alignSelf: 'center', padding: 16, borderRadius: 16, gap: 4},
 });

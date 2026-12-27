@@ -24,7 +24,6 @@ import {
   forSaving,
   unnamedIngredientTexts,
   withDiet,
-  withGroup,
   withImageAdded,
   withImageRemoved,
   withImages,
@@ -41,6 +40,7 @@ import {
   withSuitToggled,
   withTitle,
 } from '../../helper/recipeEdits';
+import {useServerWithoutCollections} from '../../helper/useCookbook';
 import {useIngredientReading} from '../../helper/useIngredientReading';
 import {useProgressiveRender} from '../../helper/useProgressiveRender';
 import {useWindowSize} from '../../helper/useWindowSize';
@@ -53,12 +53,13 @@ import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {OfflineSaveHint} from '../../offline/OfflineSaveHint';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
+import {useCollectionChoice} from '../collections/useCollectionChoice';
+import {CollectionsSection} from './CollectionsSection';
 import {IngredientFormField} from './IngredientFromField';
 import {IngredientInput, IngredientTextField} from './IngredientTextField';
 import {RecipeFormField} from './PreparationStepFormField';
 import {ImportCompletionNotice} from './ImportCompletionNotice';
 import {PlanningDetailsSection} from './PlanningDetailsSection';
-import {RecipeGroupFormField} from './RecipeGroupFormField';
 import {AppScrollView} from '../../components/AppScrollView';
 import {shownLanguage} from '../../i18n/languages';
 
@@ -143,7 +144,10 @@ const RecipeWizardScreen = (props: Props) => {
     edit((recipe) => withDiet(recipe, diet));
   };
 
-  const isDirty = () => JSON.stringify(recipeData) !== pristineRecipe.current;
+  const withoutCollections = useServerWithoutCollections();
+  const collectionChoice = useCollectionChoice(existingRecipe?.id ? [existingRecipe.id] : []);
+
+  const isDirty = () => collectionChoice.changed || JSON.stringify(recipeData) !== pristineRecipe.current;
 
   // Each change is a pure function on the recipe; the screen only says when to apply one
   const edit = useCallback((change: (recipe: EditedRecipe) => EditedRecipe) => setRecipeData(change), []);
@@ -255,6 +259,9 @@ const RecipeWizardScreen = (props: Props) => {
         // Not waited for, and nobody is told if it fails: the recipe is saved either way.
         void reportScanOutcome({...draft.donatedScan, recipeId: saved.id!});
       }
+      // The recipe is saved either way: staying here would save a new one twice.
+      await collectionChoice.save([saved.id!]).catch(() =>
+        SnackbarUtil.show({message: t('screens.editRecipe.collectionsFailed')}));
       savedOrDiscarded.current = true;
       props.navigation.goBack();
     } catch (error) {
@@ -319,7 +326,7 @@ const RecipeWizardScreen = (props: Props) => {
       },
       cancel: t('screens.editRecipe.keepEditing'),
     });
-  }), [props.navigation, recipeData, t]);
+  }), [props.navigation, recipeData, collectionChoice.changed, t]);
 
   useLayoutEffect(() => {
     setAppbarOptions(props.navigation, {
@@ -354,7 +361,7 @@ const RecipeWizardScreen = (props: Props) => {
         </>
       ),
     });
-  }, [props.navigation, recipeData, menuOpen, canSave, online, theme, t]);
+  }, [props.navigation, recipeData, collectionChoice, menuOpen, canSave, online, theme, t]);
 
   // Enough to fill the screen at once, the rest as soon as the transition is over
   const renderedIngredients = useProgressiveRender(recipeData.neededIngredients.length, 5);
@@ -505,13 +512,11 @@ const RecipeWizardScreen = (props: Props) => {
             onSuitToggled={(suit) => edit((recipe) => withSuitToggled(recipe, suit))} />
           <Divider />
           {renderPreparationStepsSection()}
-          <Divider />
-          <View style={styles.section}>
-            <SectionTitle>{t('screens.editRecipe.recipeGroups')}</SectionTitle>
-            <RecipeGroupFormField
-              recipeGroup={recipeData.recipeGroups?.[0]}
-              onRecipeGroupChange={(group) => edit((recipe) => withGroup(recipe, group))} />
-          </View>
+          {!withoutCollections &&
+            <>
+              <Divider />
+              <CollectionsSection choice={collectionChoice} />
+            </>}
           <OfflineSaveHint />
           <Button
             mode="contained"

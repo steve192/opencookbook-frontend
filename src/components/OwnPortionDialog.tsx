@@ -1,13 +1,13 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet} from 'react-native';
-import {Button, Dialog, Text, TextInput} from 'react-native-paper';
+import {Text, TextInput} from 'react-native-paper';
 import {useRemoveOwnPortionMutation, useSetOwnPortionMutation} from '../api/endpoints/nutrition';
 import {NutritionLine} from '../api/types/nutrition';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {withPortal} from '../helper/withPortal';
-import {overlayStyles, useAppTheme} from '../styles/CentralStyles';
+import {useAppTheme} from '../styles/CentralStyles';
 import {shownLanguage} from '../i18n/languages';
+import {Popup, PopupButton} from './Popup';
 
 // The server's limit.
 const MAX_GRAMS = 10000;
@@ -45,48 +45,38 @@ export const OwnPortionDialog = withPortal(function OwnPortionDialog(props: Prop
   };
 
   return (
-    <Dialog style={overlayStyles.dialogView} visible={true} onDismiss={props.onDismiss} testID='own-portion-dialog'>
-      <Dialog.Title>
-        {t('nutrition.portion.title', {unit: unit || t('nutrition.portion.piece'), ingredient: props.line.ingredientName})}
-      </Dialog.Title>
-      <Dialog.Content style={styles.content}>
-        <TextInput
-          testID='own-portion-grams'
-          mode="outlined"
-          label={t('nutrition.portion.grams')}
-          keyboardType="decimal-pad"
-          value={grams}
-          onChangeText={setGrams}
-          right={<TextInput.Affix text="g" />}
-          placeholder={(100).toLocaleString(shownLanguage(i18n))} />
-        {grams.trim() !== '' && !valid &&
-          <Text style={{color: theme.colors.error}}>{t('nutrition.portion.invalid')}</Text>
-        }
-        <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.portion.appliesEverywhere')}</Text>
-        {failure && <Text style={{color: theme.colors.error}}>{failure}</Text>}
-      </Dialog.Content>
-      <Dialog.Actions style={overlayStyles.dialogActions}>
+    <Popup testID='own-portion-dialog' busy={saving} onDismiss={props.onDismiss}
+      title={t('nutrition.portion.title', {unit: unit || t('nutrition.portion.piece'), ingredient: props.line.ingredientName})}
+      actions={<>
         {props.line.ownPortion &&
-          <Button disabled={saving} onPress={() => run(() => removeOwnPortion({ingredientId: props.line.ingredientId, unit}).unwrap())}>
+          <PopupButton disabled={saving} onPress={() => run(() => removeOwnPortion({ingredientId: props.line.ingredientId, unit}).unwrap())}>
             {t('nutrition.portion.remove')}
-          </Button>
+          </PopupButton>
         }
-        <Button disabled={saving} onPress={props.onDismiss}>{t('common.cancel')}</Button>
-        <Button
+        <PopupButton disabled={saving} onPress={props.onDismiss}>{t('common.cancel')}</PopupButton>
+        <PopupButton
           testID='own-portion-save'
           mode="contained"
           loading={saving}
           disabled={saving || !valid}
           onPress={() => run(() => setOwnPortion({ingredientId: props.line.ingredientId, unit, grams: parsed}).unwrap())}>
           {t('nutrition.portion.save')}
-        </Button>
-      </Dialog.Actions>
-    </Dialog>
+        </PopupButton>
+      </>}>
+      <TextInput
+        testID='own-portion-grams'
+        mode="outlined"
+        label={t('nutrition.portion.grams')}
+        keyboardType="decimal-pad"
+        value={grams}
+        onChangeText={setGrams}
+        right={<TextInput.Affix text="g" />}
+        placeholder={(100).toLocaleString(shownLanguage(i18n))} />
+      {grams.trim() !== '' && !valid &&
+          <Text style={{color: theme.colors.error}}>{t('nutrition.portion.invalid')}</Text>
+      }
+      <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{t('nutrition.portion.appliesEverywhere')}</Text>
+      {failure && <Text style={{color: theme.colors.error}}>{failure}</Text>}
+    </Popup>
   );
-});
-
-const styles = StyleSheet.create({
-  content: {
-    gap: 8,
-  },
 });
