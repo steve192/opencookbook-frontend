@@ -1,7 +1,7 @@
 import {useIsFocused} from '@react-navigation/native';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, View, ViewInstance} from 'react-native';
 import {Text} from 'react-native-paper';
 import {DiaryEntry, DiaryTarget} from '../../api/types/diary';
 import {energyOf, sumOf} from '../../helper/diary/entries';
@@ -10,8 +10,10 @@ import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {useScrollPosition} from '../ScrollPosition';
 import {EnergyLine} from './EnergyLine';
+import {EnergyRing} from './EnergyRing';
+import {LandingSpot} from './LandingSpot';
 import {NutrientBar} from './NutrientBar';
-import {ProgressRing} from './ProgressRing';
+import {useArrivals} from './useArrivals';
 
 interface Props {
   entries: DiaryEntry[];
@@ -39,7 +41,9 @@ const useSeenEntries = (current: DiaryEntry[]): DiaryEntry[] => {
 
 // What a day added up to, against the target where there is one.
 export const DaySummary = ({target, ...props}: Props) => {
-  const entries = useSeenEntries(props.entries);
+  const spot = useRef<ViewInstance>(null);
+  const {landed, flights, landings, arriving} = useArrivals(props.entries, spot);
+  const entries = useSeenEntries(landed);
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
@@ -48,16 +52,17 @@ export const DaySummary = ({target, ...props}: Props) => {
   const wanted = target?.energyKcal;
 
   if (wanted == null) {
-    return <EnergyLine nutrients={{...eaten, energyKcal: energy}} note={t('diary.day.eaten')} />;
+    return (
+      <LandingSpot ref={spot} landings={landings}>
+        <EnergyLine nutrients={{...eaten, energyKcal: energy}} note={t('diary.day.eaten')} />
+        {flights}
+      </LandingSpot>
+    );
   }
-  const left = Math.round(wanted) - Math.round(energy);
   return (
     <View style={[styles.card, {backgroundColor: colors.groupedCard}]}>
       <View style={styles.row}>
-        <ProgressRing progress={energy / wanted} over={left < 0} size={120}>
-          <Text variant="headlineSmall" style={styles.left}>{texts.number(Math.abs(left))}</Text>
-          <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{t(left < 0 ? 'diary.day.over' : 'diary.day.left')}</Text>
-        </ProgressRing>
+        <EnergyRing ref={spot} eaten={energy} target={wanted} landings={landings} arriving={arriving} />
         <View style={styles.macros}>
           {MACROS.map(({key, label}) => {
             const goal = target?.[key];
@@ -70,6 +75,7 @@ export const DaySummary = ({target, ...props}: Props) => {
       <Text variant="bodySmall" style={[styles.sum, {color: colors.onSurfaceVariant}]}>
         {t('diary.day.eatenOf', {eaten: texts.number(energy), target: texts.kcal(wanted)})}
       </Text>
+      {flights}
     </View>
   );
 };
@@ -77,7 +83,6 @@ export const DaySummary = ({target, ...props}: Props) => {
 const styles = StyleSheet.create({
   card: {borderRadius: 16, padding: 16, gap: 10},
   row: {flexDirection: 'row', alignItems: 'center', gap: 16},
-  left: {fontWeight: 'bold'},
   macros: {flex: 1, gap: 12},
   sum: {textAlign: 'center'},
 });

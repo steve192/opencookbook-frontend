@@ -14,7 +14,7 @@ interface Props {
   size?: number;
 }
 
-const RecipePhoto = ({recipeId}: {recipeId: number}) => {
+export const RecipePhoto = ({recipeId}: {recipeId: number}) => {
   const {data: recipe} = useRecipe(recipeId);
   return <RecipeImageComponent useThumbnail uuid={recipe && titleImageUuid(recipe)} />;
 };

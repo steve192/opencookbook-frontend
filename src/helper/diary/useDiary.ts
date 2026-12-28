@@ -3,7 +3,7 @@ import {useCallback, useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useGetDiaryWeekQuery} from '../../api/endpoints/diary';
 import {DatedDiaryTarget, DiaryEntry, DiaryTarget} from '../../api/types/diary';
-import {diaryChanged} from '../../redux/features/diarySlice';
+import {diaryChanged, entriesAdded} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {newClientId} from '../clientId';
 import {SnackbarUtil} from '../GlobalSnackbar';
@@ -58,6 +58,7 @@ export const useDiaryChanges = () => {
 
   const add = useCallback((...entries: NewDiaryEntry[]) => {
     const added = entries.map((entry) => ({...entry, id: newClientId()}));
+    dispatch(entriesAdded(added.map(({id}) => id)));
     added.forEach(save);
     VibrationUtils.tap();
     SnackbarUtil.show({
