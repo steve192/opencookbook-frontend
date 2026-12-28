@@ -34,7 +34,7 @@ const OpenDishRow = ({dish, onAskHowMuch, onAddPlate}: RowProps) => {
       onPress={onAskHowMuch}
       right={plate?.nutrients ?
         <Button compact mode="contained" testID='add-plate' onPress={() => onAddPlate(plate)}>{t('diary.open.add')}</Button> :
-        <Button compact mode="contained-tonal" testID='how-much' onPress={onAskHowMuch}>{t('diary.open.howMuch')}</Button>} />
+        <Button compact mode="contained-tonal" testID='how-much' onPress={onAskHowMuch}>{t('diary.open.add')}</Button>} />
   );
 };
 
