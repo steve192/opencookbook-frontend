@@ -1,4 +1,4 @@
-import { SITE_URL, pagePaths } from './site';
+import { SITE_URL, links, pagePaths } from './site';
 import type { ScreenshotName } from './screenshots';
 import type { Lang } from './languages';
 
@@ -96,7 +96,7 @@ const de: Content = {
   nav: { features: 'Funktionen', selfHosting: 'Selbst hosten', faq: 'FAQ' },
   hero: {
     title: 'Dein persönliches Rezeptbuch.',
-    lead: `Die Lieblingsrezepte aus dem Netz, Omas Rezeptkarten und die Familienklassiker, die sonst nur im Kopf stehen: Mit CookPal hast du alle an einem Ort. Die moderne Form der guten alten Rezeptsammlung, mit Wochenplan und Einkaufsliste dazu. Kostenlos auf ${hostedSite} oder auf deinem eigenen Server.`,
+    lead: `Das Lasagne-Rezept vom Lieblingsblog, Omas Rezeptkarten und Papas Gulasch, das noch nie jemand aufgeschrieben hat: In CookPal haben sie alle ihren Platz. Dazu planst du deine Woche, und die Einkaufsliste schreibt sich fast von allein. Kostenlos auf ${hostedSite} oder auf deinem eigenen Server.`,
     selfHostingLink: 'Lieber selbst hosten?',
     facts: ['Kostenlos', 'Android & Web', wording.de.selfHostable],
   },
@@ -106,12 +106,11 @@ const de: Content = {
       shots: ['ingredient-scan'],
       eyebrow: 'Inspiration',
       title: 'Kochen mit dem, was da ist',
-      body: 'Kühlschrank auf, aber keine Idee? Mach ein Foto, und CookPal schlägt dir Rezepte aus deiner eigenen Sammlung vor, die genau dazu passen.',
+      body: 'Kühlschrank auf, aber keine Idee? Mach ein Foto, und CookPal zeigt dir, was du aus deinen eigenen Rezepten damit kochen kannst.',
       points: [
-        'Fotografiere deinen Kühlschrank, den Vorratsschrank oder was gerade auf der Arbeitsplatte liegt.',
-        'CookPal erkennt deine Zutaten und findet die Rezepte, die dazu passen.',
-        'So landet weniger im Müll, und das Abendessen ist schnell entschieden.',
-        'Ein Vorschlag gefällt dir? Mit einem Tipp steht er auf dem heutigen Plan.',
+        'Fotografiere den Kühlschrank, das Vorratsregal oder was gerade auf der Arbeitsplatte liegt.',
+        'Die halbe Zucchini und der offene Becher Sahne werden endlich aufgebraucht.',
+        'Etwas Passendes dabei? Mit einem Tipp steht es für heute auf dem Plan.',
       ],
     },
     {
@@ -119,57 +118,56 @@ const de: Content = {
       shots: ['recipe-import', 'recipe-scan'],
       eyebrow: 'Sammeln',
       title: 'Alle Rezepte, die du liebst',
-      body: 'Speichere die Rezepte von deinem Lieblingsblog, aus dem Kochbuch und aus der Familie, bevor sie verloren gehen. So wird aus vielen Zetteln, Lesezeichen und Erinnerungen dein eigenes Rezeptbuch.',
+      body: 'Auf Zetteln, in Lesezeichen, in drei Kochbüchern und in Mamas Kopf: Gute Rezepte stecken überall. Hol sie an einen Ort, bevor sie verloren gehen.',
       points: [
-        'Rezepte aus dem Netz importieren: Link einfügen, Zutaten, Schritte und Bilder werden übernommen.',
-        'Aus jeder App teilen: In der Android-App steht CookPal im Teilen-Menü, für Links, Rezepttexte und Fotos.',
-        'Instagram-Beiträge und Reels per Link importieren: Die Beschreibung wird zum Rezept, das Foto zu seinem Bild. Auch kopierten Rezepttext liest CookPal ein.',
-        'In der Android-App durchstöberst du Rezeptseiten direkt in der App und importierst, was du gerade ansiehst.',
-        'Rezepte aus dem Kochbuch digitalisieren: Gedruckte Rezepte abfotografieren, CookPal liest sie, du prüfst vor dem Speichern. Ein Rezept darf über mehrere Fotos gehen.',
-        'Eigene Rezepte schreiben, zum Beispiel die Familienrezepte, die bisher nur im Kopf stehen. In Sammlungen ordnen und per Suche wiederfinden.',
+        'Rezept im Netz entdeckt? Link einfügen, und es gehört zu deiner Sammlung. Das klappt auch mit Instagram.',
+        'In der Android-App teilst du Rezepte direkt aus dem Browser oder einer anderen App mit CookPal.',
+        'Die Lieblingsseite im Kochbuch und Omas handgeschriebene Rezeptkarten fotografierst du einfach ab. CookPal liest auch Handschrift.',
+        'Papas Gulasch schreibst du selbst auf, dann geht es nie wieder verloren.',
+        'Deine Favoriten sind immer griffbereit, und du siehst, wann es ein Gericht zuletzt gab.',
       ],
     },
     {
       id: 'plan',
       shots: ['week-suggestion', 'weekplan'],
       eyebrow: 'Planen',
-      title: 'Aus dem Rezeptbuch wird ein Wochenplan',
-      body: 'Lege fest, was an welchem Tag auf den Tisch kommt, oder lass dir eine Woche vorschlagen.',
+      title: 'Ein Wochenplan aus deinen Lieblingsrezepten',
+      body: 'Schluss mit der täglichen Frage, was es heute gibt. Plane die Woche so, wie du magst, oder lass dir von CookPal einen Vorschlag machen.',
       points: [
-        'Der Wochenplan ordnet Rezepte nach Tag und Mahlzeit. Auch Essen ohne Rezept und Reste lassen sich einplanen.',
-        '„Woche planen“ macht aus deinen eigenen Rezepten einen Entwurf: für wie viele Personen, an welchen Tagen du weg bist, wie oft gekocht wird, schnell oder aufwendig. Den Entwurf passt du an, bevor du ihn übernimmst.',
-        'Du gibst Ernährungsweise (vegan, vegetarisch, mit Fleisch), Kalorien pro Tag und Ernährungsstil vor.',
-        'Zutaten, die weg müssen, kommen bevorzugt auf den Plan, Zutaten auf deiner Sperrliste nie.',
-        'Du bestimmst, nach wie vielen Wochen ein Rezept wiederkommt und ob Reste am nächsten Tag gegessen werden.',
-        '„Was soll ich kochen?“ schlägt Rezepte vor, die zu dem passen, was du zu Hause hast.',
+        'Viel los diese Woche? Dann lass dir nur Gerichte vorschlagen, die schnell gehen.',
+        'Ob vegan, vegetarisch oder mit Fleisch: Auf den Plan kommt nur, was bei euch auch gegessen wird.',
+        'Der Lauch muss weg? Dann gibt es bald etwas mit Lauch.',
+        'Die Reste von gestern und der Pizzaabend bei Freunden haben auch ihren Platz.',
+        'Keine Lust auf Planen? „Was soll ich kochen?“ bringt dich auf eine Idee für heute.',
       ],
     },
     {
       id: 'shop',
-      shots: ['shopping-list'],
+      shots: ['shopping-list', 'shopping-suggestions'],
       eyebrow: 'Einkaufen',
-      title: 'Die Einkaufsliste kommt von selbst',
-      body: 'Aus der Woche oder aus einem einzelnen Rezept wird eine Liste, die du im Laden abhakst.',
+      title: 'Die Einkaufsliste schreibt sich fast von allein',
+      body: 'Such dir ein Rezept oder gleich die ganze Woche aus, und die Zutaten stehen auf der Liste. Was du noch zu Hause hast, lässt du einfach weg.',
       points: [
-        'Die Liste ist nach Supermarkt-Abteilungen sortiert, mit Symbolen.',
-        'Du kannst mehrere Listen führen.',
-        'Eine ganze Woche oder ein Rezept hinzufügen, mit der Portionszahl, die du brauchst. Was du ohnehin zu Hause hast, bleibt weg.',
-        'Im Laden funktioniert die Liste auch offline und gleicht sich später ab. Alle im Haushalt sehen Änderungen live.',
-        'Oder gib die Liste an die Bring!-App weiter.',
+        'Milch, Eier, Kaffee: Was ihr immer wieder kauft, schlägt CookPal von selbst vor, wenn es wieder so weit ist.',
+        'Alles ist nach Abteilungen sortiert, damit du nicht dreimal durch den Laden läufst.',
+        'Du stehst schon im Supermarkt, und zu Hause fällt jemandem die Butter ein? Schon steht sie auf deiner Liste.',
+        'Kein Empfang zwischen den Regalen? Abhaken kannst du trotzdem.',
+        'Eine Liste für den Supermarkt, eine für den Wochenmarkt: Leg an, was du brauchst.',
+        'Du nutzt lieber Bring!? Dann schick die Zutaten einfach dorthin.',
       ],
     },
     {
       id: 'cook',
-      shots: ['guided-cooking'],
+      shots: ['guided-cooking', 'recipe-note'],
       eyebrow: 'Kochen',
-      title: 'Schritt für Schritt kochen',
-      body: 'Die geführte Ansicht zeigt dir immer den Schritt, an dem du gerade bist.',
+      title: 'Kochen, ohne das Handy anzufassen',
+      body: 'Im Kochmodus gehst du ein Rezept Schritt für Schritt durch. Mit der Android-App brauchst du dafür nicht mal die Hände: Sag einfach „Hey Kochbuch, weiter“, und schon siehst du den nächsten Schritt. Praktisch, wenn du gerade bis zu den Ellbogen im Teig steckst.',
       points: [
-        'Jeder Schritt zeigt die Zutaten, die du dafür brauchst, zum Abhaken.',
-        'Timer starten direkt aus den Schritten.',
-        'Die Portionen rechnest du auf deine Personenzahl um.',
-        'Der Bildschirm bleibt an, auch mit Mehl an den Fingern.',
-        'Klebrige Finger? Dann sag einfach „Hey Kochbuch, weiter“. In der Android-App blättert CookPal auf Zuruf um, startet den Timer und liest dir den Schritt noch einmal vor.',
+        'Du weißt nicht mehr, was jetzt kommt? Lass dir den Schritt vorlesen und rühr dabei in Ruhe weiter.',
+        'Timer startest du direkt im Rezept, oder du rufst „Hey Kochbuch, Timer starten“ durch die Küche.',
+        'Bei jedem Schritt siehst du nur die Zutaten, die du gerade brauchst, passend zu deiner Portionszahl.',
+        'Der Bildschirm bleibt an, solange du kochst.',
+        'Beim nächsten Mal weniger Zucker und zehn Minuten länger im Ofen? Schreib es dir als Notiz direkt ans Rezept.',
       ],
     },
     {
@@ -177,11 +175,11 @@ const de: Content = {
       shots: ['household'],
       eyebrow: 'Gemeinsam',
       title: 'Das Rezeptbuch der Familie',
-      body: 'Ein Haushalt teilt ein Rezeptbuch, dazu Wochenplan und Einkaufsliste. So landen die Familienrezepte nicht in fünf verschiedenen Sammlungen.',
+      body: 'Wer zusammen isst, kann auch zusammen planen. In eurem Haushalt teilt ihr euch das Rezeptbuch, den Wochenplan und die Einkaufsliste.',
       points: [
-        'Wer dazugehören soll, kommt über einen Einladungslink in den Haushalt.',
-        'Alle sehen dasselbe Rezeptbuch, denselben Wochenplan und dieselbe Einkaufsliste.',
-        'Einzelne Rezepte teilst du per Link. Wer ihn öffnet, liest das Rezept ohne Konto und übernimmt es in das eigene Kochbuch.',
+        'Schick deinen Liebsten einen Einladungslink, und sie sind dabei.',
+        '„Was gibt es heute?“ Ein Blick auf den Plan, und alle wissen Bescheid.',
+        'Eine Freundin möchte dein Rezept? Schick ihr den Link, ein Konto braucht sie dafür nicht.',
       ],
     },
     {
@@ -189,10 +187,10 @@ const de: Content = {
       shots: ['nutrition'],
       eyebrow: 'Nährwerte',
       title: 'Kalorien und Nährwerte pro Portion',
-      body: 'CookPal schätzt Kalorien und Nährstoffe aus den Zutaten deines Rezepts.',
+      body: 'Neugierig, was in deiner Lasagne steckt? CookPal schätzt Kalorien und Nährwerte anhand der Zutaten.',
       points: [
-        'Grundlage ist der Bundeslebensmittelschlüssel (BLS) des Max Rubner-Instituts.',
-        'Beim Wochenplan kannst du Kalorien pro Tag und einen Ernährungsstil vorgeben: ausgewogen, Low Carb, Low Fat oder High Protein.',
+        'Grundlage ist der Bundeslebensmittelschlüssel (BLS), die Nährwertdatenbank des Max Rubner-Instituts.',
+        'Lieber Low Carb, viel Eiweiß oder einfach ausgewogen? Darauf achtet CookPal auf Wunsch auch beim Wochenplan.',
       ],
     },
   ],
@@ -207,37 +205,39 @@ const de: Content = {
     household: 'CookPal: Haushalt, der Kochbuch, Wochenplan und Einkaufsliste teilt',
     nutrition: 'CookPal: Kalorien und Nährwerte pro Portion',
     'week-suggestion': 'CookPal: Vorschlag für eine Woche mit Einstellungen zum Planen',
+    'recipe-note': 'CookPal: Ein Rezept mit einer eigenen Notiz',
+    'shopping-suggestions': 'CookPal: Vorschläge für Butter, Kaffee und Milch auf der Einkaufsliste',
     'ingredient-scan': 'CookPal: Zutaten auf einem Foto vom Kühlschrank erkannt',
   },
   platforms: {
     title: 'Auf Handy, Tablet und Desktop',
     android: {
       title: 'Android-App',
-      body: 'Im Play Store oder als APK direkt von GitHub.',
+      body: 'Hol sie dir im Play Store oder lade das APK direkt von GitHub.',
     },
     web: {
       title: 'Web-App',
-      body: 'Läuft im Browser und lässt sich auf Android, iPhone, iPad und Desktop installieren. Auf dem iPhone über „Zum Home-Bildschirm“.',
+      body: 'Läuft im Browser auf jedem deiner Geräte. Auf dem iPhone legst du CookPal mit „Zum Home-Bildschirm“ neben deine anderen Apps.',
     },
     offline: {
       title: 'Auch ohne Netz',
-      body: 'Rezepte, Wochenplan und Einkaufsliste kannst du offline lesen.',
+      body: 'Rezepte, Wochenplan und Einkaufsliste hast du auch dabei, wenn das Internet mal weg ist.',
     },
     webApp: 'Web-App öffnen',
   },
   tools: {
-    lead: 'Pizzateig und Brot berechnen, Hefe und Backofen-Temperaturen umrechnen, Mengen für die Party planen, Kaffee und Tee richtig dosieren und sehen, was gerade Saison hat. Kostenlos im Browser, ganz ohne Konto.',
+    lead: 'Wie viel Hefe braucht der Pizzateig? Wie viel Essen reicht für 20 Gäste? Und was hat gerade Saison? Unsere Küchenhelfer verraten es dir, kostenlos und ohne Konto.',
   },
   ways: {
     title: 'Zwei Wege zu CookPal',
     hosted: {
       title: `${hostedSite} nutzen`,
-      body: 'Konto anlegen und dein Rezeptbuch anfangen. Die Anmeldung ist offen und kostenlos.',
+      body: 'Konto anlegen und loskochen. Das kostet dich nichts.',
       cta: 'Kostenlos starten',
     },
     selfHosted: {
       title: 'Selbst hosten',
-      body: 'CookPal läuft mit Docker Compose auf deinem eigenen Server. Dein Rezeptbuch und deine Daten bleiben bei dir.',
+      body: 'Mit Docker Compose läuft CookPal auf deinem eigenen Server, und deine Rezepte bleiben ganz bei dir.',
       guide: 'Zur Anleitung',
     },
   },
@@ -247,68 +247,80 @@ const de: Content = {
       {
         question: 'Ist CookPal kostenlos?',
         answer:
-          `Ja. Die Anmeldung auf ${hostedSite} ist offen und kostenlos. Wenn du CookPal selbst hostest, kostet dich nur dein Server etwas.`,
+          `Ja. Leg dir auf ${hostedSite} ein Konto an, und los geht es. Wenn du CookPal selbst hostest, zahlst du nur für deinen Server.`,
       },
       {
         question: 'Kann CookPal Rezepte zu dem vorschlagen, was in meinem Kühlschrank ist?',
         answer:
-          `Ja, auf ${hostedSite}: Fotografiere deinen Kühlschrank oder Vorrat, und CookPal schlägt dir Rezepte aus deiner Sammlung vor, die dazu passen.`,
+          `Ja, auf ${hostedSite}. Mach ein Foto von deinem Kühlschrank oder Vorrat, und du bekommst passende Rezepte aus deiner eigenen Sammlung.`,
+      },
+      {
+        question: 'Kann CookPal handgeschriebene Rezepte lesen?',
+        answer:
+          `Ja, auf ${hostedSite}. Fotografiere die Rezeptkarte ab, und CookPal macht daraus ein Rezept, das du bearbeiten, einplanen und teilen kannst. Mit Seiten aus dem Kochbuch geht das genauso.`,
       },
       {
         question: 'Von welchen Seiten kann ich Rezepte importieren?',
         answer:
-          'Von vielen Rezeptseiten, die ihre Rezepte mit strukturierten Daten auszeichnen. Füge einfach den Link ein und probiere es aus. Klappt ein Link nicht, kannst du das Rezept selbst eintragen.',
+          'Von sehr vielen. Probier es am besten aus: Link einfügen, und das Rezept ist da. Falls eine Seite mal nicht mitspielt, kopierst du einfach den Text des Rezepts.',
       },
       {
         question: 'Kann ich Rezepte aus Instagram übernehmen?',
         answer:
-          'Ja. Teile den Beitrag oder das Reel aus der Instagram-App an CookPal oder füge seinen Link ein. Steht das Rezept in der Beschreibung, öffnet es sich als Entwurf, den du vor dem Speichern prüfst. Verweist der Beitrag nur auf ein Rezept anderswo, bietet CookPal an, diesen Link zu importieren.',
+          'Ja. Teile den Beitrag oder das Reel mit CookPal, oder füge den Link ein. Steht das Rezept in der Beschreibung, hast du es samt Foto in deiner Sammlung.',
       },
       {
         question: 'Wie teile ich Rezepte aus anderen Apps?',
         answer:
-          'In der Android-App tippst du in Chrome, Instagram oder jeder anderen App auf Teilen und wählst CookPal. Das geht mit Links, Texten und Fotos. Die auf Android installierte Web-App nimmt Links und Texte an. Überall sonst kopierst du den Link oder Text und fügst ihn beim Importieren ein.',
+          'In der Android-App tippst du dort, wo du das Rezept gefunden hast, auf Teilen und wählst CookPal. Auf anderen Geräten kopierst du den Link und fügst ihn in CookPal ein.',
       },
       {
         question: 'Gibt es eine iPhone-App?',
         answer:
-          'Nicht im App Store. Die Web-App läuft aber im Browser und lässt sich auf dem iPhone über „Zum Home-Bildschirm“ wie eine App installieren. Für Android gibt es die App bei Google Play.',
+          `Im App Store findest du CookPal nicht, aufs iPhone kommt es trotzdem: Öffne ${hostedSite} im Browser und wähle „Zum Home-Bildschirm“. Danach startest du es wie jede andere App.`,
       },
       {
         question: 'Kann ich CookPal beim Kochen mit der Stimme steuern?',
         answer:
-          'Ja, in der Android-App. Mit „Hey Kochbuch“ hört CookPal dir zu, danach sagst du zum Beispiel „weiter“, „zurück“, „vorlesen“ oder „Timer starten“. Beim ersten Mal lädt die App ein Sprachpaket, danach klappt das auch ohne Internet. Und was du in der Küche redest, bleibt auf deinem Handy.',
+          'Ja, mit der Android-App. Sag „Hey Kochbuch“ und dann, was du möchtest: „weiter“, „zurück“, „vorlesen“ oder „Timer starten“. Was du in der Küche sagst, bleibt auf deinem Handy.',
       },
       {
         question: 'Funktioniert CookPal offline?',
         answer:
-          'Rezepte, Wochenplan und Einkaufsliste kannst du ohne Netz lesen. Die Einkaufsliste hakst du im Laden auch offline ab, sie gleicht sich ab, sobald du wieder Empfang hast.',
+          'Ja. Rezepte, Wochenplan und Einkaufsliste hast du auch ohne Netz dabei, und im Supermarkt hakst du ab wie immer.',
       },
       {
         question: 'Kann ich mit meiner Familie planen?',
         answer:
-          'Ja. Ein Haushalt teilt ein Rezeptbuch, Wochenplan und Einkaufsliste. Neue Mitglieder kommen über einen Einladungslink dazu.',
+          'Ja. In einem Haushalt habt ihr ein gemeinsames Rezeptbuch, einen Wochenplan und eine Einkaufsliste. Zum Einladen genügt ein Link.',
       },
       {
         question: 'Wie genau sind die Nährwerte?',
         answer:
-          'Es sind Schätzungen, berechnet aus den Zutaten deines Rezepts auf Basis des Bundeslebensmittelschlüssels (BLS) des Max Rubner-Instituts. Wie nah sie an der Wirklichkeit liegen, hängt auch davon ab, wie genau die Zutatenangaben sind.',
+          'Es sind Schätzungen auf Basis des Bundeslebensmittelschlüssels (BLS) des Max Rubner-Instituts. Je genauer die Mengen im Rezept, desto näher kommen sie an die Wirklichkeit.',
+      },
+      {
+        question: 'Kann ich CookPal mit Home Assistant verbinden?',
+        answer:
+          'Ja. Deine Einkaufslisten erscheinen dort als To-do-Listen, und was du in Home Assistant hinzufügst oder abhakst, siehst du auch in CookPal.',
+        link: { label: 'CookPal für Home Assistant', href: links.homeAssistant },
       },
       {
         question: 'Kann ich CookPal selbst hosten?',
-        answer: 'Ja, mit Docker Compose auf einem eigenen Server.',
+        answer:
+          'Ja, mit Docker Compose auf deinem eigenen Server.',
         link: { label: 'Zur Anleitung zum Selbst hosten', href: pagePaths.selfHosting.de },
       },
       {
         question: 'Was passiert mit meinen Daten?',
         answer:
-          'Deine Rezepte bleiben in deinem Konto, und nur du siehst sie, bis du sie mit deinem Haushalt teilst oder per Link weitergibst. Wer alles bei sich behalten will, hostet CookPal selbst.',
+          'Deine Rezepte siehst nur du, bis du sie mit deinem Haushalt oder per Link teilst. Und wenn du alles bei dir behalten möchtest, hostest du CookPal einfach selbst.',
       },
     ],
   },
   closing: {
-    title: 'Fang heute mit deinem Rezeptbuch an',
-    body: 'Leg ein Konto an und sammle deine ersten Rezepte, oder starte CookPal auf deinem eigenen Server.',
+    title: 'Welches Rezept kommt als Erstes rein?',
+    body: 'Leg dir ein Konto an und fang mit deinem Lieblingsgericht an. Oder starte CookPal auf deinem eigenen Server.',
   },
   footer: {
     product: 'CookPal',
@@ -348,7 +360,7 @@ const en: Content = {
   nav: { features: 'Features', selfHosting: 'Self-hosting', faq: 'FAQ' },
   hero: {
     title: 'Your personal recipe book.',
-    lead: `The recipes you love from around the web, grandma's recipe cards and the family classics that only live in someone's head: CookPal keeps them all in one place. The modern take on the old recipe box, with a week plan and shopping list built in. Free on ${hostedSite} or on your own server.`,
+    lead: `The lasagne from your favourite food blog, grandma’s recipe cards and that stew your dad never wrote down: CookPal has room for all of them. Plan your week while you’re at it, and the shopping list practically writes itself. Free on ${hostedSite} or on your own server.`,
     selfHostingLink: 'Prefer to host it yourself?',
     facts: ['Free', 'Android & web', wording.en.selfHostable],
   },
@@ -358,12 +370,11 @@ const en: Content = {
       shots: ['ingredient-scan'],
       eyebrow: 'Inspiration',
       title: 'Cook with what you have',
-      body: 'Fridge open, no idea what to cook? Take a photo, and CookPal suggests recipes from your own collection that fit.',
+      body: 'Fridge open, no idea what to make? Take a photo, and CookPal shows you which of your own recipes you could cook with it.',
       points: [
-        'Snap your fridge, your pantry or whatever is on the counter.',
-        'CookPal spots your ingredients and finds the recipes that go with them.',
-        'Less ends up in the bin, and dinner is sorted.',
-        "Like a suggestion? Put it on today's plan with one tap.",
+        'Snap your fridge, your pantry or whatever is lying on the counter.',
+        'That half courgette and the open pot of cream finally get used up.',
+        'See something you fancy? One tap and it’s on today’s plan.',
       ],
     },
     {
@@ -371,57 +382,56 @@ const en: Content = {
       shots: ['recipe-import', 'recipe-scan'],
       eyebrow: 'Collect',
       title: 'All the recipes you love',
-      body: 'Save the recipes from your favourite blog, from your cookbooks and from your family before they get lost. Scraps of paper, bookmarks and memories become your own recipe book.',
+      body: 'On scraps of paper, in your bookmarks, in three different cookbooks and in your mum’s head: good recipes are everywhere. Bring them together before they get lost.',
       points: [
-        'Import recipes from the web by pasting a link: ingredients, steps and pictures are taken over.',
-        'Share from any app: in the Android app, CookPal is in the share menu for links, recipe texts and photos.',
-        'Import Instagram posts and reels by link: the caption becomes the recipe and the photo its picture. CookPal reads copied recipe text too.',
-        'In the Android app you can browse recipe sites inside the app and import what you are looking at.',
-        'Digitize recipes from your cookbooks: photograph a cookbook page, CookPal reads it and you check it before saving. A recipe may span several photos.',
-        'Write your own recipes, for example the family recipes that only live in your head. Sort them into collections and find them again with search.',
+        'Found a recipe online? Paste the link and it’s part of your collection. Works with Instagram too.',
+        'In the Android app, you can share recipes with CookPal straight from your browser or any other app.',
+        'Take a photo of your favourite cookbook page or grandma’s handwritten recipe cards. Yes, CookPal reads handwriting too.',
+        'Write down your dad’s stew yourself, and it will never be lost again.',
+        'Your favourites are always close at hand, and you can see when you last cooked something.',
       ],
     },
     {
       id: 'plan',
       shots: ['week-suggestion', 'weekplan'],
       eyebrow: 'Plan',
-      title: 'From recipe book to week plan',
-      body: 'Decide what is cooked on which day, or let CookPal suggest a week.',
+      title: 'A week plan made of your favourite recipes',
+      body: 'No more “what’s for dinner?” every single night. Plan the week just how you like it, or let CookPal come up with a suggestion.',
       points: [
-        'The week plan arranges recipes by day and meal. Meals without a recipe and leftovers can be planned too.',
-        '"Plan my week" creates a draft from your own recipes: how many people eat, which days you are away, how often each meal happens, quick or elaborate. You adjust the draft before taking it.',
-        'You set the diet (vegan, vegetarian, with meat), calories per day and a nutrition style.',
-        'Ingredients to use up come first, ingredients you never want are left out.',
-        'You decide after how many weeks a recipe comes round again and whether leftovers are eaten the next day.',
-        '"What should I cook?" suggests recipes that fit what you have at home.',
+        'Busy week ahead? Then stick to suggestions that are quick to make.',
+        'Vegan, vegetarian or with meat: only food you actually eat ends up on the plan.',
+        'Leeks that need using up? Then there’s something with leeks coming soon.',
+        'Yesterday’s leftovers and pizza night at a friend’s place have their spot too.',
+        'Not in the mood for planning? “What should I cook?” has an idea for today.',
       ],
     },
     {
       id: 'shop',
-      shots: ['shopping-list'],
+      shots: ['shopping-list', 'shopping-suggestions'],
       eyebrow: 'Shop',
-      title: 'The shopping list writes itself',
-      body: 'A whole week or a single recipe becomes a list you tick off in the shop.',
+      title: 'The shopping list practically writes itself',
+      body: 'Pick a recipe or the whole week, and the ingredients are on your list. Just leave out what you still have at home.',
       points: [
-        'The list is sorted by supermarket aisle, with icons.',
-        'You can keep several lists.',
-        'Add a whole week or one recipe with the servings you need. Items you usually have at home are left out.',
-        'In the shop the list works offline and syncs later. Everybody in the household sees changes live.',
-        'Or hand the list to the Bring! app instead.',
+        'Milk, eggs, coffee: when it’s time to buy your regulars again, CookPal reminds you.',
+        'Everything is sorted by aisle, so you don’t walk through the shop three times.',
+        'You’re already at the shop and someone at home remembers the butter? It’s on your list right away.',
+        'No signal between the shelves? You can still tick things off.',
+        'One list for the supermarket, one for the farmers’ market: make as many as you need.',
+        'Prefer the Bring! app? Just send the ingredients there.',
       ],
     },
     {
       id: 'cook',
-      shots: ['guided-cooking'],
+      shots: ['guided-cooking', 'recipe-note'],
       eyebrow: 'Cook',
-      title: 'Cook step by step',
-      body: 'The guided view always shows the step you are on.',
+      title: 'Cook without touching your phone',
+      body: 'Guided cooking takes you through a recipe one step at a time. With the Android app you don’t even need your hands for it: say “Hey cookbook, next” and there’s your next step. Great when you’re up to your elbows in dough.',
       points: [
-        'Each step shows the ingredients it needs, which you can tick off.',
-        'Timers start right from the steps.',
-        'Servings are scaled to the number of people you cook for.',
-        'The screen stays on, even with flour on your fingers.',
-        'Sticky hands? Just say “Hey cookbook, next”. In the Android app, CookPal turns the page when you ask, starts the timer and reads the step out to you again.',
+        'Forgot what comes next? Have the step read out to you and just keep stirring.',
+        'Start timers right from the recipe, or call “Hey cookbook, start timer” across the kitchen.',
+        'Each step only shows the ingredients you need right now, in the right amounts for your servings.',
+        'Your screen stays on for as long as you’re cooking.',
+        'Less sugar and ten more minutes in the oven next time? Leave yourself a note right on the recipe.',
       ],
     },
     {
@@ -429,11 +439,11 @@ const en: Content = {
       shots: ['household'],
       eyebrow: 'Together',
       title: 'The family recipe book',
-      body: 'A household shares one recipe book, plus the week plan and shopping list. Family recipes do not end up in five different collections.',
+      body: 'If you eat together, you may as well plan together. Your household shares one recipe book, one week plan and one shopping list.',
       points: [
-        'People join the household with an invite link.',
-        'Everybody sees the same recipe book, the same week plan and the same shopping list.',
-        'Share single recipes by link. Whoever opens it reads the recipe without an account and can take it into their own cookbook.',
+        'Send your loved ones an invite link and they’re in.',
+        '“What are we having tonight?” One look at the plan and everyone knows.',
+        'A friend wants your recipe? Send them the link, they don’t need an account.',
       ],
     },
     {
@@ -441,10 +451,10 @@ const en: Content = {
       shots: ['nutrition'],
       eyebrow: 'Nutrition',
       title: 'Calories and nutrients per serving',
-      body: 'CookPal estimates calories and nutrients from the ingredients of your recipe.',
+      body: 'Curious what’s in your lasagne? CookPal estimates the calories and nutrients from its ingredients.',
       points: [
-        'They are based on the German Federal Food Code (Bundeslebensmittelschlüssel, BLS) of the Max Rubner-Institut.',
-        'In the week plan you can set calories per day and a nutrition style: balanced, low carb, low fat or high protein.',
+        'The numbers are based on the German Federal Food Code (BLS), the nutrition database of the Max Rubner-Institut.',
+        'Low carb, plenty of protein or simply balanced? CookPal can keep that in mind for your week plan too.',
       ],
     },
   ],
@@ -459,37 +469,39 @@ const en: Content = {
     household: 'CookPal: A household sharing cookbook, week plan and shopping list',
     nutrition: 'CookPal: Calories and nutrients per serving',
     'week-suggestion': 'CookPal: A suggested week with the planning settings',
+    'recipe-note': 'CookPal: A recipe with a personal note',
+    'shopping-suggestions': 'CookPal: Butter, coffee and milk suggested on the shopping list',
     'ingredient-scan': 'CookPal: Ingredients recognised in a photo of the fridge',
   },
   platforms: {
     title: 'On phone, tablet and desktop',
     android: {
       title: 'Android app',
-      body: 'On Google Play, or as an APK straight from GitHub.',
+      body: 'Get it on Google Play, or download the APK straight from GitHub.',
     },
     web: {
       title: 'Web app',
-      body: 'Runs in the browser and can be installed on Android, iPhone, iPad and desktop. On the iPhone use "Add to Home Screen".',
+      body: 'Runs in the browser on all your devices. On your iPhone, choose “Add to Home Screen” and CookPal sits right next to your other apps.',
     },
     offline: {
       title: 'Works offline too',
-      body: 'Recipes, week plan and shopping list can be read offline.',
+      body: 'Your recipes, week plan and shopping list are there even when the internet isn’t.',
     },
     webApp: 'Open web app',
   },
   tools: {
-    lead: 'Calculate pizza and bread dough, convert yeast and oven temperatures, plan food for a party, get coffee and tea just right, and see what is in season. Free in your browser, no account needed.',
+    lead: 'How much yeast does pizza dough need? How much food is enough for 20 guests? And what’s in season right now? Our kitchen tools will tell you, for free and without an account.',
   },
   ways: {
     title: 'Two ways to use CookPal',
     hosted: {
       title: `Use ${hostedSite}`,
-      body: 'Create an account and start your recipe book. Signup is open and free.',
+      body: 'Create an account and start cooking. It won’t cost you a thing.',
       cta: 'Get started for free',
     },
     selfHosted: {
       title: 'Host it yourself',
-      body: 'CookPal runs with Docker Compose on your own server. Your recipe book and your data stay with you.',
+      body: 'With Docker Compose, CookPal runs on your own server and your recipes stay with you.',
       guide: 'Read the guide',
     },
   },
@@ -499,68 +511,80 @@ const en: Content = {
       {
         question: 'Is CookPal free?',
         answer:
-          `Yes. Signup on ${hostedSite} is open and free. If you host CookPal yourself, only your server costs anything.`,
+          `Yes. Create an account on ${hostedSite} and off you go. If you host CookPal yourself, you only pay for your server.`,
       },
       {
-        question: "Can CookPal suggest recipes from what's in my fridge?",
+        question: 'Can CookPal suggest recipes from what’s in my fridge?',
         answer:
-          `Yes, on ${hostedSite}: take a photo of your fridge or pantry, and CookPal suggests recipes from your collection that go with what you have.`,
+          `Yes, on ${hostedSite}. Take a photo of your fridge or pantry, and you’ll get matching recipes from your own collection.`,
+      },
+      {
+        question: 'Can CookPal read handwritten recipes?',
+        answer:
+          `Yes, on ${hostedSite}. Take a photo of the recipe card, and CookPal turns it into a recipe you can edit, plan and share. It works just as well with pages from a cookbook.`,
       },
       {
         question: 'Which sites can I import recipes from?',
         answer:
-          'Many recipe sites that publish their recipes with structured data. Paste the link and try it. If a link does not work, you can enter the recipe yourself.',
+          'Lots of them. The best way to find out is to try: paste the link and there’s your recipe. If a site won’t play along, just copy the text of the recipe instead.',
       },
       {
         question: 'Can I import recipes from Instagram?',
         answer:
-          'Yes. Share the post or reel from the Instagram app to CookPal, or paste its link. If the recipe is in the caption, it opens as a draft you check before saving. If the post only points to a recipe elsewhere, CookPal offers to import that link.',
+          'Yes. Share the post or reel with CookPal, or paste its link. If the recipe is in the caption, it lands in your collection along with the photo.',
       },
       {
         question: 'How do I share recipes from other apps?',
         answer:
-          'In the Android app, tap Share in Chrome, Instagram or any other app and pick CookPal. This works for links, texts and photos. Installed on Android, the web app takes links and texts as well. Everywhere else, copy the link or text and paste it into the import.',
+          'With the Android app, tap Share wherever you found the recipe and pick CookPal. On other devices, copy the link and paste it into CookPal.',
       },
       {
         question: 'Is there an iPhone app?',
         answer:
-          'Not in the App Store. The web app runs in the browser though, and on the iPhone you can install it like an app with "Add to Home Screen". For Android there is an app on Google Play.',
+          `You won’t find CookPal in the App Store, but you can still have it on your iPhone: open ${hostedSite} in your browser and choose “Add to Home Screen”. From then on it opens like any other app.`,
       },
       {
         question: 'Can I control CookPal with my voice while I cook?',
         answer:
-          'Yes, in the Android app. Say “Hey cookbook” to get its attention, then “next”, “go back”, “read aloud” or “start timer”. The app downloads a voice pack the first time, and after that it works without internet too. Whatever is said in your kitchen stays on your phone.',
+          'Yes, with the Android app. Say “Hey cookbook”, then tell it what you want: “next”, “go back”, “read aloud” or “start timer”. Whatever you say in your kitchen stays on your phone.',
       },
       {
         question: 'Does CookPal work offline?',
         answer:
-          'You can read recipes, the week plan and the shopping list without a connection. In the shop you can tick off the shopping list offline, and it syncs once you have reception again.',
+          'Yes. You have your recipes, week plan and shopping list with you even without a connection, and you can tick things off in the shop as usual.',
       },
       {
         question: 'Can I plan with my family?',
         answer:
-          'Yes. A household shares one recipe book, week plan and shopping list. New members join with an invite link.',
+          'Yes. A household shares one recipe book, one week plan and one shopping list. All it takes to invite someone is a link.',
       },
       {
         question: 'How accurate are the nutrition values?',
         answer:
-          'They are estimates, calculated from the ingredients of your recipe based on the German Federal Food Code (BLS) of the Max Rubner-Institut. How close they come to reality also depends on how exact the ingredient amounts are.',
+          'They are estimates based on the German Federal Food Code (BLS) of the Max Rubner-Institut. The more precise the amounts in your recipe, the closer they get.',
+      },
+      {
+        question: 'Does CookPal work with Home Assistant?',
+        answer:
+          'Yes. Your shopping lists show up there as to-do lists, and anything you add or tick off in Home Assistant shows up in CookPal too.',
+        link: { label: 'CookPal for Home Assistant', href: links.homeAssistant },
       },
       {
         question: 'Can I host CookPal myself?',
-        answer: 'Yes, with Docker Compose on your own server.',
+        answer:
+          'Yes, with Docker Compose on your own server.',
         link: { label: 'Read the self-hosting guide', href: pagePaths.selfHosting.en },
       },
       {
         question: 'What happens to my data?',
         answer:
-          'Your recipes stay in your account, and only you see them until you share them with your household or pass one on by link. If you want to keep everything at home, host CookPal yourself.',
+          'Only you can see your recipes until you share them with your household or by link. And if you’d rather keep everything at home, you can host CookPal yourself.',
       },
     ],
   },
   closing: {
-    title: 'Start your recipe book today',
-    body: 'Create an account and save your first recipes, or run CookPal on your own server.',
+    title: 'Which recipe goes in first?',
+    body: 'Create an account and start with your favourite dish. Or run CookPal on your own server.',
   },
   footer: {
     product: 'CookPal',
@@ -600,7 +624,7 @@ const fr: Content = {
   nav: { features: 'Fonctionnalités', selfHosting: 'Auto-hébergement', faq: 'FAQ' },
   hero: {
     title: 'Ton livre de recettes à toi.',
-    lead: `Les recettes que tu adores trouvées sur le web, les fiches de ta grand-mère et les classiques de famille qui n’existent que dans la tête de quelqu’un : CookPal les garde toutes au même endroit. La version moderne de la vieille boîte à recettes, avec plan de la semaine et liste de courses intégrés. Gratuit sur ${hostedSite} ou sur ton propre serveur.`,
+    lead: `Les lasagnes de ton blog préféré, les fiches de ta grand-mère et le ragoût de papa que personne n’a jamais noté : CookPal leur fait une place à tous. Tu y prévois aussi ta semaine, et la liste de courses s’écrit presque toute seule. Gratuit sur ${hostedSite} ou sur ton propre serveur.`,
     selfHostingLink: 'Tu préfères l’héberger toi-même ?',
     facts: ['Gratuit', 'Android et web', wording.fr.selfHostable],
   },
@@ -610,12 +634,11 @@ const fr: Content = {
       shots: ['ingredient-scan'],
       eyebrow: 'Inspiration',
       title: 'Cuisine avec ce que tu as',
-      body: 'Le frigo ouvert, aucune idée de quoi faire ? Prends une photo, et CookPal te propose des recettes de ta propre collection qui vont avec.',
+      body: 'Le frigo est ouvert, mais pas l’ombre d’une idée ? Prends une photo, et CookPal te montre lesquelles de tes recettes tu peux faire avec.',
       points: [
         'Photographie ton frigo, tes placards ou ce qui traîne sur le plan de travail.',
-        'CookPal repère tes ingrédients et trouve les recettes qui vont avec.',
-        'Moins de gaspillage, et le dîner est trouvé.',
-        'Une suggestion te plaît ? Ajoute-la à ton plan de la semaine en un geste.',
+        'La demi-courgette et le pot de crème entamé finissent enfin dans l’assiette.',
+        'Une recette te tente ? Un geste, et elle est au menu d’aujourd’hui.',
       ],
     },
     {
@@ -623,57 +646,56 @@ const fr: Content = {
       shots: ['recipe-import', 'recipe-scan'],
       eyebrow: 'Rassembler',
       title: 'Toutes les recettes que tu aimes',
-      body: 'Garde les recettes de ton blog préféré, de tes livres de cuisine et de ta famille avant qu’elles se perdent. Bouts de papier, favoris et souvenirs deviennent ton propre livre de recettes.',
+      body: 'Sur des bouts de papier, dans tes favoris, dans trois livres de cuisine et dans la tête de ta mère : les bonnes recettes sont partout. Rassemble-les avant qu’elles se perdent.',
       points: [
-        'Importe des recettes du web en collant un lien : ingrédients, étapes et photos sont repris.',
-        'Partage depuis n’importe quelle app : dans l’app Android, CookPal apparaît dans le menu de partage pour les liens, les textes de recettes et les photos.',
-        'Importe des publications et des reels Instagram par lien : la légende devient la recette et la photo son image. CookPal lit aussi le texte d’une recette copiée.',
-        'Dans l’app Android, tu peux parcourir les sites de recettes directement dans l’app et importer ce que tu regardes.',
-        'Numérise les recettes de tes livres de cuisine : photographie une page, CookPal la lit et tu vérifies avant d’enregistrer. Une recette peut tenir sur plusieurs photos.',
-        'Écris tes propres recettes, par exemple celles de la famille qui n’existent que dans ta tête. Range-les dans des collections et retrouve-les avec la recherche.',
+        'Une recette repérée sur le web ? Colle le lien, et elle rejoint ta collection. Ça marche aussi avec Instagram.',
+        'Dans l’app Android, tu partages une recette avec CookPal directement depuis ton navigateur ou une autre app.',
+        'Prends en photo ta page préférée d’un livre de cuisine ou les fiches manuscrites de ta grand-mère. CookPal lit aussi l’écriture à la main.',
+        'Le ragoût de papa, tu l’écris toi-même, et il ne se perdra plus jamais.',
+        'Tes favoris sont toujours à portée de main, et tu vois quand tu as cuisiné un plat pour la dernière fois.',
       ],
     },
     {
       id: 'plan',
       shots: ['week-suggestion', 'weekplan'],
       eyebrow: 'Planifier',
-      title: 'Du livre de recettes au plan de la semaine',
-      body: 'Décide ce que tu cuisines chaque jour, ou laisse CookPal te proposer une semaine.',
+      title: 'Un plan de la semaine avec tes recettes préférées',
+      body: 'Fini le « on mange quoi ce soir ? » de tous les jours. Prévois ta semaine comme tu l’entends, ou laisse CookPal te proposer un menu.',
       points: [
-        'Le plan de la semaine range les recettes par jour et par repas. Les repas sans recette et les restes se planifient aussi.',
-        '« Planifier ma semaine » prépare un brouillon à partir de tes propres recettes : combien de personnes mangent, les jours où tu n’es pas là, la fréquence de chaque repas, rapide ou élaboré. Tu ajustes le brouillon avant de le garder.',
-        'Tu choisis le régime (végane, végétarien, avec viande), les calories par jour et un style alimentaire.',
-        'Les ingrédients à finir passent en premier, ceux dont tu ne veux jamais sont exclus.',
-        'Tu décides après combien de semaines une recette peut revenir et si les restes se mangent le lendemain.',
-        '« Qu’est-ce que je cuisine ? » propose des recettes qui vont avec ce que tu as à la maison.',
+        'Une semaine chargée ? Demande des idées vite prêtes.',
+        'Végane, végétarien ou avec de la viande : au menu, il n’y a que ce que vous mangez vraiment.',
+        'Des poireaux à finir ? Il y aura bientôt un plat aux poireaux.',
+        'Les restes d’hier et la soirée pizza chez des amis y ont aussi leur place.',
+        'Pas envie de planifier ? « Qu’est-ce que je cuisine ? » te donne une idée pour aujourd’hui.',
       ],
     },
     {
       id: 'shop',
-      shots: ['shopping-list'],
+      shots: ['shopping-list', 'shopping-suggestions'],
       eyebrow: 'Faire les courses',
-      title: 'La liste de courses s’écrit toute seule',
-      body: 'Une semaine entière ou une seule recette devient une liste que tu coches au magasin.',
+      title: 'La liste de courses s’écrit presque toute seule',
+      body: 'Choisis une recette ou toute la semaine, et les ingrédients sont sur ta liste. Ce que tu as encore à la maison, tu le laisses de côté.',
       points: [
-        'La liste est triée par rayon du supermarché, avec des icônes.',
-        'Tu peux avoir plusieurs listes.',
-        'Ajoute une semaine entière ou une recette, avec le nombre de portions qu’il te faut. Ce que tu as d’habitude à la maison est laissé de côté.',
-        'Au magasin, la liste marche hors ligne et se synchronise ensuite. Tout le foyer voit les changements en direct.',
-        'Ou envoie plutôt la liste vers l’app Bring!.',
+        'Lait, œufs, café : ce que vous achetez régulièrement, CookPal te le propose de lui-même quand il est temps d’en reprendre.',
+        'Tout est trié par rayon, pour ne pas faire trois fois le tour du magasin.',
+        'Tu es déjà au supermarché et quelqu’un à la maison pense au beurre ? Il apparaît aussitôt sur ta liste.',
+        'Pas de réseau entre les rayons ? Tu peux cocher quand même.',
+        'Une liste pour le supermarché, une pour le marché : crées-en autant qu’il t’en faut.',
+        'Tu préfères l’app Bring! ? Envoie simplement les ingrédients là-bas.',
       ],
     },
     {
       id: 'cook',
-      shots: ['guided-cooking'],
+      shots: ['guided-cooking', 'recipe-note'],
       eyebrow: 'Cuisiner',
-      title: 'Cuisine pas à pas',
-      body: 'Le mode guidé affiche toujours l’étape où tu en es.',
+      title: 'Cuisine sans toucher ton téléphone',
+      body: 'La cuisine pas à pas te guide dans la recette, une étape après l’autre. Avec l’app Android, tu n’as même pas besoin de tes mains : lance « Dis chef, suivant », et l’étape d’après s’affiche. Bien pratique quand tu as les mains dans la pâte.',
       points: [
-        'Chaque étape montre les ingrédients dont elle a besoin, que tu peux cocher.',
-        'Les minuteurs se lancent directement depuis les étapes.',
-        'Les quantités s’adaptent au nombre de personnes pour qui tu cuisines.',
-        'L’écran reste allumé, même avec de la farine plein les doigts.',
-        'Les doigts qui collent ? Un simple « Dis chef, suivant » suffit. Dans l’app Android, CookPal passe à l’étape d’après, lance le minuteur et te relit l’étape à voix haute.',
+        'Tu ne sais plus où tu en es ? Fais-toi lire l’étape à voix haute et continue à remuer tranquillement.',
+        'Lance les minuteurs directement depuis la recette, ou avec un simple « Dis chef, lancer le minuteur ».',
+        'À chaque étape, tu ne vois que les ingrédients dont tu as besoin, dans les bonnes quantités pour tes portions.',
+        'L’écran reste allumé tant que tu cuisines.',
+        'La prochaine fois, moins de sucre et dix minutes de plus au four ? Laisse-toi une note directement sur la recette.',
       ],
     },
     {
@@ -681,11 +703,11 @@ const fr: Content = {
       shots: ['household'],
       eyebrow: 'Ensemble',
       title: 'Le livre de recettes de la famille',
-      body: 'Un foyer partage un livre de recettes, plus le plan de la semaine et la liste de courses. Les recettes de famille ne finissent plus dans cinq collections différentes.',
+      body: 'Quand on mange ensemble, autant s’organiser ensemble. Dans votre foyer, vous partagez le livre de recettes, le plan de la semaine et la liste de courses.',
       points: [
-        'On rejoint le foyer avec un lien d’invitation.',
-        'Tout le monde voit le même livre de recettes, le même plan de la semaine et la même liste de courses.',
-        'Partage une recette par lien. La personne qui l’ouvre lit la recette sans compte et peut l’ajouter à son propre livre.',
+        'Envoie un lien d’invitation à tes proches, et les voilà avec toi.',
+        '« On mange quoi ce soir ? » Un coup d’œil au plan, et tout le monde le sait.',
+        'Une amie veut ta recette ? Envoie-lui le lien, elle n’a pas besoin de compte.',
       ],
     },
     {
@@ -693,10 +715,10 @@ const fr: Content = {
       shots: ['nutrition'],
       eyebrow: 'Nutrition',
       title: 'Calories et nutriments par portion',
-      body: 'CookPal estime les calories et les nutriments à partir des ingrédients de ta recette.',
+      body: 'Envie de savoir ce qu’il y a dans tes lasagnes ? CookPal estime les calories et les nutriments à partir des ingrédients.',
       points: [
-        'Les valeurs reposent sur la table allemande de composition des aliments (Bundeslebensmittelschlüssel, BLS) du Max Rubner-Institut.',
-        'Dans la planification, tu peux fixer les calories par jour et un style alimentaire : équilibré, pauvre en glucides, pauvre en graisses ou riche en protéines.',
+        'Les valeurs s’appuient sur la table allemande de composition des aliments (BLS) du Max Rubner-Institut.',
+        'Pauvre en glucides, riche en protéines ou simplement équilibré ? Si tu veux, CookPal en tient compte aussi dans ton plan de la semaine.',
       ],
     },
   ],
@@ -711,37 +733,39 @@ const fr: Content = {
     household: 'CookPal : un foyer qui partage livre de recettes, plan de la semaine et liste de courses',
     nutrition: 'CookPal : calories et nutriments par portion',
     'week-suggestion': 'CookPal : une semaine proposée avec les réglages de planification',
+    'recipe-note': 'CookPal : une recette avec une note personnelle',
+    'shopping-suggestions': 'CookPal : beurre, café et lait proposés dans la liste de courses',
     'ingredient-scan': 'CookPal : ingrédients reconnus sur une photo du frigo',
   },
   platforms: {
     title: 'Sur téléphone, tablette et ordinateur',
     android: {
       title: 'App Android',
-      body: 'Sur Google Play, ou en APK directement depuis GitHub.',
+      body: 'Télécharge-la sur Google Play, ou prends l’APK directement sur GitHub.',
     },
     web: {
       title: 'App web',
-      body: 'Marche dans le navigateur et s’installe sur Android, iPhone, iPad et ordinateur. Sur iPhone, utilise « Sur l’écran d’accueil ».',
+      body: 'Elle s’ouvre dans le navigateur de tous tes appareils. Sur iPhone, choisis « Sur l’écran d’accueil », et CookPal se range à côté de tes autres apps.',
     },
     offline: {
       title: 'Marche aussi hors ligne',
-      body: 'Recettes, plan de la semaine et liste de courses se consultent hors ligne.',
+      body: 'Tes recettes, ton plan de la semaine et ta liste de courses sont là même quand Internet ne l’est pas.',
     },
     webApp: 'Ouvrir l’app web',
   },
   tools: {
-    lead: 'Calcule ta pâte à pizza et ta pâte à pain, convertis levures et températures de four, prévois les quantités pour une fête, réussis ton café et ton thé, et regarde ce qui est de saison. Gratuit dans ton navigateur, sans compte.',
+    lead: 'Combien de levure pour une pâte à pizza ? Quelles quantités pour 20 invités ? Et qu’est-ce qui est de saison ? Nos outils de cuisine te répondent, gratuitement et sans compte.',
   },
   ways: {
     title: 'Deux façons d’utiliser CookPal',
     hosted: {
       title: `Utiliser ${hostedSite}`,
-      body: 'Crée un compte et commence ton livre de recettes. L’inscription est ouverte et gratuite.',
+      body: 'Crée un compte et mets-toi aux fourneaux. Ça ne te coûte rien.',
       cta: 'Commencer gratuitement',
     },
     selfHosted: {
       title: 'L’héberger toi-même',
-      body: 'CookPal tourne avec Docker Compose sur ton propre serveur. Ton livre de recettes et tes données restent chez toi.',
+      body: 'Avec Docker Compose, CookPal tourne sur ton propre serveur et tes recettes restent chez toi.',
       guide: 'Lire le guide',
     },
   },
@@ -751,68 +775,80 @@ const fr: Content = {
       {
         question: 'CookPal est-il gratuit ?',
         answer:
-          `Oui. L’inscription sur ${hostedSite} est ouverte et gratuite. Si tu héberges CookPal toi-même, seul ton serveur te coûte quelque chose.`,
+          `Oui. Crée un compte sur ${hostedSite}, et c’est parti. Si tu héberges CookPal toi-même, tu ne paies que ton serveur.`,
       },
       {
         question: 'CookPal peut-il proposer des recettes avec ce qu’il y a dans mon frigo ?',
         answer:
-          `Oui, sur ${hostedSite} : prends en photo ton frigo ou tes placards, et CookPal te propose des recettes de ta collection qui vont avec ce que tu as.`,
+          `Oui, sur ${hostedSite}. Prends en photo ton frigo ou tes placards, et tu obtiens des recettes de ta propre collection qui vont avec.`,
+      },
+      {
+        question: 'CookPal sait-il lire les recettes écrites à la main ?',
+        answer:
+          `Oui, sur ${hostedSite}. Prends la fiche en photo, et CookPal en fait une recette que tu peux modifier, planifier et partager. Ça marche tout aussi bien avec les pages d’un livre de cuisine.`,
       },
       {
         question: 'Depuis quels sites puis-je importer des recettes ?',
         answer:
-          'Beaucoup de sites de recettes qui publient leurs recettes avec des données structurées. Colle le lien et essaie. Si un lien ne marche pas, tu peux saisir la recette toi-même.',
+          'Il y en a beaucoup. Le mieux, c’est d’essayer : colle le lien, et la recette est là. Si un site fait des siennes, copie simplement le texte de la recette.',
       },
       {
         question: 'Puis-je importer des recettes depuis Instagram ?',
         answer:
-          'Oui. Partage la publication ou le reel depuis l’app Instagram vers CookPal, ou colle son lien. Si la recette est dans la légende, elle s’ouvre en brouillon que tu vérifies avant d’enregistrer. Si la publication renvoie seulement vers une recette ailleurs, CookPal propose d’importer ce lien.',
+          'Oui. Partage la publication ou le reel avec CookPal, ou colle son lien. Si la recette est dans la légende, elle arrive dans ta collection avec sa photo.',
       },
       {
         question: 'Comment partager des recettes depuis d’autres apps ?',
         answer:
-          'Dans l’app Android, touche Partager dans Chrome, Instagram ou n’importe quelle autre app et choisis CookPal. Ça marche pour les liens, les textes et les photos. Installée sur Android, l’app web accepte aussi les liens et les textes. Partout ailleurs, copie le lien ou le texte et colle-le dans l’import.',
+          'Avec l’app Android, touche Partager là où tu as trouvé la recette et choisis CookPal. Sur les autres appareils, copie le lien et colle-le dans CookPal.',
       },
       {
         question: 'Y a-t-il une app iPhone ?',
         answer:
-          'Pas dans l’App Store. L’app web marche cependant dans le navigateur, et sur iPhone tu peux l’installer comme une app avec « Sur l’écran d’accueil ». Pour Android, il y a une app sur Google Play.',
+          `CookPal n’est pas dans l’App Store, mais tu peux quand même l’avoir sur ton iPhone : ouvre ${hostedSite} dans ton navigateur et choisis « Sur l’écran d’accueil ». Ensuite, il s’ouvre comme n’importe quelle app.`,
       },
       {
         question: 'Est-ce que je peux piloter CookPal à la voix pendant que je cuisine ?',
         answer:
-          'Oui, dans l’app Android. « Dis chef », et CookPal t’écoute : tu continues avec « suivant », « retour », « lire » ou « lancer le minuteur ». La première fois, l’app télécharge un pack vocal, ensuite ça marche aussi sans Internet. Et ce qui se dit dans ta cuisine reste sur ton téléphone.',
+          'Oui, avec l’app Android. Commence par « Dis chef », puis demande ce que tu veux : « suivant », « retour », « lire » ou « lancer le minuteur ». Ce que tu dis dans ta cuisine reste sur ton téléphone.',
       },
       {
         question: 'CookPal marche-t-il hors ligne ?',
         answer:
-          'Tu peux lire les recettes, le plan de la semaine et la liste de courses sans connexion. Au magasin, tu coches ta liste hors ligne, et elle se synchronise dès que tu as de nouveau du réseau.',
+          'Oui. Tu gardes tes recettes, ton plan de la semaine et ta liste de courses avec toi même sans connexion, et au magasin tu coches comme d’habitude.',
       },
       {
         question: 'Puis-je planifier avec ma famille ?',
         answer:
-          'Oui. Un foyer partage un livre de recettes, un plan de la semaine et une liste de courses. Les nouveaux membres rejoignent le foyer avec un lien d’invitation.',
+          'Oui. Dans un foyer, vous avez un livre de recettes, un plan de la semaine et une liste de courses en commun. Pour inviter quelqu’un, un lien suffit.',
       },
       {
         question: 'Les valeurs nutritionnelles sont-elles précises ?',
         answer:
-          'Ce sont des estimations, calculées à partir des ingrédients de ta recette d’après la table allemande de composition des aliments (BLS) du Max Rubner-Institut. Leur justesse dépend aussi de la précision des quantités d’ingrédients.',
+          'Ce sont des estimations, basées sur la table allemande de composition des aliments (BLS) du Max Rubner-Institut. Plus les quantités de ta recette sont précises, plus elles s’approchent de la réalité.',
+      },
+      {
+        question: 'CookPal marche-t-il avec Home Assistant ?',
+        answer:
+          'Oui. Tes listes de courses y apparaissent comme listes de tâches, et ce que tu ajoutes ou coches dans Home Assistant se retrouve aussi dans CookPal.',
+        link: { label: 'CookPal pour Home Assistant', href: links.homeAssistant },
       },
       {
         question: 'Puis-je héberger CookPal moi-même ?',
-        answer: 'Oui, avec Docker Compose sur ton propre serveur.',
+        answer:
+          'Oui, avec Docker Compose sur ton propre serveur.',
         link: { label: 'Lire le guide d’auto-hébergement', href: pagePaths.selfHosting.fr },
       },
       {
         question: 'Que deviennent mes données ?',
         answer:
-          'Tes recettes restent dans ton compte, et personne d’autre ne les voit tant que tu ne les partages pas avec ton foyer ou que tu n’en transmets pas une par lien. Si tu veux tout garder chez toi, héberge CookPal toi-même.',
+          'Personne d’autre que toi ne voit tes recettes, jusqu’à ce que tu les partages avec ton foyer ou par lien. Et si tu préfères tout garder chez toi, tu peux héberger CookPal toi-même.',
       },
     ],
   },
   closing: {
-    title: 'Commence ton livre de recettes dès aujourd’hui',
-    body: 'Crée un compte et enregistre tes premières recettes, ou fais tourner CookPal sur ton propre serveur.',
+    title: 'Par quelle recette tu commences ?',
+    body: 'Crée un compte et lance-toi avec ton plat préféré. Ou fais tourner CookPal sur ton propre serveur.',
   },
   footer: {
     product: 'CookPal',

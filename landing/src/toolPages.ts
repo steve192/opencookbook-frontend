@@ -52,7 +52,7 @@ const de: ToolPagesContent = {
     faq: 'Häufige Fragen',
     moreTools: 'Weitere Küchenhelfer',
     disclaimer:
-      'Alle Werte sind Richtwerte, keine Garantie. Mehl, Hefe, Bohnen, Geräte und Küchen sind verschieden: Verlass dich nicht blind darauf, sondern behalte dein Essen im Blick.',
+      'Das sind Richtwerte, keine Garantie. Jedes Mehl, jede Hefe, jede Bohne und jeder Ofen ist ein bisschen anders. Behalte dein Essen also immer selbst im Blick.',
   },
   pages: {
     pizzaDough: {
@@ -153,7 +153,7 @@ const de: ToolPagesContent = {
       heading: 'Brotteig berechnen: Mehl, Wasser und Sauerteig im richtigen Verhältnis',
       intro: [
         'Ein gutes Brot beginnt nicht im Ofen, sondern mit der richtigen Rezeptur. Wie viel Wasser dein Mehl verträgt, wie viel Sauerteig du brauchst und wann du anfangen musst, damit das Brot zum Frühstück fertig ist: Das alles lässt sich ausrechnen.',
-        'Hier erfährst du, wie Bäcker dabei vorgehen, vom hellen Weizenbrot bis zum kräftigen Roggenbrot. Den Teig für dein eigenes Brot rechnet dir der Brotrechner aus.',
+        'Hier erfährst du, wie Bäcker dabei vorgehen, vom hellen Weizenbrot bis zum kräftigen Roggenbrot. Und wenn du nicht selbst rechnen magst, übernimmt das der Brotrechner.',
       ],
       sections: [
         {
@@ -174,7 +174,7 @@ const de: ToolPagesContent = {
           paragraphs: [
             'Reifer Sauerteig, das Anstellgut, lockert den Teig und gibt ihm Geschmack. Viele Rezepte nehmen knapp 20 % des Mehls, also etwa 100 g auf 500 g Mehl. Mit mehr Anstellgut geht der Teig schneller, mit weniger braucht er länger.',
             'Ein Weizensauerteig mit 20 % Anstellgut braucht bei 21 °C einen ganzen Arbeitstag, bis er backfertig ist. Wenn du lieber über Nacht wartest, nimmst du weniger Anstellgut oder stellst den Teig in den Kühlschrank. Während er geht, dehnst und faltest du ihn etwa viermal im Abstand von einer halben Stunde, das gibt ihm Halt.',
-            'Mit etwas Hefe neben dem Sauerteig geht der Teig schneller und verlässlicher. Die Hefe gleicht aus, was dem Anstellgut für deinen Zeitplan fehlt, der Sauerteig bleibt für den Geschmack.',
+            'Du hast es eilig? Dann gib neben dem Sauerteig etwas Hefe dazu. Der Teig geht schneller und verlässlicher auf, und der Geschmack kommt trotzdem vom Sauerteig.',
           ],
         },
         {
@@ -182,7 +182,7 @@ const de: ToolPagesContent = {
           paragraphs: [
             'Roggen backt anders als Weizen. Sein Teig braucht Säure, sonst bleibt die Krume nach dem Backen klebrig und feucht. Deshalb backt man Brot mit mehr als der Hälfte Roggen mit Sauerteig.',
             'Dafür setzt du am Vortag einen Sauer an: knapp 40 % des Roggenmehls mit der gleichen Menge Wasser und etwas Anstellgut. Er reift über Nacht bei Raumtemperatur, etwa 12 Stunden, und kommt am nächsten Tag ganz mit dem restlichen Mehl in den Teig. Das ist mehr, als man denkt: Für 1 kg Brot aus halb Weizen- und halb Roggenmehl sind es gut 200 g Sauer, angesetzt mit nur 20 g Anstellgut.',
-            'Wie lange der Sauer reift, kannst du dir aussuchen: Darf er länger reifen, braucht er weniger Anstellgut, für einen Tag nur wenig. Ohne Hefe hebt der Sauer danach den Teig: Für weniger Zeit braucht es mehr Sauer, für mehr Zeit weniger, solange der Roggen genug Säure bekommt. Bei halb Roggen und 23 °C sind das knapp vier bis gut fünfeinhalb Stunden. Soll es schneller oder über Nacht gehen, nimm etwas Hefe dazu. Roggenteig wird nur gemischt, bis er gleichmäßig ist, nicht geknetet und nicht gefaltet. Nach dem Backen reift er beim Auskühlen nach, schneide ihn deshalb erst an, wenn er ganz kalt ist.',
+            'Du kannst den Sauer auch länger reifen lassen, dann nimmst du einfach weniger Anstellgut. Ohne Hefe muss er den Brotteig später ganz allein heben. Bei einem Brot mit halb Roggen dauert das bei 23 °C je nach Menge an Sauer knapp vier bis gut fünfeinhalb Stunden. Soll es schneller gehen oder der Teig über Nacht stehen, hilft etwas Hefe. Knete und falte Roggenteig nicht, sondern mische ihn nur, bis er gleichmäßig ist. Und auch wenn es schwerfällt: Schneide das Brot erst an, wenn es ganz kalt ist, denn beim Auskühlen wird die Krume noch fester.',
           ],
         },
         {
@@ -428,8 +428,8 @@ const de: ToolPagesContent = {
             'Bei einem Buffet isst ein Erwachsener insgesamt etwa 750 g bis 1 kg. Diese Menge verteilt sich auf Vorspeisen, Hauptgericht, Beilagen, Salat, Brot und Nachtisch:',
           ],
           after: [
-            'Nudeln und Reis rechnest du roh gewogen: Für so viel auf dem Teller wie 200 g Kartoffeln reichen etwa 70 g Nudeln oder 60 g Reis, denn beim Kochen quellen sie auf das Zweieinhalbfache. Beim Gemüse wiegt Blattsalat am wenigsten: Statt 200 g Gemüse zum Garen nimmst du etwa gleich viel Rohkost oder 50 g Blattsalat. Gibt es mehrere Beilagen, plane jede etwa anderthalbmal so groß wie ihren rechnerischen Anteil, weil die Gäste vom Liebsten mehr nehmen. Vorspeisen und Desserts planst du am besten als Portionen deines Rezepts, eine pro Gast.',
-            'Gibt es keine Vorspeise oder kein Dessert, werden die Gäste nicht vom Fleisch satter, sondern von den Beilagen: Plane Kartoffeln, Nudeln, Brot und Gemüse dann etwa ein Viertel bis ein Drittel größer.',
+            'Nudeln und Reis wiegst du roh ab. Beim Kochen quellen sie auf das Zweieinhalbfache, deshalb ersetzen schon 70 g Nudeln oder 60 g Reis eine Portion von 200 g Kartoffeln. Statt 200 g gekochtem Gemüse kannst du etwa gleich viel Rohkost oder 50 g Blattsalat anbieten. Gibt es mehrere Beilagen, teilst du die Menge auf und machst von jeder etwa anderthalbmal so viel, denn beim Lieblingssalat greifen alle öfter zu. Bei Vorspeisen und Desserts ist es am einfachsten: eine Portion pro Gast.',
+            'Lässt du Vorspeise oder Dessert weg, essen die Gäste vor allem mehr Beilagen. Mach dann etwa ein Viertel bis ein Drittel mehr Kartoffeln, Nudeln, Brot und Gemüse.',
           ],
           items: [
             'Kalte Vorspeisen: 115 bis 135 g',
@@ -457,16 +457,16 @@ const de: ToolPagesContent = {
         {
           heading: 'Kinder, Jugendliche und großer Hunger',
           paragraphs: [
-            'Nicht alle essen gleich viel. Kinder von 4 bis 12 Jahren essen gut die Hälfte bis zwei Drittel einer Erwachsenenportion, Jugendliche ungefähr so viel wie Erwachsene, Männer meist etwas mehr als Frauen. Männer, Frauen und Jugendliche folgen den Richtwerten der Deutschen Gesellschaft für Ernährung für den Energiebedarf, Kinder zählen mit gut der Hälfte einer Erwachsenenportion.',
-            'Plane außerdem 10 bis 15 % Reserve ein, für Nachschlag und späte Gäste. Mehrere Gerichte pro Gang erhöhen die Gesamtmenge übrigens nicht, weil jeder von allem ein bisschen nimmt. Plane jedes Gericht aber etwas großzügiger als seinen rechnerischen Anteil.',
+            'Nicht alle essen gleich viel. Kinder von 4 bis 12 Jahren schaffen gut die Hälfte bis zwei Drittel einer Erwachsenenportion, Jugendliche ungefähr so viel wie Erwachsene, und Männer essen meist etwas mehr als Frauen.',
+            'Plane außerdem 10 bis 15 % Reserve ein, für Nachschlag und späte Gäste. Mehr Auswahl heißt übrigens nicht, dass mehr gegessen wird: Jeder nimmt dann von allem ein bisschen. Von jedem einzelnen Gericht darf es trotzdem etwas mehr sein, falls gerade das alle probieren wollen.',
           ],
         },
         {
           heading: 'Getränke für die ganze Feier',
           paragraphs: [
-            'Getränke richten sich nicht nach der Mahlzeit, sondern nach der Dauer der Feier. Rechne pro Gast und Stunde mit einem halben Liter, alles eingerechnet, auch Bier und Wein: Bei vier Stunden sind das 2 l pro Gast. Wer Alkohol trinkt, trinkt ihn statt eines Teils der alkoholfreien Getränke, und was nicht Alkohol ist, teilt sich etwa zur Hälfte in Wasser und Softdrinks.',
-            'Ein Biertrinker trinkt in der ersten Stunde etwa 0,4 l, danach rund 0,3 l pro Stunde, bei vier Stunden also gut 1,3 l. Ein Weintrinker trinkt so viel Alkohol als Wein, bei vier Stunden knapp 0,6 l oder gut drei Viertel einer Flasche. Wer Bier und Wein trinkt, trinkt von jedem die Hälfte.',
-            'Trinken deine Gäste wenig, plane etwa 30 % weniger Alkohol ein, trinken sie viel, etwa 40 % mehr. Zur Einordnung: Ab fünf Standardgläsern an einem Abend, rund 50 g Alkohol, sind die meisten Menschen berauscht. Ein Standardglas ist 0,25 l Bier oder 0,1 l Wein.',
+            'Bei den Getränken zählt, wie lange gefeiert wird. Rechne pro Gast mit einem halben Liter in der Stunde, Bier und Wein eingeschlossen. Bei vier Stunden sind das 2 l pro Gast. Wer Bier oder Wein trinkt, braucht dafür weniger Alkoholfreies, und davon nimmst du etwa halb Wasser, halb Softdrinks.',
+            'Wer beim Bier bleibt, trinkt in der ersten Stunde etwa 0,4 l und danach rund 0,3 l pro Stunde, in vier Stunden also gut 1,3 l. Beim Wein sind es in derselben Zeit knapp 0,6 l, gut drei Viertel einer Flasche. Mag jemand beides, rechnest du jeweils mit der Hälfte.',
+            'Trinken deine Gäste wenig, kaufst du etwa 30 % weniger Alkohol, in einer trinkfreudigen Runde etwa 40 % mehr. Zur Einordnung: Nach fünf kleinen Gläsern an einem Abend, also 0,25 l Bier oder 0,1 l Wein pro Glas, sind die meisten Menschen betrunken.',
           ],
         },
       ],
@@ -490,7 +490,7 @@ const de: ToolPagesContent = {
         {
           question: 'Wie viel Getränke pro Person auf einer Party?',
           answer:
-            'Etwa einen halben Liter pro Gast und Stunde, Bier und Wein eingerechnet, bei vier Stunden also 2 l. Was nicht Alkohol ist, zur Hälfte Wasser und zur Hälfte Softdrinks.',
+            'Etwa einen halben Liter pro Gast und Stunde, Bier und Wein eingeschlossen. Bei vier Stunden sind das 2 l. Bei den alkoholfreien Getränken passt halb Wasser, halb Softdrinks.',
         },
         {
           question: 'Wie viel Essen pro Person beim Buffet?',
@@ -581,7 +581,7 @@ const de: ToolPagesContent = {
         {
           question: 'Warum gilt der Kalender nur für Deutschland?',
           answer:
-            'Wann etwas Saison hat, hängt vom Klima ab. Der Kalender beruht auf deutschen Saisonkalendern und gilt für Deutschland.',
+            'Weil es vom Klima abhängt, wann etwas reif wird. Was bei uns im Juni auf dem Feld steht, ist anderswo längst geerntet oder noch gar nicht so weit.',
         },
       ],
     },
@@ -620,7 +620,7 @@ const de: ToolPagesContent = {
         {
           heading: 'Cold Brew und Eiskaffee',
           paragraphs: [
-            'Cold Brew wird gar nicht erhitzt: Der Kaffee zieht in kaltem Wasser, bei Raumtemperatur etwa 12 bis 15 Stunden, im Kühlschrank 12 bis 18. In der Kälte löst er sich langsamer. Messungen zufolge ist er bei Raumtemperatur nach etwa 10 Stunden fertig ausgezogen, im Kühlschrank erst nach gut einem Tag. Kürzer gezogen schmeckt er süßer und milder, länger gezogen voller und herber. Meist setzt man ein Konzentrat an, etwa 1:6, und verdünnt es vor dem Trinken mit gleich viel Wasser. Cold Brew zum direkten Trinken braucht weniger Kaffee, etwa 1:12 bis 1:15.',
+            'Cold Brew kommt ganz ohne heißes Wasser aus. Der Kaffee zieht in kaltem Wasser, bei Raumtemperatur etwa 12 bis 15 Stunden, im Kühlschrank 12 bis 18. Kürzer gezogen schmeckt er süßer und milder, länger gezogen voller und herber. Meist setzt man ein Konzentrat an, etwa 1:6, und verdünnt es vor dem Trinken mit gleich viel Wasser. Willst du ihn direkt trinken, nimmst du weniger Kaffee, etwa 1:12 bis 1:15.',
             'Japanese Iced Coffee geht schneller: Du brühst den Kaffee heiß direkt auf Eis. Etwa ein Drittel des Wassers kommt als Eiswürfel in die Kanne, der Rest wird heiß darübergegossen. So kühlt der Kaffee sofort ab, ohne zu verwässern.',
             'Cold Brew seihst du nach dem Ziehen durch ein Sieb mit Papierfilter ab, ohne zu drücken. Im Kühlschrank hält sich das Konzentrat etwa zwei Wochen, verdünnter Cold Brew etwa eine Woche.',
           ],
@@ -629,16 +629,16 @@ const de: ToolPagesContent = {
           heading: 'Kaffeevollautomat richtig einstellen',
           paragraphs: [
             'Ein Vollautomat mahlt je nach Stärkestufe etwa 6 bis 12 g Kaffee pro Tasse und brüht mit 90 bis 95 °C. Für einen milden Kaffee nimm eine niedrige Stufe und eine größere Tasse, für einen kräftigen eine hohe Stufe und weniger Wasser. Dunkle Röstungen schmecken mit der Temperatur eine Stufe niedriger weniger bitter.',
-            'Espresso aus dem Vollautomaten wird meist dünner als aus dem Siebträger, weil die Maschine weniger Kaffee mahlt und mehr Wasser durchlaufen lässt. Gemessen haben solche Espressi oft 3 bis 5 % gelöste Stoffe, aus dem Siebträger sind es 7 bis 9 %. Eine kleine Tasse von 25 bis 30 ml und eine hohe Stufe bringen ihn näher heran, und manche Geräte mahlen für eine Tasse auf Wunsch zweimal.',
-            'Den Mahlgrad verstellst du nur, während das Mahlwerk läuft, sonst kann es Schaden nehmen. Tropft der Kaffee nur, stell gröber; läuft er schnell und wässrig durch, feiner. Jeder Automat dosiert etwas anders, nimm diese Werte deshalb als Richtung.',
+            'Espresso aus dem Vollautomaten wird meist dünner als aus dem Siebträger, weil die Maschine weniger Kaffee mahlt und mehr Wasser durchlaufen lässt. Mit einer kleinen Tasse von 25 bis 30 ml und einer hohen Stufe kommst du näher heran, und manche Geräte mahlen für eine Tasse auf Wunsch zweimal.',
+            'Verstell den Mahlgrad nur, während das Mahlwerk läuft, sonst kann es Schaden nehmen. Tropft der Kaffee nur, stell gröber. Läuft er schnell und wässrig durch, stell feiner. Jede Maschine ist etwas anders, taste dich also ruhig heran.',
           ],
         },
         {
           heading: 'Stark, dünn, sauer oder bitter?',
           paragraphs: [
-            'Wie stark ein Kaffee schmeckt, hängt davon ab, wie viel sich vom Pulver in der Tasse löst. Für Filterkaffee gelten etwa 1,15 bis 1,45 % gelöste Stoffe als ausgewogen, für Espresso 8 bis 12 %. Löst sich etwa ein Fünftel des Pulvers, wie es die Brühstandards anstreben, landet Filterkaffee mit 1:16 bis 1:18 genau dort. Mit 1:13 schmeckt er deutlich kräftiger, mit 1:20 dünn.',
-            'Kaffee aus der Mokkakanne liegt mit etwa 3 bis 4 % dazwischen. Für Cold Brew gibt es keinen Standard, die meisten Angaben nennen für das fertige Getränk etwa 1,2 bis 1,6 %. Wo er zieht, macht dabei viel aus: Bei Raumtemperatur ist er nach etwa 10 Stunden fertig ausgezogen und landet mit den üblichen Rezepten in diesem Bereich oder knapp darüber. Im Kühlschrank löst er sich langsamer, nach 12 bis 18 Stunden schmeckt er noch milder. Auf Eis oder mit Milch wird jeder Cold Brew milder.',
-            'Ob er dabei sauer oder bitter wird, entscheidet die Extraktion, also wie viel vom Pulver sich löst: Brühstandards streben 18 bis 22 % an. Darunter schmeckt Kaffee sauer und dünn, darüber bitter und trocken. Feiner gemahlen, heißer und länger gebrüht löst sich mehr. Schmeckt dein Kaffee sauer, nimm heißeres Wasser, mahle feiner oder brühe länger. Schmeckt er bitter, mach es umgekehrt.',
+            'Wie stark ein Kaffee schmeckt, hängt davon ab, wie viel vom Pulver sich im Wasser löst. Filterkaffee mit 1:16 bis 1:18 gilt als ausgewogen. Mit 1:13 schmeckt er deutlich kräftiger, mit 1:20 dünn.',
+            'Kaffee aus der Mokkakanne liegt zwischen Filterkaffee und Espresso. Cold Brew wird bei Raumtemperatur kräftiger als im Kühlschrank, weil sich in der Kälte alles langsamer löst. Auf Eis oder mit Milch schmeckt er noch milder.',
+            'Sauer und dünn schmeckt Kaffee, wenn sich zu wenig aus dem Pulver gelöst hat, bitter und trocken, wenn es zu viel war. Schmeckt deiner sauer, nimm heißeres Wasser, mahle feiner oder brühe länger. Schmeckt er bitter, mach es umgekehrt.',
           ],
         },
       ],
@@ -688,7 +688,7 @@ const de: ToolPagesContent = {
           heading: 'Wie viel Tee pro Tasse?',
           paragraphs: [
             'Als Faustregel nimmst du 2 bis 3 g losen Tee für eine Tasse mit 200 ml, für einen Liter also 10 bis 15 g. Zarte grüne und weiße Tees dosierst du eher sparsam, kräftigen Schwarztee, Kräuter- und Früchtetee etwas großzügiger.',
-            'Menge und Ziehzeit wirken dabei verschieden. Mehr Blätter machen den ganzen Tee konzentrierter, in derselben Mischung: Für kräftigen Tee nimmst du etwa die Hälfte mehr, für milden etwa 40 % weniger. Die Ziehzeit verändert dagegen die Mischung. Koffein, Aroma und die süßlichen Aminosäuren lösen sich in den ersten ein bis drei Minuten, Gerbstoffe kommen bis etwa sechs bis acht Minuten nach. Kurz gezogen schmeckt Tee deshalb frisch und leicht, länger voller und herber und danach nur noch bitterer. Kräuter- und Früchtetee haben kaum Gerbstoffe, bei ihnen heißt länger vor allem kräftiger.',
+            'Du magst es kräftiger? Dann nimm etwa die Hälfte mehr Tee, statt ihn länger ziehen zu lassen. Für einen milden Tee nimmst du etwa 40 % weniger. Koffein, Aroma und die süßlichen Noten sind nämlich schon nach ein bis drei Minuten in der Tasse, danach kommen vor allem Gerbstoffe dazu. Kurz gezogen schmeckt Tee deshalb frisch und leicht, mit der Zeit voller und herber, und nach sechs bis acht Minuten wird er nur noch bitterer. Kräuter- und Früchtetee haben kaum Gerbstoffe, die kannst du ruhig länger ziehen lassen.',
           ],
         },
         {
@@ -773,7 +773,7 @@ const de: ToolPagesContent = {
         {
           question: 'Macht längeres Ziehen Tee stärker?',
           answer:
-            'Ja, aber anders als mehr Tee. Länger gezogen löst sich vor allem mehr Gerbstoff, der Tee wird voller und herber und nach sechs bis acht Minuten nur noch bitterer. Mehr Blätter machen ihn dagegen kräftiger, ohne die Mischung zu verändern.',
+            'Ja, aber vor allem herber, denn mit der Zeit lösen sich immer mehr Gerbstoffe. Nach sechs bis acht Minuten wird der Tee nur noch bitterer. Für kräftigeren Geschmack nimmst du besser mehr Blätter.',
         },
         {
           question: 'Wie mache ich Eistee aus heißem Tee?',
@@ -794,7 +794,7 @@ const en: ToolPagesContent = {
     faq: 'Frequently asked questions',
     moreTools: 'More kitchen tools',
     disclaimer:
-      'All values are guide values, not guarantees. Flour, yeast, beans, appliances and kitchens differ: do not rely on them blindly, keep an eye on your food.',
+      'These are guide values, not guarantees. Every flour, yeast, bean and oven is a little different, so always keep an eye on your food.',
   },
   pages: {
     pizzaDough: {
@@ -821,7 +821,7 @@ const en: ToolPagesContent = {
           paragraphs: [
             'Hydration is what sets the styles apart. Neapolitan dough sits around 60 %: easy to shape, with an airy rim from a very hot oven. New York style takes a little more water. Pinsa and Roman pizza in teglia go up to 75 to 80 %, a very soft dough that bakes into a light, crisp crumb.',
             'More water needs stronger flour. Italian flours state their strength as a W value: a medium Tipo 00 handles up to almost 70 % water and a rise of about a day. Wetter doughs and longer rises call for a strong flour with a high W value, or Manitoba, which takes almost 80 %. Bread flour suits New York style, all-purpose flour a sheet pan pizza.',
-            "Every flour takes its own amount of water. A recipe with 60 % water for Tipo 00 turns stiff with Manitoba and slack with all-purpose flour. So when you swap the flour, adjust the water too: more for a strong flour, less for a weak one. Best hold some back and add it by feel.",
+            'Every flour takes its own amount of water. A recipe with 60 % water for Tipo 00 turns stiff with Manitoba and slack with all-purpose flour. So when you swap the flour, adjust the water too: more for a strong flour, less for a weak one. It’s best to hold a little back and add it by feel.',
           ],
         },
         {
@@ -895,7 +895,7 @@ const en: ToolPagesContent = {
       heading: 'How to calculate bread dough: flour, water and sourdough',
       intro: [
         'A good loaf starts long before the oven, with the right formula. How much water your flour can take, how much starter you need and when to begin so the bread is ready for breakfast: all of it can be worked out.',
-        'Here is how bakers go about it, from a light wheat loaf to a hearty rye bread. The bread calculator works out the dough for your own loaf.',
+        'Here is how bakers go about it, from a light wheat loaf to a hearty rye bread. And if you’d rather not do the maths, the bread calculator does it for you.',
       ],
       sections: [
         {
@@ -916,7 +916,7 @@ const en: ToolPagesContent = {
           paragraphs: [
             'Ripe starter raises the dough and gives it flavour. Many recipes use just under 20 % of the flour, about 100 g for 500 g. More starter makes the dough rise faster, less makes it slower.',
             "A wheat sourdough with 20 % starter takes a whole working day at 21 °C until it's ready to bake. If you'd rather wait overnight, use less starter or let the dough rise in the fridge. While it rises, stretch and fold it about four times, half an hour apart, to give it strength.",
-            'A little yeast beside the starter makes the dough rise faster and more reliably. The yeast makes up what the starter lacks for your schedule, and the sourdough stays for the flavour.',
+            'In a hurry? Add a little yeast alongside the starter. The dough rises faster and more reliably, and the flavour still comes from the sourdough.',
           ],
         },
         {
@@ -924,7 +924,7 @@ const en: ToolPagesContent = {
           paragraphs: [
             "Rye behaves differently from wheat. Its dough needs acid, or the crumb stays sticky and wet after baking. That's why bread with more than half rye is made with sourdough.",
             'For that you start a sour the day before: just under 40 % of the rye flour with the same weight of water and a little starter. It ripens overnight at room temperature, about 12 hours, and all of it goes into the dough the next day with the rest of the flour. That is more than you might expect: for a 1 kg loaf of half wheat and half rye flour it is a little over 200 g of sour, started with just 20 g of starter.',
-            'How long the sour ripens is up to you: the longer it may ripen, the less starter it needs, little for a whole day. Without yeast the sour then raises the dough: less time needs more sour, more time less, as long as the rye gets enough acid. With half rye at 23 °C that is just under four to a good five and a half hours. For faster, or overnight, add a little yeast. Rye dough is only mixed until even, not kneaded or folded. After baking it keeps setting as it cools, so cut it only once it is completely cold.',
+            'You can let the sour ripen for longer too, just use less starter. Without yeast, the sour has to raise the bread dough all on its own later. For a loaf with half rye at 23 °C, that takes just under four to a good five and a half hours, depending on how much sour you use. If you want it to go faster, or to leave the dough overnight, a little yeast helps. Don’t knead or fold rye dough, just mix it until it’s even. And hard as it is: don’t cut the bread until it’s completely cold, because the crumb keeps setting as it cools.',
           ],
         },
         {
@@ -1169,8 +1169,8 @@ const en: ToolPagesContent = {
             'At a buffet an adult eats about 750 g to 1 kg in all, spread over starters, the main dish, sides, salad, bread and dessert:',
           ],
           after: [
-            'Pasta and rice are weighed raw: for as much on the plate as 200 g of potatoes, about 70 g of pasta or 60 g of rice will do, as they swell to two and a half times their weight. Among vegetables, leaf salad weighs least: instead of 200 g of vegetables to cook, take about as much raw vegetables or 50 g of leaf salad. With several sides, plan each about one and a half times its share, as guests take more of their favourite. Starters and desserts are best planned as servings of your recipe, one per guest.',
-            "Without a starter or dessert, guests don't fill up on meat but on the sides: plan potatoes, pasta, bread and vegetables about a quarter to a third bigger.",
+            'Weigh pasta and rice raw. They swell to two and a half times their weight as they cook, so 70 g of pasta or 60 g of rice is enough to replace a 200 g portion of potatoes. Instead of 200 g of cooked vegetables, you can offer about the same amount of raw vegetables or 50 g of leaf salad. If you serve several sides, split the amount between them and then make about one and a half times as much of each, because everyone goes back for their favourite. Starters and desserts are the easy part: one portion per guest.',
+            'If you skip the starter or dessert, your guests will mostly eat more of the sides. Make about a quarter to a third more potatoes, pasta, bread and vegetables.',
           ],
           items: [
             'Cold starters: 115 to 135 g',
@@ -1198,16 +1198,16 @@ const en: ToolPagesContent = {
         {
           heading: 'Children, teenagers and big appetites',
           paragraphs: [
-            "Not everyone eats the same. Children aged 4 to 12 eat a good half to two thirds of an adult portion, teenagers about as much as adults, and men usually a little more than women. Men, women and teenagers follow the German Nutrition Society's energy reference values, and children count as a good half of an adult portion.",
-            "Plan 10 to 15 % extra for seconds and late arrivals. Several dishes per course don't raise the total, as everyone takes a little of each, but plan each dish a bit above its plain share.",
+            'Not everyone eats the same. Children aged 4 to 12 manage a good half to two thirds of an adult portion, teenagers about as much as adults, and men usually eat a little more than women.',
+            'Plan 10 to 15 % extra for seconds and late arrivals. More choice doesn’t mean people eat more, by the way: everyone just takes a little of everything. Still, make a bit more of each dish, in case that’s the one everybody wants to try.',
           ],
         },
         {
           heading: 'Drinks for the whole party',
           paragraphs: [
-            'Drinks depend on how long the party lasts, not on the meal. Allow half a litre per guest and hour, everything included, beer and wine too: 2 l per guest over four hours. Guests who drink alcohol drink it instead of part of the soft drinks, and what is not alcohol splits about half and half into water and soft drinks.',
-            'A beer drinker has about 0.4 l in the first hour and around 0.3 l each hour after that, a little over 1.3 l in four hours. A wine drinker has the same alcohol as wine, just under 0.6 l or three quarters of a bottle in four hours. Guests who drink beer and wine have half of each.',
-            'If your guests drink little, plan about 30 % less alcohol; if they drink a lot, about 40 % more. For a sense of scale: from five standard glasses in an evening, around 50 g of alcohol, most people are drunk. A standard glass is 0.25 l of beer or 0.1 l of wine.',
+            'With drinks, what counts is how long the party lasts. Allow half a litre per guest and hour, beer and wine included. Over four hours, that makes 2 l per guest. Anyone having beer or wine needs fewer soft drinks, and for the rest, half water and half soft drinks works well.',
+            'Someone who sticks to beer drinks about 0.4 l in the first hour and around 0.3 l each hour after that, so a little over 1.3 l in four hours. With wine, it’s just under 0.6 l in the same time, a good three quarters of a bottle. If someone likes both, plan half of each.',
+            'If your guests don’t drink much, buy about 30 % less alcohol, and for a thirsty crowd about 40 % more. For a sense of scale: after five small glasses in an evening, meaning 0.25 l of beer or 0.1 l of wine each, most people are drunk.',
           ],
         },
       ],
@@ -1225,12 +1225,12 @@ const en: ToolPagesContent = {
         {
           question: 'How much beer per person for a party?',
           answer:
-            'A beer drinker has a little over 1.3 l at a four-hour party, two to three 0.5 l bottles. Guests who also drink wine have about half of each.',
+            'A little over 1.3 l at a four-hour party for someone who sticks to beer, so two to three 0.5 l bottles. For guests who also drink wine, plan about half of each.',
         },
         {
           question: 'How much to drink per person at a party?',
           answer:
-            'About half a litre per guest and hour, beer and wine included, so 2 l over four hours. What is not alcohol is half water and half soft drinks.',
+            'About half a litre per guest and hour, beer and wine included. Over four hours, that makes 2 l. For the alcohol-free part, go for half water and half soft drinks.',
         },
         {
           question: 'How much food per person for a buffet?',
@@ -1321,7 +1321,7 @@ const en: ToolPagesContent = {
         {
           question: 'Why only Germany?',
           answer:
-            'When something is in season depends on the climate. The calendar is built from German seasonal calendars and is meant for Germany.',
+            'Because the climate decides when things ripen. What’s ready to pick in a German field in June may be long gone elsewhere, or still weeks away.',
         },
       ],
     },
@@ -1360,7 +1360,7 @@ const en: ToolPagesContent = {
         {
           heading: 'Cold brew and iced coffee',
           paragraphs: [
-            'Cold brew is never heated: the coffee steeps in cold water, about 12 to 15 hours at room temperature or 12 to 18 in the fridge. In the cold it dissolves more slowly. Measurements show it fully extracted after about 10 hours at room temperature, but only after a good day in the fridge. Steeped shorter it tastes sweeter and milder, longer it tastes fuller and harsher. Most people make a concentrate at about 1:6 and dilute it with the same amount of water before drinking. Cold brew to drink straight needs less coffee, about 1:12 to 1:15.',
+            'Cold brew never sees any hot water. The coffee steeps in cold water, about 12 to 15 hours at room temperature or 12 to 18 in the fridge. A shorter steep tastes sweeter and milder, a longer one fuller and harsher. Most people make a concentrate at about 1:6 and dilute it with the same amount of water before drinking. If you want to drink it straight, use less coffee, about 1:12 to 1:15.',
             'Japanese iced coffee is quicker: you brew hot coffee straight onto ice. About a third of the water goes into the jug as ice, and the rest is poured over hot. The coffee chills at once without getting watery.',
             'After steeping, strain cold brew through a sieve lined with a paper filter, without pressing. In the fridge the concentrate keeps about two weeks, diluted cold brew about a week.',
           ],
@@ -1369,16 +1369,16 @@ const en: ToolPagesContent = {
           heading: 'Setting up a bean-to-cup machine',
           paragraphs: [
             'A bean-to-cup machine grinds about 6 to 12 g of coffee per cup, depending on the strength level, and brews at 90 to 95 °C. For mild coffee choose a low level and a larger cup, for strong a high level and less water. Dark roasts taste less bitter with the temperature one level lower.',
-            'Espresso from a bean-to-cup machine usually comes out thinner than from a portafilter machine, because it grinds less coffee and runs more water through it. Measured, such espressos often have 3 to 5 % dissolved solids, against 7 to 9 % from a portafilter. A small cup of 25 to 30 ml and a high level bring it closer, and some machines grind twice for one cup on request.',
-            'Change the grind only while the grinder runs, or it can be damaged. If the coffee only drips, grind coarser; if it runs fast and watery, finer. Every machine doses a little differently, so take these values as a direction.',
+            'Espresso from a bean-to-cup machine usually comes out thinner than from a portafilter machine, because it grinds less coffee and runs more water through it. A small cup of 25 to 30 ml and a high strength level get you closer, and some machines will grind twice for one cup if you ask them to.',
+            'Only change the grind while the grinder is running, or you could damage it. If the coffee just drips, grind coarser. If it runs fast and watery, grind finer. Every machine is a little different, so feel your way.',
           ],
         },
         {
           heading: 'Strong, weak, sour or bitter?',
           paragraphs: [
-            'How strong a coffee tastes depends on how much of the grounds ends up dissolved in the cup. For filter coffee about 1.15 to 1.45 % dissolved solids count as balanced, for espresso 8 to 12 %. When about a fifth of the grounds dissolves, as brewing standards aim for, filter coffee at 1:16 to 1:18 lands right there. At 1:13 it tastes clearly stronger, at 1:20 weak.',
-            'Coffee from a moka pot sits in between at about 3 to 4 %. Cold brew has no standard; most figures for the finished drink are about 1.2 to 1.6 %. Where it steeps matters a lot: at room temperature it is fully extracted after about 10 hours and the usual recipes land in this range or just above. In the fridge it dissolves more slowly and still tastes milder after 12 to 18 hours. Over ice or with milk any cold brew turns milder.',
-            'Whether it turns sour or bitter depends on the extraction, how much of the grounds dissolves: brewing standards aim for 18 to 22 %. Below, coffee tastes sour and thin; above, bitter and dry. Finer grinding, hotter water and a longer brew dissolve more. If your coffee tastes sour, use hotter water, grind finer or brew longer. If it tastes bitter, do the opposite.',
+            'How strong a coffee tastes depends on how much of the grounds dissolves in the water. Filter coffee at 1:16 to 1:18 counts as balanced. At 1:13 it’s much stronger, at 1:20 it’s weak.',
+            'Coffee from a moka pot sits somewhere between filter coffee and espresso. Cold brew turns out stronger at room temperature than in the fridge, because everything dissolves more slowly in the cold. Over ice or with milk, it tastes milder still.',
+            'Coffee tastes sour and thin when too little has dissolved from the grounds, and bitter and dry when it was too much. If yours is sour, use hotter water, grind finer or brew longer. If it’s bitter, do the opposite.',
           ],
         },
       ],
@@ -1428,7 +1428,7 @@ const en: ToolPagesContent = {
           heading: 'How much tea per cup?',
           paragraphs: [
             'As a rule of thumb, use 2 to 3 g of loose tea for a 200 ml cup, so 10 to 15 g for a litre. Go easy with delicate green and white teas, and be a little more generous with strong black tea and with herbal and fruit tea.',
-            'Amount and steeping time work differently, though. More leaves make the whole cup more concentrated, in the same balance: for strong tea use about half as much again, for light tea about 40 % less. The steeping time changes the balance. Caffeine, aroma and the sweet amino acids dissolve in the first one to three minutes, tannins keep coming until about six to eight minutes. So tea steeped briefly tastes fresh and light, longer fuller and more astringent, and after that only more bitter. Herbal and fruit teas have few tannins: for them, longer mostly means stronger.',
+            'Like it stronger? Use about half as much tea again instead of steeping it longer. For a light tea, use about 40 % less. The caffeine, the aroma and the sweet notes are in your cup after just one to three minutes, and from then on it’s mostly tannins. That’s why a short steep tastes fresh and light, a longer one fuller and more astringent, and after six to eight minutes the tea only gets more bitter. Herbal and fruit teas have hardly any tannins, so you can happily leave them for longer.',
           ],
         },
         {
@@ -1512,7 +1512,7 @@ const en: ToolPagesContent = {
         {
           question: 'Does steeping longer make tea stronger?',
           answer:
-            'Yes, but differently from more tea. Steeped longer, mostly more tannin dissolves: the tea gets fuller and more astringent, and after six to eight minutes only more bitter. More leaves make it stronger without changing the balance.',
+            'Yes, but mostly more astringent, because more and more tannins dissolve over time. After six to eight minutes the tea only gets more bitter. For a stronger taste, it’s better to use more leaves.',
         },
         {
           question: 'How do I make iced tea from hot tea?',
@@ -1533,7 +1533,7 @@ const fr: ToolPagesContent = {
     faq: 'Questions fréquentes',
     moreTools: 'Autres outils de cuisine',
     disclaimer:
-      'Toutes les valeurs sont indicatives, pas des garanties. Farines, levures, cafés, appareils et cuisines varient : ne t’y fie pas aveuglément et garde un œil sur ce que tu prépares.',
+      'Ce sont des repères, pas des garanties. Chaque farine, chaque levure, chaque café et chaque four est un peu différent : garde toujours un œil sur ce que tu prépares.',
   },
   pages: {
     pizzaDough: {
@@ -1634,7 +1634,7 @@ const fr: ToolPagesContent = {
       heading: 'Comment calculer sa pâte à pain : farine, eau et levain',
       intro: [
         'Un bon pain commence bien avant le four, avec la bonne formule. Combien d’eau ta farine peut absorber, combien de levain il te faut et quand commencer pour que le pain soit prêt au petit-déjeuner : tout ça se calcule.',
-        'Voici comment font les boulangers, du pain de blé léger au pain de seigle bien rustique. Le calculateur de pain calcule la pâte de ton propre pain.',
+        'Voici comment font les boulangers, du pain de blé léger au pain de seigle bien rustique. Et si tu n’as pas envie de compter, le calculateur de pain s’en charge.',
       ],
       sections: [
         {
@@ -1655,7 +1655,7 @@ const fr: ToolPagesContent = {
           paragraphs: [
             'Le levain actif fait lever la pâte et lui donne du goût. Beaucoup de recettes en mettent un peu moins de 20 % de la farine, environ 100 g pour 500 g. Plus de levain fait lever la pâte plus vite, moins de levain plus lentement.',
             'Une pâte au levain de blé avec 20 % de levain met toute une journée de travail à 21 °C avant d’être prête à cuire. Si tu préfères attendre une nuit, mets moins de levain ou fais lever la pâte au frigo. Pendant la pousse, fais-lui environ quatre rabats, à une demi-heure d’intervalle, pour lui donner de la force.',
-            'Un peu de levure à côté du levain fait lever la pâte plus vite et plus sûrement. La levure compense ce qui manque au levain pour ton planning, et le levain reste pour le goût.',
+            'Tu es pressé par le temps ? Ajoute un peu de levure en plus du levain. La pâte lève plus vite et plus sûrement, et le goût vient toujours du levain.',
           ],
         },
         {
@@ -1663,7 +1663,7 @@ const fr: ToolPagesContent = {
           paragraphs: [
             'Le seigle ne se comporte pas comme le blé. Sa pâte a besoin d’acidité, sinon la mie reste collante et humide après la cuisson. C’est pourquoi un pain avec plus de la moitié de seigle se fait au levain.',
             'Pour ça, on prépare la veille un levain de seigle : un peu moins de 40 % de la farine de seigle avec le même poids d’eau et un peu de levain. Il mûrit une nuit à température ambiante, environ 12 heures, et va entièrement dans la pâte le lendemain avec le reste de la farine. C’est plus qu’on ne l’imagine : pour un pain de 1 kg moitié blé, moitié seigle, ça fait un peu plus de 200 g de levain de seigle, lancé avec seulement 20 g de levain.',
-            'Tu choisis combien de temps il mûrit : plus il peut mûrir longtemps, moins il faut de levain, très peu pour une journée entière. Sans levure, c’est ensuite lui qui fait lever la pâte : moins de temps demande plus de levain de seigle, plus de temps moins, tant que le seigle reçoit assez d’acidité. Avec moitié seigle à 23 °C, ça fait un peu moins de quatre heures à un bon cinq heures et demie. Pour aller plus vite, ou pour une nuit, ajoute un peu de levure. Une pâte de seigle se mélange juste jusqu’à être homogène, sans pétrissage ni rabats. Après la cuisson, elle continue de se tenir en refroidissant : ne la coupe qu’une fois complètement froide.',
+            'Tu peux aussi le laisser mûrir plus longtemps, il suffit alors de mettre moins de levain au départ. Sans levure, c’est lui seul qui devra ensuite faire lever la pâte. Pour un pain moitié seigle à 23 °C, ça prend entre un peu moins de quatre heures et un peu plus de cinq heures et demie, selon la quantité de levain de seigle. Si tu veux aller plus vite, ou laisser la pâte toute la nuit, un peu de levure aide bien. Ne pétris pas une pâte de seigle et ne la rabats pas : mélange-la juste jusqu’à ce qu’elle soit homogène. Et même si c’est dur d’attendre, ne coupe le pain qu’une fois complètement froid, car la mie se raffermit encore en refroidissant.',
           ],
         },
         {
@@ -1908,8 +1908,8 @@ const fr: ToolPagesContent = {
             'À un buffet, un adulte mange environ 750 g à 1 kg en tout, répartis entre les entrées, le plat principal, les accompagnements, la salade, le pain et le dessert :',
           ],
           after: [
-            'Les pâtes et le riz se pèsent crus : pour autant dans l’assiette que 200 g de pommes de terre, environ 70 g de pâtes ou 60 g de riz suffisent, car ils gonflent jusqu’à deux fois et demie leur poids. Côté légumes, la salade verte est la plus légère : au lieu de 200 g de légumes à cuire, prends à peu près autant de crudités ou 50 g de salade verte. Avec plusieurs accompagnements, prévois chacun à environ une fois et demie sa part, car les invités prennent plus de ce qu’ils préfèrent. Les entrées et les desserts se prévoient le mieux en portions de ta recette, une par invité.',
-            'Sans entrée ni dessert, les invités ne se rattrapent pas sur la viande mais sur les accompagnements : prévois les pommes de terre, les pâtes, le pain et les légumes environ un quart à un tiers plus copieux.',
+            'Pèse les pâtes et le riz crus. Ils gonflent jusqu’à deux fois et demie leur poids à la cuisson : 70 g de pâtes ou 60 g de riz suffisent donc pour remplacer 200 g de pommes de terre. Au lieu de 200 g de légumes cuits, tu peux proposer à peu près autant de crudités ou 50 g de salade verte. Si tu sers plusieurs accompagnements, répartis la quantité, puis fais environ une fois et demie plus de chacun, car tout le monde se ressert de son préféré. Pour les entrées et les desserts, c’est tout simple : une portion par personne.',
+            'Si tu ne fais pas d’entrée ou pas de dessert, tes invités mangeront surtout plus d’accompagnements. Prévois alors environ un quart à un tiers de plus de pommes de terre, de pâtes, de pain et de légumes.',
           ],
           items: [
             'Entrées froides : 115 à 135 g',
@@ -1937,16 +1937,16 @@ const fr: ToolPagesContent = {
         {
           heading: 'Enfants, ados et gros appétits',
           paragraphs: [
-            'Tout le monde ne mange pas pareil. Les enfants de 4 à 12 ans mangent une bonne moitié à deux tiers d’une portion d’adulte, les ados à peu près autant que les adultes, et les hommes en général un peu plus que les femmes. Hommes, femmes et ados suivent les valeurs de référence en énergie de la Société allemande de nutrition, et les enfants comptent pour une bonne moitié de portion d’adulte.',
-            'Prévois 10 à 15 % de plus pour ceux qui se resservent et les retardataires. Plusieurs plats par service n’augmentent pas le total, car chacun prend un peu de tout, mais prévois chaque plat un peu au-dessus de sa simple part.',
+            'Tout le monde n’a pas le même appétit. Les enfants de 4 à 12 ans mangent une bonne moitié à deux tiers d’une portion d’adulte, les ados à peu près autant que les adultes, et les hommes en général un peu plus que les femmes.',
+            'Prévois 10 à 15 % de plus pour ceux qui se resservent et les retardataires. Au passage, plus de choix ne veut pas dire qu’on mange plus : chacun prend juste un peu de tout. Fais quand même un peu plus de chaque plat, au cas où tout le monde voudrait goûter celui-là.',
           ],
         },
         {
           heading: 'Les boissons pour toute la fête',
           paragraphs: [
-            'Les boissons dépendent de la durée de la fête, pas du repas. Compte un demi-litre par invité et par heure, tout compris, bière et vin aussi : 2 l par invité sur quatre heures. Les invités qui boivent de l’alcool le boivent à la place d’une partie des sodas, et ce qui n’est pas de l’alcool se partage à peu près moitié-moitié entre eau et sodas.',
-            'Un buveur de bière prend environ 0,4 l la première heure, puis autour de 0,3 l chaque heure suivante, un peu plus de 1,3 l en quatre heures. Un buveur de vin prend la même quantité d’alcool en vin, un peu moins de 0,6 l, soit trois quarts de bouteille en quatre heures. Les invités qui boivent bière et vin prennent la moitié de chaque.',
-            'Si tes invités boivent peu, prévois environ 30 % d’alcool en moins ; s’ils boivent beaucoup, environ 40 % de plus. Pour se faire une idée : à partir de cinq verres standard dans la soirée, environ 50 g d’alcool, la plupart des gens sont ivres. Un verre standard, c’est 0,25 l de bière ou 0,1 l de vin.',
+            'Pour les boissons, ce qui compte, c’est la durée de la fête. Prévois un demi-litre par personne et par heure, bière et vin compris. Sur quatre heures, ça fait 2 l par personne. Ceux qui boivent de la bière ou du vin prendront moins de boissons sans alcool, et pour celles-ci, moitié eau, moitié sodas, c’est très bien.',
+            'Quelqu’un qui reste à la bière boit environ 0,4 l la première heure, puis autour de 0,3 l par heure, soit un peu plus de 1,3 l en quatre heures. Pour le vin, c’est un peu moins de 0,6 l sur la même durée, un peu plus de trois quarts de bouteille. Si quelqu’un aime les deux, prévois la moitié de chaque.',
+            'Si tes invités boivent peu, achète environ 30 % d’alcool en moins, et s’ils ont bien soif, environ 40 % de plus. Pour te faire une idée : après cinq petits verres dans la soirée, soit 0,25 l de bière ou 0,1 l de vin par verre, la plupart des gens sont ivres.',
           ],
         },
       ],
@@ -1964,12 +1964,12 @@ const fr: ToolPagesContent = {
         {
           question: 'Combien de bière par personne pour une fête ?',
           answer:
-            'Un buveur de bière prend un peu plus de 1,3 l pendant une fête de quatre heures, deux à trois bouteilles de 0,5 l. Les invités qui boivent aussi du vin prennent environ la moitié de chaque.',
+            'Un peu plus de 1,3 l pour une fête de quatre heures, soit deux à trois bouteilles de 0,5 l pour quelqu’un qui reste à la bière. Pour ceux qui boivent aussi du vin, prévois environ la moitié de chaque.',
         },
         {
           question: 'Combien de boissons par personne pour une fête ?',
           answer:
-            'Environ un demi-litre par invité et par heure, bière et vin compris, soit 2 l sur quatre heures. Ce qui n’est pas de l’alcool se partage entre eau et sodas.',
+            'Environ un demi-litre par personne et par heure, bière et vin compris. Sur quatre heures, ça fait 2 l. Pour les boissons sans alcool, moitié eau, moitié sodas, c’est très bien.',
         },
         {
           question: 'Quelle quantité par personne pour un buffet ?',
@@ -1994,7 +1994,7 @@ const fr: ToolPagesContent = {
       heading: 'Fruits et légumes de saison en Allemagne : quoi manger, et quand ?',
       intro: [
         'Manger de saison, c’est manger les fruits et légumes au moment où ils mûrissent près de chez soi. C’est bon, ça évite les longs trajets et ça varie la cuisine, car chaque mois a quelque chose de différent à offrir.',
-        'Voici ce que veut vraiment dire « de saison », ce qui pousse en Allemagne au fil de l’année et comment conserver tes fruits et légumes à la maison. Le calendrier complet, avec 70 sortes de fruits et légumes, est dans CookPal. Il repose sur des données allemandes : les saisons en France peuvent être un peu décalées selon la région.',
+        'Voici ce que veut vraiment dire « de saison », ce qui pousse en Allemagne au fil de l’année et comment conserver tes fruits et légumes à la maison. Le calendrier complet, avec 70 sortes de fruits et légumes, est dans CookPal. En France, les saisons peuvent être un peu décalées selon la région.',
       ],
       sections: [
         {
@@ -2060,7 +2060,7 @@ const fr: ToolPagesContent = {
         {
           question: 'Pourquoi seulement l’Allemagne ?',
           answer:
-            'La saison d’un produit dépend du climat. Le calendrier est construit à partir de calendriers des saisons allemands et vaut pour l’Allemagne. En France, la plupart des saisons sont proches, mais elles peuvent commencer un peu plus tôt, surtout dans le Sud.',
+            'Parce que c’est le climat qui décide du moment où tout mûrit. En France, la plupart des saisons sont proches, mais elles peuvent commencer un peu plus tôt, surtout dans le Sud.',
         },
       ],
     },
@@ -2099,7 +2099,7 @@ const fr: ToolPagesContent = {
         {
           heading: 'Cold brew et café glacé',
           paragraphs: [
-            'Le cold brew n’est jamais chauffé : le café infuse dans de l’eau froide, environ 12 à 15 heures à température ambiante ou 12 à 18 heures au frigo. Au froid, il se dissout plus lentement. Des mesures montrent qu’il est complètement extrait après environ 10 heures à température ambiante, mais seulement après une bonne journée au frigo. Infusé moins longtemps, il est plus doux et plus léger, plus longtemps, plus rond et plus âpre. La plupart des gens font un concentré à environ 1:6 et le diluent avec autant d’eau avant de boire. Un cold brew à boire tel quel demande moins de café, environ 1:12 à 1:15.',
+            'Le cold brew se passe complètement d’eau chaude. Le café infuse dans de l’eau froide, environ 12 à 15 heures à température ambiante ou 12 à 18 heures au frigo. Une infusion plus courte donne un café plus doux et plus léger, une plus longue un café plus rond et plus âpre. La plupart des gens font un concentré à environ 1:6 et le diluent avec autant d’eau avant de boire. Si tu veux le boire tel quel, mets moins de café, environ 1:12 à 1:15.',
             'Le café glacé à la japonaise va plus vite : on prépare un café chaud directement sur des glaçons. Environ un tiers de l’eau va dans la carafe sous forme de glace, et le reste est versé chaud par-dessus. Le café refroidit tout de suite sans devenir aqueux.',
             'Après l’infusion, filtre le cold brew à travers une passoire garnie d’un filtre papier, sans presser. Au frigo, le concentré se garde environ deux semaines, le cold brew dilué environ une semaine.',
           ],
@@ -2108,16 +2108,16 @@ const fr: ToolPagesContent = {
           heading: 'Régler une machine à grain',
           paragraphs: [
             'Une machine à grain moud environ 6 à 12 g de café par tasse selon le niveau de force, et prépare à 90 à 95 °C. Pour un café léger, choisis un niveau bas et une tasse plus grande, pour un café fort un niveau haut et moins d’eau. Les torréfactions foncées sont moins amères avec la température un niveau plus bas.',
-            'L’espresso d’une machine à grain est en général plus léger que celui d’une machine à porte-filtre, car elle moud moins de café et y fait passer plus d’eau. Mesurés, ces espressos ont souvent 3 à 5 % de matières dissoutes, contre 7 à 9 % avec un porte-filtre. Une petite tasse de 25 à 30 ml et un niveau élevé s’en rapprochent, et certaines machines moulent deux fois pour une tasse sur demande.',
-            'Ne change la mouture que pendant que le moulin tourne, sinon il peut s’abîmer. Si le café ne fait que goutter, mouds plus gros ; s’il coule vite et aqueux, plus fin. Chaque machine dose un peu différemment : prends ces valeurs comme une direction.',
+            'L’espresso d’une machine à grain est en général plus léger que celui d’une machine à porte-filtre, car elle moud moins de café et y fait passer plus d’eau. Une petite tasse de 25 à 30 ml et un niveau de force élevé t’en rapprochent, et certaines machines peuvent moudre deux fois pour une seule tasse.',
+            'Ne change la mouture que pendant que le moulin tourne, sinon il peut s’abîmer. Si le café tombe goutte à goutte, mouds plus gros. S’il coule vite et sans corps, mouds plus fin. Chaque machine est un peu différente, alors avance à tâtons.',
           ],
         },
         {
           heading: 'Fort, léger, acide ou amer ?',
           paragraphs: [
-            'La force d’un café dépend de la quantité de marc qui finit dissoute dans la tasse. Pour le café filtre, environ 1,15 à 1,45 % de matières dissoutes passent pour équilibrés, pour l’espresso 8 à 12 %. Quand environ un cinquième du marc se dissout, comme le visent les standards de préparation, un café filtre à 1:16 à 1:18 tombe pile dedans. À 1:13, il est nettement plus fort, à 1:20 léger.',
-            'Le café de la cafetière italienne se situe entre les deux, à environ 3 à 4 %. Le cold brew n’a pas de standard ; la plupart des chiffres pour la boisson finie tournent autour de 1,2 à 1,6 %. L’endroit où il infuse compte beaucoup : à température ambiante, il est complètement extrait après environ 10 heures et les recettes habituelles tombent dans cette plage ou juste au-dessus. Au frigo, il se dissout plus lentement et reste plus doux après 12 à 18 heures. Sur glace ou avec du lait, tout cold brew devient plus doux.',
-            'Qu’il devienne acide ou amer dépend de l’extraction, la part du marc qui se dissout : les standards de préparation visent 18 à 22 %. En dessous, le café est acide et creux ; au-dessus, amer et sec. Une mouture plus fine, une eau plus chaude et une préparation plus longue dissolvent plus. Si ton café est acide, prends une eau plus chaude, mouds plus fin ou prolonge la préparation. S’il est amer, fais l’inverse.',
+            'La force d’un café dépend de ce qui passe du café moulu dans l’eau. Un café filtre à 1:16 à 1:18 est considéré comme équilibré. À 1:13, il est nettement plus fort, à 1:20 il est léger.',
+            'Le café de la cafetière italienne se situe entre le café filtre et l’espresso. Le cold brew est plus corsé à température ambiante qu’au frigo, car tout se dissout plus lentement au froid. Sur des glaçons ou avec du lait, il devient encore plus doux.',
+            'Un café est acide et creux quand l’eau n’a pas tiré assez du café moulu, amer et sec quand elle en a trop tiré. Si le tien est acide, prends une eau plus chaude, mouds plus fin ou prolonge la préparation. S’il est amer, fais l’inverse.',
           ],
         },
       ],
@@ -2167,7 +2167,7 @@ const fr: ToolPagesContent = {
           heading: 'Combien de thé par tasse ?',
           paragraphs: [
             'En règle générale, compte 2 à 3 g de thé en vrac pour une tasse de 200 ml, soit 10 à 15 g pour un litre. Vas-y doucement avec les thés verts et blancs délicats, et sois un peu plus généreux avec le thé noir corsé et les tisanes et infusions de fruits.',
-            'La quantité et le temps d’infusion n’agissent pas pareil, cela dit. Plus de feuilles rendent toute la tasse plus concentrée, dans le même équilibre : pour un thé fort, compte environ moitié plus, pour un thé léger environ 40 % de moins. Le temps d’infusion change l’équilibre. Caféine, arômes et acides aminés sucrés se dissolvent dans les une à trois premières minutes, les tanins continuent d’arriver jusqu’à environ six à huit minutes. Un thé infusé peu de temps est donc frais et léger, plus longtemps plus rond et plus astringent, et au-delà seulement plus amer. Les tisanes et infusions de fruits ont peu de tanins : pour elles, plus longtemps veut surtout dire plus fort.',
+            'Tu l’aimes plus corsé ? Mets environ moitié plus de thé plutôt que de le laisser infuser plus longtemps. Pour un thé léger, mets-en environ 40 % de moins. La caféine, les arômes et les notes sucrées sont dans ta tasse au bout d’une à trois minutes, ensuite ce sont surtout les tanins qui arrivent. Un thé infusé peu de temps est donc frais et léger, puis il devient plus rond et plus astringent, et après six à huit minutes il ne fait plus que devenir amer. Les tisanes et infusions de fruits ont très peu de tanins, tu peux les laisser infuser plus longtemps sans souci.',
           ],
         },
         {
@@ -2251,7 +2251,7 @@ const fr: ToolPagesContent = {
         {
           question: 'Infuser plus longtemps rend-il le thé plus fort ?',
           answer:
-            'Oui, mais autrement que mettre plus de thé. En infusant plus longtemps, ce sont surtout plus de tanins qui se dissolvent : le thé devient plus rond et plus astringent, et après six à huit minutes seulement plus amer. Plus de feuilles le rendent plus fort sans changer l’équilibre.',
+            'Oui, mais surtout plus astringent, car de plus en plus de tanins se dissolvent avec le temps. Après six à huit minutes, le thé ne fait plus que devenir amer. Pour plus de goût, mieux vaut mettre plus de feuilles.',
         },
         {
           question: 'Comment faire un thé glacé avec du thé chaud ?',
