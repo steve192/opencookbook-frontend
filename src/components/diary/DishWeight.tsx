@@ -14,6 +14,7 @@ import {ChoiceChips} from '../ChoiceChips';
 import {Popup, PopupButton} from '../Popup';
 import {HintText, QuestionSection} from '../QuestionSection';
 import {AmountField} from './AmountField';
+import {DishPots} from './DishPots';
 
 const SOURCE_TEXTS = {
   WEIGHED: 'diary.dish.weighed',
@@ -29,37 +30,44 @@ const SOURCE_TEXTS = {
  * @return {string} how heavy it is and how that is known, a line for each pot that needs a weight
  */
 export const dishWeightText = (t: TFunction, texts: ReturnType<typeof useDiaryTexts>, dish: Dish): string => {
-  const pots = dish.pots.map((pot, index) => ({pot, name: potName(dish, index)}));
+  const pots = dish.pots.map((pot, index) => ({pot, name: dish.pots.length > 1 ? potName(dish, index) : t('diary.dish.whole')}));
   const weighable = pots.filter(({pot}) => needsWeight(pot));
   return (weighable.length > 0 ? weighable : pots).map(({pot, name}) => {
     const weight = pot.grams === null || pot.source === null ?
       t('diary.dish.unknown') :
-      t(SOURCE_TEXTS[pot.source], {weight: texts.grams(pot.grams)});
-    return dish.pots.length > 1 ? `${name}: ${weight}` : weight;
+      t(SOURCE_TEXTS[pot.source], {weight: pot.source === 'WEIGHED' ? texts.grams(pot.grams) : texts.roughGrams(pot.grams)});
+    return `${name}: ${weight}`;
   }).join('\n');
 };
 
-type Way = 'pot' | 'left' | 'none';
+type Way = 'food' | 'pot' | 'left';
 
-const WAYS: Way[] = ['pot', 'left', 'none'];
+const WAYS: Way[] = ['food', 'pot', 'left'];
 
-const WAY_TEXTS = {pot: 'diary.dish.weighPot', left: 'diary.dish.whatIsLeft', none: 'diary.dish.notWeighed'} as const;
+const WAY_TEXTS = {
+  food: {label: 'diary.dish.justFood', hint: 'diary.dish.justFoodHint'},
+  pot: {label: 'diary.dish.withPot', hint: 'diary.dish.potHint'},
+  left: {label: 'diary.dish.whatIsLeft', hint: 'diary.dish.leftHint'},
+} as const;
 
 interface Typed {
   way: Way;
+  food: string;
   full: string;
   empty: string;
   plates: string;
   left: string;
 }
 
-// Undefined where the numbers can't be right.
-const weightOf = ({way, full, empty, plates, left}: Typed): number | null | undefined => {
-  if (way === 'none') {
+// Null while nothing was typed, undefined where the numbers can't be right.
+const weightOf = ({way, food, full, empty, plates, left}: Typed): number | null | undefined => {
+  const typed = {food: [food], pot: [full, empty], left: [plates, left]}[way];
+  if (typed.every((text) => text.trim() === '')) {
     return null;
   }
-  const numbers = way === 'pot' ? [typedAmount(full), -(typedAmount(empty || '0') ?? NaN)] : [typedAmount(plates || '0'), typedAmount(left || '0')];
-  const grams = numbers.reduce<number>((sum, value) => sum + (value ?? NaN), 0);
+  // Somebody without leftovers leaves that field empty; a pot can't be left out like that.
+  const [first, second] = typed.map((text) => typedAmount(way === 'left' && text === '' ? '0' : text) ?? NaN);
+  const grams = way === 'food' ? first : way === 'pot' ? first - second : first + second;
   return grams > 0 ? grams : undefined;
 };
 
@@ -69,18 +77,18 @@ interface Props {
   plates: number[];
   onBack: () => void;
   onDismiss: () => void;
-  onPotsPress: () => void;
 }
 
 // Asks how heavy the finished dish is, for each pot that can't be told without a scale.
-export const DishWeight = ({dish, plates, onBack, onDismiss, onPotsPress}: Props) => {
+export const DishWeight = ({dish, plates, onBack, onDismiss}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
   const [saveDish, {isLoading: saving}] = useSaveDishMutation();
   const [failure, setFailure] = useState<string>();
+  const [dividing, setDividing] = useState(false);
   const [typed, setTyped] = useState<Typed[]>(() => dish.pots.map((pot, index) => ({
-    way: 'pot', full: pot.source === 'WEIGHED' ? String(pot.grams) : '', empty: '', left: '',
+    way: 'food', food: pot.source === 'WEIGHED' ? String(pot.grams) : '', full: '', empty: '', left: '',
     plates: plates[index] ? String(plates[index]) : '',
   })));
 
@@ -92,6 +100,11 @@ export const DishWeight = ({dish, plates, onBack, onDismiss, onPotsPress}: Props
       change: dishChange(dish, {weighed: weighed.map((grams) => grams ?? null)})}).unwrap()
         .then(onBack, (error) => setFailure(t(errorMessageKey(error))));
   };
+
+  // Inside, so what was typed is still there on coming back.
+  if (dividing) {
+    return <DishPots dish={dish} onDismiss={onDismiss} onBack={() => setDividing(false)} />;
+  }
 
   return (
     <Popup testID='dish-weight' title={t('diary.dish.title')} busy={saving} onBack={onBack} onDismiss={onDismiss}
@@ -115,8 +128,9 @@ export const DishWeight = ({dish, plates, onBack, onDismiss, onPotsPress}: Props
             {!needsWeight(pot) ?
               <HintText>{t('diary.dish.needsNoWeight')}</HintText> :
               <>
-                <ChoiceChips compact values={WAYS} isChosen={(each) => each === way} label={(each) => t(WAY_TEXTS[each])}
+                <ChoiceChips compact values={WAYS} isChosen={(each) => each === way} label={(each) => t(WAY_TEXTS[each].label)}
                   onToggle={(each) => change({way: each})} />
+                {way === 'food' && <View style={styles.fields}>{field('food', t('diary.dish.foodWeight'))}</View>}
                 {way === 'pot' &&
                   <View style={styles.fields}>
                     {field('full', t('diary.dish.potWithFood'))}
@@ -128,16 +142,14 @@ export const DishWeight = ({dish, plates, onBack, onDismiss, onPotsPress}: Props
                     {field('left', t('diary.dish.leftOver'))}
                   </View>}
                 <HintText>
-                  {way === 'none' ? t('diary.dish.withoutWeight') :
-                    grams ? t('diary.dish.foodIn', {weight: texts.grams(grams)}) :
-                      t(way === 'pot' ? 'diary.dish.potHint' : 'diary.dish.leftHint')}
+                  {grams && way !== 'food' ? t('diary.dish.foodIn', {weight: texts.grams(grams)}) : t(WAY_TEXTS[way].hint)}
                 </HintText>
               </>}
           </QuestionSection>
         );
       })}
       {(dish.pots.length > 1 || dish.pots[0].ingredients.length > 1) &&
-        <Button compact testID='several-pots' style={styles.pots} onPress={onPotsPress}>
+        <Button compact testID='several-pots' style={styles.pots} onPress={() => setDividing(true)}>
           {t(dish.pots.length > 1 ? 'diary.dish.changePots' : 'diary.dish.severalPots')}
         </Button>}
       {failure && <Text style={{color: colors.error}}>{failure}</Text>}

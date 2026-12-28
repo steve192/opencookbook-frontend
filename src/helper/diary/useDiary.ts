@@ -7,6 +7,7 @@ import {diaryChanged} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {newClientId} from '../clientId';
 import {SnackbarUtil} from '../GlobalSnackbar';
+import {VibrationUtils} from '../VibrationUtil';
 import {todayKey, weekKeyOf} from '../weekplan';
 import {targetOn, withUnsent} from './entries';
 import {useFoodDiary} from './useFoodDiary';
@@ -58,7 +59,9 @@ export const useDiaryChanges = () => {
   const add = useCallback((...entries: NewDiaryEntry[]) => {
     const added = entries.map((entry) => ({...entry, id: newClientId()}));
     added.forEach(save);
+    VibrationUtils.tap();
     SnackbarUtil.show({
+      aboveFooter: true,
       message: added.length === 1 ?
         t('diary.entry.added', {name: added[0].name}) :
         t('diary.entry.severalAdded', {count: added.length}),

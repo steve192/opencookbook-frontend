@@ -1,12 +1,14 @@
-import React from 'react';
+import {useIsFocused} from '@react-navigation/native';
+import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
 import {DiaryEntry, DiaryTarget} from '../../api/types/diary';
-import {sumOf} from '../../helper/diary/entries';
+import {energyOf, sumOf} from '../../helper/diary/entries';
 import {MACROS} from '../../helper/diary/macros';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useAppTheme} from '../../styles/CentralStyles';
+import {useScrollPosition} from '../ScrollPosition';
 import {EnergyLine} from './EnergyLine';
 import {NutrientBar} from './NutrientBar';
 import {ProgressRing} from './ProgressRing';
@@ -16,8 +18,28 @@ interface Props {
   target: DiaryTarget | undefined;
 }
 
+// Holds back what changes while another page is on top, so it is seen happening: back on this page, and at its top.
+const useSeenEntries = (current: DiaryEntry[]): DiaryEntry[] => {
+  const focused = useIsFocused();
+  const scroll = useScrollPosition();
+  const [seen, setSeen] = useState(current);
+  if (focused && seen !== current) {
+    setSeen(current);
+  }
+  const energy = energyOf(seen);
+  const last = useRef({focused, energy});
+  useEffect(() => {
+    if (focused && !last.current.focused && last.current.energy !== energy) {
+      scroll?.restore(0);
+    }
+    last.current = {focused, energy};
+  }, [focused, energy, scroll]);
+  return seen;
+};
+
 // What a day added up to, against the target where there is one.
-export const DaySummary = ({entries, target}: Props) => {
+export const DaySummary = ({target, ...props}: Props) => {
+  const entries = useSeenEntries(props.entries);
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
@@ -32,7 +54,7 @@ export const DaySummary = ({entries, target}: Props) => {
   return (
     <View style={[styles.card, {backgroundColor: colors.groupedCard}]}>
       <View style={styles.row}>
-        <ProgressRing progress={energy / wanted} size={120}>
+        <ProgressRing progress={energy / wanted} over={left < 0} size={120}>
           <Text variant="headlineSmall" style={styles.left}>{texts.number(Math.abs(left))}</Text>
           <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{t(left < 0 ? 'diary.day.over' : 'diary.day.left')}</Text>
         </ProgressRing>

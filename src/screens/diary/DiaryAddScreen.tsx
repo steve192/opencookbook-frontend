@@ -2,7 +2,7 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Icon, IconButton, Searchbar, Text, TouchableRipple} from 'react-native-paper';
+import {Button, Icon, IconButton, Searchbar, Surface, Text, TouchableRipple} from 'react-native-paper';
 import {useGetOftenQuery} from '../../api/endpoints/diary';
 import {DiaryFood, DiaryMeal} from '../../api/types/diary';
 import {EntryRow} from '../../components/diary/EntryRow';
@@ -16,6 +16,7 @@ import {ListGroup} from '../../components/ListGroup';
 import {ListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
 import {HintText} from '../../components/QuestionSection';
+import {ScreenFooter} from '../../components/ScreenFooter';
 import {addDays} from '../../helper/diary/days';
 import {hadAgain} from '../../helper/diary/entries';
 import {useDiaryChanges, useDiaryDay} from '../../helper/diary/useDiary';
@@ -27,7 +28,7 @@ import {useDelayed} from '../../helper/useDelayed';
 import {todayKey} from '../../helper/weekplan';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
-import {useAppTheme} from '../../styles/CentralStyles';
+import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiaryAddScreen'>;
 
@@ -81,9 +82,10 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
   const close = () => setAsked(undefined);
 
   return (
-    <PageFrame grouped>
-      <Searchbar testID='diary-search' value={typed} onChangeText={setTyped} placeholder={t('diary.add.search')} />
-      {searching ?
+    <Surface style={CentralStyles.screen}>
+      <PageFrame grouped>
+        <Searchbar testID='diary-search' value={typed} onChangeText={setTyped} placeholder={t('diary.add.search')} />
+        {searching ?
         <Results text={text} onAsk={setAsked} /> :
         <>
           <View style={styles.ways}>
@@ -113,10 +115,14 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
               })}
             </ListGroup>}
         </>}
-      {asked?.kind === 'food' && <FoodAmountDialog food={asked.food} day={day} meal={meal} onClose={close} />}
-      {asked?.kind === 'recipe' && <PortionSheet of={asked.of} day={day} meal={meal} onClose={close} />}
-      {asked?.kind === 'calories' && <JustCaloriesDialog day={day} meal={meal} onClose={close} />}
-    </PageFrame>
+        {asked?.kind === 'food' && <FoodAmountDialog food={asked.food} day={day} meal={meal} onClose={close} />}
+        {asked?.kind === 'recipe' && <PortionSheet of={asked.of} day={day} meal={meal} onClose={close} />}
+        {asked?.kind === 'calories' && <JustCaloriesDialog day={day} meal={meal} onClose={close} />}
+      </PageFrame>
+      <ScreenFooter>
+        <Button testID='diary-add-done' mode="contained" onPress={navigation.goBack}>{t('common.done')}</Button>
+      </ScreenFooter>
+    </Surface>
   );
 };
 

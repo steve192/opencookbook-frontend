@@ -5,7 +5,8 @@ import {useGetUserInfoQuery, useSetFoodDiaryMutation, useSetStartPageMutation} f
 import {useDeleteDiaryMutation, useExportDiaryMutation, useGetMyDiaryFoodsQuery} from '../../api/endpoints/diary';
 import {StartPage} from '../../api/types/account';
 import {DiaryTarget} from '../../api/types/diary';
-import {TargetFields, targetFrom, typedTargetOf} from '../../components/diary/TargetFields';
+import {typedEnergyOf} from '../../components/diary/EnergyFields';
+import {TargetFields, targetFrom} from '../../components/diary/TargetFields';
 import {ListGroup} from '../../components/ListGroup';
 import {ListRow, RadioListRow, SwitchListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
@@ -29,7 +30,7 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'DiarySettingsScreen'>;
 
 const TargetDialog = withPortal(function TargetDialog({target, onClose}: {target: DiaryTarget | undefined, onClose: () => void}) {
   const {t} = useTranslation('translation');
-  const [typed, setTyped] = useState(typedTargetOf(target));
+  const [typed, setTyped] = useState(typedEnergyOf(target));
   const {save, saving} = useSaveTarget(onClose);
   const changed = targetFrom(typed);
   return (

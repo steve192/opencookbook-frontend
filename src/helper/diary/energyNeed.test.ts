@@ -5,19 +5,18 @@ const woman: Body = {sex: 'FEMALE', age: 30, heightCm: 168, weightKg: 62};
 
 describe('the energy somebody needs', () => {
   it.each<[Body, Activity, number]>([
-    [woman, 'SITTING', 2062],
-    [woman, 'ON_THE_MOVE', 2364],
-    [{sex: 'FEMALE', age: 65, heightCm: 162, weightKg: 68}, 'SITTING', 1852],
-    [{sex: 'MALE', age: 30, heightCm: 182, weightKg: 80}, 'SITTING', 2739],
-    [{sex: 'MALE', age: 45, heightCm: 180, weightKg: 100}, 'ON_THE_MOVE', 3282],
-    [{sex: 'MALE', age: 65, heightCm: 176, weightKg: 82}, 'VERY_ACTIVE', 3093],
+    [woman, 'SITTING', 1631],
+    [woman, 'ON_THE_MOVE', 2106],
+    [{sex: 'FEMALE', age: 65, heightCm: 162, weightKg: 68}, 'OUT_AND_ABOUT', 1659],
+    [{sex: 'MALE', age: 30, heightCm: 180, weightKg: 100}, 'SITTING', 2376],
+    [{sex: 'MALE', age: 65, heightCm: 176, weightKg: 82}, 'VERY_ACTIVE', 2760],
   ])('of %o, %s, is %i kcal', (body, activity, kcal) => {
     expect(Math.round(energyNeed(body, activity))).toBe(kcal);
   });
 
   it('is rounded to 50 kcal, and 500 less to lose weight', () => {
-    expect(kcalFor(woman, 'SITTING', 'KEEP')).toBe(2050);
-    expect(kcalFor(woman, 'SITTING', 'LOSE')).toBe(1550);
+    expect(kcalFor(woman, 'SITTING', 'KEEP')).toBe(1650);
+    expect(kcalFor(woman, 'ON_THE_MOVE', 'LOSE')).toBe(1600);
     expect(kcalFor(woman, 'SITTING', 'TRACK')).toBeNull();
   });
 

@@ -59,8 +59,7 @@ export interface DiaryHabit {
 
 /** Something to add on a day, before anybody has to search for it. */
 export interface OpenDish {
-  /** Null for a meal that is only a text. */
-  recipeId: number | null;
+  recipeId: number;
   title: string;
   /** Null for a dish nobody planned. */
   plannedMealId: string | null;

@@ -5,8 +5,8 @@ import {Button, Portal, Surface, Text} from 'react-native-paper';
 import {DiaryTarget} from '../../api/types/diary';
 import {typedAmount} from '../../helper/typedNumber';
 import {
-  ACTIVITIES, Activity, ADULT_AGE, Body, ENERGY_NEED, Goal, goalsFor, isAdultBody, KCAL_STEP, kcalFor, LOWEST_KCAL,
-  proteinPerKg, Sex, targetWithProtein,
+  ACTIVITIES, Activity, ACTIVITY_FACTORS, ADULT_AGE, Body, Goal, goalsFor, isAdultBody, KCAL_STEP, kcalFor, LOWEST_KCAL,
+  proteinPerKg, RESTING_ENERGY, Sex, targetWithProtein,
 } from '../../helper/diary/energyNeed';
 import {MOST_KCAL} from '../../helper/diary/entries';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
@@ -22,7 +22,8 @@ import {HintText} from '../QuestionSection';
 import {ScreenFooter} from '../ScreenFooter';
 import {StepProgressBar} from '../StepProgressBar';
 import {AmountField} from './AmountField';
-import {TargetFields, targetFrom, typedTargetOf} from './TargetFields';
+import {typedEnergyOf} from './EnergyFields';
+import {TargetFields, targetFrom} from './TargetFields';
 
 type Step = 'you' | 'day' | 'goal' | 'result' | 'ownNumber';
 
@@ -63,7 +64,7 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
   const [activity, setActivity] = useState<Activity>();
   const [chosenGoal, setGoal] = useState<Goal>('KEEP');
   const [adjusted, setAdjusted] = useState<number>();
-  const [ownNumber, setOwnNumber] = useState(typedTargetOf(undefined));
+  const [ownNumber, setOwnNumber] = useState(typedEnergyOf(undefined));
   const [formulaShown, setFormulaShown] = useState(false);
 
   const age = typedAmount(typed.age);
@@ -169,9 +170,9 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
     {label: t('diary.macros.carbohydrates'), value: target.carbohydrates, why: t('diary.wizard.carbohydratesWhy')},
   ];
   const adjust = (steps: number) => () => setAdjusted(energyKcal + steps * KCAL_STEP);
-  const {perYear, activities} = ENERGY_NEED[adult.sex];
-  const coefficients = activities[activity];
   const number = (value: number) => value.toLocaleString(texts.locale);
+  const {base, perKg: kcalPerKg, perCm, perYear} = RESTING_ENERGY;
+  const sexBase = base[adult.sex];
 
   return layout(<>
     <View style={[styles.result, {backgroundColor: colors.groupedCard}]}>
@@ -203,8 +204,9 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
     <Portal>
       <Popup visible={formulaShown} title={t('diary.wizard.formula')} onDismiss={() => setFormulaShown(false)}>
         <Text variant="bodyMedium">
-          {`${number(coefficients.base)} − ${number(perYear)} × ${number(adult.age)} + ${number(coefficients.perCm)} × ` +
-            `${number(adult.heightCm)} + ${number(coefficients.perKg)} × ${number(adult.weightKg)}`}
+          {`(${number(kcalPerKg)} × ${number(adult.weightKg)} + ${number(perCm)} × ${number(adult.heightCm)} − ` +
+            `${number(perYear)} × ${number(adult.age)} ${sexBase < 0 ? '−' : '+'} ${number(Math.abs(sexBase))}) × ` +
+            number(ACTIVITY_FACTORS[activity])}
         </Text>
         <Text variant="bodyMedium">{t('diary.wizard.formulaText')}</Text>
       </Popup>

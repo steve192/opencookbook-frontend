@@ -28,7 +28,7 @@ export const NameQuestion = () => {
   };
 
   return (
-    <Surface style={CentralStyles.screen}>
+    <Surface style={[CentralStyles.screen, {backgroundColor: theme.colors.groupedPage}]}>
       <AppScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[CentralStyles.contentContainer, styles.centered]}>

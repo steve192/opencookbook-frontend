@@ -26,32 +26,12 @@ export const KCAL_STEP = 50;
 
 const LIMITS = {age: [ADULT_AGE, 110], heightCm: [120, 230], weightKg: [30, 300]} as const;
 
-// kcal = base - perYear * age + perCm * height + perKg * weight, measured for each sex and activity
-interface Coefficients {
-  base: number;
-  perCm: number;
-  perKg: number;
-}
+/** What a body uses at rest: a base for its sex, plus something for its weight and height, minus something for its age. */
+export const RESTING_ENERGY = {base: {FEMALE: -161, MALE: 5}, perKg: 10, perCm: 6.25, perYear: 5} as const;
 
-export const ENERGY_NEED: Record<Sex, {perYear: number, activities: Record<Activity, Coefficients>}> = {
-  FEMALE: {
-    perYear: 7.01,
-    activities: {
-      SITTING: {base: 584.90, perCm: 5.72, perKg: 11.71},
-      OUT_AND_ABOUT: {base: 575.77, perCm: 6.60, perKg: 12.14},
-      ON_THE_MOVE: {base: 710.25, perCm: 6.54, perKg: 12.34},
-      VERY_ACTIVE: {base: 511.83, perCm: 9.07, perKg: 12.56},
-    },
-  },
-  MALE: {
-    perYear: 10.83,
-    activities: {
-      SITTING: {base: 753.07, perCm: 6.50, perKg: 14.10},
-      OUT_AND_ABOUT: {base: 581.47, perCm: 8.30, perKg: 14.94},
-      ON_THE_MOVE: {base: 1004.82, perCm: 6.52, perKg: 15.91},
-      VERY_ACTIVE: {base: -517.88, perCm: 15.61, perKg: 19.11},
-    },
-  },
+/** How many times that a normal day takes. */
+export const ACTIVITY_FACTORS: Record<Activity, number> = {
+  SITTING: 1.2, OUT_AND_ABOUT: 1.375, ON_THE_MOVE: 1.55, VERY_ACTIVE: 1.725,
 };
 
 const DEFICIT_KCAL = 500;
@@ -71,9 +51,8 @@ export const isAdultBody = (body: Partial<Body>): body is Body =>
   });
 
 export const energyNeed = ({sex, age, heightCm, weightKg}: Body, activity: Activity): number => {
-  const {perYear, activities} = ENERGY_NEED[sex];
-  const {base, perCm, perKg} = activities[activity];
-  return base - perYear * age + perCm * heightCm + perKg * weightKg;
+  const {base, perKg, perCm, perYear} = RESTING_ENERGY;
+  return (perKg * weightKg + perCm * heightCm - perYear * age + base[sex]) * ACTIVITY_FACTORS[activity];
 };
 
 const mayLoseWeight = ({age, heightCm, weightKg}: Body): boolean =>

@@ -1,4 +1,4 @@
-import {DiaryEntry, Dish, DishChange, DishPot, OpenDish} from '../../api/types/diary';
+import {DiaryEntry, Dish, DishChange, DishPot} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
 import {Recipe} from '../../api/types/recipes';
 import {scaleNutrients} from '../nutrition';
@@ -20,10 +20,10 @@ export const total = (grams: number[]) => grams.reduce((sum, value) => sum + val
 
 /**
  * @param {DiaryEntry[]} entries what is in the diary on that day
- * @param {OpenDish} dish something to add
+ * @param {object} dish something to add
  * @return {boolean} whether it was added already
  */
-export const isInDiary = (entries: DiaryEntry[], dish: Pick<OpenDish, 'plannedMealId' | 'recipeId'>): boolean =>
+export const isInDiary = (entries: DiaryEntry[], dish: Pick<DiaryEntry, 'plannedMealId' | 'recipeId'>): boolean =>
   entries.some(({plannedMealId, recipeId}) => plannedMealId !== null && dish.plannedMealId !== null ?
     plannedMealId === dish.plannedMealId :
     recipeId !== null && recipeId === dish.recipeId);
@@ -70,6 +70,19 @@ export const holdsTooMuch = (pots: DishPot[], plates: number[][]): boolean =>
     total(plates.map((plate) => plate[index] ?? 0)) > pot.grams);
 
 /**
+ * @param {Dish} dish a dish
+ * @return {number | undefined} what a serving weighs in grams, as far as every pot's weight is known
+ */
+export const servingGrams = ({pots, servings}: Pick<Dish, 'pots' | 'servings'>): number | undefined =>
+  pots.every(({grams}) => grams !== null) ? total(pots.map(({grams}) => grams ?? 0)) / servings : undefined;
+
+export const ownPotsOf = (dish: Dish): number[][] => dish.pots.slice(1).map(({ingredients}) => ingredients.map(({id}) => id));
+
+// The same for every order in which the same pots can be named.
+export const divisionKey = (ownPots: number[][]): string =>
+  ownPots.map((pot) => [...pot].sort((one, other) => one - other).join()).sort().join(';');
+
+/**
  * @param {Dish} dish the dish as it is known
  * @param {object} changed the new weights, or its new division into pots
  * @return {DishChange} what to save, keeping only weights somebody measured
@@ -78,7 +91,7 @@ export const dishChange = (dish: Dish, changed: {
   ownPots?: number[][],
   weighed?: (number | null)[],
 }): DishChange => {
-  const ownPots = changed.ownPots ?? dish.pots.slice(1).map((pot) => pot.ingredients.map(({id}) => id));
+  const ownPots = changed.ownPots ?? ownPotsOf(dish);
   const weighed = changed.weighed ?? dish.pots.map(({grams, source}) => source === 'WEIGHED' ? grams : null);
   return {
     servings: dish.servings,

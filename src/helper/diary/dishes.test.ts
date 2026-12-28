@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {cookedLately, dishChange, dishServing, holdsTooMuch, isInDiary, plateNutrients, servingOf} from './dishes';
+import {cookedLately, dishChange, dishServing, divisionKey, holdsTooMuch, isInDiary, plateNutrients,
+  servingGrams, servingOf} from './dishes';
 import {NO_NUTRIENTS} from './entries';
 import {dish, entry, pot} from './testDiary';
 
@@ -32,6 +33,16 @@ describe('a dish', () => {
   it('is saved with measured weights only', () => {
     const change = dishChange(dish(pot(1500, 1000, 'WEIGHED'), pot(900, 700, 'PLAIN_FOOD', 5)), {});
     expect(change.pots).toEqual([{ingredientIds: [], grams: 1000}, {ingredientIds: [5], grams: null}]);
+  });
+
+  it('has servings of a known weight once every pot has one', () => {
+    expect(servingGrams(dish(pot(1500, 1000, 'WEIGHED'), pot(900, 700, 'PLAIN_FOOD')))).toBe(425);
+    expect(servingGrams(dish(pot(1500, null, null), pot(900, 700, 'PLAIN_FOOD')))).toBeUndefined();
+  });
+
+  it('is divided the same whichever pot or ingredient was named first', () => {
+    expect(divisionKey([[3, 12], [5]])).toBe(divisionKey([[5], [12, 3]]));
+    expect(divisionKey([[3], [5]])).not.toBe(divisionKey([[3, 5]]));
   });
 
   it('has the same serving however many pots it was cooked in', () => {

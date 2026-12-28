@@ -49,7 +49,7 @@ export const CookingTimerWatcher = () => {
         void clearRunningTimerNotification(key);
         // A notification Android is holding back rings now, rather than minutes late
         void ringPendingAlertNow(key);
-        VibrationUtils.longPressFeedbackVibration();
+        VibrationUtils.tap();
         SnackbarUtil.show({message: timerDoneMessage(t, timer)});
         dispatch(timerStopped(key));
       });

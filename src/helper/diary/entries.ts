@@ -4,6 +4,7 @@ import {DiaryChange} from '../../redux/features/diarySlice';
 import {mealTypeAt} from '../mealTypes';
 import {scaleNutrients} from '../nutrition';
 import {todayKey} from '../weekplan';
+import {EnergyAndMacros} from './macros';
 
 export const DIARY_MEALS: DiaryMeal[] = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'];
 
@@ -68,17 +69,17 @@ export const withAmount = (entry: DiaryEntry, amount: number): DiaryEntry =>
   entry.amount === null ? entry :
     {...entry, amount, nutrients: scaleNutrients(entry.nutrients, amount / entry.amount)};
 
-// Of an entry with only calories.
-export const withEnergy = (entry: DiaryEntry, energyKcal: number): DiaryEntry =>
-  ({...entry, nutrients: {...entry.nutrients, energyKcal}});
+// For an entry whose values were typed.
+export const withValues = (entry: DiaryEntry, values: EnergyAndMacros): DiaryEntry =>
+  ({...entry, nutrients: {...entry.nutrients, ...values}});
 
 const NOTHING = {
   amount: null, unit: null, nutrients: NO_NUTRIENTS, recipeId: null, catalogueFoodId: null, diaryFoodId: null,
   plannedMealId: null, picture: null,
 };
 
-export const caloriesEntry = (name: string, energyKcal: number, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
-  ({...NOTHING, name, day, meal, nutrients: {...NO_NUTRIENTS, energyKcal}});
+export const caloriesEntry = (name: string, values: EnergyAndMacros, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
+  ({...NOTHING, name, day, meal, nutrients: {...NO_NUTRIENTS, ...values}});
 
 export const foodEntry = (food: DiaryFood, amount: number, nutrients: Nutrients, day: string, meal: DiaryMeal):
     Omit<DiaryEntry, 'id'> => ({

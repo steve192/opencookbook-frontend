@@ -81,7 +81,7 @@ export const DiaryScreen = ({navigation}: Props) => {
         onNext={daysAgo > 0 ? () => setDaysAgo(daysAgo - 1) : undefined} />
       {entries ?
         <PageFrame grouped refresh={{refreshing, onRefresh: refresh}}>
-          <DaySummary entries={entries} target={targetOn(targets, day)} />
+          <DaySummary key={day} entries={entries} target={targetOn(targets, day)} />
           <OpenDishes day={day} entries={entries} />
           {DIARY_MEALS.map((meal) => {
             const had = mealEntries(meal);

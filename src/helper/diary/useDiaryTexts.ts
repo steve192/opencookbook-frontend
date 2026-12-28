@@ -58,6 +58,8 @@ export const useDiaryTexts = () => {
       kcal,
       number: (value: number) => Math.round(value).toLocaleString(locale),
       grams: (value: number) => measured(value, 'GRAM'),
+      // To the nearest ten: more would look measured.
+      roughGrams: (value: number) => measured(Math.round(value / 10) * 10, 'GRAM'),
       servingsShort: (amount: number) => formatServings(amount, locale),
       measured,
       portionOf,

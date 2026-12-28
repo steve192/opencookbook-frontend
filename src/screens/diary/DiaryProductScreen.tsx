@@ -5,7 +5,6 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
 import {DiaryFood, DiaryMeal} from '../../api/types/diary';
 import {FoodAmountForm, useFoodAmount} from '../../components/diary/FoodAmountForm';
-import {JustCaloriesDialog} from '../../components/diary/JustCaloriesDialog';
 import {MealChips} from '../../components/diary/MealChips';
 import {OptionCard} from '../../components/OptionCard';
 import {PageFrame} from '../../components/PageFrame';
@@ -81,8 +80,7 @@ const KnownProduct = ({navigation, route, product}: Props & {product: DiaryFood}
 
 const UnknownProduct = ({navigation, route}: Props) => {
   const {t} = useTranslation('translation');
-  const {day, meal, barcode} = route.params;
-  const [justCalories, setJustCalories] = useState(false);
+  const {barcode} = route.params;
   return (
     <PageFrame>
       <View style={styles.unknown}>
@@ -95,12 +93,7 @@ const UnknownProduct = ({navigation, route}: Props) => {
           onPress={() => navigation.navigate('DiaryLabelScreen', {barcode})} />
         <OptionCard icon="food-apple-outline" title={t('diary.product.plainFood')} description={t('diary.product.plainFoodHint')}
           onPress={() => navigation.navigate('DiaryPickFoodScreen', {barcode})} />
-        <OptionCard icon="fire" title={t('diary.calories.just')} description={t('diary.product.justCaloriesHint')}
-          onPress={() => setJustCalories(true)} />
       </View>
-      {justCalories &&
-        <JustCaloriesDialog day={day} meal={meal} onClose={() => setJustCalories(false)}
-          onAdded={navigation.goBack} />}
     </PageFrame>
   );
 };

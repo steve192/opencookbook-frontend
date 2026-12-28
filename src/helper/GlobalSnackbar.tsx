@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Portal, Snackbar} from 'react-native-paper';
 import {useTranslation} from 'react-i18next';
+import {FOOTER_HEIGHT} from '../components/ScreenFooter';
 import {useAppTheme} from '../styles/CentralStyles';
 import {createGlobalOverlay} from './globalOverlay';
 
@@ -11,6 +12,8 @@ interface Options {
   onAction?: () => void;
   /** How long to leave it up. Defaults to long enough to read, not long enough to annoy. */
   duration?: number;
+  /** Leaves the page's buttons or tabs free, for a message after which people go on right away. */
+  aboveFooter?: boolean;
 }
 
 /** Long enough to read a sentence. The old twenty seconds sat over the screen for an age. */
@@ -48,6 +51,7 @@ export const GlobalSnackbar = () => {
   return (
     <Portal>
       <Snackbar
+        wrapperStyle={options.aboveFooter && {bottom: FOOTER_HEIGHT}}
         duration={options.duration ?? (action ? ACTION_DURATION : DEFAULT_DURATION)}
         visible={visible}
         onDismiss={dismiss}

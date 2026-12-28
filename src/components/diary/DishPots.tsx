@@ -6,7 +6,7 @@ import {useSaveDishMutation} from '../../api/endpoints/diary';
 import {Dish} from '../../api/types/diary';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {toggledIn} from '../../helper/choices';
-import {dishChange, MOST_POTS} from '../../helper/diary/dishes';
+import {dishChange, divisionKey, MOST_POTS, ownPotsOf} from '../../helper/diary/dishes';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {ChoiceChips} from '../ChoiceChips';
 import {Popup, PopupButton} from '../Popup';
@@ -25,16 +25,21 @@ export const DishPots = ({dish, onBack, onDismiss}: Props) => {
   const [saveDish, {isLoading: saving}] = useSaveDishMutation();
   const [failure, setFailure] = useState<string>();
   const [ownPots, setOwnPots] = useState<number[][]>(() =>
-    dish.pots.length > 1 ? dish.pots.slice(1).map(({ingredients}) => ingredients.map(({id}) => id)) : [[]]);
+    dish.pots.length > 1 ? ownPotsOf(dish) : [[]]);
   const ingredients = dish.pots.flatMap((pot) => pot.ingredients);
   const inOwnPot = new Set(ownPots.flat());
   // Something has to be left for the first pot.
   const nothingLeft = ingredients.every(({id}) => inOwnPot.has(id));
 
-  const save = (pots: number[][]) => {
+  const save = (chosen: number[][]) => {
+    const pots = chosen.filter((pot) => pot.length > 0);
+    if (divisionKey(pots) === divisionKey(ownPotsOf(dish))) {
+      onBack();
+      return;
+    }
     setFailure(undefined);
     saveDish({dish: {recipeId: dish.recipeId, cookedOn: dish.cookedOn},
-      change: dishChange(dish, {ownPots: pots.filter((pot) => pot.length > 0), weighed: []})}).unwrap()
+      change: dishChange(dish, {ownPots: pots, weighed: []})}).unwrap()
         .then(onBack, (error) => setFailure(t(errorMessageKey(error))));
   };
 

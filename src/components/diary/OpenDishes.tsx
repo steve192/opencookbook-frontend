@@ -12,7 +12,7 @@ import {todayKey} from '../../helper/weekplan';
 import {ListGroup} from '../ListGroup';
 import {ListRow} from '../ListRow';
 import {FoodThumbnail} from './FoodThumbnail';
-import {HowMuch} from './HowMuch';
+import {PortionSheet} from './PortionSheet';
 
 interface RowProps {
   dish: OpenDish;
@@ -23,7 +23,7 @@ interface RowProps {
 const OpenDishRow = ({dish, onAskHowMuch, onAddPlate}: RowProps) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
-  const {data: recipe} = useRecipe(dish.recipeId ?? 0);
+  const {data: recipe} = useRecipe(dish.recipeId);
   const energy = recipe && servingOf(recipe)?.energyKcal;
   const {plate} = dish;
   const description = plate ?
@@ -55,7 +55,7 @@ export const OpenDishes = ({day, meal, entries}: Props) => {
   const open = dishes?.filter((dish) => !isInDiary(entries, dish)) ?? [];
 
   const addPlate = ({recipeId, title, plannedMealId}: OpenDish, {grams, nutrients}: NonNullable<OpenDish['plate']>) =>
-    add(recipeEntry({recipeId: recipeId!, name: title, plannedMealId}, total(grams), 'GRAM', nutrients!, day,
+    add(recipeEntry({recipeId, name: title, plannedMealId}, total(grams), 'GRAM', nutrients!, day,
         meal ?? usualMeal(day)));
 
   return (
@@ -68,7 +68,7 @@ export const OpenDishes = ({day, meal, entries}: Props) => {
           ))}
         </ListGroup>}
       {asked &&
-        <HowMuch of={{...asked, plate: asked.plate?.grams}} day={day} meal={meal} onClose={() => setAsked(undefined)} />}
+        <PortionSheet of={{...asked, plate: asked.plate?.grams}} day={day} meal={meal} onClose={() => setAsked(undefined)} />}
     </>
   );
 };

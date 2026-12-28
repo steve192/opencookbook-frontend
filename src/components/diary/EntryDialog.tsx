@@ -2,13 +2,14 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 import {DiaryEntry} from '../../api/types/diary';
-import {isSavable, withAmount, withEnergy} from '../../helper/diary/entries';
+import {isSavable, withAmount, withValues} from '../../helper/diary/entries';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {unitSymbol} from '../../helper/diary/useDiaryTexts';
 import {typedAmount} from '../../helper/typedNumber';
 import {withPortal} from '../../helper/withPortal';
 import {Popup, PopupButton} from '../Popup';
 import {AmountField} from './AmountField';
+import {EnergyFields, energyFrom, TypedEnergy, typedEnergyOf} from './EnergyFields';
 import {EnergyLine} from './EnergyLine';
 import {MealChips} from './MealChips';
 import {ServingsChoice} from './ServingsChoice';
@@ -23,13 +24,15 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
   const {t} = useTranslation('translation');
   const {save, remove} = useDiaryChanges();
   const [meal, setMeal] = useState(entry.meal);
-  const known = entry.amount ?? entry.nutrients.energyKcal ?? 0;
+  const known = entry.amount ?? 0;
   // Shown rounded, but kept as it is while only the meal is changed.
   const [typed, setTyped] = useState<string>();
+  const [typedEnergy, setTypedEnergy] = useState<TypedEnergy>();
   const [servings, setServings] = useState(entry.amount ?? 1);
 
   const amount = entry.unit === 'SERVING' ? servings : typed === undefined ? known : typedAmount(typed);
-  const changed = amount ? (entry.unit === null ? withEnergy(entry, amount) : withAmount(entry, amount)) : undefined;
+  const energy = typedEnergy ? energyFrom(typedEnergy) : entry.nutrients;
+  const changed = entry.unit === null ? energy && withValues(entry, energy) : amount ? withAmount(entry, amount) : undefined;
 
   return (
     <Popup testID='diary-entry' title={entry.name} onDismiss={onDismiss}
@@ -47,11 +50,12 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
           {t('common.save')}
         </PopupButton>
       </>}>
-      {entry.unit === 'SERVING' ?
-        <ServingsChoice servings={servings} onChange={setServings} /> :
+      {entry.unit === 'SERVING' && <ServingsChoice servings={servings} onChange={setServings} />}
+      {entry.unit === null && <EnergyFields typed={typedEnergy ?? typedEnergyOf(entry.nutrients)} onChange={setTypedEnergy} />}
+      {(entry.unit === 'GRAM' || entry.unit === 'MILLILITRE') &&
         <View style={{flexDirection: 'row'}}>
-          <AmountField label={t(entry.unit === null ? 'diary.calories.label' : 'diary.portion.howMuch')}
-            unit={entry.unit === null ? 'kcal' : unitSymbol(entry.unit)} value={typed ?? String(Math.round(known))} onChange={setTyped} />
+          <AmountField label={t('diary.portion.howMuch')} unit={unitSymbol(entry.unit)} value={typed ?? String(Math.round(known))}
+            onChange={setTyped} />
         </View>}
       {entry.unit !== null && <EnergyLine nutrients={changed?.nutrients} />}
       <MealChips meal={meal} onChange={setMeal} />

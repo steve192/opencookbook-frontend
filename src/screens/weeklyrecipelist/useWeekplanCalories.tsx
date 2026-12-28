@@ -1,10 +1,10 @@
 import React, {useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
-import {Button, Text} from 'react-native-paper';
+import {Pressable, StyleSheet, View} from 'react-native';
+import {Icon, Text} from 'react-native-paper';
 import {useGetRecipesQuery} from '../../api/endpoints/recipes';
 import {WeekplanDayRecipeInfo} from '../../api/types/weekplan';
-import {HowMuch, MealToAdd} from '../../components/diary/HowMuch';
+import {PortionOf, PortionSheet} from '../../components/diary/PortionSheet';
 import {dayEnergy} from '../../helper/diary/dayEnergy';
 import {isInDiary, servingOf} from '../../helper/diary/dishes';
 import {targetOn} from '../../helper/diary/entries';
@@ -38,7 +38,7 @@ export const useWeekplanCalories = (weekKey: string) => {
   const {entries: known, targets} = useDiaryWeek(wanted ? weekKey : undefined);
   const entries = known ?? [];
   const {data: recipes} = useGetRecipesQuery();
-  const [asked, setAsked] = useState<{of: MealToAdd, day: string}>();
+  const [asked, setAsked] = useState<{of: PortionOf, day: string}>();
   const today = todayKey();
 
   const kcalOfRecipe = useMemo(() => new Map((recipes ?? []).flatMap((recipe) => {
@@ -66,19 +66,23 @@ export const useWeekplanCalories = (weekKey: string) => {
     return {
       summary: summary && <Text variant="bodySmall" testID={`calories-${day}`} style={styles.summary}>{summary}</Text>,
       ofMeal: (meal) => {
-        const planned = plannedMealOf(meal);
-        const energy = meal.recipeId === undefined ? undefined : kcalOfRecipe.get(meal.recipeId);
-        const had = isInDiary(entries.filter((entry) => entry.day === day), planned);
+        const {recipeId, plannedMealId} = plannedMealOf(meal);
+        if (recipeId === null) {
+          return null;
+        }
+        const energy = kcalOfRecipe.get(recipeId);
+        const had = isInDiary(entries.filter((entry) => entry.day === day), {recipeId, plannedMealId});
         // Not both: what somebody had is rarely exactly one serving.
         const fact = had ? t('diary.weekplan.inDiary') : energy !== undefined && texts.kcal(energy);
         return (
           <View style={styles.meal}>
             {fact && <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{fact}</Text>}
             {!had && day <= today &&
-              <Button compact mode="contained-tonal" labelStyle={styles.askLabel} onPress={() => setAsked({day,
-                of: {...planned, title: meal.title, cookedOn: meal.leftoverOf ?? day}})}>
-                {t('diary.open.howMuch')}
-              </Button>}
+              <Pressable testID='weekplan-add-to-diary' accessibilityRole="button" hitSlop={10} style={styles.add}
+                onPress={() => setAsked({day, of: {recipeId, plannedMealId, title: meal.title, cookedOn: meal.leftoverOf ?? day}})}>
+                <Icon source="notebook-plus-outline" size={16} color={colors.primaryText} />
+                <Text variant="labelMedium" style={{color: colors.primaryText}}>{t('diary.weekplan.add')}</Text>
+              </Pressable>}
           </View>
         );
       },
@@ -87,12 +91,12 @@ export const useWeekplanCalories = (weekKey: string) => {
 
   return {
     caloriesOf: wanted && known ? caloriesOf : undefined,
-    dialog: asked && <HowMuch {...asked} onClose={() => setAsked(undefined)} />,
+    dialog: asked && <PortionSheet {...asked} onClose={() => setAsked(undefined)} />,
   };
 };
 
 const styles = StyleSheet.create({
   summary: {marginLeft: 52, marginBottom: 4},
-  meal: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8},
-  askLabel: {marginVertical: 4, marginHorizontal: 10},
+  meal: {flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 4},
+  add: {flexDirection: 'row', alignItems: 'center', gap: 4},
 });
