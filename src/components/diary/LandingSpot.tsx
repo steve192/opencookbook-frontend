@@ -31,12 +31,12 @@ export const LandingSpot = ({ref, landings, size = 80, swell = 1.03, sparkling =
       setBursts((going) => [...going, landings]);
     }
   }, [landings, sparkling, swell, swelling]);
+  const burstDone = (burst: number) => setBursts((going) => going.filter((each) => each !== burst));
   const swollen = useAnimatedStyle(() => ({transform: [{scale: swelling.get()}]}));
   return (
     <View ref={ref} collapsable={false} style={styles.spot}>
       <Animated.View style={swollen}>{children}</Animated.View>
-      {bursts.map((burst) =>
-        <Sparkles key={burst} size={size} onDone={() => setBursts((going) => going.filter((each) => each !== burst))} />)}
+      {bursts.map((burst) => <Sparkles key={burst} size={size} onDone={() => burstDone(burst)} />)}
     </View>
   );
 };

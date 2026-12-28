@@ -77,13 +77,13 @@ const Statistics = ({kind, period, statistics, before, target, onNutrientPress}:
     // Room beyond the reference, so having more shows.
     const full = reference ? Math.max(reference.grams * 1.25, value ?? 0) : value ?? 1;
     const grams = formatNutrient(value, 'g', texts.locale);
+    const bound = reference &&
+      t(reference.atLeast ? 'diary.statistics.atLeast' : 'diary.statistics.upTo', {amount: texts.grams(reference.grams)});
     return {
       label: t(NUTRIENT_NAMES[nutrient]),
       progress: (value ?? 0) / full,
       markAt: reference && reference.grams / full,
-      value: reference ?
-        `${grams} · ${t(reference.atLeast ? 'diary.statistics.atLeast' : 'diary.statistics.upTo', {amount: texts.grams(reference.grams)})}` :
-        grams,
+      value: bound ? `${grams} · ${bound}` : grams,
     };
   };
 

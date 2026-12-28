@@ -1,5 +1,5 @@
 /** EAN-8, UPC-A and EAN-13. */
-const LENGTHS = [8, 12, 13];
+const LENGTHS = new Set([8, 12, 13]);
 
 /**
  * @param {string} text what was typed below the bars
@@ -7,7 +7,7 @@ const LENGTHS = [8, 12, 13];
  */
 export const typedBarcode = (text: string): string | undefined => {
   const digits = text.replace(/\s/g, '');
-  if (!/^\d+$/.test(digits) || !LENGTHS.includes(digits.length)) {
+  if (!/^\d+$/.test(digits) || !LENGTHS.has(digits.length)) {
     return undefined;
   }
   const sum = [...digits].reverse().reduce((total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 1 : 3), 0);

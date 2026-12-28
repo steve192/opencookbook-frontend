@@ -11,6 +11,6 @@ import {shareAsync} from 'expo-sharing';
 export const saveTextFile = async (name: string, type: string, text: string): Promise<void> => {
   const file = new File(Paths.cache, name);
   file.create({overwrite: true});
-  file.write(text);
+  await file.write(text);
   await shareAsync(file.uri, {mimeType: type, dialogTitle: name});
 };

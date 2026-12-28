@@ -26,9 +26,10 @@ const OpenDishRow = ({dish, onAskHowMuch, onAddPlate}: RowProps) => {
   const {data: recipe} = useRecipe(dish.recipeId);
   const energy = recipe && servingOf(recipe)?.energyKcal;
   const {plate} = dish;
+  const serving = energy == null ? undefined : t('diary.open.serving', {energy: texts.kcal(energy)});
   const description = plate ?
     t('diary.open.plate', {name: plate.servedBy, amount: texts.grams(total(plate.grams))}) :
-    energy != null ? t('diary.open.serving', {energy: texts.kcal(energy)}) : undefined;
+    serving;
   return (
     <ListRow title={dish.title} description={description} left={<FoodThumbnail recipeId={dish.recipeId} />}
       onPress={onAskHowMuch}

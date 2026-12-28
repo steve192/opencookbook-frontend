@@ -19,6 +19,9 @@ const dishUrl = ({recipeId, cookedOn}: DishRef) => `/diary/recipes/${recipeId}/d
 // What an entry shows up in besides its week.
 const ENTRIES_CHANGED = [{type: 'Diary', id: 'OFTEN'}, {type: 'Diary', id: 'STATISTICS'}, 'DiaryDish'] as const;
 
+const changeWeek = (day: string, change: (entries: DiaryEntry[]) => DiaryEntry[]) =>
+  diaryApi.util.updateQueryData('getDiaryWeek', weekKeyOf(day), (week) => ({...week, entries: change(week.entries)}));
+
 const diaryApi = api.injectEndpoints({
   endpoints: (builder) => {
     // The changed week shows it at once and is fetched again, as one on its way may not have it yet.
@@ -28,8 +31,8 @@ const diaryApi = api.injectEndpoints({
         builder.mutation<Result, Arg>({
           query: request,
           onQueryStarted: (arg, {dispatch, queryFulfilled}) => {
-            queryFulfilled.then(({data}) => dispatch(diaryApi.util.updateQueryData('getDiaryWeek', weekKeyOf(arg.day),
-                (week) => ({...week, entries: change(week.entries, arg, data)}))), () => undefined);
+            queryFulfilled.then(({data}) => dispatch(changeWeek(arg.day, (entries) => change(entries, arg, data))),
+                () => undefined);
           },
           invalidatesTags: (_result, _error, {day}) => [{type: 'Diary', id: weekKeyOf(day)}, ...ENTRIES_CHANGED],
         });

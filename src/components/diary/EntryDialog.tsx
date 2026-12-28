@@ -30,9 +30,16 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
   const [typedEnergy, setTypedEnergy] = useState<TypedEnergy>();
   const [servings, setServings] = useState(entry.amount ?? 1);
 
-  const amount = entry.unit === 'SERVING' ? servings : typed === undefined ? known : typedAmount(typed);
-  const energy = typedEnergy ? energyFrom(typedEnergy) : entry.nutrients;
-  const changed = entry.unit === null ? energy && withValues(entry, energy) : amount ? withAmount(entry, amount) : undefined;
+  const withTyped = (): DiaryEntry | undefined => {
+    if (entry.unit === null) {
+      const energy = typedEnergy ? energyFrom(typedEnergy) : entry.nutrients;
+      return energy && withValues(entry, energy);
+    }
+    const typedOrKnown = typed === undefined ? known : typedAmount(typed);
+    const amount = entry.unit === 'SERVING' ? servings : typedOrKnown;
+    return amount ? withAmount(entry, amount) : undefined;
+  };
+  const changed = withTyped();
 
   return (
     <Popup testID='diary-entry' title={entry.name} onDismiss={onDismiss}

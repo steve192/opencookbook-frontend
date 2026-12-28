@@ -39,15 +39,18 @@ export const servingOf = ({nutrition, servings}: Pick<Recipe, 'nutrition' | 'ser
   return nutrition.basis === 'SERVING' ? nutrition.values : scaleNutrients(nutrition.values, 1 / Math.max(1, servings));
 };
 
-export const dishServing = (dish: Dish): Nutrients =>
-  scaleNutrients(sumOf(dish.pots.map(({nutrients}) => nutrients)), 1 / dish.servings);
+export const dishServing = (dish: Dish): Nutrients | undefined =>
+  dish.quality === 'UNAVAILABLE' ? undefined : scaleNutrients(sumOf(dish.pots.map(({nutrients}) => nutrients)), 1 / dish.servings);
 
 /**
  * @param {DishPot[]} pots the pots of a dish
  * @param {number[]} grams what is on the plate of each
- * @return {Nutrients | undefined} what the plate has; undefined where the weight of one of its pots is not known
+ * @return {Nutrients | undefined} what the plate has; undefined for an empty one, or where the weight of one of its pots is not known
  */
 export const plateNutrients = (pots: DishPot[], grams: number[]): Nutrients | undefined => {
+  if (total(grams) === 0) {
+    return undefined;
+  }
   const parts = pots.map((pot, index) => {
     if (!grams[index]) {
       return sumOf([]);
@@ -80,7 +83,9 @@ export const ownPotsOf = (dish: Dish): number[][] => dish.pots.slice(1).map(({in
 
 // The same for every order in which the same pots can be named.
 export const divisionKey = (ownPots: number[][]): string =>
-  ownPots.map((pot) => [...pot].sort((one, other) => one - other).join()).sort().join(';');
+  ownPots.map((pot) => [...pot].sort((one, other) => one - other))
+      .sort(([one], [other]) => one - other)
+      .map((pot) => pot.join()).join(';');
 
 /**
  * @param {Dish} dish the dish as it is known

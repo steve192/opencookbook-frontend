@@ -30,6 +30,6 @@ export const dayEnergy = (entries: DiaryEntry[], meals: PlannedMeal[],
   return {
     eaten: energyOf(entries),
     stillPlanned: known.reduce<number>((sum, kcal) => sum + (kcal ?? 0), 0),
-    incomplete: known.some((kcal) => kcal === undefined),
+    incomplete: known.includes(undefined),
   };
 };

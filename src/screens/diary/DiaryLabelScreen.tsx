@@ -80,12 +80,16 @@ const LabelForm = ({navigation, route, known}: Props & {known: DiaryFood | undef
   const ready = name.trim() !== '' && (linkedTo !== undefined || (complete && !problem));
 
   const failed = (error: unknown) => SnackbarUtil.show({message: t(errorMessageKey(error))});
+  const send = (draft: DiaryFoodDraft) => {
+    if (barcode !== undefined) {
+      return saveProduct({barcode, draft}).unwrap();
+    }
+    return own ? updateFood({id: own, draft}).unwrap() : addFood(draft).unwrap();
+  };
   const save = () => {
     const draft: DiaryFoodDraft = {name: name.trim(), packageSize: typedAmount(packageSize) || null, unit,
       ...(linkedTo === undefined ? {nutrients: toNutrients(values)} : {catalogueFoodId: linkedTo})};
-    const saving = barcode !== undefined ? saveProduct({barcode, draft}).unwrap() :
-      own ? updateFood({id: own, draft}).unwrap() : addFood(draft).unwrap();
-    saving.then(() => navigation.goBack()).catch(failed);
+    send(draft).then(() => navigation.goBack()).catch(failed);
   };
 
   const askToDelete = () => PromptUtil.show({

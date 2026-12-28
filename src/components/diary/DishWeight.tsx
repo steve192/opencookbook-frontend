@@ -66,8 +66,8 @@ const weightOf = ({way, food, full, empty, plates, left}: Typed): number | null 
   }
   const typed = {food: [food], pot: [full, empty], left: [plates, left]}[way];
   // Somebody without leftovers leaves that field empty; a pot can't be left out like that.
-  const [first, second] = typed.map((text) => typedAmount(way === 'left' && text === '' ? '0' : text) ?? NaN);
-  const grams = way === 'food' ? first : way === 'pot' ? first - second : first + second;
+  const [first, second] = typed.map((text) => typedAmount(way === 'left' && text === '' ? '0' : text) ?? Number.NaN);
+  const grams = {food: first, pot: first - second, left: first + second}[way];
   return grams > 0 ? grams : undefined;
 };
 
@@ -110,7 +110,7 @@ export const DishWeight = ({dish, plates, onBack, onDismiss}: Props) => {
     <Popup testID='dish-weight' title={t('diary.dish.title')} busy={saving} onBack={onBack} onDismiss={onDismiss}
       actions={
         <PopupButton testID='dish-weight-done' mode="contained" loading={saving} onPress={save}
-          disabled={saving || weighed.some((grams) => grams === undefined)}>
+          disabled={saving || weighed.includes(undefined)}>
           {t('common.done')}
         </PopupButton>}>
       <HintText>{t('diary.dish.hint')}</HintText>

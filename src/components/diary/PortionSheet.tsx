@@ -1,14 +1,13 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
-import {ActivityIndicator, Button, Portal, SegmentedButtons, Text} from 'react-native-paper';
+import {ActivityIndicator, Portal, SegmentedButtons, Text} from 'react-native-paper';
 import {useGetDishQuery, useServePlatesMutation} from '../../api/endpoints/diary';
 import {useRecipe} from '../../api/endpoints/recipes';
 import {DiaryMeal, Dish} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {
-  A_BIT, A_LOT, cookedLately, dishServing, divisionKey, holdsTooMuch, ownPotsOf, plateNutrients, potName, servingGrams, servingOf,
+  A_BIT, A_LOT, cookedLately, dishServing, divisionKey, holdsTooMuch, ownPotsOf, plateNutrients, servingGrams, servingOf,
   total,
 } from '../../helper/diary/dishes';
 import {isSavable, recipeEntry, usualMeal} from '../../helper/diary/entries';
@@ -17,17 +16,15 @@ import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {scaleNutrients} from '../../helper/nutrition';
 import {typedAmount} from '../../helper/typedNumber';
 import {withPortal} from '../../helper/withPortal';
-import {useIsOnline} from '../../offline/useIsOnline';
 import {portionWayChosen} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {Popup, PopupButton} from '../Popup';
-import {HintText} from '../QuestionSection';
-import {AmountField} from './AmountField';
-import {DishWeight, dishWeightText} from './DishWeight';
+import {DishWeight} from './DishWeight';
 import {EnergyLine} from './EnergyLine';
 import {JustCaloriesDialog} from './JustCaloriesDialog';
 import {MealChips} from './MealChips';
+import {Plates, PlatesOfOthers} from './Plates';
 import {ServingsChoice} from './ServingsChoice';
 
 /** What was cooked, and what of it to add. */
@@ -68,9 +65,7 @@ export const PortionSheet = (props: Props) => {
   if (!dish && !error) {
     return <Portal><Popup title={t('diary.portion.title')} onDismiss={props.onClose}><ActivityIndicator /></Popup></Portal>;
   }
-  const serving = dish ?
-    (dish.quality === 'UNAVAILABLE' ? undefined : dishServing(dish)) :
-    recipe && servingOf(recipe);
+  const serving = dish ? dishServing(dish) : recipe && servingOf(recipe);
   if (!serving) {
     return (
       <JustCaloriesDialog of={{name: of.title, recipeId: of.recipeId, plannedMealId: of.plannedMealId}}
@@ -96,7 +91,6 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
   const dispatch = useAppDispatch();
-  const online = useIsOnline();
   const {add} = useDiaryChanges();
   const [servePlates, {isLoading: saving}] = useServePlatesMutation();
   const weighedLast = useAppSelector((state) => state.diary.weighing);
@@ -107,7 +101,7 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
   const usual = dish?.lastServings ?? 1;
   const [servings, setServings] = useState(usual);
   const [plate, setPlate] = useState<string[]>(of.plate?.map(String) ?? []);
-  const [others, setOthers] = useState<Record<number, string[]>>({});
+  const [others, setOthers] = useState<PlatesOfOthers>({});
   const [failure, setFailure] = useState<string>();
   const division = dish && divisionKey(ownPotsOf(dish));
   const [weighedDivision, setWeighedDivision] = useState(division);
@@ -123,19 +117,16 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
 
   const weighing = wantsToWeigh && dish !== undefined;
   const grams = amountsOf(plate);
-  const totalGrams = total(grams);
   const otherPlates = Object.entries(others)
       .filter(([, typed]) => typed.some((text) => typedAmount(text) !== undefined))
       .map(([memberId, typed]) => ({memberId: Number(memberId), grams: amountsOf(typed)}));
-  const tooMuch = weighing && holdsTooMuch(dish.pots, [grams, ...otherPlates.map((other) => other.grams)]);
-  const nutrients = weighing ?
-    (totalGrams > 0 ? plateNutrients(dish.pots, grams) : undefined) :
-    scaleNutrients(serving, servings);
+  const plates = [grams, ...otherPlates.map((other) => other.grams)];
+  const {amount, unit, nutrients, tooMuch} = weighing ?
+    {amount: total(grams), unit: 'GRAM' as const, nutrients: plateNutrients(dish.pots, grams), tooMuch: holdsTooMuch(dish.pots, plates)} :
+    {amount: servings, unit: 'SERVING' as const, nutrients: scaleNutrients(serving, servings), tooMuch: false};
   const gramsPerServing = dish && servingGrams(dish);
   const recipe = {recipeId: of.recipeId, name: of.title, plannedMealId: of.plannedMealId};
-  const entry = nutrients && (weighing ?
-    recipeEntry(recipe, totalGrams, 'GRAM', nutrients, day, meal) :
-    recipeEntry(recipe, servings, 'SERVING', nutrients, day, meal));
+  const entry = nutrients && recipeEntry(recipe, amount, unit, nutrients, day, meal);
 
   const addIt = async (added: NewDiaryEntry) => {
     setFailure(undefined);
@@ -155,7 +146,7 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
   if (dish && weighingDish) {
     return (
       <DishWeight key={division} dish={dish} onDismiss={props.onClose} onBack={() => setWeighingDish(false)}
-        plates={dish.pots.map((_, index) => total([grams, ...otherPlates.map((other) => other.grams)].map((each) => each[index] ?? 0)))} />
+        plates={dish.pots.map((_, index) => total(plates.map((each) => each[index] ?? 0)))} />
     );
   }
 
@@ -164,16 +155,6 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
     {servings: usual, label: dish?.lastServings ? t('diary.portion.likeLastTime') : t('diary.portion.oneServing')},
     {servings: A_LOT, label: t('diary.portion.aLot')},
   ].filter((shortcut, index) => index === 1 || shortcut.servings !== usual);
-
-  const plateFields = (typed: string[], onChange: (typed: string[]) => void, label: (pot: string | undefined) => string) => (
-    <View style={styles.fields}>
-      {dish!.pots.map((_, index) => (
-        <AmountField key={index} wide testID={`plate-${index}`} unit="g" value={typed[index] ?? ''}
-          label={label(dish!.pots.length > 1 ? potName(dish!, index) : undefined)}
-          onChange={(text) => onChange(dish!.pots.map((_pot, each) => each === index ? text : typed[each] ?? ''))} />
-      ))}
-    </View>
-  );
 
   return (
     <Popup testID='portion' title={t('diary.portion.title')} busy={saving} onDismiss={props.onClose}
@@ -192,25 +173,8 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
             {value: 'scale', icon: 'scale', label: t('diary.portion.weighIt'), testID: 'portion-weigh'},
           ]} />}
       {weighing ?
-        <>
-          {plateFields(plate, setPlate, (pot) => pot ? t('diary.portion.onYourPlateOf', {pot}) : t('diary.portion.onYourPlate'))}
-          <View style={[styles.weight, {borderColor: colors.outlineVariant}]}>
-            <Text variant="bodyMedium" style={styles.weightText}>{dishWeightText(t, texts, dish)}</Text>
-            <Button compact testID='weigh-dish' disabled={!online} onPress={() => setWeighingDish(true)}>
-              {t(dish.pots.some(({source}) => source === 'WEIGHED') ? 'common.change' : 'diary.portion.weighIt')}
-            </Button>
-          </View>
-          {dish.members.map((member) => others[member.id] ?
-            <View key={member.id} style={styles.other}>
-              {plateFields(others[member.id], (typed) => setOthers({...others, [member.id]: typed}), (pot) => pot ?
-                t('diary.portion.onPlateOfOf', {name: member.name, pot}) : t('diary.portion.onPlateOf', {name: member.name}))}
-              <HintText>{t('diary.portion.waitsForThem', {name: member.name})}</HintText>
-            </View> :
-            <Button key={member.id} compact icon="plus" style={styles.addOther} disabled={!online}
-              onPress={() => setOthers({...others, [member.id]: []})}>
-              {t('diary.portion.addPlateOf', {name: member.name})}
-            </Button>)}
-        </> :
+        <Plates dish={dish} plate={plate} onPlateChange={setPlate} others={others} onOthersChange={setOthers}
+          onWeighDish={() => setWeighingDish(true)} /> :
         <ServingsChoice servings={servings} onChange={setServings} shortcuts={shortcuts} />}
       <EnergyLine nutrients={nutrients}
         note={weighing || gramsPerServing === undefined ? undefined :
@@ -220,13 +184,4 @@ const PortionDialog = withPortal(function PortionDialog({of, day, cookedOn, dish
       <MealChips meal={meal} onChange={setMeal} />
     </Popup>
   );
-});
-
-const styles = StyleSheet.create({
-  fields: {flexDirection: 'row', flexWrap: 'wrap', gap: 12},
-  weight: {flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, paddingLeft: 14,
-    paddingRight: 6, paddingVertical: 6},
-  weightText: {flex: 1},
-  other: {gap: 4},
-  addOther: {alignSelf: 'flex-start'},
 });

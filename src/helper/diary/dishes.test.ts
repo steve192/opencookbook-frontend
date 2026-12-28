@@ -22,6 +22,10 @@ describe('a plate', () => {
     expect(plateNutrients(pots, [0, 140])?.energyKcal).toBe(180);
   });
 
+  it('has nothing to add while it is empty', () => {
+    expect(plateNutrients([pot(2000, 1600, 'WEIGHED')], [0])).toBeUndefined();
+  });
+
   it('can not hold more than a pot that was weighed', () => {
     expect(holdsTooMuch([pot(2000, 500, 'WEIGHED')], [[300], [250]])).toBe(true);
     expect(holdsTooMuch([pot(2000, 500, 'WEIGHED')], [[300], [200]])).toBe(false);
@@ -46,7 +50,7 @@ describe('a dish', () => {
   });
 
   it('has the same serving however many pots it was cooked in', () => {
-    expect(dishServing(dish(pot(1500, null, null), pot(900, null, null))).energyKcal).toBe(600);
+    expect(dishServing(dish(pot(1500, null, null), pot(900, null, null)))?.energyKcal).toBe(600);
   });
 
   it('is the one of that day, or leftovers of the days before', () => {

@@ -62,7 +62,7 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
   const [sex, setSex] = useState<Sex>();
   const [typed, setTyped] = useState({age: '', heightCm: '', weightKg: ''});
   const [activity, setActivity] = useState<Activity>();
-  const [chosenGoal, setGoal] = useState<Goal>('KEEP');
+  const [chosenGoal, setChosenGoal] = useState<Goal>('KEEP');
   const [adjusted, setAdjusted] = useState<number>();
   const [ownNumber, setOwnNumber] = useState(typedEnergyOf(undefined));
   const [formulaShown, setFormulaShown] = useState(false);
@@ -148,7 +148,7 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
       <ListGroup radio>
         {goals.map((each) => {
           const kcal = kcalFor(adult, activity, each);
-          return <RadioListRow key={each} title={t(GOAL_TEXTS[each])} checked={each === goal} onPress={() => setGoal(each)}
+          return <RadioListRow key={each} title={t(GOAL_TEXTS[each])} checked={each === goal} onPress={() => setChosenGoal(each)}
             description={kcal === null ? t('diary.wizard.trackHint') : t('diary.wizard.aDay', {energy: texts.kcal(kcal)})} />;
         })}
       </ListGroup>

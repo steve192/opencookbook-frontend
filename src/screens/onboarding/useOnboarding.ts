@@ -24,7 +24,8 @@ export const useOnboarding = () => {
 
   if (asked === undefined && (data || error)) {
     const asksForDiary = online && hasFeature(data, 'FOOD_DIARY') && data?.foodDiary == null;
-    setAsked(!asksForDiary ? 'none' : data?.onboarded === false ? 'startPage' : 'diary');
+    const first = data?.onboarded === false ? 'startPage' : 'diary';
+    setAsked(asksForDiary ? first : 'none');
   } else if (!online && asked !== undefined && asked !== 'none') {
     setAsked('none');
   }
