@@ -92,17 +92,19 @@ const recipeTiles = (recipes: SearchableRecipe[], detail: RecipeDetail): ListRow
 export const collectionTitle = (t: TFunction, {title}: ShownCollection): string =>
   title ?? t('screens.collections.favourites');
 
+const fillsItself = ({collections}: ShownCollection) => collections.some(({rule}) => rule);
+
 const collectionTile = (t: TFunction, shown: ShownCollection): ListRow => ({
   type: 'collection',
   key: shown.key,
   title: collectionTitle(t, shown),
   recipeCount: shown.recipes.length,
   coverImageUuid: shown.recipes.map(({recipe}) => titleImageUuid(recipe)).find((uuid) => uuid !== undefined),
-  icon: shown.collections.some(({rule}) => rule) ? 'auto-fix' : undefined,
+  icon: fillsItself(shown) ? 'auto-fix' : undefined,
 });
 
 /**
- * The start page of a cookbook: searching, its collections, and the recipes in none of those on the start page.
+ * The start page of a cookbook: searching, its collections, and the recipes nobody put into one on the start page.
  *
  * @param {TFunction} t the translation function
  * @param {Cookbook} cookbook the cookbook
@@ -113,7 +115,9 @@ export const overviewRows = (t: TFunction, {collections, recipes}: Cookbook,
     options: {allCollections: boolean, canCreate: boolean}): ListRow[] => {
   const onStartPage = collections.filter((shown) => shown.onStartPage);
   const others = collections.filter((shown) => !shown.onStartPage);
-  const inCollections = new Set(onStartPage.flatMap((shown) => shown.recipes.map(({recipe}) => recipe.id)));
+  // A rule can match every recipe, e.g. "not cooked in a while" before any was cooked, and would leave none to list.
+  const sortedIn = onStartPage.filter((shown) => !fillsItself(shown));
+  const inCollections = new Set(sortedIn.flatMap((shown) => shown.recipes.map(({recipe}) => recipe.id)));
   const rest = recipes.filter(({recipe}) => !inCollections.has(recipe.id));
   const foldable = others.length > 0 || onStartPage.length > COLLECTIONS_AT_FIRST;
   const {allCollections} = options;
