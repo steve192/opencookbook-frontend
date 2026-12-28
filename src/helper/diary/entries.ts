@@ -75,7 +75,7 @@ export const withValues = (entry: DiaryEntry, values: EnergyAndMacros): DiaryEnt
 
 const NOTHING = {
   amount: null, unit: null, nutrients: NO_NUTRIENTS, recipeId: null, catalogueFoodId: null, diaryFoodId: null,
-  plannedMealId: null, picture: null,
+  plannedMealId: null, dishId: null, picture: null,
 };
 
 export const caloriesEntry = (name: string, values: EnergyAndMacros, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
@@ -88,18 +88,20 @@ export const foodEntry = (food: DiaryFood, amount: number, nutrients: Nutrients,
   catalogueFoodId: food.diaryFoodId === null ? food.catalogueFoodId : null, diaryFoodId: food.diaryFoodId,
 });
 
-export const recipeEntry = (recipe: {recipeId: number, name: string, plannedMealId: string | null}, amount: number,
-    unit: 'SERVING' | 'GRAM', nutrients: Nutrients, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
-  ({...NOTHING, ...recipe, amount, unit, nutrients, day, meal});
+/** Something cooked that is eaten. */
+export type Eaten = Pick<DiaryEntry, 'name' | 'recipeId' | 'dishId' | 'plannedMealId'>;
+
+export const dishEntry = (eaten: Eaten, amount: number, unit: 'SERVING' | 'GRAM', nutrients: Nutrients, day: string,
+    meal: DiaryMeal): Omit<DiaryEntry, 'id'> => ({...NOTHING, ...eaten, amount, unit, nutrients, day, meal});
 
 /**
  * @param {DiaryEntry} entry something eaten before
  * @param {string} day when it is eaten again
  * @param {DiaryMeal} meal at which meal
- * @return {DiaryEntry} the same again, no longer tied to a planned meal
+ * @return {DiaryEntry} the same again, no longer tied to a planned meal, nor to a dish whose recipe may have been cooked since
  */
 export const hadAgain = ({id: _id, ...entry}: DiaryEntry, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
-  ({...entry, day, meal, plannedMealId: null});
+  ({...entry, day, meal, plannedMealId: null, dishId: entry.recipeId === null ? entry.dishId : null});
 
 const SNACK_FROM_HOUR = 15;
 const SNACK_UNTIL_HOUR = 17;

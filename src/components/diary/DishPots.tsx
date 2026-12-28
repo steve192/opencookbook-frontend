@@ -2,28 +2,29 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import {Button, Text} from 'react-native-paper';
-import {useSaveDishMutation} from '../../api/endpoints/diary';
+import {DishRef, useSaveDishMutation} from '../../api/endpoints/diary';
 import {Dish} from '../../api/types/diary';
-import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {toggledIn} from '../../helper/choices';
 import {dishChange, divisionKey, MOST_POTS, ownPotsOf} from '../../helper/diary/dishes';
+import {useSending} from '../../helper/useSending';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {ChoiceChips} from '../ChoiceChips';
 import {Popup, PopupButton} from '../Popup';
 import {HintText} from '../QuestionSection';
 
 interface Props {
+  dishRef: DishRef;
   dish: Dish;
   onBack: () => void;
   onDismiss: () => void;
 }
 
 // Asks what had a pot of its own. The dish remembers it for the next time it is cooked.
-export const DishPots = ({dish, onBack, onDismiss}: Props) => {
+export const DishPots = ({dishRef, dish, onBack, onDismiss}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
-  const [saveDish, {isLoading: saving}] = useSaveDishMutation();
-  const [failure, setFailure] = useState<string>();
+  const [saveDish] = useSaveDishMutation();
+  const {busy: saving, failure, send} = useSending();
   const [ownPots, setOwnPots] = useState<number[][]>(() =>
     dish.pots.length > 1 ? ownPotsOf(dish) : [[]]);
   const ingredients = dish.pots.flatMap((pot) => pot.ingredients);
@@ -37,10 +38,7 @@ export const DishPots = ({dish, onBack, onDismiss}: Props) => {
       onBack();
       return;
     }
-    setFailure(undefined);
-    saveDish({dish: {recipeId: dish.recipeId, cookedOn: dish.cookedOn},
-      change: dishChange(dish, {ownPots: pots, weighed: []})}).unwrap()
-        .then(onBack, (error) => setFailure(t(errorMessageKey(error))));
+    send(() => saveDish({dish: dishRef, change: dishChange(dish, {ownPots: pots, weighed: []})}).unwrap(), onBack);
   };
 
   return (

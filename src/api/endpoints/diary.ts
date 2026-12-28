@@ -8,13 +8,13 @@ import {
   DishChange, OpenDish, ServedPlates,
 } from '../types/diary';
 
-/** A recipe on the day it was cooked. */
-export interface DishRef {
-  recipeId: number;
-  cookedOn: string;
-}
+/** Something tracked while it was cooked, or else a recipe on the day it was cooked. */
+export type DishRef = {dishId: number} | {recipeId: number, cookedOn: string};
 
-const dishUrl = ({recipeId, cookedOn}: DishRef) => `/diary/recipes/${recipeId}/dishes/${cookedOn}`;
+const weightUrl = (dish: DishRef) =>
+  'dishId' in dish ? `/diary/dishes/${dish.dishId}/weight` : `/diary/recipes/${dish.recipeId}/dishes/${dish.cookedOn}`;
+
+const platesUrl = (dish: DishRef) => 'dishId' in dish ? `/diary/dishes/${dish.dishId}/plates` : `${weightUrl(dish)}/plates`;
 
 // What an entry shows up in besides its week.
 const ENTRIES_CHANGED = [{type: 'Diary', id: 'OFTEN'}, {type: 'Diary', id: 'STATISTICS'}, 'DiaryDish'] as const;
@@ -71,21 +71,21 @@ const diaryApi = api.injectEndpoints({
       // What there is to add on a day.
       getOpenDishes: builder.query<OpenDish[], string>({
         query: (day) => ({url: '/diary/dishes' + queryString({day})}),
-        providesTags: ['DiaryDish'],
+        providesTags: [{type: 'DiaryDish', id: 'OPEN'}],
       }),
       getDish: builder.query<Dish, DishRef>({
-        query: (dish) => ({url: dishUrl(dish)}),
-        providesTags: ['DiaryDish'],
+        query: (dish) => ({url: weightUrl(dish)}),
+        providesTags: [{type: 'DiaryDish', id: 'WEIGHT'}],
       }),
       saveDish: builder.mutation<Dish, {dish: DishRef, change: DishChange}>({
-        query: ({dish, change}) => ({url: dishUrl(dish), method: 'PUT', body: change}),
+        query: ({dish, change}) => ({url: weightUrl(dish), method: 'PUT', body: change}),
         onQueryStarted: ({dish}, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDish', dish, data)), () => undefined);
         },
         invalidatesTags: ['DiaryDish'],
       }),
       servePlates: builder.mutation<void, {dish: DishRef, served: ServedPlates}>({
-        query: ({dish, served}) => ({url: `${dishUrl(dish)}/plates`, method: 'PUT', body: served}),
+        query: ({dish, served}) => ({url: platesUrl(dish), method: 'PUT', body: served}),
         invalidatesTags: ['DiaryDish'],
       }),
       searchDiaryFoods: builder.query<DiaryFoodSearch, string>({

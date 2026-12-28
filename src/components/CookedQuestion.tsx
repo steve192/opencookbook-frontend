@@ -4,12 +4,12 @@ import {StyleSheet, View} from 'react-native';
 import {Portal, Text} from 'react-native-paper';
 import {useRecipe} from '../api/endpoints/recipes';
 import {useFoodDiary} from '../helper/diary/useFoodDiary';
-import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {lastCookedText} from '../helper/lastCooked';
 import {titleImageUuid} from '../helper/recipeImages';
+import {useMarkAsCooked} from '../helper/useCookedQuestion';
 import {todayKey} from '../helper/weekplan';
 import {selectLoggedIn} from '../redux/features/authSlice';
-import {cookedAnswered, cookedQuestionClosed, CookingState} from '../redux/features/cookingSlice';
+import {cookedQuestionClosed, CookingState} from '../redux/features/cookingSlice';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
 import {useAppTheme} from '../styles/CentralStyles';
 import {PortionOf, PortionSheet} from './diary/PortionSheet';
@@ -23,7 +23,7 @@ export const CookedQuestion = () => useAppSelector(selectLoggedIn) ? <SignedInQu
 const SignedInQuestion = () => {
   const asking = useAppSelector((state) => state.cooking.asking);
   const {on: keepsDiary} = useFoodDiary();
-  const asksForPortion = useAppSelector((state) => state.diary.askAfterCooking) && keepsDiary;
+  const asksForPortion = useAppSelector((state) => state.diary.askWhenCooking) && keepsDiary;
   const [cooked, setCooked] = useState<PortionOf>();
   if (cooked) {
     return <PortionSheet of={cooked} day={todayKey()} onClose={() => setCooked(undefined)} />;
@@ -40,6 +40,7 @@ const Question = ({recipeId, day, onCooked}: QuestionProps) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const dispatch = useAppDispatch();
+  const markAsCooked = useMarkAsCooked();
   const {data: recipe, notFound} = useRecipe(recipeId);
   // Somebody else of the household may have said so already.
   const pointless = notFound || recipe?.lastCookedOn === day;
@@ -56,16 +57,12 @@ const Question = ({recipeId, day, onCooked}: QuestionProps) => {
   }
 
   const confirm = () => {
-    dispatch(cookedAnswered({recipeId, day, cooked: true, lastCookedOn: day}));
     if (onCooked) {
+      markAsCooked.quietly(recipe, day);
       onCooked({recipeId, title: recipe.title, plannedMealId: null, cookedOn: day});
       return;
     }
-    SnackbarUtil.show({
-      message: t('cooked.remembered'),
-      action: t('common.undo'),
-      onAction: () => dispatch(cookedAnswered({recipeId, day, cooked: false, lastCookedOn: recipe.lastCookedOn ?? null})),
-    });
+    markAsCooked.withUndo(recipe, day);
   };
 
   return (

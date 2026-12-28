@@ -67,6 +67,12 @@ describe('a dish', () => {
     expect(isInDiary([entry('soup', 1, {recipeId: 3})], {recipeId: 3, plannedMealId: 'noon'})).toBe(true);
     expect(isInDiary([entry('soup', 1)], {recipeId: null, plannedMealId: null})).toBe(false);
   });
+
+  it('is in the diary as the same dish, however often its recipe was cooked', () => {
+    const cooked = [entry('soup', 1, {recipeId: 3, dishId: 7})];
+    expect(isInDiary(cooked, {recipeId: 3, plannedMealId: null, dishId: 7})).toBe(true);
+    expect(isInDiary(cooked, {recipeId: 3, plannedMealId: null, dishId: 8})).toBe(false);
+  });
 });
 
 describe('a serving of a recipe', () => {

@@ -18,15 +18,20 @@ export const A_LOT = 1.75;
 
 export const total = (grams: number[]) => grams.reduce((sum, value) => sum + value, 0);
 
+const MOST_TELLING_IDS = ['plannedMealId', 'dishId', 'recipeId'] as const;
+
 /**
+ * Told by the first id both have.
+ *
  * @param {DiaryEntry[]} entries what is in the diary on that day
  * @param {object} dish something to add
  * @return {boolean} whether it was added already
  */
-export const isInDiary = (entries: DiaryEntry[], dish: Pick<DiaryEntry, 'plannedMealId' | 'recipeId'>): boolean =>
-  entries.some(({plannedMealId, recipeId}) => plannedMealId !== null && dish.plannedMealId !== null ?
-    plannedMealId === dish.plannedMealId :
-    recipeId !== null && recipeId === dish.recipeId);
+export const isInDiary = (entries: DiaryEntry[], dish: Pick<DiaryEntry, 'plannedMealId' | 'recipeId'> & Partial<Pick<DiaryEntry, 'dishId'>>):
+    boolean => entries.some((entry) => {
+  const shared = MOST_TELLING_IDS.find((key) => entry[key] != null && dish[key] != null);
+  return shared !== undefined && entry[shared] === dish[shared];
+});
 
 /**
  * @param {Recipe} recipe a recipe

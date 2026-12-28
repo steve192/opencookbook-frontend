@@ -46,7 +46,7 @@ import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {RecipeSelectionPopup} from './RecipeSelectionPopup';
 import {useMealRemoval} from './useMealRemoval';
-import {useWeekplanCalories} from './useWeekplanCalories';
+import {useWeekplanDiary} from './useWeekplanDiary';
 import {WeekplanDayCard} from './WeekplanDayCard';
 import {AppScrollView} from '../../components/AppScrollView';
 import {PeriodBar} from '../../components/PeriodBar';
@@ -91,7 +91,8 @@ export const WeeklyRecipeListScreen = (props: Props) => {
 
   const {today, weekStart, days, plans, loadedDays, known, error, loading, reload} = useWeekplanWeek(weekOffset);
   const weekStartKey = toDayKey(weekStart);
-  const calories = useWeekplanCalories(weekStartKey);
+  const diary = useWeekplanDiary(weekStartKey, (day, {id, title}) =>
+    props.navigation.navigate('CookFreelyScreen', {day, title, plannedMealId: id}));
   // Only what is still ahead can be planned; a week that is over gets no plan action at all
   const todayKey = toDayKey(today);
   const plannable = useMemo(() => plannableDays(weekStart, today), [weekStartKey, todayKey]);
@@ -295,15 +296,15 @@ export const WeeklyRecipeListScreen = (props: Props) => {
             onMealRemovePress={(day, index) => void removeMeal(day, index)}
             leftoverSourcesOf={leftoverSourcesOf}
             onLeftoverChange={changeLeftover}
-            calories={calories.caloriesOf?.(dayPlans[0].day, dayPlans.flatMap((plan) => plan.recipes))} />
+            diary={diary.diaryOf?.(dayPlans[0].day, dayPlans.flatMap((plan) => plan.recipes))} />
         ))}
-        {calories.caloriesOf &&
+        {diary.showsCalories &&
           <Text variant="bodySmall" style={[styles.private, {color: theme.colors.onSurfaceVariant}]}>{t('diary.weekplan.onlyYou')}</Text>}
       </AppScrollView> : <QueryFallback error={error} onRetry={reload} />}
 
       {planTarget.dialog}
       {shoppingImport.dialog}
-      {calories.dialog}
+      {diary.dialog}
 
       <RecipeSelectionPopup
         visible={recipeSelectionVisible}

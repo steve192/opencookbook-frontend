@@ -1,9 +1,11 @@
 import {useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
-import {DiaryEntry, DiaryFood, DiaryMeal} from '../../api/types/diary';
+import XDate from 'xdate';
+import {DiaryEntry, DiaryFood, DiaryMeal, Dish} from '../../api/types/diary';
 import {shownLanguage} from '../../i18n/languages';
 import {formatNutrient} from '../nutrition';
 import {formatAmount} from '../servings';
+import {formatWeekdayAndDate} from '../weekplan';
 
 const QUARTERS = ['', '¼', '½', '¾'];
 
@@ -44,14 +46,15 @@ export const useDiaryTexts = () => {
       t('diary.portion.servings', {count: Math.max(1, amount), amount: formatServings(amount, locale)});
     const measured = (amount: number, unit: DiaryFood['unit']) =>
       `${Math.round(amount).toLocaleString(locale)} ${unitSymbol(unit)}`;
-    const portionOf = ({amount, unit, recipeId}: Pick<DiaryEntry, 'amount' | 'unit' | 'recipeId'>) => {
+    const portionOf = ({amount, unit, recipeId, dishId}: Pick<DiaryEntry, 'amount' | 'unit' | 'recipeId' | 'dishId'>) => {
       if (amount === null || unit === null) {
         return t('diary.calories.just');
       }
       if (unit === 'SERVING') {
         return t('diary.portion.about', {amount: servings(amount)});
       }
-      return recipeId === null ? measured(amount, unit) : t('diary.portion.weighed', {amount: measured(amount, unit)});
+      const cooked = recipeId !== null || dishId != null;
+      return cooked ? t('diary.portion.weighed', {amount: measured(amount, unit)}) : measured(amount, unit);
     };
     return {
       locale,
@@ -64,6 +67,9 @@ export const useDiaryTexts = () => {
       measured,
       portionOf,
       addTo: (meal: DiaryMeal) => t(ADD_TO_KEYS[meal]),
+      // Nobody has to name what they cook.
+      dishName: ({title, cookedOn}: Pick<Dish, 'title' | 'cookedOn'>) =>
+        title || t('diary.cooking.unnamed', {day: formatWeekdayAndDate(new XDate(cookedOn), locale)}),
     };
   }, [t, locale]);
 };

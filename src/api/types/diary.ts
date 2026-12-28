@@ -1,6 +1,7 @@
 import {Aisle} from '../aisles';
 import {Nutrients} from './nutrition';
 import {MealType} from './recipes';
+import {DishState} from './diaryCooking';
 
 export type DiaryMeal = Exclude<MealType, 'DESSERT'>;
 
@@ -28,6 +29,8 @@ export interface DiaryEntry {
   diaryFoodId: number | null;
   /** The weekplan meal it was. */
   plannedMealId: string | null;
+  /** What it was cooked as; null for anything else. */
+  dishId: number | null;
   /** Null for a recipe, which has a photo, and for just calories. */
   picture: FoodPicture | null;
 }
@@ -59,8 +62,15 @@ export interface DiaryHabit {
 
 /** Something to add on a day, before anybody has to search for it. */
 export interface OpenDish {
-  recipeId: number;
+  /** Null, like the state, while nobody tracked it or filled a plate. */
+  dishId: number | null;
+  state: DishState | null;
+  /** Null for a dish without a recipe. */
+  recipeId: number | null;
+  /** Empty for a dish nobody named. */
   title: string;
+  /** Of a dish without a recipe. */
+  picture: FoodPicture | null;
   /** Null for a dish nobody planned. */
   plannedMealId: string | null;
   /** Earlier than the day for leftovers. */
@@ -82,19 +92,24 @@ export interface DishPot {
   source: WeightSource | null;
 }
 
-/** A recipe as it was cooked on a day. */
+export type DiaryQuality = 'COMPLETE' | 'INCOMPLETE' | 'UNAVAILABLE';
+
+/** What was cooked on a day. */
 export interface Dish {
-  recipeId: number;
+  /** Null while nobody weighed or tracked it. */
+  dishId: number | null;
   title: string;
   cookedOn: string;
   servings: number;
-  quality: 'COMPLETE' | 'INCOMPLETE' | 'UNAVAILABLE';
+  quality: DiaryQuality;
   /** The first holds whatever has no pot of its own. */
   pots: DishPot[];
   /** What you had of it last, by eye. */
   lastServings: number | null;
   /** The others you can fill a plate for. */
   members: {id: number, name: string}[];
+  /** What the pot it was cooked in weighs empty; null where nobody chose one. */
+  emptyPot: number | null;
 }
 
 export interface DishChange {

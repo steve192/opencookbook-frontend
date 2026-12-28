@@ -1,6 +1,9 @@
 /** As long as the server's display name column. */
 export const DISPLAY_NAME_MAX_LENGTH = 64;
 
+/** As long as the server's name columns of dishes and diary entries. */
+export const DISH_NAME_MAX_LENGTH = 255;
+
 /** As long as the server's household name column. */
 export const HOUSEHOLD_NAME_MAX_LENGTH = 64;
 

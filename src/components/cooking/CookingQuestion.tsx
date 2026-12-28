@@ -1,0 +1,69 @@
+import React, {useEffect} from 'react';
+import {useTranslation} from 'react-i18next';
+import {View} from 'react-native';
+import {Portal, Text} from 'react-native-paper';
+import {useGetRecipeCookingQuery, useStartCookingMutation} from '../../api/endpoints/diaryCooking';
+import {Recipe} from '../../api/types/recipes';
+import {useSending} from '../../helper/useSending';
+import {todayKey} from '../../helper/weekplan';
+import {useAppTheme} from '../../styles/CentralStyles';
+import {OptionCard} from '../OptionCard';
+import {Popup} from '../Popup';
+import {HintText} from '../QuestionSection';
+import {useDifferencesText} from './useDifferencesText';
+
+interface Props {
+  recipe: Recipe;
+  servings: number;
+  onTrack: (dishId: number) => void;
+  onJustCook: () => void;
+}
+
+// Asks before cooking whether it is for the diary. Joins in without asking where it is being cooked already.
+export const CookingQuestion = ({recipe, servings, onTrack, onJustCook}: Props) => {
+  const {t} = useTranslation('translation');
+  const {colors} = useAppTheme();
+  const today = todayKey();
+  const {currentData: known} = useGetRecipeCookingQuery({recipeId: recipe.id!, day: today});
+  const [startCooking] = useStartCookingMutation();
+  const {busy: starting, failure, send} = useSending();
+  const differencesOf = useDifferencesText();
+  const current = known?.current;
+
+  useEffect(() => {
+    if (current) {
+      onTrack(current.id);
+    }
+  }, [current]);
+
+  // Nothing blocks the recipe while this is not known.
+  if (!known || current) {
+    return null;
+  }
+
+  const start = (likeLastTime: boolean) => {
+    if (starting) {
+      return;
+    }
+    send(() => startCooking({recipeId: recipe.id, servings, cookedOn: today, likeLastTime}).unwrap(), ({id}) => onTrack(id));
+  };
+  const {remembered} = known;
+
+  return (
+    <Portal>
+      <Popup testID='cooking-question' title={t('diary.cooking.question')} busy={starting} onDismiss={onJustCook} dismissable={false}>
+        <HintText>{t('diary.cooking.questionHint')}</HintText>
+        <View>
+          {remembered &&
+            <OptionCard icon="history" title={t('diary.cooking.likeLastTime')}
+              description={differencesOf(remembered, servings / remembered.servings)} onPress={() => start(true)} />}
+          <OptionCard icon="notebook-outline" title={t('diary.cooking.likeTheRecipe')}
+            description={t('diary.cooking.likeTheRecipeHint')} onPress={() => start(false)} />
+          <OptionCard icon="chef-hat" title={t('diary.cooking.justCook')} description={t('diary.cooking.justCookHint')}
+            onPress={onJustCook} />
+        </View>
+        {failure && <Text style={{color: colors.error}}>{failure}</Text>}
+      </Popup>
+    </Portal>
+  );
+};

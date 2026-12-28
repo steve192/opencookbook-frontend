@@ -165,7 +165,7 @@ export const useCookbookRecipes = (householdId?: string) =>
 export const useOwnRecipes = () => useCookbookRecipes();
 
 // Every readable recipe is in the listing, so a recipe is found there or not at all.
-export const useRecipe = (recipeId: number) =>
+export const useRecipe = (recipeId: number | null) =>
   useGetRecipesQuery(undefined, {selectFromResult: (result) => {
     const {recipe, notFound} = recipeInListing(result.data, result.isFetching, recipeId);
     return {...result, data: recipe, notFound};

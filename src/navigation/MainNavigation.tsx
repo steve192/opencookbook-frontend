@@ -17,6 +17,7 @@ import {PwaInstallPrompt} from '../pwa/PwaInstallPrompt';
 import {selectLoggedIn} from '../redux/features/authSlice';
 import {useAppSelector} from '../redux/hooks';
 import {AccountActivationScreen} from '../screens/AccountActivationScreen';
+import {CookFreelyScreen} from '../screens/CookFreelyScreen';
 import {GuidedCookingScreen} from '../screens/GuidedCookingScreen';
 import {ImportScreen} from '../screens/ImportScreen';
 import LoginScreen from '../screens/LoginScreen/LoginScreen';
@@ -26,6 +27,7 @@ import {SplashScreen} from '../screens/LoginScreen/SplashScreen';
 import {DiaryScreen} from '../screens/diary/DiaryScreen';
 import {DiaryAddScreen} from '../screens/diary/DiaryAddScreen';
 import {DiaryRecipesScreen} from '../screens/diary/DiaryRecipesScreen';
+import {DiaryEarlierScreen} from '../screens/diary/DiaryEarlierScreen';
 import {DiaryScanScreen} from '../screens/diary/DiaryScanScreen';
 import {DiaryProductScreen} from '../screens/diary/DiaryProductScreen';
 import {DiaryPickFoodScreen} from '../screens/diary/DiaryPickFoodScreen';
@@ -378,6 +380,8 @@ const MainStackNavigation = () => {
           <>
             <MainStack.Screen name="DiaryAddScreen" component={DiaryAddScreen} options={{title: t('diary.title')}} />
             <MainStack.Screen name="DiaryRecipesScreen" component={DiaryRecipesScreen} options={{title: t('diary.add.recipes')}} />
+            <MainStack.Screen name="DiaryEarlierScreen" component={DiaryEarlierScreen} options={{title: t('diary.earlier.title')}} />
+            <MainStack.Screen name="CookFreelyScreen" component={CookFreelyScreen} options={{title: t('diary.cooking.withoutRecipe')}} />
             <MainStack.Screen name="DiaryScanScreen" component={DiaryScanScreen} options={{title: t('diary.scan.title')}} />
             <MainStack.Screen name="DiaryProductScreen" component={DiaryProductScreen} options={{title: t('diary.product.new')}} />
             <MainStack.Screen name="DiaryPickFoodScreen" component={DiaryPickFoodScreen} options={{title: t('diary.pick.title')}} />

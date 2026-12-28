@@ -8,7 +8,7 @@ import {useLeftoversLabel} from '../../helper/leftovers';
 import {formatMonth} from '../../helper/weekplan';
 import {LeftoverSource} from '../../helper/weekplanDay';
 import {useAppTheme} from '../../styles/CentralStyles';
-import {DayCalories} from './useWeekplanCalories';
+import {DiaryOfDay} from './useWeekplanDiary';
 import {WeekplanMealRow} from './WeekplanMealRow';
 
 interface Props {
@@ -29,7 +29,7 @@ interface Props {
   /** @param cookedOn the day the meal is leftovers of, or null to cook it on its own day */
   onLeftoverChange: (plan: WeekplanDay, index: number, cookedOn: string | null) => void;
   /** Left out for somebody without a food diary. */
-  calories?: DayCalories;
+  diary?: DiaryOfDay;
 }
 
 // A single day of the week, as one card: the date, everything planned for it and
@@ -94,7 +94,7 @@ export const WeekplanDayCard = (props: Props) => {
           </View>
         }
       </View>
-      {props.calories?.summary}
+      {props.diary?.summary}
 
       {props.plans.map((plan) => (
         <View key={plan.householdId ?? 'mine'}>
@@ -108,7 +108,7 @@ export const WeekplanDayCard = (props: Props) => {
               key={`${meal.type}-${meal.id}-${index}`}
               title={meal.title}
               note={meal.leftoverOf ? leftoversLabel(meal.leftoverOf) : undefined}
-              extra={props.calories?.ofMeal(meal)}
+              extra={props.diary?.ofMeal(meal)}
               leftovers={leftoversOf(plan, meal, index)}
               imageUuid={meal.titleImageUuid}
               reorderable={props.editable && plan.recipes.length > 1}

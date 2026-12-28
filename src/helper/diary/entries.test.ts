@@ -30,6 +30,11 @@ describe('diary entries', () => {
         .toMatchObject({day: '2026-12-29', meal: 'DINNER', plannedMealId: null, recipeId: 3});
   });
 
+  it('had again keep the dish only without a recipe, which may have been cooked since', () => {
+    expect(hadAgain(entry('soup', 200, {recipeId: 3, dishId: 5}), '2026-12-29', 'DINNER').dishId).toBeNull();
+    expect(hadAgain(entry('soup', 200, {recipeId: null, dishId: 5}), '2026-12-29', 'DINNER').dishId).toBe(5);
+  });
+
   it('of a product linked to a plain food name the product', () => {
     const food = {catalogueFoodId: 7, diaryFoodId: 9, barcode: '1', name: 'Milk', packageSize: null, unit: 'MILLILITRE' as const,
       nutrients: NO_NUTRIENTS, portions: [], origin: 'MINE' as const, picture: null};

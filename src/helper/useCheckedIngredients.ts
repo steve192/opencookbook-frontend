@@ -1,9 +1,9 @@
 import {useCallback, useState} from 'react';
 
-export interface CheckedIngredients {
-  /** Indexes, in the recipe's ingredient list, of everything ticked off */
-  checked: Set<number>;
-  toggle: (index: number) => void;
+export interface CheckedIngredients<Key = number> {
+  /** Everything ticked off: indexes in the recipe's ingredient list, or ids */
+  checked: Set<Key>;
+  toggle: (key: Key) => void;
   reset: () => void;
 }
 
@@ -16,13 +16,13 @@ export interface CheckedIngredients {
  *
  * @return {CheckedIngredients} the ticked off ingredients and the ways to change them
  */
-export const useCheckedIngredients = (): CheckedIngredients => {
-  const [checked, setChecked] = useState<Set<number>>(new Set());
+export const useCheckedIngredients = <Key = number>(): CheckedIngredients<Key> => {
+  const [checked, setChecked] = useState<Set<Key>>(new Set());
 
-  const toggle = useCallback((index: number) => {
+  const toggle = useCallback((key: Key) => {
     setChecked((previous) => {
       const next = new Set(previous);
-      next.has(index) ? next.delete(index) : next.add(index);
+      next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
   }, []);

@@ -2267,7 +2267,8 @@
       "thatDay": "Planned for this day",
       "serving": "About {{energy}} a serving",
       "plate": "{{name}} entered {{amount}} for you",
-      "add": "Add"
+      "add": "Add",
+      "cooked": "Already cooked"
     },
     "entry": {
       "added": "{{name}} added",
@@ -2306,8 +2307,9 @@
       "addPlateOf": "Add {{name}}'s plate too",
       "waitsForThem": "If {{name}} keeps a diary too, they can confirm this plate there.",
       "tooMuch": "There wasn't that much in the pot. Is there a typo?",
-      "unknown": "Sorry, we can't work out the calories for this recipe. If you know them roughly, just enter them.",
-      "nextQuestion": "Next we'll ask how much you had."
+      "unknown": "Sorry, we can't work out the calories for this one. If you know them roughly, just enter them.",
+      "nextQuestion": "Next we'll ask how much you had.",
+      "notEatingYet": "Not eating yet"
     },
     "dish": {
       "title": "How much does the dish weigh?",
@@ -2492,14 +2494,14 @@
       "calculate": "Recalculate",
       "show": "Show calories",
       "inWeekplan": "In the week plan",
-      "afterCooking": "After cooking",
-      "afterCookingHint": "Asks how much you had",
       "data": "Your data",
       "dataHint": "If you turn the diary off, we keep your entries until you delete them.",
       "download": "Download my diary",
       "delete": "Delete my diary",
       "deleteHint": "All your entries and targets will be deleted for good. Your products stay.",
-      "deleted": "Diary deleted"
+      "deleted": "Diary deleted",
+      "whenCooking": "When cooking",
+      "whenCookingHint": "Asks whether it goes into your diary"
     },
     "weekplan": {
       "eaten": "{{energy}} eaten",
@@ -2508,7 +2510,8 @@
       "incomplete": "not all meals counted",
       "inDiary": "in your diary",
       "add": "Add to diary",
-      "onlyYou": "Your household can't see your calories"
+      "onlyYou": "Your household can't see your calories",
+      "cook": "Cook"
     },
     "statistics": {
       "title": "Statistics",
@@ -2545,6 +2548,82 @@
       "perServing": "{{amount}} per serving",
       "tapDay": "Tap a day for details",
       "tapMonth": "Tap a month for details"
+    },
+    "cooking": {
+      "question": "Add this to your diary?",
+      "questionHint": "You can change what goes in while you cook. At the end we'll ask how much you had.",
+      "likeLastTime": "Yes, like last time",
+      "likeTheRecipe": "Yes, like the recipe",
+      "likeTheRecipeHint": "You can still change everything",
+      "justCook": "No, just cook",
+      "justCookHint": "Nothing goes into your diary",
+      "without": "no {{name}}",
+      "withoutRecipe": "Cook without a recipe",
+      "withoutRecipeHint": "Just add what goes in",
+      "unnamed": "What you cooked on {{day}}",
+      "product": "Product",
+      "averageValue": "Average value",
+      "noCalories": "No calories known",
+      "amountUnclear": "Amount unclear",
+      "added": "Added",
+      "recipeSays": "Recipe: {{written}}",
+      "change": "Change {{name}}",
+      "howMuch": "How much?",
+      "leftOut": "Left out",
+      "addFirst": "Add the first ingredient",
+      "addAnother": "Something else goes in",
+      "nextOne": "Next one",
+      "remove": "Remove",
+      "leaveOut": "Leave it out",
+      "likeWritten": "Like the recipe",
+      "otherFood": "Change food",
+      "whatInstead": "What are you using instead?",
+      "whatGoesIn": "What goes in?",
+      "search": "Foods and products",
+      "addNamed": "Add \"{{name}}\" anyway",
+      "addNamedHint": "We won't know its calories",
+      "allIngredients": "All ingredients",
+      "total": "All together",
+      "products_one": "{{count}} product",
+      "products_other": "{{count}} products",
+      "averages_one": "{{count}} average value",
+      "averages_other": "{{count}} average values",
+      "notCounted": "Not counted: {{names}}",
+      "remember": "Remember it like this for next time",
+      "waitsInDiary": "We'll keep it in your diary until you eat",
+      "name": "What are you cooking?",
+      "namePlaceholder": "Vegetable stir-fry",
+      "forHowMany": "For how many people?",
+      "fewer": "Fewer people",
+      "more": "More people",
+      "keepAsRecipe": "Also keep it as a recipe",
+      "needsName": "It needs a name for that.",
+      "emptyPot": "The pot is still empty",
+      "emptyPotHint": "Add whatever goes in, one by one. You can stop any time and carry on later."
+    },
+    "pot": {
+      "cookingIn": "Cooking in",
+      "choose": "Choose pot",
+      "title": "What are you cooking in?",
+      "hint": "We'll take off its empty weight at the end.",
+      "new": "Another pot",
+      "newHint": "Weigh it now, while it's empty. We'll remember it for next time.",
+      "name": "Name, like \"Big pot\"",
+      "weight": "Empty weight",
+      "unknown": "I don't know"
+    },
+    "unfinished": {
+      "now": "Cooking now",
+      "earlier": "Not finished yet",
+      "continue": "Continue",
+      "delete": "Delete this dish?",
+      "deleteHint": "Everything you entered for {{name}} will be gone, for everybody at home."
+    },
+    "earlier": {
+      "title": "A meal from a previous day",
+      "hint": "Leftovers, or something you forgot to add",
+      "search": "Search by name",
+      "none": "Nothing you cooked has been saved yet."
     }
   }
 }

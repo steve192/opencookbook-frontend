@@ -2273,7 +2273,8 @@
       "thatDay": "An diesem Tag geplant",
       "serving": "Etwa {{energy}} pro Portion",
       "plate": "{{name}} hat {{amount}} für dich eingetragen",
-      "add": "Eintragen"
+      "add": "Eintragen",
+      "cooked": "Schon gekocht"
     },
     "entry": {
       "added": "{{name}} eingetragen",
@@ -2312,8 +2313,9 @@
       "addPlateOf": "Auch den Teller von {{name}} eintragen",
       "waitsForThem": "Wenn {{name}} auch Tagebuch führt, erscheint der Teller dort zum Bestätigen.",
       "tooMuch": "So viel war nicht im Topf. Hast du dich vertippt?",
-      "unknown": "Für dieses Rezept können wir die Kalorien leider nicht berechnen. Wenn du sie ungefähr kennst, trag sie einfach ein.",
-      "nextQuestion": "Danach fragen wir dich noch, wie viel du gegessen hast."
+      "unknown": "Hier können wir die Kalorien leider nicht berechnen. Wenn du sie ungefähr kennst, trag sie einfach ein.",
+      "nextQuestion": "Danach fragen wir dich noch, wie viel du gegessen hast.",
+      "notEatingYet": "Noch nicht essen"
     },
     "dish": {
       "title": "Wie viel wiegt das Gericht?",
@@ -2498,14 +2500,14 @@
       "calculate": "Neu berechnen",
       "show": "Kalorien anzeigen",
       "inWeekplan": "Im Wochenplan",
-      "afterCooking": "Nach dem Kochen",
-      "afterCookingHint": "Fragt dich, wie viel du gegessen hast",
       "data": "Deine Daten",
       "dataHint": "Wenn du das Tagebuch ausschaltest, bleiben deine Einträge gespeichert, bis du sie löschst.",
       "download": "Tagebuch herunterladen",
       "delete": "Tagebuch löschen",
       "deleteHint": "Alle Einträge und Ziele werden endgültig gelöscht. Deine Produkte bleiben erhalten.",
-      "deleted": "Tagebuch gelöscht"
+      "deleted": "Tagebuch gelöscht",
+      "whenCooking": "Beim Kochen",
+      "whenCookingHint": "Fragt, ob es ins Tagebuch soll"
     },
     "weekplan": {
       "eaten": "{{energy}} gegessen",
@@ -2514,7 +2516,8 @@
       "incomplete": "nicht alle Gerichte mitgezählt",
       "inDiary": "im Tagebuch",
       "add": "Ins Tagebuch",
-      "onlyYou": "Dein Haushalt sieht deine Kalorien nicht"
+      "onlyYou": "Dein Haushalt sieht deine Kalorien nicht",
+      "cook": "Kochen"
     },
     "statistics": {
       "title": "Statistik",
@@ -2551,6 +2554,82 @@
       "perServing": "{{amount}} pro Portion",
       "tapDay": "Tipp auf einen Tag für Details",
       "tapMonth": "Tipp auf einen Monat für Details"
+    },
+    "cooking": {
+      "question": "Ins Tagebuch eintragen?",
+      "questionHint": "Beim Kochen kannst du ändern, was reinkommt. Am Ende fragen wir, wie viel du gegessen hast.",
+      "likeLastTime": "Ja, wie beim letzten Mal",
+      "likeTheRecipe": "Ja, wie im Rezept",
+      "likeTheRecipeHint": "Du kannst trotzdem alles ändern",
+      "justCook": "Nein, nur kochen",
+      "justCookHint": "Nichts kommt ins Tagebuch",
+      "without": "ohne {{name}}",
+      "withoutRecipe": "Ohne Rezept kochen",
+      "withoutRecipeHint": "Einfach eintragen, was reinkommt",
+      "unnamed": "Gekocht am {{day}}",
+      "product": "Produkt",
+      "averageValue": "Durchschnittswert",
+      "noCalories": "Kalorien unbekannt",
+      "amountUnclear": "Menge unklar",
+      "added": "Dazugekommen",
+      "recipeSays": "Rezept: {{written}}",
+      "change": "{{name}} ändern",
+      "howMuch": "Wie viel?",
+      "leftOut": "Weggelassen",
+      "addFirst": "Erste Zutat hinzufügen",
+      "addAnother": "Es kommt noch was rein",
+      "nextOne": "Nächste Zutat",
+      "remove": "Entfernen",
+      "leaveOut": "Weglassen",
+      "likeWritten": "Wie im Rezept",
+      "otherFood": "Ändern",
+      "whatInstead": "Was nimmst du stattdessen?",
+      "whatGoesIn": "Was kommt rein?",
+      "search": "Lebensmittel und Produkte",
+      "addNamed": "„{{name}}“ trotzdem hinzufügen",
+      "addNamedHint": "Die Kalorien kennen wir dann nicht",
+      "allIngredients": "Alle Zutaten",
+      "total": "Alles zusammen",
+      "products_one": "{{count}} Produkt",
+      "products_other": "{{count}} Produkte",
+      "averages_one": "{{count}} Durchschnittswert",
+      "averages_other": "{{count}} Durchschnittswerte",
+      "notCounted": "Nicht mitgezählt: {{names}}",
+      "remember": "Fürs nächste Mal so merken",
+      "waitsInDiary": "Das Essen wartet im Tagebuch auf dich",
+      "name": "Was kochst du?",
+      "namePlaceholder": "Gemüsepfanne",
+      "forHowMany": "Für wie viele Personen?",
+      "fewer": "Weniger Personen",
+      "more": "Mehr Personen",
+      "keepAsRecipe": "Auch als Rezept speichern",
+      "needsName": "Dafür braucht es einen Namen.",
+      "emptyPot": "Der Topf ist noch leer",
+      "emptyPotHint": "Trag nach und nach ein, was reinkommt. Du kannst jederzeit aufhören und später weitermachen."
+    },
+    "pot": {
+      "cookingIn": "Gekocht wird in",
+      "choose": "Topf wählen",
+      "title": "Worin kochst du?",
+      "hint": "Das Leergewicht ziehen wir am Ende ab.",
+      "new": "Anderer Topf",
+      "newHint": "Wieg ihn jetzt, solange er leer ist. Fürs nächste Mal merken wir ihn uns.",
+      "name": "Name, z. B. „Großer Topf“",
+      "weight": "Leergewicht",
+      "unknown": "Weiß ich nicht"
+    },
+    "unfinished": {
+      "now": "Wird gerade gekocht",
+      "earlier": "Noch nicht fertig",
+      "continue": "Weiter",
+      "delete": "Gericht löschen?",
+      "deleteHint": "Alles, was für {{name}} eingetragen wurde, ist dann weg, auch für die anderen bei dir zu Hause."
+    },
+    "earlier": {
+      "title": "Essen von einem anderen Tag",
+      "hint": "Reste oder etwas, das du vergessen hast",
+      "search": "Nach Namen suchen",
+      "none": "Bisher ist noch nichts Gekochtes gespeichert."
     }
   }
 }

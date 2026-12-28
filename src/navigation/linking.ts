@@ -35,7 +35,8 @@ export const LINKING_SCREENS = {
       RecipeSearchScreen: {path: 'search', parse: {filters: filtersFromAddress}, stringify: {filters: JSON.stringify}},
       WeekplanWizardScreen: {path: 'planWeek', parse: {weekOffset: Number}},
       PlanDraftScreen: {path: 'planDraft', parse: {draftId: Number}},
-      GuidedCookingScreen: {path: 'cook', parse: {recipeId: Number, scaledServings: Number, initialStep: Number}},
+      GuidedCookingScreen: {path: 'cook', parse: {recipeId: Number, scaledServings: Number, initialStep: Number, dishId: Number}},
+      CookFreelyScreen: {path: 'cook/freely', parse: {dishId: Number}},
       // A share opens the Android app at cookpal://expo-sharing.
       ImportScreen: {path: 'import', alias: ['expo-sharing']},
       RecipeScanScreen: 'scanRecipe',
@@ -55,6 +56,7 @@ export const LINKING_SCREENS = {
       ApiKeysScreen: 'settings/apiKeys',
       DiaryAddScreen: 'diary/add',
       DiaryRecipesScreen: 'diary/recipes',
+      DiaryEarlierScreen: 'diary/earlier',
       DiaryScanScreen: 'diary/scan',
       DiaryProductScreen: 'diary/product/:barcode',
       DiaryPickFoodScreen: 'diary/product/:barcode/food',

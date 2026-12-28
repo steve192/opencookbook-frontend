@@ -32,6 +32,11 @@ describe('linking', () => {
     ['WeekplanWizardScreen', {weekOffset: -1, householdId: 'h1'}],
     ['PlanDraftScreen', {draftId: 12}],
     ['GuidedCookingScreen', {recipeId: 3, scaledServings: 2, initialStep: 1}],
+    ['GuidedCookingScreen', {recipeId: 3, dishId: 8}],
+    ['CookFreelyScreen', {day: '2026-12-28', meal: 'DINNER', dishId: 8}],
+    ['CookFreelyScreen', {day: '2026-12-28', title: 'Kürbissuppe', plannedMealId: 'm1'}],
+    ['DiaryEarlierScreen', {day: '2026-12-28', meal: 'LUNCH'}],
+    ['DiaryScanScreen', {forDish: 'CookFreelyScreen-abc'}],
     ['ShoppingImportScreen', {kind: 'recipe', recipeId: 3, servings: 4}],
   ])('reopens %s with %o after a reload', (name, params) => {
     expect(paramsOf(pathOf(name, params))).toEqual(params);

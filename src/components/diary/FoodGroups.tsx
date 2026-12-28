@@ -1,0 +1,24 @@
+import React from 'react';
+import {useTranslation} from 'react-i18next';
+import {DiaryFood, DiaryFoodSearch} from '../../api/types/diary';
+import {ListGroup} from '../ListGroup';
+import {FoodRow} from './FoodRow';
+
+interface Props {
+  found: DiaryFoodSearch;
+  onPress: (food: DiaryFood) => void;
+}
+
+// Plain foods, then what comes in packages.
+export const FoodGroups = ({found, onPress}: Props) => {
+  const {t} = useTranslation('translation');
+  const rows = (foods: DiaryFood[]) => foods.map((food) => (
+    <FoodRow key={`${food.diaryFoodId}-${food.catalogueFoodId}`} food={food} onPress={() => onPress(food)} />
+  ));
+  return (
+    <>
+      {found.plainFoods.length > 0 && <ListGroup title={t('diary.add.plainFoods')}>{rows(found.plainFoods)}</ListGroup>}
+      {found.products.length > 0 && <ListGroup title={t('diary.add.products')}>{rows(found.products)}</ListGroup>}
+    </>
+  );
+};

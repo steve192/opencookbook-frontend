@@ -23,7 +23,7 @@ import {todayKey} from '../../helper/weekplan';
 import {withPortal} from '../../helper/withPortal';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {askAfterCookingChosen, caloriesInWeekplanChosen, diaryEmptied} from '../../redux/features/diarySlice';
+import {askWhenCookingChosen, caloriesInWeekplanChosen, diaryEmptied} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiarySettingsScreen'>;
@@ -116,7 +116,7 @@ const Choices = ({navigation}: Pick<Props, 'navigation'>) => {
   const dispatch = useAppDispatch();
   const {data: userInfo} = useGetUserInfoQuery();
   const [setStartPage] = useSetStartPageMutation();
-  const {caloriesInWeekplan, askAfterCooking} = useAppSelector((state) => state.diary);
+  const {caloriesInWeekplan, askWhenCooking} = useAppSelector((state) => state.diary);
   const target = useDiaryTarget();
   const [editing, setEditing] = useState(false);
 
@@ -145,8 +145,8 @@ const Choices = ({navigation}: Pick<Props, 'navigation'>) => {
       <ListGroup title={t('diary.settings.show')}>
         <SwitchListRow icon="calendar" title={t('diary.settings.inWeekplan')} description={t('diary.weekplan.onlyYou')}
           value={caloriesInWeekplan} onChange={(shown) => dispatch(caloriesInWeekplanChosen(shown))} />
-        <SwitchListRow icon="pot-steam-outline" title={t('diary.settings.afterCooking')} description={t('diary.settings.afterCookingHint')}
-          value={askAfterCooking} onChange={(asks) => dispatch(askAfterCookingChosen(asks))} />
+        <SwitchListRow icon="pot-steam-outline" title={t('diary.settings.whenCooking')} description={t('diary.settings.whenCookingHint')}
+          value={askWhenCooking} onChange={(asks) => dispatch(askWhenCookingChosen(asks))} />
       </ListGroup>
       {editing && <TargetDialog target={target} onClose={() => setEditing(false)} />}
     </>

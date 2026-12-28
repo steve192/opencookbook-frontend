@@ -22,8 +22,8 @@ describe('servings', () => {
   });
 
   it('labels an ingredient by its scaled amount and unit', () => {
-    expect(amountLabel({ingredient: {name: 'Mehl'}, amount: 1.5, unit: 'EL', note: ''}, 'de', 2)).toBe('3 EL');
-    expect(amountLabel({ingredient: {name: 'Salz'}, amount: 0, unit: 'Prise', note: ''}, 'de')).toBe('Prise');
-    expect(amountLabel({ingredient: {name: 'Salz'}, amount: null, unit: '', note: ''}, 'de')).toBe('');
+    expect(amountLabel({amount: 1.5, unit: 'EL'}, 'de', 2)).toBe('3 EL');
+    expect(amountLabel({amount: 0, unit: 'Prise'}, 'de')).toBe('Prise');
+    expect(amountLabel({amount: null, unit: ''}, 'de')).toBe('');
   });
 });

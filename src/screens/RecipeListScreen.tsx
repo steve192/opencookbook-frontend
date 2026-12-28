@@ -17,6 +17,7 @@ import {collectionIn, FAVOURITES_KEY, ShownCollection, shownToFill} from '../hel
 import {collectionTitle} from '../helper/recipeListRows';
 import {NO_FILTERS} from '../helper/recipeSearch';
 import {useCookbook, useServerWithoutCollections} from '../helper/useCookbook';
+import {useTracksCooking} from '../helper/diary/useTracksCooking';
 import {useInstanceFeatures} from '../helper/useInstanceFeatures';
 import {VibrationUtils} from '../helper/VibrationUtil';
 import {setAppbarOptions} from '../navigation/appbarOptions';
@@ -56,6 +57,7 @@ const RecipeListScreen = (props: Props) => {
 
   const online = useIsOnline();
   const {ingredientScanEnabled} = useInstanceFeatures();
+  const tracksCooking = useTracksCooking();
   const withoutCollections = useServerWithoutCollections();
   const {cookbook, collectionsKnown, error, refreshing, refetch} = useCookbook(shownHousehold?.id);
   const shownCollection = cookbook && collectionKey !== undefined ? collectionIn(cookbook, collectionKey) : undefined;
@@ -229,6 +231,12 @@ const RecipeListScreen = (props: Props) => {
               icon: 'camera-outline',
               label: `${t('screens.overview.cookFromPhoto')} (${t('common.experimental')})`,
               onPress: () => props.navigation.navigate('RecipeSuggestionScreen', {takePhoto: true}),
+            }] : []),
+            ...(tracksCooking ? [{
+              size: 'medium' as const,
+              icon: 'pot-steam-outline',
+              label: t('diary.cooking.withoutRecipe'),
+              onPress: () => props.navigation.navigate('CookFreelyScreen'),
             }] : []),
             {
               size: 'medium',

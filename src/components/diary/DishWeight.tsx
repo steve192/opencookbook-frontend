@@ -3,12 +3,12 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
-import {useSaveDishMutation} from '../../api/endpoints/diary';
+import {DishRef, useSaveDishMutation} from '../../api/endpoints/diary';
 import {Dish, WeightSource} from '../../api/types/diary';
-import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {dishChange, needsWeight, potName} from '../../helper/diary/dishes';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {typedAmount} from '../../helper/typedNumber';
+import {useSending} from '../../helper/useSending';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {ChoiceChips} from '../ChoiceChips';
 import {Popup, PopupButton} from '../Popup';
@@ -72,6 +72,7 @@ const weightOf = ({way, food, full, empty, plates, left}: Typed): number | null 
 };
 
 interface Props {
+  dishRef: DishRef;
   dish: Dish;
   /** Grams on everybody's plates per pot, as far as they were typed. */
   plates: number[];
@@ -80,30 +81,28 @@ interface Props {
 }
 
 // Asks how heavy the finished dish is, for each pot that can't be told without a scale.
-export const DishWeight = ({dish, plates, onBack, onDismiss}: Props) => {
+export const DishWeight = ({dishRef, dish, plates, onBack, onDismiss}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
-  const [saveDish, {isLoading: saving}] = useSaveDishMutation();
-  const [failure, setFailure] = useState<string>();
+  const [saveDish] = useSaveDishMutation();
+  const {busy: saving, failure, send} = useSending();
   const [dividing, setDividing] = useState(false);
   const [typed, setTyped] = useState<Typed[]>(() => dish.pots.map((pot, index) => ({
-    way: 'food', food: pot.source === 'WEIGHED' ? String(pot.grams) : '', full: '', empty: '', left: '',
+    way: index === 0 && dish.emptyPot && pot.source !== 'WEIGHED' ? 'pot' : 'food',
+    food: pot.source === 'WEIGHED' ? String(pot.grams) : '', full: '', left: '',
+    empty: index === 0 && dish.emptyPot ? String(dish.emptyPot) : '',
     plates: plates[index] ? String(plates[index]) : '',
   })));
 
   const weighed = dish.pots.map((pot, index) => needsWeight(pot) ? weightOf(typed[index]) : null);
 
-  const save = () => {
-    setFailure(undefined);
-    saveDish({dish: {recipeId: dish.recipeId, cookedOn: dish.cookedOn},
-      change: dishChange(dish, {weighed: weighed.map((grams) => grams ?? null)})}).unwrap()
-        .then(onBack, (error) => setFailure(t(errorMessageKey(error))));
-  };
+  const save = () => send(() => saveDish({dish: dishRef,
+    change: dishChange(dish, {weighed: weighed.map((grams) => grams ?? null)})}).unwrap(), onBack);
 
   // Inside, so what was typed is still there on coming back.
   if (dividing) {
-    return <DishPots dish={dish} onDismiss={onDismiss} onBack={() => setDividing(false)} />;
+    return <DishPots dishRef={dishRef} dish={dish} onDismiss={onDismiss} onBack={() => setDividing(false)} />;
   }
 
   return (
