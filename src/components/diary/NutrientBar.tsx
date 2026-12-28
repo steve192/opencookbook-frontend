@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
-import Animated from 'react-native-reanimated';
+import Animated, {useReducedMotion} from 'react-native-reanimated';
 import {useAppTheme} from '../../styles/CentralStyles';
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 
 export const NutrientBar = ({label, value, progress, markAt}: Props) => {
   const {colors} = useAppTheme();
+  const still = useReducedMotion();
   return (
     <View style={styles.nutrient}>
       <View style={styles.texts}>
@@ -27,7 +28,7 @@ export const NutrientBar = ({label, value, progress, markAt}: Props) => {
           backgroundColor: colors.primary,
           width: `${Math.min(1, Math.max(0, progress)) * 100}%`,
           transitionProperty: 'width',
-          transitionDuration: 700,
+          transitionDuration: still ? 0 : 700,
         }]} />
         {markAt !== undefined &&
           <View style={[styles.mark, {backgroundColor: colors.onSurface, left: `${markAt * 100}%`}]} />}

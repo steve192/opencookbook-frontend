@@ -4,10 +4,11 @@ import {ViewInstance} from 'react-native';
 import {useReducedMotion} from 'react-native-reanimated';
 import {DiaryEntry} from '../../api/types/diary';
 import {measureView, PageRect} from '../../helper/measureView';
+import {VibrationUtils} from '../../helper/VibrationUtil';
 import {entriesArrived} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
+import {FlightLayer} from '../FlightLayer';
 import {useScrollPosition} from '../ScrollPosition';
-import {FlightLayer} from './FlightLayer';
 import {FlyingEntry} from './FlyingEntry';
 
 /** Until the page that covered this one is gone. */
@@ -48,13 +49,9 @@ export const useArrivals = (entries: DiaryEntry[], target: RefObject<ViewInstanc
   const land = (arrived: DiaryEntry[]) => {
     dispatch(entriesArrived(arrived.map(({id}) => id)));
   };
-  const start = useEffectEvent((to: PageRect | undefined) => {
-    if (to) {
-      setGroup({to, flying: arriving.slice(0, MAX_FLYING), others: arriving.slice(MAX_FLYING)});
-    } else {
-      land(arriving);
-    }
-  });
+  const landAll = useEffectEvent(() => land(arriving));
+  const start = useEffectEvent((to: PageRect) =>
+    setGroup({to, flying: arriving.slice(0, MAX_FLYING), others: arriving.slice(MAX_FLYING)}));
   const showTop = useEffectEvent(() => scroll?.restore(0));
 
   const waiting = focused && !group && arriving.length > 0;
@@ -62,11 +59,20 @@ export const useArrivals = (entries: DiaryEntry[], target: RefObject<ViewInstanc
     if (!waiting) {
       return;
     }
-    let current = true;
     showTop();
-    const timer = setTimeout(() => void (still ? Promise.resolve(undefined) : measureView(target.current)).then((to) => {
-      if (current) {
+    if (still) {
+      landAll();
+      return;
+    }
+    let current = true;
+    const timer = setTimeout(() => void measureView(target.current).then((to) => {
+      if (!current) {
+        return;
+      }
+      if (to) {
         start(to);
+      } else {
+        landAll();
       }
     }), PAGE_CHANGE_MILLIS);
     return () => {
@@ -78,7 +84,11 @@ export const useArrivals = (entries: DiaryEntry[], target: RefObject<ViewInstanc
   const onLanded = ({flying, others}: Group, turn: number) => {
     const last = turn === flying.length - 1;
     land(last ? [flying[turn], ...others] : [flying[turn]]);
-    setLandings((count) => count + 1);
+    // It may have been taken back on the way.
+    if (announced.includes(flying[turn].id)) {
+      VibrationUtils.thud();
+      setLandings((count) => count + 1);
+    }
     if (last) {
       setGroup(undefined);
     }

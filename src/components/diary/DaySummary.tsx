@@ -1,14 +1,12 @@
-import {useIsFocused} from '@react-navigation/native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useRef} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View, ViewInstance} from 'react-native';
 import {Text} from 'react-native-paper';
 import {DiaryEntry, DiaryTarget} from '../../api/types/diary';
-import {energyOf, sumOf} from '../../helper/diary/entries';
+import {sumOf} from '../../helper/diary/entries';
 import {MACROS} from '../../helper/diary/macros';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useAppTheme} from '../../styles/CentralStyles';
-import {useScrollPosition} from '../ScrollPosition';
 import {EnergyLine} from './EnergyLine';
 import {EnergyRing} from './EnergyRing';
 import {LandingSpot} from './LandingSpot';
@@ -20,34 +18,14 @@ interface Props {
   target: DiaryTarget | undefined;
 }
 
-// Holds back what changes while another page is on top, so it is seen happening: back on this page, and at its top.
-const useSeenEntries = (current: DiaryEntry[]): DiaryEntry[] => {
-  const focused = useIsFocused();
-  const scroll = useScrollPosition();
-  const [seen, setSeen] = useState(current);
-  if (focused && seen !== current) {
-    setSeen(current);
-  }
-  const energy = energyOf(seen);
-  const last = useRef({focused, energy});
-  useEffect(() => {
-    if (focused && !last.current.focused && last.current.energy !== energy) {
-      scroll?.restore(0);
-    }
-    last.current = {focused, energy};
-  }, [focused, energy, scroll]);
-  return seen;
-};
-
 // What a day added up to, against the target where there is one.
-export const DaySummary = ({target, ...props}: Props) => {
+export const DaySummary = ({entries, target}: Props) => {
   const spot = useRef<ViewInstance>(null);
-  const {landed, flights, landings, arriving} = useArrivals(props.entries, spot);
-  const entries = useSeenEntries(landed);
+  const {landed, flights, landings, arriving} = useArrivals(entries, spot);
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
-  const eaten = sumOf(entries.map(({nutrients}) => nutrients));
+  const eaten = sumOf(landed.map(({nutrients}) => nutrients));
   const energy = eaten.energyKcal ?? 0;
   const wanted = target?.energyKcal;
 

@@ -59,12 +59,12 @@ interface Typed {
   left: string;
 }
 
-// Null while nothing was typed, undefined where the numbers can't be right.
+// Null where the food's weight was left out or taken out, undefined where the numbers can't be right.
 const weightOf = ({way, food, full, empty, plates, left}: Typed): number | null | undefined => {
-  const typed = {food: [food], pot: [full, empty], left: [plates, left]}[way];
-  if (typed.every((text) => text.trim() === '')) {
+  if (way === 'food' && food.trim() === '') {
     return null;
   }
+  const typed = {food: [food], pot: [full, empty], left: [plates, left]}[way];
   // Somebody without leftovers leaves that field empty; a pot can't be left out like that.
   const [first, second] = typed.map((text) => typedAmount(way === 'left' && text === '' ? '0' : text) ?? NaN);
   const grams = way === 'food' ? first : way === 'pot' ? first - second : first + second;

@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useEffectEvent} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {Icon} from 'react-native-paper';
 import Animated, {Easing, SharedValue, useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated';
@@ -47,13 +47,19 @@ const Spark = ({burst, number, radius}: SparkProps) => {
 interface Props {
   /** Across what they burst out of. */
   size: number;
+  onDone: () => void;
 }
 
 // One burst of sparks and a wave, once, when it is mounted.
-export const Sparkles = ({size}: Props) => {
+export const Sparkles = ({size, onDone}: Props) => {
   const {colors} = useAppTheme();
   const burst = useSharedValue(0);
-  useEffect(() => burst.set(withTiming(1, {duration: BURST_MILLIS, easing: Easing.linear})), [burst]);
+  const done = useEffectEvent(onDone);
+  useEffect(() => {
+    burst.set(withTiming(1, {duration: BURST_MILLIS, easing: Easing.linear}));
+    const timer = setTimeout(() => done(), BURST_MILLIS);
+    return () => clearTimeout(timer);
+  }, [burst]);
   const wave = useAnimatedStyle(() => ({
     opacity: 0.6 * (1 - burst.get()) ** 2,
     transform: [{scale: 1 + 0.6 * (1 - (1 - burst.get()) ** 3)}],

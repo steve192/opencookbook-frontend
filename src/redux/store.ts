@@ -49,7 +49,7 @@ const rootReducer = combineReducers({
   // Unsent answers survive app updates too.
   cooking: persisted(cookingSlice.name, cookingReducer),
   // Unsent entries survive app updates too.
-  diary: persisted(diarySlice.name, diaryReducer),
+  diary: persisted(diarySlice.name, diaryReducer, {blacklist: ['arriving']}),
   search: persisted(searchSlice.name, searchReducer),
   tools: persisted('tools', toolsSlice),
   // Survives app updates, so the first requests after one already suit the server.

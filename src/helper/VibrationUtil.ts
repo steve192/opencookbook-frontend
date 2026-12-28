@@ -1,5 +1,8 @@
-import {Vibration} from 'react-native';
+import {Platform, Vibration} from 'react-native';
 
+
+// Android waits first, browsers vibrate first.
+const TWICE = Platform.OS === 'web' ? [60, 80, 60] : [0, 60, 80, 60];
 
 export class VibrationUtils {
   public static readonly tap = () => {
@@ -11,6 +14,6 @@ export class VibrationUtils {
   };
 
   public static readonly warn = () => {
-    Vibration.vibrate([0, 60, 80, 60]);
+    Vibration.vibrate(TWICE);
   };
 }

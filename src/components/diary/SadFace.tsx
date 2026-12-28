@@ -4,8 +4,8 @@ import Animated, {
   Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
 import {PageRect} from '../../helper/measureView';
-import {DIARY_PICTURES} from './EntryPicture';
-import {FlightLayer} from './FlightLayer';
+import {FlightLayer} from '../FlightLayer';
+import {DIARY_PICTURES} from './diaryPictures';
 
 const RISING_MILLIS = 450;
 const HEAD_SHAKE_MILLIS = 110;

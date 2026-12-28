@@ -45,10 +45,7 @@ export const FlyingEntry = ({entry, turn, turns, to, onLanded}: Props) => {
   const ring = {x: to.x + to.width / 2, y: to.y + to.height / 2, scale: Math.min(to.width, to.height) / size};
   const tilt = offCentre * 7;
 
-  const land = useEffectEvent(() => {
-    VibrationUtils.thud();
-    onLanded();
-  });
+  const land = useEffectEvent(onLanded);
 
   useEffect(() => {
     const comes = turn * STAGGER_MILLIS;

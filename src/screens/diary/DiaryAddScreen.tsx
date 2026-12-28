@@ -86,35 +86,35 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
       <PageFrame grouped>
         <Searchbar testID='diary-search' value={typed} onChangeText={setTyped} placeholder={t('diary.add.search')} />
         {searching ?
-        <Results text={text} onAsk={setAsked} /> :
-        <>
-          <View style={styles.ways}>
-            <WayButton testID='way-scan' icon="barcode-scan" label={t('diary.add.scan')}
-              onPress={() => navigation.navigate('DiaryScanScreen', {day, meal})} />
-            <WayButton testID='way-recipes' icon="book-open-variant" label={t('diary.add.recipes')}
-              onPress={() => navigation.navigate('DiaryRecipesScreen', {day, meal})} />
-            <WayButton testID='way-calories' icon="fire" label={t('diary.calories.just')}
-              onPress={() => setAsked({kind: 'calories'})} />
-          </View>
-          <OpenDishes day={day} meal={meal} entries={entries} />
-          {yesterday.length > 0 &&
-            <ListGroup>
-              <ListRow testID='copy-yesterday' icon="content-copy" tone="accent" title={t(COPY_TEXTS[meal])}
-                description={yesterday.map(({name}) => name).join(', ')}
-                onPress={() => add(...yesterday.map((entry) => hadAgain(entry, day, meal)))} />
-            </ListGroup>}
-          {often.length > 0 &&
-            <ListGroup title={t('diary.add.often')}>
-              {often.map(({last}) => {
-                const again = () => add(hadAgain(last, day, meal));
-                return (
-                  <EntryRow key={last.id} entry={last} onPress={again}
-                    right={<IconButton icon="plus" size={20} style={styles.again}
-                      accessibilityLabel={t('diary.add.again', {name: last.name})} onPress={again} />} />
-                );
-              })}
-            </ListGroup>}
-        </>}
+          <Results text={text} onAsk={setAsked} /> :
+          <>
+            <View style={styles.ways}>
+              <WayButton testID='way-scan' icon="barcode-scan" label={t('diary.add.scan')}
+                onPress={() => navigation.navigate('DiaryScanScreen', {day, meal})} />
+              <WayButton testID='way-recipes' icon="book-open-variant" label={t('diary.add.recipes')}
+                onPress={() => navigation.navigate('DiaryRecipesScreen', {day, meal})} />
+              <WayButton testID='way-calories' icon="fire" label={t('diary.calories.just')}
+                onPress={() => setAsked({kind: 'calories'})} />
+            </View>
+            <OpenDishes day={day} meal={meal} entries={entries} />
+            {yesterday.length > 0 &&
+              <ListGroup>
+                <ListRow testID='copy-yesterday' icon="content-copy" tone="accent" title={t(COPY_TEXTS[meal])}
+                  description={yesterday.map(({name}) => name).join(', ')}
+                  onPress={() => add(...yesterday.map((entry) => hadAgain(entry, day, meal)))} />
+              </ListGroup>}
+            {often.length > 0 &&
+              <ListGroup title={t('diary.add.often')}>
+                {often.map(({last}) => {
+                  const again = () => add(hadAgain(last, day, meal));
+                  return (
+                    <EntryRow key={last.id} entry={last} onPress={again}
+                      right={<IconButton icon="plus" size={20} style={styles.again}
+                        accessibilityLabel={t('diary.add.again', {name: last.name})} onPress={again} />} />
+                  );
+                })}
+              </ListGroup>}
+          </>}
         {asked?.kind === 'food' && <FoodAmountDialog food={asked.food} day={day} meal={meal} onClose={close} />}
         {asked?.kind === 'recipe' && <PortionSheet of={asked.of} day={day} meal={meal} onClose={close} />}
         {asked?.kind === 'calories' && <JustCaloriesDialog day={day} meal={meal} onClose={close} />}

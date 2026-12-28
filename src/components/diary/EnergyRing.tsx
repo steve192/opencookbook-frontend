@@ -52,20 +52,29 @@ const useSadFace = (over: boolean, arriving: boolean, ring: RefObject<ViewInstan
   return {from, gone: () => setFrom(undefined)};
 };
 
-// What is left of the day's calories, or how far they are passed.
-export const EnergyRing = ({ref, eaten, target, landings, arriving}: Props) => {
+// Alone, as counting draws it anew with every frame.
+const CountedCalories = ({left}: {left: number}) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
-  const left = Math.round(target) - Math.round(eaten);
   const shown = useCountedNumber(left);
+  return (
+    <>
+      <Text variant="headlineSmall" style={styles.left}>{texts.number(Math.abs(shown))}</Text>
+      <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{t(shown < 0 ? 'diary.day.over' : 'diary.day.left')}</Text>
+    </>
+  );
+};
+
+// What is left of the day's calories, or how far they are passed.
+export const EnergyRing = ({ref, eaten, target, landings, arriving}: Props) => {
+  const left = Math.round(target) - Math.round(eaten);
   const over = left < 0;
   const sadFace = useSadFace(over, arriving, ref);
   return (
     <LandingSpot ref={ref} landings={landings} size={SIZE} swell={1.12} sparkling={!over}>
       <ProgressRing progress={eaten / target} over={over} size={SIZE}>
-        <Text variant="headlineSmall" style={styles.left}>{texts.number(Math.abs(shown))}</Text>
-        <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{t(shown < 0 ? 'diary.day.over' : 'diary.day.left')}</Text>
+        <CountedCalories left={left} />
       </ProgressRing>
       {sadFace.from && <SadFace from={sadFace.from} onGone={sadFace.gone} />}
     </LandingSpot>

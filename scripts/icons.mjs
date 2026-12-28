@@ -26,7 +26,7 @@ const fluent = require('@iconify-json/fluent-emoji-flat/icons.json');
 const fluentSvg = (name) => {
   const icon = fluent.icons[name.replace(/_/g, '-')];
   if (!icon) {
-    throw new Error(`Neither Fluent Emoji Flat nor assets/own-icons has an icon named ${name}`);
+    throw new Error(`Fluent Emoji Flat has no icon named ${name}`);
   }
   const width = icon.width ?? fluent.width;
   const height = icon.height ?? fluent.height;
