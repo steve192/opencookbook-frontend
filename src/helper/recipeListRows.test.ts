@@ -36,6 +36,14 @@ describe('the start page of a cookbook', () => {
     }
   });
 
+  it('still lists the recipes that are only in a collection that fills itself', () => {
+    const recipes = [recipe(1), recipe(2)];
+    const automatic = shown('a', {recipes, collections: [{rule: {...NO_FILTERS, longNotCooked: true}} as RecipeCollection]});
+    const byHand = shown('b', {recipes: [recipes[0]]});
+    expect(overviewRows(t, cookbook(recipes, [automatic, byHand]), FOLDED).slice(-2))
+        .toMatchObject([{title: 'screens.overview.moreRecipes {"count":1}'}, {type: 'recipe', id: 2}]);
+  });
+
   it('has no recipes below when every one is in a collection', () => {
     const recipes = [recipe(1)];
     expect(typesOf(overviewRows(t, cookbook(recipes, [shown('a', {recipes})]), FOLDED)))
