@@ -3,7 +3,7 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 import {Button, Icon, IconButton, Surface, Text, TextInput} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Popup, PopupButton} from '../../components/Popup';
@@ -17,6 +17,9 @@ import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiaryScanScreen'>;
 
 const BARCODES = {barcodeTypes: ['ean13' as const, 'ean8' as const, 'upc_a' as const]};
+
+// "on" keeps focusing in browsers, where "off" means focusing by hand. In the app it is the other way round.
+const AUTOFOCUS = Platform.OS === 'web' ? 'on' : 'off';
 
 readBarcodesOurselves();
 
@@ -65,7 +68,7 @@ export const DiaryScanScreen = ({navigation, route}: Props) => {
   return (
     <Surface style={CentralStyles.screen}>
       {seeing && focused &&
-        <CameraView style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} barcodeScannerSettings={BARCODES}
+        <CameraView style={StyleSheet.absoluteFill} facing="back" autofocus={AUTOFOCUS} enableTorch={torch} barcodeScannerSettings={BARCODES}
           onBarcodeScanned={typing ? undefined : ({data}) => {
             const barcode = typedBarcode(data);
             if (barcode) {
