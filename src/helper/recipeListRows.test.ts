@@ -21,9 +21,25 @@ const FOLDED = {allCollections: false, canCreate: true};
 const typesOf = (rows: {type: string}[]) => rows.map(({type}) => type);
 
 describe('the start page of a cookbook', () => {
-  it('has the search, then the collections, then every recipe', () => {
+  it('has the search, then the collections, then the recipes', () => {
     const rows = overviewRows(t, cookbook([recipe(1), recipe(2)], [shown('a')]), FOLDED);
     expect(typesOf(rows)).toEqual(['search', 'heading', 'collection', 'heading', 'recipe', 'recipe']);
+  });
+
+  it('leaves out the recipes in a collection on the start page, but not those in one kept off it', () => {
+    const [first, second, third] = [recipe(1), recipe(2), recipe(3)];
+    const collections = [shown('a', {recipes: [first]}), shown('b', {recipes: [second], onStartPage: false})];
+    for (const allCollections of [false, true]) {
+      const rows = overviewRows(t, cookbook([first, second, third], collections), {...FOLDED, allCollections});
+      expect(rows.slice(-3)).toMatchObject(
+          [{title: 'screens.overview.moreRecipes {"count":2}'}, {type: 'recipe', id: 2}, {type: 'recipe', id: 3}]);
+    }
+  });
+
+  it('has no recipes below when every one is in a collection', () => {
+    const recipes = [recipe(1)];
+    expect(typesOf(overviewRows(t, cookbook(recipes, [shown('a', {recipes})]), FOLDED)))
+        .toEqual(['search', 'heading', 'collection']);
   });
 
   it('shows a collection with its count and the first picture there is', () => {

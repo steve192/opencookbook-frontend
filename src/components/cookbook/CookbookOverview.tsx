@@ -22,7 +22,7 @@ interface Props {
   onNewCollection?: () => void;
 }
 
-// The start page of a cookbook: its collections, then all of its recipes.
+// The start page of a cookbook: its collections, then the recipes in none of them.
 export const CookbookOverview = ({householdId, onNewCollection, ...list}: Props) => {
   const {t} = useTranslation('translation');
   const online = useIsOnline();

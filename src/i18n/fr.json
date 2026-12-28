@@ -148,7 +148,9 @@
       "noRecipesMessage": "Tu n’as encore ajouté aucune recette",
       "chooseCookbook": "Choisir un livre de recettes",
       "allRecipes_one": "{{count}} recette",
-      "allRecipes_other": "Les {{count}} recettes"
+      "allRecipes_other": "Les {{count}} recettes",
+      "moreRecipes_one": "{{count}} autre recette",
+      "moreRecipes_other": "{{count}} autres recettes"
     },
     "collections": {
       "title": "Collections",

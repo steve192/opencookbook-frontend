@@ -102,7 +102,7 @@ const collectionTile = (t: TFunction, shown: ShownCollection): ListRow => ({
 });
 
 /**
- * The start page of a cookbook: searching, its collections, its recipes.
+ * The start page of a cookbook: searching, its collections, and the recipes in none of those on the start page.
  *
  * @param {TFunction} t the translation function
  * @param {Cookbook} cookbook the cookbook
@@ -113,6 +113,8 @@ export const overviewRows = (t: TFunction, {collections, recipes}: Cookbook,
     options: {allCollections: boolean, canCreate: boolean}): ListRow[] => {
   const onStartPage = collections.filter((shown) => shown.onStartPage);
   const others = collections.filter((shown) => !shown.onStartPage);
+  const inCollections = new Set(onStartPage.flatMap((shown) => shown.recipes.map(({recipe}) => recipe.id)));
+  const rest = recipes.filter(({recipe}) => !inCollections.has(recipe.id));
   const foldable = others.length > 0 || onStartPage.length > COLLECTIONS_AT_FIRST;
   const {allCollections} = options;
   const tile = (shown: ShownCollection) => collectionTile(t, shown);
@@ -128,10 +130,11 @@ export const overviewRows = (t: TFunction, {collections, recipes}: Cookbook,
     ...(foldable ? [{type: 'more', open: allCollections, label: allCollections ?
       t('screens.collections.showFewer') :
       t('screens.collections.showAll', {count: collections.length})} as const] : []),
-    ...(recipes.length > 0 ?
-      [{type: 'heading', title: t('screens.overview.allRecipes', {count: recipes.length})} as const] :
+    ...(rest.length > 0 ?
+      [{type: 'heading', title: t(rest.length < recipes.length ? 'screens.overview.moreRecipes' : 'screens.overview.allRecipes',
+          {count: rest.length})} as const] :
       []),
-    ...recipeTiles(recipes, timeAndOwner(t)),
+    ...recipeTiles(rest, timeAndOwner(t)),
   ];
 };
 
