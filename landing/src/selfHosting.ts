@@ -92,7 +92,7 @@ const de: SelfHostingContent = {
         },
         {
           type: 'p',
-          text: 'Mail ist optional. Mails brauchen `SMTP_*` und `INSTANCE_URL`. Ohne sie bleiben offene Registrierungen gesperrt, bis ein Administrator sie unter „Users“ in der Administration aktiviert. Einladungs- und Passwort-Links werden nicht verschickt, sondern in der Administration angezeigt, damit du sie weitergeben kannst.',
+          text: 'CookPal kommt auch ohne Mails aus. Einladungs- und Passwort-Links findest du dann in der Administration und gibst sie selbst weiter, und bei offener Registrierung schaltest du neue Konten unter „Users“ frei. Möchtest du Mails verschicken, trage `SMTP_*` und `INSTANCE_URL` ein.',
         },
       ],
     },
@@ -179,7 +179,7 @@ const de: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Im Adminbereich unter `/admin` sicherst du unter „Backups“ die Datenbank samt Rezeptbildern, auf Wunsch mit Passwort verschlüsselt. Du kannst das Backup herunterladen oder CookPal täglich oder wöchentlich selbst sichern lassen und festlegen, wie viele automatische Backups bleiben.',
+          text: 'Backups machst du im Adminbereich (`/admin`) unter „Backups“. Gesichert werden die Datenbank und alle Rezeptbilder, auf Wunsch mit Passwort verschlüsselt. Du kannst ein Backup herunterladen oder CookPal täglich oder wöchentlich selbst sichern lassen und festlegen, wie viele automatische Backups es aufhebt.',
         },
         {
           type: 'p',
@@ -258,7 +258,7 @@ const en: SelfHostingContent = {
         },
         {
           type: 'p',
-          text: 'Mail is optional and needs `SMTP_*` and `INSTANCE_URL`. Without them, open signups stay locked until an administrator activates them under "Users" in the admin panel. Invitation and password reset links are not mailed but shown in the admin panel, so you can hand them over.',
+          text: 'CookPal does fine without mail. You’ll find invitation and password reset links in the admin panel and pass them on yourself, and with open signup you activate new accounts under “Users”. If you do want to send mail, fill in `SMTP_*` and `INSTANCE_URL`.',
         },
       ],
     },
@@ -345,7 +345,7 @@ const en: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Under Backups, the admin panel at `/admin` backs up the database together with the recipe images, encrypted with a password if you like. Download the backup, or let CookPal take one every day or every week and choose how many automatic backups to keep.',
+          text: 'You make backups in the admin panel (`/admin`) under “Backups”. They contain the database and all recipe images, encrypted with a password if you like. Download a backup, or let CookPal take one every day or every week and choose how many automatic backups it keeps.',
         },
         {
           type: 'p',
@@ -394,7 +394,7 @@ const fr: SelfHostingContent = {
         { type: 'code', code: installCode },
         {
           type: 'p',
-          text: '2. Modifie le fichier `.env`. Change au minimum `DB_PASSWORD` et mets dans `INSTANCE_URL` l’adresse publique sans `/app` (p. ex. `https://cookbook.example.com` ou `http://<server>:3009`). Les réglages principaux sont dans la section Réglages importants.',
+          text: '2. Modifie le fichier `.env`. Change au minimum `DB_PASSWORD` et mets dans `INSTANCE_URL` l’adresse publique sans `/app` (p. ex. `https://cookbook.example.com` ou `http://<serveur>:3009`). Les réglages principaux sont dans la section Réglages importants.',
         },
         { type: 'p', text: '3. Démarre CookPal.' },
         { type: 'code', code: startCode },
@@ -411,7 +411,7 @@ const fr: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Juste après le démarrage, ouvre `https://<your domain>/admin`, ou `http://<server>:3009/admin` sans nom de domaine. La première personne qui arrive là devient administrateur, alors fais-le tout de suite. D’ici là, l’app reste fermée. Le panneau d’administration n’existe qu’en anglais.',
+          text: 'Juste après le démarrage, ouvre `https://<ton domaine>/admin`, ou `http://<serveur>:3009/admin` sans nom de domaine. La première personne qui arrive là devient administrateur, alors fais-le tout de suite. D’ici là, l’app reste fermée. Le panneau d’administration n’existe qu’en anglais.',
         },
         {
           type: 'list',
@@ -424,7 +424,7 @@ const fr: SelfHostingContent = {
         },
         {
           type: 'p',
-          text: 'Les e-mails sont facultatifs et demandent `SMTP_*` et `INSTANCE_URL`. Sans eux, les inscriptions ouvertes restent bloquées jusqu’à ce qu’un administrateur les active sous « Users » dans le panneau d’administration. Les liens d’invitation et de réinitialisation du mot de passe ne sont pas envoyés par e-mail mais affichés dans le panneau d’administration, pour que tu puisses les transmettre.',
+          text: 'CookPal se passe très bien d’e-mails. Tu trouves alors les liens d’invitation et de réinitialisation du mot de passe dans le panneau d’administration et tu les transmets toi-même, et si l’inscription est ouverte, tu actives les nouveaux comptes sous « Users ». Si tu veux envoyer des e-mails, renseigne `SMTP_*` et `INSTANCE_URL`.',
         },
       ],
     },
@@ -511,7 +511,7 @@ const fr: SelfHostingContent = {
       blocks: [
         {
           type: 'p',
-          text: 'Dans la section Backups, le panneau d’administration sous `/admin` sauvegarde la base de données avec les images des recettes, chiffrées par un mot de passe si tu le souhaites. Télécharge la sauvegarde, ou laisse CookPal en faire une chaque jour ou chaque semaine et choisis combien de sauvegardes automatiques garder.',
+          text: 'Tu fais tes sauvegardes dans le panneau d’administration (`/admin`), sous « Backups ». Elles contiennent la base de données et toutes les images des recettes, chiffrées par un mot de passe si tu le souhaites. Télécharge une sauvegarde, ou laisse CookPal en faire une chaque jour ou chaque semaine et choisis combien de sauvegardes automatiques il garde.',
         },
         {
           type: 'p',

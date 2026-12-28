@@ -14,6 +14,10 @@ dist/
 /android/
 /ios/
 
+# Written by Gradle when an IDE opens a native module
+/modules/*/android/.gradle/
+/modules/*/android/build/
+
 # macOS
 .DS_Store
 

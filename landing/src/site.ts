@@ -14,6 +14,7 @@ export const links = {
   githubCompose: 'https://github.com/steve192/opencookbook/tree/main/compose',
   envReference: 'https://raw.githubusercontent.com/steve192/opencookbook/main/compose/.env',
   apk: 'https://github.com/steve192/opencookbook-frontend/releases/latest',
+  homeAssistant: 'https://github.com/steve192/cookpal-home-assistant',
   googlePlay: 'https://play.google.com/store/apps/details?id=com.sterul.opencookbook',
 } as const;
 
