@@ -37,6 +37,7 @@ const weekplanApi = api.injectEndpoints({
             weekKeyOf(day.day), withDayReplaced(saved))),
         () => undefined);
       },
+      invalidatesTags: ['DiaryDish'],
     }),
   }),
 });

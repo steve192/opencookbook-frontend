@@ -20,28 +20,31 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const svgsIn = (dir) => Object.fromEntries(fs.readdirSync(dir).filter((file) => file.endsWith('.svg'))
     .map((file) => [path.basename(file, '.svg'), fs.readFileSync(path.join(dir, file))]));
 
+const fluent = require('@iconify-json/fluent-emoji-flat/icons.json');
+
+// The app names icons as Fluent does ("cut_of_meat"), Iconify in kebab case.
+const fluentSvg = (name) => {
+  const icon = fluent.icons[name.replace(/_/g, '-')];
+  if (!icon) {
+    throw new Error(`Fluent Emoji Flat has no icon named ${name}`);
+  }
+  const width = icon.width ?? fluent.width;
+  const height = icon.height ?? fluent.height;
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${icon.body}</svg>`);
+};
+
 const shoppingIcons = () => {
   const shopping = path.join(root, 'src', 'helper', 'shopping');
-  const fluent = require('@iconify-json/fluent-emoji-flat/icons.json');
   const own = svgsIn(path.join(root, 'assets', 'own-icons'));
   const names = [...new Set([
     ...readJson(path.join(shopping, 'shoppingIconNames.json')),
     ...Object.values(readJson(path.join(shopping, 'aisleIcons.json'))),
   ])].sort();
-  // The catalogue names icons as Fluent does ("cut_of_meat"), Iconify in kebab case.
-  const fluentSvg = (name) => {
-    const icon = fluent.icons[name.replace(/_/g, '-')];
-    if (!icon) {
-      throw new Error(`Neither Fluent Emoji Flat nor assets/own-icons has an icon named ${name}`);
-    }
-    const width = icon.width ?? fluent.width;
-    const height = icon.height ?? fluent.height;
-    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${icon.body}</svg>`);
-  };
   return {
     name: 'shopping-icons',
     from: 'Fluent Emoji (MIT, Microsoft Corporation) and assets/own-icons',
-    size: 96,
+    // Twice what a list needs, as the food diary shows them large.
+    size: 192,
     svgs: Object.fromEntries(names.map((name) => [name, own[name] ?? fluentSvg(name)])),
     outDir: path.join(root, 'assets', 'shopping-icons'),
     mapFile: path.join(shopping, 'shoppingIcons.generated.js'),
@@ -56,6 +59,15 @@ const illustrations = () => ({
   svgs: svgsIn(path.join(root, 'assets', 'illustrations')),
   outDir: path.join(root, 'assets', 'illustrations-rendered'),
   mapFile: path.join(root, 'src', 'components', 'illustrations.generated.js'),
+});
+
+const diaryPictures = () => ({
+  name: 'diary-pictures',
+  from: 'Fluent Emoji (MIT, Microsoft Corporation)',
+  size: 512,
+  svgs: Object.fromEntries(['disappointed_face', 'fork_and_knife_with_plate'].map((name) => [name, fluentSvg(name)])),
+  outDir: path.join(root, 'assets', 'diary-pictures'),
+  mapFile: path.join(root, 'src', 'components', 'diary', 'diaryPictures.generated.js'),
 });
 
 // sharp draws the SVG straight at the target size; contain keeps a viewBox that is not square undistorted.
@@ -89,6 +101,6 @@ const generate = async ({name, from, size, svgs, outDir, mapFile}) => {
   console.log(`${names.length} ${name} -> ${path.relative(root, outDir)}`);
 };
 
-for (const set of [shoppingIcons(), illustrations()]) {
+for (const set of [shoppingIcons(), illustrations(), diaryPictures()]) {
   await generate(set);
 }

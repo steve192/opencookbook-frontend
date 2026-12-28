@@ -3,8 +3,8 @@ import {CompositeScreenProps} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {RefreshControl, StyleSheet, View} from 'react-native';
-import {Appbar, Button, IconButton, Surface, Text} from 'react-native-paper';
+import {RefreshControl, StyleSheet} from 'react-native';
+import {Appbar, Button, Surface, Text} from 'react-native-paper';
 import XDate from 'xdate';
 import {useSetWeekplanDayMutation} from '../../api/endpoints/weekplan';
 import {Recipe} from '../../api/types/recipes';
@@ -46,8 +46,10 @@ import {useIsOnline} from '../../offline/useIsOnline';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {RecipeSelectionPopup} from './RecipeSelectionPopup';
 import {useMealRemoval} from './useMealRemoval';
+import {useWeekplanCalories} from './useWeekplanCalories';
 import {WeekplanDayCard} from './WeekplanDayCard';
 import {AppScrollView} from '../../components/AppScrollView';
+import {PeriodBar} from '../../components/PeriodBar';
 import {QueryFallback} from '../../components/QueryFallback';
 
 
@@ -89,6 +91,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
 
   const {today, weekStart, days, plans, loadedDays, known, error, loading, reload} = useWeekplanWeek(weekOffset);
   const weekStartKey = toDayKey(weekStart);
+  const calories = useWeekplanCalories(weekStartKey);
   // Only what is still ahead can be planned; a week that is over gets no plan action at all
   const todayKey = toDayKey(today);
   const plannable = useMemo(() => plannableDays(weekStart, today), [weekStartKey, todayKey]);
@@ -254,25 +257,14 @@ export const WeeklyRecipeListScreen = (props: Props) => {
 
   return (
     <Surface style={styles.screen}>
-      {/* One week at a time with arrows in both directions, instead of the four
-          hardcoded weeks from the current one that could only look forwards. */}
-      <Surface elevation={2} style={styles.weekBar}>
-        <IconButton
-          icon="chevron-left"
-          accessibilityLabel={t('screens.weekplan.previousWeek')}
-          onPress={() => setWeekOffset(weekOffset - 1)} />
-        <View style={styles.weekLabel}>
-          <Text variant="titleMedium" style={styles.weekTitle}>{weekTitle()}</Text>
-          <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
-            {formatWeekRange(weekStart)}
-            {known && ` · ${t('screens.weekplan.mealsPlanned', {count: countMeals(plans.flat())})}`}
-          </Text>
-        </View>
-        <IconButton
-          icon="chevron-right"
-          accessibilityLabel={t('screens.weekplan.nextWeek')}
-          onPress={() => setWeekOffset(weekOffset + 1)} />
-      </Surface>
+      <PeriodBar
+        title={weekTitle()}
+        subtitle={[formatWeekRange(weekStart),
+          ...(known ? [t('screens.weekplan.mealsPlanned', {count: countMeals(plans.flat())})] : [])].join(' · ')}
+        previousLabel={t('screens.weekplan.previousWeek')}
+        nextLabel={t('screens.weekplan.nextWeek')}
+        onPrevious={() => setWeekOffset(weekOffset - 1)}
+        onNext={() => setWeekOffset(weekOffset + 1)} />
 
       {weekOffset !== 0 &&
         <Button
@@ -302,12 +294,16 @@ export const WeeklyRecipeListScreen = (props: Props) => {
             onMealMove={moveMeal}
             onMealRemovePress={(day, index) => void removeMeal(day, index)}
             leftoverSourcesOf={leftoverSourcesOf}
-            onLeftoverChange={changeLeftover} />
+            onLeftoverChange={changeLeftover}
+            calories={calories.caloriesOf?.(dayPlans[0].day, dayPlans.flatMap((plan) => plan.recipes))} />
         ))}
+        {calories.caloriesOf &&
+          <Text variant="bodySmall" style={[styles.private, {color: theme.colors.onSurfaceVariant}]}>{t('diary.weekplan.onlyYou')}</Text>}
       </AppScrollView> : <QueryFallback error={error} onRetry={reload} />}
 
       {planTarget.dialog}
       {shoppingImport.dialog}
+      {calories.dialog}
 
       <RecipeSelectionPopup
         visible={recipeSelectionVisible}
@@ -327,22 +323,12 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  weekBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    paddingVertical: 4,
-  },
-  weekLabel: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  weekTitle: {
-    fontWeight: 'bold',
-  },
   backToTodayButton: {
     alignSelf: 'center',
     marginTop: 8,
+  },
+  private: {
+    textAlign: 'center',
   },
   list: {
     width: '100%',

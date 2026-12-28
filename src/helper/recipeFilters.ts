@@ -35,6 +35,8 @@ export interface FilterSources {
   /** Whether there are favourites and cooked days. */
   personal: boolean;
   nutrition: boolean;
+  /** What a recipe may have to fit into the rest of a day; only known to a food diary. */
+  caloriesLeft?: number;
 }
 
 /** As many as the server keeps. */
@@ -127,7 +129,7 @@ export const withIngredient = (t: TFunction, ingredient: string): FilterOption =
  * @param {FilterSources} sources what there is to filter by
  * @return {FilterGroup[]} the questions, in the order they are asked
  */
-export const filterGroups = (t: TFunction, {collections, personal, nutrition}: FilterSources): FilterGroup[] => {
+export const filterGroups = (t: TFunction, {collections, personal, nutrition, caloriesLeft = 0}: FilterSources): FilterGroup[] => {
   const groups: FilterGroup[] = [
     {key: 'screens.search.time', name: 'screens.search.timeName', options: MINUTES.map((minutes) => single('maxMinutes', minutes, 'clock-outline',
         t('screens.search.upTo', {value: formatDuration(minutes)})))},
@@ -141,8 +143,9 @@ export const filterGroups = (t: TFunction, {collections, personal, nutrition}: F
       ] : []),
     ]},
     {key: 'screens.search.nutrition', name: 'screens.search.nutritionName', options: nutrition ? [
+      ...(caloriesLeft > 0 ? [single('maxCalories', caloriesLeft, 'notebook-check-outline', t('screens.search.fitsToday'))] : []),
       ...MACRO_STYLES.map((style) => single('macroStyle', style, MACRO_STYLE_ICONS[style]!, macroStyleLabel(t, style))),
-      ...CALORIES.map((calories) => single('maxCalories', calories, 'fire',
+      ...CALORIES.filter((calories) => calories !== caloriesLeft).map((calories) => single('maxCalories', calories, 'fire',
           t('screens.search.upTo', {value: `${calories} kcal`}))),
     ] : []},
     {key: 'screens.collections.title', name: 'screens.search.collectionName', options: collections.flatMap(filledByHand)},

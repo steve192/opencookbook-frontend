@@ -30,6 +30,7 @@ coverage/
 # Generated on every Metro start; see metro.config.js
 assets/shopping-icons/
 assets/illustrations-rendered/
+assets/diary-pictures/
 public/icons/
 src/**/*.generated.js
 src/**/*.generated.json

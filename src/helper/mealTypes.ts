@@ -42,9 +42,9 @@ export const toggledMealType = (mealTypes: MealType[] | undefined, mealType: Mea
 
 /**
  * @param {number} hour the hour of the day, 0 to 23
- * @return {MealType} the meal someone asking at this hour most likely means
+ * @return {string} the meal someone asking at this hour most likely means
  */
-export const mealTypeAt = (hour: number): MealType => {
+export const mealTypeAt = (hour: number): Exclude<MealType, 'SNACK' | 'DESSERT'> => {
   if (hour < 11) {
     return 'BREAKFAST';
   }

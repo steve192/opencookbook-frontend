@@ -6,14 +6,16 @@ import {useServerWithoutCollections} from '../../helper/useCookbook';
 
 /**
  * @param {Cookbook} cookbook the cookbook searched
+ * @param {number} [caloriesLeft] what is left of a day in the food diary
  * @return {FilterGroup[]} what its recipes can be filtered by
  */
-export const useFilterGroups = (cookbook: Cookbook) => {
+export const useFilterGroups = (cookbook: Cookbook, caloriesLeft?: number) => {
   const {t} = useTranslation('translation');
   const personal = !useServerWithoutCollections();
   return useMemo(() => filterGroups(t, {
     collections: cookbook.collections,
     personal,
     nutrition: cookbook.searched.some(({recipe}) => recipe.nutrition),
-  }), [t, cookbook, personal]);
+    caloriesLeft,
+  }), [t, cookbook, personal, caloriesLeft]);
 };

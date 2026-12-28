@@ -1,0 +1,154 @@
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import React, {useState} from 'react';
+import {useTranslation} from 'react-i18next';
+import {useGetUserInfoQuery, useSetFoodDiaryMutation, useSetStartPageMutation} from '../../api/endpoints/account';
+import {useDeleteDiaryMutation, useExportDiaryMutation, useGetMyDiaryFoodsQuery} from '../../api/endpoints/diary';
+import {StartPage} from '../../api/types/account';
+import {DiaryTarget} from '../../api/types/diary';
+import {typedEnergyOf} from '../../components/diary/EnergyFields';
+import {TargetFields, targetFrom} from '../../components/diary/TargetFields';
+import {ListGroup} from '../../components/ListGroup';
+import {ListRow, RadioListRow, SwitchListRow} from '../../components/ListRow';
+import {PageFrame} from '../../components/PageFrame';
+import {Popup, PopupButton} from '../../components/Popup';
+import {errorMessageKey} from '../../helper/apiErrorMessage';
+import {useDiaryTarget} from '../../helper/diary/useDiary';
+import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useFoodDiary} from '../../helper/diary/useFoodDiary';
+import {useSaveTarget} from '../../helper/diary/useSaveTarget';
+import {SnackbarUtil} from '../../helper/GlobalSnackbar';
+import {PromptUtil} from '../../helper/Prompt';
+import {saveTextFile} from '../../helper/saveTextFile';
+import {todayKey} from '../../helper/weekplan';
+import {withPortal} from '../../helper/withPortal';
+import {MainNavigationProps} from '../../navigation/NavigationRoutes';
+import {useIsOnline} from '../../offline/useIsOnline';
+import {askAfterCookingChosen, caloriesInWeekplanChosen, diaryEmptied} from '../../redux/features/diarySlice';
+import {useAppDispatch, useAppSelector} from '../../redux/hooks';
+
+type Props = NativeStackScreenProps<MainNavigationProps, 'DiarySettingsScreen'>;
+
+const TargetDialog = withPortal(function TargetDialog({target, onClose}: {target: DiaryTarget | undefined, onClose: () => void}) {
+  const {t} = useTranslation('translation');
+  const [typed, setTyped] = useState(typedEnergyOf(target));
+  const {save, saving} = useSaveTarget(onClose);
+  const changed = targetFrom(typed);
+  return (
+    <Popup title={t('diary.settings.target')} busy={saving} onDismiss={onClose}
+      actions={
+        <PopupButton testID='target-save' mode="contained" loading={saving} disabled={!changed || saving} onPress={() => save(changed!)}>
+          {t('common.save')}
+        </PopupButton>}>
+      <TargetFields typed={typed} onChange={setTyped} />
+    </Popup>
+  );
+});
+
+export const DiarySettingsScreen = ({navigation}: Props) => {
+  const {t} = useTranslation('translation');
+  const online = useIsOnline();
+  const {on} = useFoodDiary();
+  const [setFoodDiary, {isLoading: switching}] = useSetFoodDiaryMutation();
+  const dispatch = useAppDispatch();
+  const [deleteDiary] = useDeleteDiaryMutation();
+  const [exportDiary] = useExportDiaryMutation();
+
+  const failed = (error: unknown) => SnackbarUtil.show({message: t(errorMessageKey(error))});
+
+  const change = (wanted: boolean) => {
+    if (wanted) {
+      navigation.navigate('DiarySetupScreen');
+      return;
+    }
+    setFoodDiary(false).unwrap().catch(failed);
+  };
+
+  const download = () => {
+    exportDiary().unwrap()
+        .then((csv) => saveTextFile(`cookpal-${todayKey()}.csv`, 'text/csv', csv))
+        .catch(failed);
+  };
+
+  const askToDelete = () => PromptUtil.show({
+    title: t('diary.settings.delete'),
+    message: t('diary.settings.deleteHint'),
+    cancel: t('common.cancel'),
+    confirm: t('common.delete'),
+    destructive: true,
+    onConfirm: () => {
+      deleteDiary().unwrap()
+          .then(() => {
+            dispatch(diaryEmptied());
+            SnackbarUtil.show({message: t('diary.settings.deleted')});
+          })
+          .catch(failed);
+    },
+  });
+
+  return (
+    <PageFrame grouped>
+      <ListGroup>
+        <SwitchListRow icon="notebook-outline" title={t('diary.settings.keep')} description={t('diary.settings.keepHint')}
+          value={on} disabled={!online || switching} onChange={change} />
+      </ListGroup>
+      {on && <Choices {...{navigation}} />}
+      <ListGroup title={t('diary.settings.data')} footer={t('diary.settings.dataHint')}>
+        {on && <ProductsRow onPress={() => navigation.navigate('DiaryProductsScreen')} />}
+        <ListRow icon="download-outline" title={t('diary.settings.download')} disabled={!online} onPress={download} />
+        <ListRow testID='delete-diary' icon="delete-outline" tone="destructive" title={t('diary.settings.delete')} disabled={!online}
+          onPress={askToDelete} />
+      </ListGroup>
+    </PageFrame>
+  );
+};
+
+const ProductsRow = ({onPress}: {onPress: () => void}) => {
+  const {t} = useTranslation('translation');
+  const {data} = useGetMyDiaryFoodsQuery();
+  return <ListRow opensPage icon="barcode" title={t('diary.products.title')} value={data && String(data.length)} onPress={onPress} />;
+};
+
+// Only for somebody who keeps the diary.
+const Choices = ({navigation}: Pick<Props, 'navigation'>) => {
+  const {t} = useTranslation('translation');
+  const texts = useDiaryTexts();
+  const online = useIsOnline();
+  const dispatch = useAppDispatch();
+  const {data: userInfo} = useGetUserInfoQuery();
+  const [setStartPage] = useSetStartPageMutation();
+  const {caloriesInWeekplan, askAfterCooking} = useAppSelector((state) => state.diary);
+  const target = useDiaryTarget();
+  const [editing, setEditing] = useState(false);
+
+  const startWith = (startPage: StartPage) => () => {
+    setStartPage(startPage).unwrap().catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
+  };
+  const grams = target ? [target.protein, target.carbohydrates, target.fat] : [];
+  return (
+    <>
+      <ListGroup title={t('diary.settings.target')}>
+        <ListRow testID='edit-target' icon="fire" title={t('diary.calories.label')} disabled={!online}
+          value={target?.energyKcal != null ? texts.kcal(target.energyKcal) : t('diary.settings.noTarget')}
+          description={grams.every((value) => value != null) && grams.length > 0 ?
+            t('diary.settings.macros', {protein: texts.grams(grams[0]!), carbohydrates: texts.grams(grams[1]!), fat: texts.grams(grams[2]!)}) :
+            undefined}
+          onPress={() => setEditing(true)} />
+        <ListRow opensPage icon="calculator-variant-outline" title={t('diary.settings.calculate')} disabled={!online}
+          onPress={() => navigation.navigate('DiarySetupScreen')} />
+      </ListGroup>
+      <ListGroup radio title={t('diary.settings.startPage')}>
+        <RadioListRow title={t('screens.overview.myRecipes')} checked={userInfo?.startPage !== 'DIARY'} disabled={!online}
+          onPress={startWith('RECIPES')} />
+        <RadioListRow title={t('diary.title')} checked={userInfo?.startPage === 'DIARY'} disabled={!online}
+          onPress={startWith('DIARY')} />
+      </ListGroup>
+      <ListGroup title={t('diary.settings.show')}>
+        <SwitchListRow icon="calendar" title={t('diary.settings.inWeekplan')} description={t('diary.weekplan.onlyYou')}
+          value={caloriesInWeekplan} onChange={(shown) => dispatch(caloriesInWeekplanChosen(shown))} />
+        <SwitchListRow icon="pot-steam-outline" title={t('diary.settings.afterCooking')} description={t('diary.settings.afterCookingHint')}
+          value={askAfterCooking} onChange={(asks) => dispatch(askAfterCookingChosen(asks))} />
+      </ListGroup>
+      {editing && <TargetDialog target={target} onClose={() => setEditing(false)} />}
+    </>
+  );
+};

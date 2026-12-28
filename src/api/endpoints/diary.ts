@@ -1,0 +1,151 @@
+import {weekKeyOf} from '../../helper/weekplan';
+import {withEntry, withoutEntry} from '../../helper/diary/entries';
+import {addDays} from '../../helper/diary/days';
+import {api, KEEP_BRIEFLY_SECONDS} from '../api';
+import {queryString} from '../queryString';
+import {
+  DatedDiaryTarget, DiaryDays, DiaryEntry, DiaryFood, DiaryFoodDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
+  DishChange, OpenDish, ServedPlates,
+} from '../types/diary';
+
+/** A recipe on the day it was cooked. */
+export interface DishRef {
+  recipeId: number;
+  cookedOn: string;
+}
+
+const dishUrl = ({recipeId, cookedOn}: DishRef) => `/diary/recipes/${recipeId}/dishes/${cookedOn}`;
+
+// What an entry shows up in besides its week.
+const ENTRIES_CHANGED = [{type: 'Diary', id: 'OFTEN'}, {type: 'Diary', id: 'STATISTICS'}, 'DiaryDish'] as const;
+
+const changeWeek = (day: string, change: (entries: DiaryEntry[]) => DiaryEntry[]) =>
+  diaryApi.util.updateQueryData('getDiaryWeek', weekKeyOf(day), (week) => ({...week, entries: change(week.entries)}));
+
+const diaryApi = api.injectEndpoints({
+  endpoints: (builder) => {
+    // The changed week shows it at once and is fetched again, as one on its way may not have it yet.
+    const entryChange = <Arg extends {id: string, day: string}, Result>(
+      request: (arg: Arg) => {url: string, method: 'PUT' | 'DELETE', body?: unknown},
+      change: (entries: DiaryEntry[], arg: Arg, result: Result) => DiaryEntry[]) =>
+        builder.mutation<Result, Arg>({
+          query: request,
+          onQueryStarted: (arg, {dispatch, queryFulfilled}) => {
+            queryFulfilled.then(({data}) => dispatch(changeWeek(arg.day, (entries) => change(entries, arg, data))),
+                () => undefined);
+          },
+          invalidatesTags: (_result, _error, {day}) => [{type: 'Diary', id: weekKeyOf(day)}, ...ENTRIES_CHANGED],
+        });
+    return {
+      // The week that starts on this Monday, and every target there ever was.
+      getDiaryWeek: builder.query<DiaryDays, string>({
+        query: (weekKey) => ({url: '/diary/days' + queryString({from: weekKey, to: addDays(weekKey, 6)})}),
+        providesTags: (_result, _error, weekKey) => [{type: 'Diary', id: weekKey}],
+      }),
+      saveDiaryEntry: entryChange<DiaryEntry, DiaryEntry>(
+          ({id, picture: _picture, ...entry}) => ({url: `/diary/entries/${id}`, method: 'PUT', body: entry}),
+          (entries, _entry, saved) => withEntry(entries, saved)),
+      deleteDiaryEntry: entryChange<Pick<DiaryEntry, 'id' | 'day'>, void>(
+          ({id}) => ({url: `/diary/entries/${id}`, method: 'DELETE'}),
+          (entries, {id}) => withoutEntry(entries, id)),
+      getOften: builder.query<DiaryHabit[], string>({
+        query: (today) => ({url: '/diary/often' + queryString({today})}),
+        providesTags: [{type: 'Diary', id: 'OFTEN'}],
+      }),
+      setDiaryTarget: builder.mutation<DatedDiaryTarget, DatedDiaryTarget>({
+        query: (target) => ({url: '/diary/targets/current', method: 'PUT', body: target}),
+        invalidatesTags: ['Diary'],
+      }),
+      getDiaryStatistics: builder.query<DiaryStatistics, {from: string, to: string}>({
+        query: (period) => ({url: '/diary/statistics' + queryString(period)}),
+        providesTags: [{type: 'Diary', id: 'STATISTICS'}],
+      }),
+      // A mutation, as the file is wanted once and not kept.
+      exportDiary: builder.mutation<string, void>({
+        query: () => ({url: '/diary/export'}),
+      }),
+      deleteDiary: builder.mutation<void, void>({
+        query: () => ({url: '/diary', method: 'DELETE'}),
+        invalidatesTags: ['Diary', 'DiaryDish'],
+      }),
+      // What there is to add on a day.
+      getOpenDishes: builder.query<OpenDish[], string>({
+        query: (day) => ({url: '/diary/dishes' + queryString({day})}),
+        providesTags: ['DiaryDish'],
+      }),
+      getDish: builder.query<Dish, DishRef>({
+        query: (dish) => ({url: dishUrl(dish)}),
+        providesTags: ['DiaryDish'],
+      }),
+      saveDish: builder.mutation<Dish, {dish: DishRef, change: DishChange}>({
+        query: ({dish, change}) => ({url: dishUrl(dish), method: 'PUT', body: change}),
+        onQueryStarted: ({dish}, {dispatch, queryFulfilled}) => {
+          queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDish', dish, data)), () => undefined);
+        },
+        invalidatesTags: ['DiaryDish'],
+      }),
+      servePlates: builder.mutation<void, {dish: DishRef, served: ServedPlates}>({
+        query: ({dish, served}) => ({url: `${dishUrl(dish)}/plates`, method: 'PUT', body: served}),
+        invalidatesTags: ['DiaryDish'],
+      }),
+      searchDiaryFoods: builder.query<DiaryFoodSearch, string>({
+        query: (query) => ({url: '/diary/foods' + queryString({query})}),
+        keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
+        providesTags: ['DiaryFood'],
+      }),
+      getMyDiaryFoods: builder.query<DiaryFood[], void>({
+        query: () => ({url: '/diary/foods/mine'}),
+        providesTags: ['DiaryFood'],
+      }),
+      // Kept, so a product scanned once is known offline.
+      getDiaryProduct: builder.query<DiaryFood, string>({
+        query: (barcode) => ({url: `/diary/foods/barcode/${barcode}`}),
+        providesTags: ['DiaryFood'],
+      }),
+      // A new one, or your own version of a known one.
+      saveDiaryProduct: builder.mutation<DiaryFood, {barcode: string, draft: DiaryFoodDraft}>({
+        query: ({barcode, draft}) => ({url: `/diary/foods/barcode/${barcode}`, method: 'PUT', body: draft}),
+        onQueryStarted: ({barcode}, {dispatch, queryFulfilled}) => {
+          queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data)),
+              () => undefined);
+        },
+        invalidatesTags: ['DiaryFood'],
+      }),
+      // One without a barcode.
+      addDiaryFood: builder.mutation<DiaryFood, DiaryFoodDraft>({
+        query: (draft) => ({url: '/diary/foods', method: 'POST', body: draft}),
+        invalidatesTags: ['DiaryFood'],
+      }),
+      updateDiaryFood: builder.mutation<DiaryFood, {id: number, draft: DiaryFoodDraft}>({
+        query: ({id, draft}) => ({url: `/diary/foods/${id}`, method: 'PUT', body: draft}),
+        invalidatesTags: ['DiaryFood'],
+      }),
+      deleteDiaryFood: builder.mutation<void, number>({
+        query: (id) => ({url: `/diary/foods/${id}`, method: 'DELETE'}),
+        invalidatesTags: ['DiaryFood'],
+      }),
+    };
+  },
+});
+
+export const {
+  useGetDiaryWeekQuery,
+  useGetOftenQuery,
+  useSetDiaryTargetMutation,
+  useGetDiaryStatisticsQuery,
+  useExportDiaryMutation,
+  useDeleteDiaryMutation,
+  useGetOpenDishesQuery,
+  useGetDishQuery,
+  useSaveDishMutation,
+  useServePlatesMutation,
+  useSearchDiaryFoodsQuery,
+  useGetMyDiaryFoodsQuery,
+  useGetDiaryProductQuery,
+  useSaveDiaryProductMutation,
+  useAddDiaryFoodMutation,
+  useUpdateDiaryFoodMutation,
+  useDeleteDiaryFoodMutation,
+} = diaryApi;
+
+export const diaryEndpoints = diaryApi.endpoints;

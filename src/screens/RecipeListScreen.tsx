@@ -177,7 +177,7 @@ const RecipeListScreen = (props: Props) => {
     // Selecting is for putting recipes into collections.
     onRecipeLongPress: withoutCollections ? undefined : ({id}: ListedRecipe) => {
       setSelected(selected ? undefined : new Set([id]));
-      VibrationUtils.longPressFeedbackVibration();
+      VibrationUtils.tap();
     },
   };
 

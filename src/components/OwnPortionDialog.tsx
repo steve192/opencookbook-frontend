@@ -4,6 +4,7 @@ import {Text, TextInput} from 'react-native-paper';
 import {useRemoveOwnPortionMutation, useSetOwnPortionMutation} from '../api/endpoints/nutrition';
 import {NutritionLine} from '../api/types/nutrition';
 import {errorMessageKey} from '../helper/apiErrorMessage';
+import {typedAmount} from '../helper/typedNumber';
 import {withPortal} from '../helper/withPortal';
 import {useAppTheme} from '../styles/CentralStyles';
 import {shownLanguage} from '../i18n/languages';
@@ -31,8 +32,8 @@ export const OwnPortionDialog = withPortal(function OwnPortionDialog(props: Prop
   // Shown inside the dialog: a snackbar would be hidden behind it.
   const [failure, setFailure] = useState<string>();
 
-  const parsed = Number(grams.replace(',', '.'));
-  const valid = grams.trim() !== '' && parsed > 0 && parsed <= MAX_GRAMS;
+  const parsed = typedAmount(grams) ?? 0;
+  const valid = parsed > 0 && parsed <= MAX_GRAMS;
 
   const run = async (action: () => Promise<void>) => {
     setFailure(undefined);

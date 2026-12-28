@@ -10,6 +10,8 @@ interface Props {
   title: string;
   /** Shown under the title, e.g. which day leftovers are from. */
   note?: string;
+  /** Shown below the title and the note. */
+  extra?: React.ReactNode;
   /** For a recipe that is, or can be, leftovers of an earlier day. */
   leftovers?: {active: boolean, onToggle?: () => void};
   /** Undefined for spontaneous meals, which have no recipe behind them */
@@ -75,6 +77,7 @@ export const WeekplanMealRow = (props: Props) => {
           <Text numberOfLines={2} style={styles.title}>{props.title}</Text>
           {props.note &&
             <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>{props.note}</Text>}
+          {props.extra}
         </View>
         {props.onPress &&
           <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />

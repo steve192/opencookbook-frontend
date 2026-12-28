@@ -2,7 +2,8 @@ import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {Household, HouseholdInvite} from '../types/households';
 
 // Who is in a household decides which recipes, nutrition and plans the account can read.
-const MEMBERSHIP_CHANGED = ['Household', 'Recipe', 'RecipeCollection', 'Ingredient', 'Nutrition', 'Weekplan'] as const;
+const MEMBERSHIP_CHANGED = ['Household', 'Recipe', 'RecipeCollection', 'Ingredient', 'Nutrition', 'Weekplan',
+  'DiaryDish'] as const;
 
 const householdsApi = api.injectEndpoints({
   endpoints: (builder) => ({

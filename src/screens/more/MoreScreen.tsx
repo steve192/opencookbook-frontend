@@ -8,6 +8,7 @@ import {InitialsAvatar} from '../../components/InitialsAvatar';
 import {ListGroup} from '../../components/ListGroup';
 import {ListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
+import {useFoodDiary} from '../../helper/diary/useFoodDiary';
 import {useShoppingSettings} from '../../helper/shopping/useShoppingSettings';
 import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {shownLanguage} from '../../i18n/languages';
@@ -32,7 +33,7 @@ type Props =
 
 type SettingsRoute =
   'AccountSettingsScreen' | 'AppearanceSettingsScreen' | 'ShoppingSettingsScreen' | 'ImportSettingsScreen' |
-  'ApiKeysScreen' | 'AboutScreen';
+  'ApiKeysScreen' | 'AboutScreen' | 'DiarySettingsScreen';
 
 // The last tab: everything that is not about recipes, the week or shopping.
 export const MoreScreen = ({navigation}: Props) => {
@@ -40,6 +41,7 @@ export const MoreScreen = ({navigation}: Props) => {
   const {householdsEnabled, apiKeysEnabled} = useInstanceFeatures();
   const {data: userInfo} = useGetUserInfoQuery();
   const {provider} = useShoppingSettings();
+  const diary = useFoodDiary();
   const theme = useAppSelector((state) => state.settings.theme);
   const installApp = useInstallApp();
   const email = userInfo?.email ?? '';
@@ -83,6 +85,9 @@ export const MoreScreen = ({navigation}: Props) => {
         <ListRow opensPage icon="cart-outline" title={t('screens.shopping.provider.setting')}
           value={provider ? providerNames[provider] : undefined}
           onPress={open('ShoppingSettingsScreen')} />
+        {diary.offered &&
+          <ListRow opensPage icon="notebook-outline" title={t('diary.title')} value={t(diary.on ? 'diary.settings.on' : 'diary.settings.off')}
+            onPress={open('DiarySettingsScreen')} />}
         <ListRow opensPage icon="book-arrow-down-outline" title={t('screens.settings.importing')}
           onPress={open('ImportSettingsScreen')} />
         <OfflineDataRow />

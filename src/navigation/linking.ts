@@ -53,11 +53,23 @@ export const LINKING_SCREENS = {
       AboutScreen: 'settings/about',
       AppearanceSettingsScreen: 'settings/appearance',
       ApiKeysScreen: 'settings/apiKeys',
+      DiaryAddScreen: 'diary/add',
+      DiaryRecipesScreen: 'diary/recipes',
+      DiaryScanScreen: 'diary/scan',
+      DiaryProductScreen: 'diary/product/:barcode',
+      DiaryPickFoodScreen: 'diary/product/:barcode/food',
+      DiaryLabelScreen: {path: 'diary/label', parse: {foodId: Number}},
+      DiaryProductsScreen: 'settings/diary/products',
+      DiarySettingsScreen: 'settings/diary',
+      DiarySetupScreen: 'settings/diary/setup',
+      DiaryStatisticsScreen: 'diary/statistics',
+      DiaryNutrientScreen: {path: 'diary/statistics/:nutrient', parse: {offset: Number}},
       OverviewScreen: {
         screens: {
           MoreScreen: 'more',
           WeeklyScreen: 'weekly',
           ShoppingScreen: 'shopping',
+          DiaryScreen: 'diary',
           RecipesListScreen: {
             screens: {
               RecipeListDetailScreen: 'myRecipes',

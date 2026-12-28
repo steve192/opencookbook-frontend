@@ -1,0 +1,69 @@
+import {useMemo} from 'react';
+import {useTranslation} from 'react-i18next';
+import {DiaryEntry, DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {shownLanguage} from '../../i18n/languages';
+import {formatNutrient} from '../nutrition';
+import {formatAmount} from '../servings';
+
+const QUARTERS = ['', '¼', '½', '¾'];
+
+/**
+ * @param {number} servings how many
+ * @param {string} locale how a decimal is written
+ * @return {string} "1¼", or "1.1" where it is no quarter
+ */
+const formatServings = (servings: number, locale: string): string => {
+  const quarters = servings * 4;
+  if (!Number.isInteger(quarters)) {
+    return formatAmount(servings, locale);
+  }
+  const whole = Math.floor(servings);
+  const fraction = QUARTERS[quarters % 4];
+  return whole === 0 && fraction !== '' ? fraction : `${whole}${fraction}`;
+};
+
+const UNITS = {GRAM: 'g', MILLILITRE: 'ml'} as const;
+
+export const unitSymbol = (unit: DiaryFood['unit']): string => UNITS[unit];
+
+const ADD_TO_KEYS = {
+  BREAKFAST: 'diary.addTo.breakfast',
+  LUNCH: 'diary.addTo.lunch',
+  DINNER: 'diary.addTo.dinner',
+  SNACK: 'diary.addTo.snack',
+} as const satisfies Record<DiaryMeal, string>;
+
+// How the diary writes its amounts, everywhere the same.
+export const useDiaryTexts = () => {
+  const {t, i18n} = useTranslation('translation');
+  const locale = shownLanguage(i18n);
+  return useMemo(() => {
+    const kcal = (value: number) => formatNutrient(value, 'kcal', locale);
+    // Up to one serving is singular: "¾ serving".
+    const servings = (amount: number) =>
+      t('diary.portion.servings', {count: Math.max(1, amount), amount: formatServings(amount, locale)});
+    const measured = (amount: number, unit: DiaryFood['unit']) =>
+      `${Math.round(amount).toLocaleString(locale)} ${unitSymbol(unit)}`;
+    const portionOf = ({amount, unit, recipeId}: Pick<DiaryEntry, 'amount' | 'unit' | 'recipeId'>) => {
+      if (amount === null || unit === null) {
+        return t('diary.calories.just');
+      }
+      if (unit === 'SERVING') {
+        return t('diary.portion.about', {amount: servings(amount)});
+      }
+      return recipeId === null ? measured(amount, unit) : t('diary.portion.weighed', {amount: measured(amount, unit)});
+    };
+    return {
+      locale,
+      kcal,
+      number: (value: number) => Math.round(value).toLocaleString(locale),
+      grams: (value: number) => measured(value, 'GRAM'),
+      // To the nearest ten: more would look measured.
+      roughGrams: (value: number) => measured(Math.round(value / 10) * 10, 'GRAM'),
+      servingsShort: (amount: number) => formatServings(amount, locale),
+      measured,
+      portionOf,
+      addTo: (meal: DiaryMeal) => t(ADD_TO_KEYS[meal]),
+    };
+  }, [t, locale]);
+};

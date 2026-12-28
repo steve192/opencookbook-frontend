@@ -1,0 +1,84 @@
+import {skipToken} from '@reduxjs/toolkit/query';
+import {useCallback, useMemo} from 'react';
+import {useTranslation} from 'react-i18next';
+import {useGetDiaryWeekQuery} from '../../api/endpoints/diary';
+import {DatedDiaryTarget, DiaryEntry, DiaryTarget} from '../../api/types/diary';
+import {diaryChanged, entriesAdded} from '../../redux/features/diarySlice';
+import {useAppDispatch, useAppSelector} from '../../redux/hooks';
+import {newClientId} from '../clientId';
+import {SnackbarUtil} from '../GlobalSnackbar';
+import {VibrationUtils} from '../VibrationUtil';
+import {todayKey, weekKeyOf} from '../weekplan';
+import {targetOn, withUnsent} from './entries';
+import {useFoodDiary} from './useFoodDiary';
+
+const NO_TARGETS: DatedDiaryTarget[] = [];
+
+/**
+ * A week of the diary, with what the server does not know yet.
+ *
+ * @param {string | undefined} weekKey the week's Monday; undefined reads nothing
+ * @return {object} its entries, undefined while the week was never read, and every target there was
+ */
+export const useDiaryWeek = (weekKey: string | undefined) => {
+  // currentData, as data would still be the week shown before while this one was not read.
+  const {currentData, error, refetch, isFetching} = useGetDiaryWeekQuery(weekKey ?? skipToken);
+  const unsent = useAppSelector((state) => state.diary.unsent);
+  const entries = useMemo(() => currentData &&
+    withUnsent(currentData.entries, unsent).filter(({day}) => weekKeyOf(day) === weekKey), [currentData, unsent, weekKey]);
+  return {entries, targets: currentData?.targets ?? NO_TARGETS, error, refetch, isFetching};
+};
+
+export const useDiaryDay = (day: string) => {
+  const week = useDiaryWeek(weekKeyOf(day));
+  const entries = useMemo(() => week.entries?.filter((entry) => entry.day === day), [week.entries, day]);
+  return {...week, entries};
+};
+
+/**
+ * @param {string} [day] the day it counts on, today if left out
+ * @return {DiaryTarget | undefined} the target, for somebody who keeps a diary
+ */
+export const useDiaryTarget = (day = todayKey()): DiaryTarget | undefined => {
+  const {on} = useFoodDiary();
+  const {targets} = useDiaryWeek(on ? weekKeyOf(todayKey()) : undefined);
+  return targetOn(targets, day);
+};
+
+/** An entry before it has an id. */
+export type NewDiaryEntry = Omit<DiaryEntry, 'id'>;
+
+export const useDiaryChanges = () => {
+  const {t} = useTranslation('translation');
+  const dispatch = useAppDispatch();
+
+  const save = useCallback((entry: DiaryEntry) => {
+    dispatch(diaryChanged({kind: 'SAVE', entry}));
+  }, [dispatch]);
+
+  const add = useCallback((...entries: NewDiaryEntry[]) => {
+    const added = entries.map((entry) => ({...entry, id: newClientId()}));
+    dispatch(entriesAdded(added.map(({id}) => id)));
+    added.forEach(save);
+    VibrationUtils.tap();
+    SnackbarUtil.show({
+      aboveFooter: true,
+      message: added.length === 1 ?
+        t('diary.entry.added', {name: added[0].name}) :
+        t('diary.entry.severalAdded', {count: added.length}),
+      action: t('common.undo'),
+      onAction: () => added.forEach(({id, day}) => dispatch(diaryChanged({kind: 'DELETE', id, day}))),
+    });
+  }, [dispatch, save, t]);
+
+  const remove = useCallback((entry: DiaryEntry) => {
+    dispatch(diaryChanged({kind: 'DELETE', id: entry.id, day: entry.day}));
+    SnackbarUtil.show({
+      message: t('diary.entry.removed', {name: entry.name}),
+      action: t('common.undo'),
+      onAction: () => save(entry),
+    });
+  }, [dispatch, save, t]);
+
+  return {add, save, remove};
+};

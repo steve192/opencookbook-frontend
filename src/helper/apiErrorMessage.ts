@@ -49,6 +49,8 @@ export const MESSAGE_KEYS = {
   INVITE_INVALID: 'screens.households.inviteInvalid',
   ALREADY_A_MEMBER: 'screens.households.alreadyMember',
 
+  SHOP_BARCODE: 'diary.scan.shopBarcode',
+
   IMPORT_URL_INVALID: 'errors.importUrlInvalid',
   IMPORT_NOT_SUPPORTED: 'errors.importNotSupported',
   IMPORT_FAILED: 'errors.importFailed',

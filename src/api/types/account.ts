@@ -11,7 +11,17 @@ export interface UserInfo {
   shoppingSuggestions?: boolean;
   /** Null while the account never had one; servers before API level 3 leave it out. */
   language?: string | null;
+  /** What this account can already use of what is still being tried out; servers before API level 8 leave it out. */
+  features?: Feature[];
+  /** Null while nobody asked whether they want one. */
+  foodDiary?: boolean | null;
+  startPage?: StartPage;
 }
+
+export type Feature = 'FOOD_DIARY';
+
+/** What the app opens with. */
+export type StartPage = 'RECIPES' | 'DIARY';
 
 export interface ShoppingSettings {
   provider?: ShoppingProvider;

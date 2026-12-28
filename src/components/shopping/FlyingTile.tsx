@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
-import {Portal} from 'react-native-paper';
+import {StyleSheet} from 'react-native';
 import Animated from 'react-native-reanimated';
 import {Aisle} from '../../api/aisles';
 import {PageRect} from '../../helper/measureView';
+import {FlightLayer} from '../FlightLayer';
 import {ShoppingItemTile} from './ShoppingItemTile';
 
 export interface TileLook {
@@ -67,20 +67,18 @@ export const FlyingTile = ({flight, onLanded}: Props) => {
     placement(from, frame, shrunk === 'from');
 
   return (
-    <Portal>
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Animated.View style={[styles.copy, {
-          width: frame.width,
-          opacity: at.opacity,
-          transform: [{translateX: at.x}, {translateY: at.y}, {scale: at.scale}],
-          transitionProperty: ['transform', 'opacity'],
-          transitionDuration: DURATION_MILLIS,
-          transitionTimingFunction: 'ease-in-out',
-        }]}>
-          <ShoppingItemTile {...flight.tile} />
-        </Animated.View>
-      </View>
-    </Portal>
+    <FlightLayer>
+      <Animated.View style={[styles.copy, {
+        width: frame.width,
+        opacity: at.opacity,
+        transform: [{translateX: at.x}, {translateY: at.y}, {scale: at.scale}],
+        transitionProperty: ['transform', 'opacity'],
+        transitionDuration: DURATION_MILLIS,
+        transitionTimingFunction: 'ease-in-out',
+      }]}>
+        <ShoppingItemTile {...flight.tile} />
+      </Animated.View>
+    </FlightLayer>
   );
 };
 

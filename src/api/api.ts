@@ -9,7 +9,8 @@ const KEEP_FOR_OFFLINE_SECONDS = 30 * 24 * 60 * 60;
 export const KEEP_BRIEFLY_SECONDS = 60;
 
 export const TAG_TYPES = ['UserInfo', 'InstanceInfo', 'Recipe', 'RecipeCollection', 'Nutrition', 'Weekplan', 'Household',
-  'HouseholdInvite', 'PlanningProfile', 'ApiKey', 'Share', 'Ingredient', 'Staple', 'ShoppingRegular'] as const;
+  'HouseholdInvite', 'PlanningProfile', 'ApiKey', 'Share', 'Ingredient', 'Staple', 'ShoppingRegular', 'Diary',
+  'DiaryDish', 'DiaryFood'] as const;
 
 export const api = createApi({
   reducerPath: 'api',

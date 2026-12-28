@@ -5,6 +5,7 @@ import XDate from 'xdate';
 import {failureName, wasUnreachable} from '../api/ApiError';
 import {accountEndpoints} from '../api/endpoints/account';
 import {collectionEndpoints} from '../api/endpoints/collections';
+import {diaryEndpoints} from '../api/endpoints/diary';
 import {householdEndpoints} from '../api/endpoints/households';
 import {nutritionEndpoints} from '../api/endpoints/nutrition';
 import {recipeEndpoints} from '../api/endpoints/recipes';
@@ -12,7 +13,8 @@ import {weekplanEndpoints} from '../api/endpoints/weekplan';
 import {titleImageUuid} from '../helper/recipeImages';
 import {withTabLock} from '../helper/tabLock';
 import {Recipe} from '../api/types/recipes';
-import {addWeeks, startOfWeek, toDayKey} from '../helper/weekplan';
+import {keepsFoodDiary} from '../helper/diary/useFoodDiary';
+import {addWeeks, startOfWeek, toDayKey, todayKey} from '../helper/weekplan';
 import {selectLoggedIn} from '../redux/features/authSlice';
 import type {AppDispatch, RootState} from '../redux/store';
 import {selectIsOnline, synced} from './connectivitySlice';
@@ -46,11 +48,19 @@ const query = <Arg>(endpoint: SyncedEndpoint<Arg>, arg: Arg) => ({
 
 type SyncedQuery = ReturnType<typeof query>;
 
-const weeks = () => {
+/** Whole weeks, so the last 14 days are always in them. */
+const SYNCED_DIARY_WEEKS = [0, -1, -2];
+
+const weeksOf = (endpoint: SyncedEndpoint<string>, offsets: number[]) => {
   const thisWeek = startOfWeek(new XDate());
-  return SYNCED_WEEKS.map((offset) =>
-    query(weekplanEndpoints.getWeekplanWeek, toDayKey(addWeeks(thisWeek, offset))));
+  return offsets.map((offset) => query(endpoint, toDayKey(addWeeks(thisWeek, offset))));
 };
+
+const diary = () => [
+  ...weeksOf(diaryEndpoints.getDiaryWeek, SYNCED_DIARY_WEEKS),
+  query(diaryEndpoints.getOften, todayKey()),
+  query(diaryEndpoints.getOpenDishes, todayKey()),
+];
 
 const {getUserInfo, getInstanceInfo} = accountEndpoints;
 
@@ -59,10 +69,11 @@ const SYNCED: ((state: RootState) => SyncedQuery[])[] = [
   () => [query(getUserInfo, undefined), query(getInstanceInfo, undefined)],
   () => [query(recipeEndpoints.getRecipes, undefined), query(collectionEndpoints.getCollections, undefined),
     query(collectionEndpoints.getOtherIngredientNames, undefined)],
-  weeks,
+  () => weeksOf(weekplanEndpoints.getWeekplanWeek, SYNCED_WEEKS),
   (state) => getInstanceInfo.select()(state).data?.householdsEnabled ?
     [query(householdEndpoints.getHouseholds, undefined)] : [],
   () => [query(nutritionEndpoints.getNutrition, undefined)],
+  (state) => keepsFoodDiary(getUserInfo.select()(state).data) ? diary() : [],
 ];
 
 // RTK Query deletes an answer nobody subscribes to when the app comes back online or something changes it, so the

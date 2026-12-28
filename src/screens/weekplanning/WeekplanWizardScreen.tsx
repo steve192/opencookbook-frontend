@@ -14,6 +14,7 @@ import {SectionTitle} from '../../components/SectionTitle';
 import {StepProgressBar} from '../../components/StepProgressBar';
 import {PlanningProfile} from '../../api/types/planning';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
+import {useDiaryTarget} from '../../helper/diary/useDiary';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {
   canPlan,
@@ -67,6 +68,7 @@ export const WeekplanWizardScreen = (props: Props) => {
   // Undefined for your own plan.
   const householdId = props.route.params.householdId;
   const {households} = useHouseholds();
+  const diaryTarget = useDiaryTarget()?.energyKcal ?? undefined;
   const profiles = useGetPlanningProfilesQuery(householdId ?? null);
   const [savePlanningProfile] = useSavePlanningProfileMutation();
   const [generatePlanDraft] = useGeneratePlanDraftMutation();
@@ -109,7 +111,8 @@ export const WeekplanWizardScreen = (props: Props) => {
     return {
       household: <HouseholdSection {...sectionProps} />,
       food: <FoodSection {...sectionProps} ingredients={ingredients} />,
-      extras: <ExtrasSection {...sectionProps} offerHouseholdRecipes={!householdId && households.length > 0} />,
+      extras: <ExtrasSection {...sectionProps} offerHouseholdRecipes={!householdId && households.length > 0}
+        diaryTarget={householdId ? undefined : diaryTarget} />,
       week: <WeekSection {...sectionProps} period={period} ingredients={ingredients} />,
     }[section];
   };

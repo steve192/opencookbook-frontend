@@ -64,6 +64,9 @@ const config = getDefaultConfig(__dirname);
 const landingDir = path.join(__dirname, 'landing').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 config.resolver.blockList = [].concat(config.resolver.blockList ?? [], new RegExp(`^${landingDir}[/\\\\].*`));
 
+// The barcode decoder for browsers that have none of their own.
+config.resolver.assetExts.push('wasm');
+
 // The web app resolves its api from the origin it was served from, which is right in every
 // deployment because the reverse proxy puts both on one host. The dev server is the only place
 // that is not true, so it relays /api instead - the alternative is telling the app about a

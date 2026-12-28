@@ -1,8 +1,9 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Portal, Text} from 'react-native-paper';
 import {useRecipe} from '../api/endpoints/recipes';
+import {useFoodDiary} from '../helper/diary/useFoodDiary';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {lastCookedText} from '../helper/lastCooked';
 import {titleImageUuid} from '../helper/recipeImages';
@@ -11,17 +12,31 @@ import {selectLoggedIn} from '../redux/features/authSlice';
 import {cookedAnswered, cookedQuestionClosed, CookingState} from '../redux/features/cookingSlice';
 import {useAppDispatch, useAppSelector} from '../redux/hooks';
 import {useAppTheme} from '../styles/CentralStyles';
+import {PortionOf, PortionSheet} from './diary/PortionSheet';
+import {HintText} from './QuestionSection';
 import {RecipeImageComponent} from './RecipeImageComponent';
 import {Popup, PopupButton} from './Popup';
 
 // Asks whether a recipe was cooked, on top of whatever screen comes after cooking.
-export const CookedQuestion = () => {
+export const CookedQuestion = () => useAppSelector(selectLoggedIn) ? <SignedInQuestion /> : null;
+
+const SignedInQuestion = () => {
   const asking = useAppSelector((state) => state.cooking.asking);
-  const loggedIn = useAppSelector(selectLoggedIn);
-  return asking && loggedIn ? <Question {...asking} /> : null;
+  const {on: keepsDiary} = useFoodDiary();
+  const asksForPortion = useAppSelector((state) => state.diary.askAfterCooking) && keepsDiary;
+  const [cooked, setCooked] = useState<PortionOf>();
+  if (cooked) {
+    return <PortionSheet of={cooked} day={todayKey()} onClose={() => setCooked(undefined)} />;
+  }
+  return asking ? <Question {...asking} onCooked={asksForPortion ? setCooked : undefined} /> : null;
 };
 
-const Question = ({recipeId, day}: NonNullable<CookingState['asking']>) => {
+interface QuestionProps extends NonNullable<CookingState['asking']> {
+  /** For somebody who is then asked how much they had. */
+  onCooked?: (dish: PortionOf) => void;
+}
+
+const Question = ({recipeId, day, onCooked}: QuestionProps) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const dispatch = useAppDispatch();
@@ -42,6 +57,10 @@ const Question = ({recipeId, day}: NonNullable<CookingState['asking']>) => {
 
   const confirm = () => {
     dispatch(cookedAnswered({recipeId, day, cooked: true, lastCookedOn: day}));
+    if (onCooked) {
+      onCooked({recipeId, title: recipe.title, plannedMealId: null, cookedOn: day});
+      return;
+    }
     SnackbarUtil.show({
       message: t('cooked.remembered'),
       action: t('common.undo'),
@@ -65,6 +84,7 @@ const Question = ({recipeId, day}: NonNullable<CookingState['asking']>) => {
             </Text>
           </View>
         </View>
+        {onCooked && <HintText>{t('diary.portion.nextQuestion')}</HintText>}
       </Popup>
     </Portal>
   );

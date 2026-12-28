@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {ActivityIndicator, IconButton, List, Searchbar, SegmentedButtons, Text} from 'react-native-paper';
@@ -7,6 +7,7 @@ import {QuestionSection} from '../../../components/QuestionSection';
 import {MeasureSlider} from '../../../components/tools/MeasureSlider';
 import {Addition, doughWaterPer100g} from '../../../tools/bread/bread';
 import {ADDITION_PREPARATIONS} from '../../../tools/bread/breadData';
+import {useDelayed} from '../../../helper/useDelayed';
 import {shownLanguage} from '../../../i18n/languages';
 
 interface Props {
@@ -14,19 +15,13 @@ interface Props {
   onChange: (additions: Addition[]) => void;
 }
 
-const SEARCH_DELAY_MS = 400;
 const MAX_ADDITIONS = 10;
 
 // Pumpkin, quark or seeds from the food catalogue, which knows their water and what they soak up.
 export const AdditionsEditor = (props: Props) => {
   const {t, i18n} = useTranslation('translation');
   const [text, setText] = useState('');
-  const [searched, setSearched] = useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSearched(text.trim()), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [text]);
+  const searched = useDelayed(text);
 
   const search = useSearchCatalogueQuery({q: searched, lang: shownLanguage(i18n)}, {skip: searched.length < 2});
   const soaking = useGetSoakingQuery();

@@ -7,7 +7,7 @@ import {ApiError} from '../ApiError';
 import {queryString} from '../queryString';
 import {IssuedTokens, readServerApiLevel, storeTokens} from '../session';
 import {
-  ApiKey, ApiScope, InstanceInfo, IssuedApiKey, ShoppingSettings, SignupRequest, SignupState, UserInfo,
+  ApiKey, ApiScope, InstanceInfo, IssuedApiKey, ShoppingSettings, SignupRequest, SignupState, StartPage, UserInfo,
 } from '../types/account';
 
 // Tokens and the server's API level are stored before the call resolves, so whatever the caller does next is
@@ -79,6 +79,10 @@ const accountApi = api.injectEndpoints({
         ({url: '/users/self/shoppingSettings', method: 'PUT', body: settings})),
       setLanguage: accountChange((language: AppLanguage) =>
         ({url: '/users/self/language', method: 'PUT', body: {language}})),
+      setFoodDiary: accountChange((enabled: boolean) =>
+        ({url: '/users/self/food-diary', method: 'PUT', body: {enabled}})),
+      setStartPage: accountChange((startPage: StartPage) =>
+        ({url: '/users/self/start-page', method: 'PUT', body: {startPage}})),
       deleteAccount: builder.mutation<void, {keepDonatedScans: boolean}>({
         query: (choices) => ({url: '/users/self' + queryString(choices), method: 'DELETE'}),
       }),
@@ -115,6 +119,8 @@ export const {
   useCompleteOnboardingMutation,
   useSetShoppingSettingsMutation,
   useSetLanguageMutation,
+  useSetFoodDiaryMutation,
+  useSetStartPageMutation,
   useDeleteAccountMutation,
   useGetApiKeysQuery,
   useCreateApiKeyMutation,

@@ -24,19 +24,19 @@ export const NUTRIENT_ROWS: NutrientRow[] = [
   {key: 'salt', labelKey: 'nutrition.nutrients.salt', unit: 'g', partOfAbove: false},
 ];
 
+/** What the body gets out of them. */
+export const KCAL_PER_GRAM = {fat: 9, carbohydrates: 4, protein: 4, fibre: 2};
+
 // Most telling first.
 const FLAG_ORDER: NutritionLineFlag[] = ['LOW_CONFIDENCE', 'VOLUME_WITHOUT_DENSITY', 'TYPICAL_CONTAINER_SIZE',
   'SIZE_SCALED_PORTION', 'ESTIMATED_PORTION', 'PINCH'];
 
 // No more precision than an estimate has: whole kcal, whole grams from 10 g.
-export const formatNutrient = (value: number | null, unit: 'kcal' | 'g', language: string): string => {
-  if (value === null) {
-    return '–';
-  }
-  const fractionDigits = unit === 'kcal' || value >= 10 ? 0 : 1;
-  const number = value.toLocaleString(language, {maximumFractionDigits: fractionDigits, minimumFractionDigits: 0});
-  return `${number} ${unit}`;
-};
+export const nutrientNumber = (value: number, unit: 'kcal' | 'g', language: string): string =>
+  value.toLocaleString(language, {maximumFractionDigits: unit === 'kcal' || value >= 10 ? 0 : 1, minimumFractionDigits: 0});
+
+export const formatNutrient = (value: number | null, unit: 'kcal' | 'g', language: string): string =>
+  value === null ? '–' : `${nutrientNumber(value, unit, language)} ${unit}`;
 
 export const formatEstimate = (value: number | null, unit: 'kcal' | 'g', language: string): string =>
   value === null ? formatNutrient(value, unit, language) : `≈ ${formatNutrient(value, unit, language)}`;

@@ -23,6 +23,18 @@ import LoginScreen from '../screens/LoginScreen/LoginScreen';
 import {RequestPasswordResetScreen} from '../screens/LoginScreen/RequestPasswordResetScreen';
 import {SignupScreen} from '../screens/LoginScreen/SignupScreen';
 import {SplashScreen} from '../screens/LoginScreen/SplashScreen';
+import {DiaryScreen} from '../screens/diary/DiaryScreen';
+import {DiaryAddScreen} from '../screens/diary/DiaryAddScreen';
+import {DiaryRecipesScreen} from '../screens/diary/DiaryRecipesScreen';
+import {DiaryScanScreen} from '../screens/diary/DiaryScanScreen';
+import {DiaryProductScreen} from '../screens/diary/DiaryProductScreen';
+import {DiaryPickFoodScreen} from '../screens/diary/DiaryPickFoodScreen';
+import {DiaryLabelScreen} from '../screens/diary/DiaryLabelScreen';
+import {DiaryProductsScreen} from '../screens/diary/DiaryProductsScreen';
+import {DiarySettingsScreen} from '../screens/diary/DiarySettingsScreen';
+import {DiarySetupScreen} from '../screens/diary/DiarySetupScreen';
+import {DiaryStatisticsScreen} from '../screens/diary/DiaryStatisticsScreen';
+import {DiaryNutrientScreen} from '../screens/diary/DiaryNutrientScreen';
 import {PasswordResetScreen} from '../screens/PasswordResetScreen';
 import {CollectionEditScreen} from '../screens/collections/CollectionEditScreen';
 import {RecipeSearchScreen} from '../screens/RecipeSearchScreen';
@@ -56,6 +68,7 @@ import {ShoppingHistoryScreen} from '../screens/shopping/ShoppingHistoryScreen';
 import {StaplesScreen} from '../screens/shopping/StaplesScreen';
 import {RegularsScreen} from '../screens/shopping/RegularsScreen';
 import {ShoppingSyncRunner} from '../components/shopping/ShoppingSyncRunner';
+import {useFoodDiary} from '../helper/diary/useFoodDiary';
 import {useShoppingSettings} from '../helper/shopping/useShoppingSettings';
 import {useOpenWaitingShare} from '../helper/useOpenWaitingShare';
 import {LegalDocumentScreen} from '../screens/legal/LegalDocumentScreen';
@@ -142,9 +155,11 @@ const BottomTabNavigation = () => {
   const theme = useAppTheme();
   // Somebody who shops with Bring has no use for the built-in list.
   const {provider} = useShoppingSettings();
+  const {on: keepsDiary, startsApp} = useFoodDiary();
   useOpenWaitingShare();
   return (
     <BottomTab.Navigator
+      initialRouteName={startsApp ? 'DiaryScreen' : 'RecipesListScreen'}
       backBehavior="history"
       screenOptions={{
         // The surrounding native stack already renders the Paper Appbar; the
@@ -161,14 +176,15 @@ const BottomTabNavigation = () => {
         name="RecipesListScreen"
         component={RecipeStackNavigation}
         options={{
-          title: t('screens.overview.myRecipes'),
+          // Shorter names leave room for the diary's tab.
+          title: t(keepsDiary ? 'diary.recipesTab' : 'screens.overview.myRecipes'),
           tabBarIcon: tabBarIcon('home'),
         }} />
       <BottomTab.Screen
         name="WeeklyScreen"
         component={WeeklyRecipeListScreen}
         options={{
-          title: t('screens.weekplan.screenTitle'),
+          title: t(keepsDiary ? 'diary.weekTab' : 'screens.weekplan.screenTitle'),
           tabBarIcon: tabBarIcon('calendar'),
         }} />
       {provider !== 'BRING' &&
@@ -178,6 +194,14 @@ const BottomTabNavigation = () => {
           options={{
             title: t('screens.shopping.screenTitle'),
             tabBarIcon: tabBarIcon('cart-outline'),
+          }} />}
+      {keepsDiary &&
+        <BottomTab.Screen
+          name="DiaryScreen"
+          component={DiaryScreen}
+          options={{
+            title: t('diary.tab'),
+            tabBarIcon: tabBarIcon('notebook-outline'),
           }} />}
       <BottomTab.Screen
         name="MoreScreen"
@@ -193,17 +217,18 @@ const BottomTabNavigation = () => {
 
 const MainStackNavigation = () => {
   const {t} = useTranslation('translation');
-  const onboarded = useOnboarding();
+  const {question, answered} = useOnboarding();
+  const {offered} = useFoodDiary();
 
-  if (onboarded === undefined) {
+  if (question === undefined) {
     return <SplashScreen />;
   }
 
   // Outside the navigator: there is nothing to go back to.
-  if (!onboarded) {
+  if (question !== 'none') {
     return (
       <KeyboardAvoidingScreen>
-        <OnboardingScreen />
+        <OnboardingScreen question={question} onAnswered={answered} />
       </KeyboardAvoidingScreen>
     );
   }
@@ -349,6 +374,20 @@ const MainStackNavigation = () => {
           component={ApiKeysScreen}
           options={{title: t('screens.apiKeys.title')}}
         />
+        {offered &&
+          <>
+            <MainStack.Screen name="DiaryAddScreen" component={DiaryAddScreen} options={{title: t('diary.title')}} />
+            <MainStack.Screen name="DiaryRecipesScreen" component={DiaryRecipesScreen} options={{title: t('diary.add.recipes')}} />
+            <MainStack.Screen name="DiaryScanScreen" component={DiaryScanScreen} options={{title: t('diary.scan.title')}} />
+            <MainStack.Screen name="DiaryProductScreen" component={DiaryProductScreen} options={{title: t('diary.product.new')}} />
+            <MainStack.Screen name="DiaryPickFoodScreen" component={DiaryPickFoodScreen} options={{title: t('diary.pick.title')}} />
+            <MainStack.Screen name="DiaryLabelScreen" component={DiaryLabelScreen} options={{title: t('diary.product.fromPackage')}} />
+            <MainStack.Screen name="DiaryProductsScreen" component={DiaryProductsScreen} options={{title: t('diary.products.title')}} />
+            <MainStack.Screen name="DiarySettingsScreen" component={DiarySettingsScreen} options={{title: t('diary.title')}} />
+            <MainStack.Screen name="DiarySetupScreen" component={DiarySetupScreen} options={{title: t('diary.wizard.title')}} />
+            <MainStack.Screen name="DiaryStatisticsScreen" component={DiaryStatisticsScreen} options={{title: t('diary.statistics.title')}} />
+            <MainStack.Screen name="DiaryNutrientScreen" component={DiaryNutrientScreen} options={{title: t('diary.statistics.title')}} />
+          </>}
       </MainStack.Navigator>
       <PwaInstallPrompt />
     </KeyboardAvoidingScreen>

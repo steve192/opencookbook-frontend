@@ -13,10 +13,12 @@ import {ProfileSectionProps} from './ProfileSectionProps';
 interface Props extends ProfileSectionProps {
   /** Only for a personal plan of somebody in a household. */
   offerHouseholdRecipes: boolean;
+  /** The calories of a day in the food diary; only for a personal plan. */
+  diaryTarget?: number;
 }
 
 // The optional preferences; the defaults suit most weeks.
-export const ExtrasSection = ({profile, onChange, offerHouseholdRecipes}: Props) => {
+export const ExtrasSection = ({profile, onChange, offerHouseholdRecipes, diaryTarget}: Props) => {
   const {t} = useTranslation('translation');
 
   // Defaults as the server has them
@@ -45,7 +47,7 @@ export const ExtrasSection = ({profile, onChange, offerHouseholdRecipes}: Props)
         isChosen={(style) => profile.macroStyle === style}
         label={(style) => macroStyleLabel(t, style)}
         onToggle={(style) => onChange(withToggled(profile, 'macroStyle', style))} />
-      <CalorieTargets profile={profile} onChange={onChange} />
+      <CalorieTargets profile={profile} onChange={onChange} diaryTarget={diaryTarget} />
     </>
   );
 };

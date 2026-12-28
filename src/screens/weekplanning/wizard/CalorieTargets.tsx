@@ -8,9 +8,14 @@ import {mealTypeLabel} from '../../../helper/mealTypes';
 import {hasMealKcal, kcalTargetOf, withEvenKcal, withKcalPerDay, withMealKcal} from '../../../helper/planningProfile';
 import {ProfileSectionProps} from './ProfileSectionProps';
 
+interface Props extends ProfileSectionProps {
+  /** What the food diary says for a day, offered as an answer. */
+  diaryTarget?: number;
+}
+
 // Calories for the day, and how they fall on its meals. An even split is what most cooks want, so
 // the fields per meal only appear when asked for; the split line shows the result either way.
-export const CalorieTargets = ({profile, onChange}: ProfileSectionProps) => {
+export const CalorieTargets = ({profile, onChange, diaryTarget}: Props) => {
   const {t} = useTranslation('translation');
   const [settingPerMeal, setSettingPerMeal] = useState(false);
   const showsPerMeal = settingPerMeal || hasMealKcal(profile);
@@ -32,6 +37,11 @@ export const CalorieTargets = ({profile, onChange}: ProfileSectionProps) => {
     <QuestionSection title={t('screens.planning.calories')}>
       <NumberInput label={t('screens.planning.kcalPerDay')} value={profile.kcalPerDay}
         onChangeText={(text) => onChange(withKcalPerDay(profile, text))} />
+      {diaryTarget !== undefined && diaryTarget !== profile.kcalPerDay &&
+        <Button testID='use-diary-target' mode="text" compact icon="notebook-outline" style={styles.toggle}
+          onPress={() => onChange(withKcalPerDay(profile, String(diaryTarget)))}>
+          {t('diary.useTarget', {energy: diaryTarget})}
+        </Button>}
       {showsPerMeal &&
         <>
           <View style={styles.perMeal}>

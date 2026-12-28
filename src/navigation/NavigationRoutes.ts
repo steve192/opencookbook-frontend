@@ -1,6 +1,8 @@
 import {NavigatorScreenParams} from '@react-navigation/native';
 import {RecipeFilters} from '../api/types/collections';
+import {DiaryMeal} from '../api/types/diary';
 import {LegalDocument} from '../api/types/legal';
+import {OverviewNutrient, PeriodKind} from '../helper/diary/statistics';
 import {WebShare} from '../helper/sharedContent';
 import {ShoppingImportTarget} from '../helper/shopping/importTarget';
 
@@ -69,12 +71,29 @@ export type MainNavigationProps = {
     AboutScreen: undefined
     AppearanceSettingsScreen: undefined
     ApiKeysScreen: undefined
+    DiaryAddScreen: DiaryPlace
+    DiaryRecipesScreen: DiaryPlace
+    DiaryScanScreen: DiaryPlace
+    DiaryProductScreen: DiaryPlace & { barcode: string }
+    DiaryPickFoodScreen: { barcode: string }
+    /** A product by its barcode, a food without one by its id, or a new one of those. */
+    DiaryLabelScreen: { barcode?: string, foodId?: number } | undefined
+    DiaryProductsScreen: undefined
+    DiarySettingsScreen: undefined
+    DiarySetupScreen: undefined
+    DiaryStatisticsScreen: undefined
+    /** The period in weeks, months or years from the current one. */
+    DiaryNutrientScreen: { nutrient: OverviewNutrient, kind?: PeriodKind, offset?: number }
 };
+
+/** Where in the diary something goes. */
+type DiaryPlace = { day: string, meal: DiaryMeal }
 
 export type OverviewNavigationProps = {
     RecipesListScreen: NavigatorScreenParams<RecipeScreenNavigation>,
     WeeklyScreen: undefined,
     ShoppingScreen: undefined,
+    DiaryScreen: undefined,
     MoreScreen: undefined,
 }
 
