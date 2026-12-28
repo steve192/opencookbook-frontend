@@ -4,8 +4,11 @@ import {Icon, Switch, Text, TouchableRipple} from 'react-native-paper';
 import {useAppTheme} from '../styles/CentralStyles';
 
 interface Props {
+  testID?: string;
   title: string;
   description?: string;
+  /** Below the texts, such as a bar. */
+  below?: React.ReactNode;
   icon?: string;
   /** At the left, in place of an icon. */
   left?: React.ReactNode;
@@ -44,6 +47,7 @@ export const ListRow = (props: Props) => {
         <Text variant="bodyLarge" style={{color: titleColor}}>{props.title}</Text>
         {props.description &&
           <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{props.description}</Text>}
+        {props.below}
       </View>
       {props.value &&
         <Text variant="bodyMedium" numberOfLines={1} style={[styles.value, {color: colors.onSurfaceVariant}]}>
@@ -57,7 +61,7 @@ export const ListRow = (props: Props) => {
     return content;
   }
   return (
-    <TouchableRipple onPress={props.onPress} disabled={props.disabled}
+    <TouchableRipple testID={props.testID} onPress={props.onPress} disabled={props.disabled}
       accessibilityRole={props.accessibilityRole ?? 'button'}
       aria-checked={props['aria-checked']}
       accessibilityLabel={props.accessibilityLabel}>

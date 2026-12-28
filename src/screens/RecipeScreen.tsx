@@ -7,6 +7,7 @@ import {Appbar, Button, Surface} from 'react-native-paper';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useRecipe, useSaveRecipeCopyMutation} from '../api/endpoints/recipes';
 import {isOwnRecipe} from '../api/recipeSelection';
+import {AddToDiaryButton} from '../components/diary/AddToDiaryButton';
 import {RecipeNutritionSheet} from '../components/NutritionSheets';
 import {QueryFallback} from '../components/QueryFallback';
 import {RecipeDetailView} from '../components/RecipeDetailView';
@@ -119,7 +120,8 @@ export const RecipeScreen = (props: Props) => {
           note={<RecipeNote recipe={displayedRecipe} />}
           collections={<RecipeCollections recipeId={recipeId} onOpen={(key) => openCollection(props.navigation, key)} />}
           nutrition={{canCorrect: mine,
-            renderSheet: (sheetProps) => <RecipeNutritionSheet {...sheetProps} recipeId={recipeId} />}}
+            renderSheet: (sheetProps) => <RecipeNutritionSheet {...sheetProps} recipeId={recipeId} />,
+            actions: <AddToDiaryButton recipeId={recipeId} title={displayedRecipe.title} />}}
         />
       }
 

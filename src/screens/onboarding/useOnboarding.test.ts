@@ -8,7 +8,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {api} from '../../api/api';
 import {client} from '../../api/client';
 import {useGetUserInfoQuery} from '../../api/endpoints/account';
-import connectivity, {wentOnline} from '../../offline/connectivitySlice';
+import connectivity, {wentOffline, wentOnline} from '../../offline/connectivitySlice';
 import auth, {login} from '../../redux/features/authSlice';
 import {useOnboarding} from './useOnboarding';
 
@@ -27,13 +27,15 @@ const Main = () => {
 };
 
 const shown: string[] = [];
+let answer: ReturnType<typeof useOnboarding>['answered'];
 const Start = () => {
-  const onboarded = useOnboarding();
-  const screen = onboarded === undefined ? 'splash' : onboarded ? 'main' : 'onboarding';
+  const {question, answered} = useOnboarding();
+  answer = answered;
+  const screen = question === undefined ? 'splash' : question === 'none' ? 'main' : question;
   if (shown.at(-1) !== screen) {
     shown.push(screen);
   }
-  return onboarded ? createElement(Main) : screen;
+  return question === 'none' ? createElement(Main) : screen;
 };
 
 const start = async () => {
@@ -88,6 +90,71 @@ describe('useOnboarding', () => {
       await vi.advanceTimersByTimeAsync(1_000);
     });
 
-    expect(shown).toEqual(['splash', 'main', 'onboarding']);
+    expect(shown).toEqual(['splash', 'main', 'name']);
+  });
+
+  describe('about the food diary', () => {
+    const account = (changed: object) => ({data: {onboarded: true, features: ['FOOD_DIARY'], foodDiary: null, ...changed}});
+    const reload = async (store: Awaited<ReturnType<typeof start>>, changed: object) => {
+      request.mockResolvedValue(account(changed));
+      await act(async () => {
+        await store.dispatch(api.util.invalidateTags(['UserInfo']));
+        await vi.advanceTimersByTimeAsync(1_000);
+      });
+    };
+    const say = (...said: Parameters<typeof answer>) => act(() => answer(...said));
+
+    it.each([[true], [false]])('asks nothing without the feature, onboarded: %s', async (onboarded) => {
+      request.mockResolvedValue(account({onboarded, features: []}));
+      const store = await start();
+      await reload(store, {onboarded: true, features: []});
+
+      expect(shown).toEqual(onboarded ? ['splash', 'main'] : ['splash', 'name', 'main']);
+    });
+
+    it('asks somebody new for the start page, the diary and the target', async () => {
+      request.mockResolvedValue(account({onboarded: false}));
+      const store = await start();
+      await reload(store, {});
+      say('startPage');
+      await reload(store, {foodDiary: true});
+      say('diary');
+      say('target');
+
+      expect(shown).toEqual(['splash', 'name', 'startPage', 'diary', 'target', 'main']);
+    });
+
+    it('asks others for the diary only, and takes no for an answer', async () => {
+      request.mockResolvedValue(account({}));
+      await start();
+      say('diary', false);
+
+      expect(shown).toEqual(['splash', 'diary', 'main']);
+    });
+
+    it.each([[true], [false]])('does not ask again after the answer %s', async (foodDiary) => {
+      request.mockResolvedValue(account({foodDiary}));
+      await start();
+
+      expect(shown).toEqual(['splash', 'main']);
+    });
+
+    it('waits for the next start when the feature arrives later', async () => {
+      request.mockResolvedValue(account({features: []}));
+      const store = await start();
+      await reload(store, {});
+
+      expect(shown).toEqual(['splash', 'main']);
+    });
+
+    it('waits when the connection is lost', async () => {
+      request.mockResolvedValue(account({}));
+      const store = await start();
+      act(() => {
+        store.dispatch(wentOffline('unreachable'));
+      });
+
+      expect(shown).toEqual(['splash', 'diary', 'main']);
+    });
   });
 });

@@ -11,7 +11,7 @@ import {
 import {CookedDay} from '../types/cooking';
 
 // What a changed recipe shows up in besides the listing.
-export const RECIPE_CHANGED = ['Recipe', 'Nutrition', 'Ingredient', 'Weekplan'] as const;
+export const RECIPE_CHANGED = ['Recipe', 'Nutrition', 'Ingredient', 'Weekplan', 'DiaryDish'] as const;
 
 const recipesApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -51,6 +51,7 @@ const recipesApi = api.injectEndpoints({
       query: ({recipeId, day, cooked}) =>
         ({url: `/recipes/${recipeId}/cooked/${day}`, method: cooked ? 'PUT' : 'DELETE'}),
       onQueryStarted: (_day, mutation) => refetchIfOverlapped(mutation),
+      invalidatesTags: ['DiaryDish'],
     }),
     deleteRecipe: builder.mutation<void, number>({
       query: (recipeId) => ({url: `/recipes/${recipeId}`, method: 'DELETE'}),

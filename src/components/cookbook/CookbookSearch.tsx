@@ -27,6 +27,8 @@ import {useFilterGroups} from './useFilterGroups';
 interface Props {
   householdId?: string;
   initialFilters?: RecipeFilters;
+  /** What is left of a day in the food diary, as something to filter by. */
+  caloriesLeft?: number;
   onRecipePress: (recipe: ListedRecipe) => void;
   /** Left out where that is not possible. */
   onSaveAsCollection?: (filters: RecipeFilters) => void;
@@ -43,7 +45,7 @@ export const CookbookSearch = (props: Props) => {
 /** More would leave no room for the recipes. */
 const MAX_SUGGESTIONS = 4;
 
-const Search = ({cookbook, initialFilters, onRecipePress, onSaveAsCollection}: Props & {cookbook: Cookbook}) => {
+const Search = ({cookbook, initialFilters, caloriesLeft, onRecipePress, onSaveAsCollection}: Props & {cookbook: Cookbook}) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const dispatch = useAppDispatch();
@@ -51,7 +53,7 @@ const Search = ({cookbook, initialFilters, onRecipePress, onSaveAsCollection}: P
   const [typed, setTyped] = useState('');
   const [filters, setFilters] = useState(initialFilters ?? NO_FILTERS);
   const [asked, setAsked] = useState<AskedQuestion>();
-  const groups = useFilterGroups(cookbook);
+  const groups = useFilterGroups(cookbook, caloriesLeft && Math.floor(caloriesLeft));
   const today = todayKey();
 
   // Typing stays ahead of what it finds, however many recipes there are.

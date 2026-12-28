@@ -3,7 +3,7 @@ import {queryString} from '../queryString';
 import {NutritionOfRecipe, RecipeNutrition} from '../types/nutrition';
 
 // A correction changes the lines and the summary the recipe carries.
-const NUTRITION_CHANGED = ['Nutrition', 'Recipe'] as const;
+const NUTRITION_CHANGED = ['Nutrition', 'Recipe', 'DiaryDish'] as const;
 
 const nutritionApi = api.injectEndpoints({
   endpoints: (builder) => ({

@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
+import {RefreshControl, StyleSheet} from 'react-native';
 import {Surface} from 'react-native-paper';
 import CentralStyles, {useAppTheme} from '../styles/CentralStyles';
 import {ScrollViewWithPosition} from './ScrollPosition';
@@ -10,14 +10,17 @@ interface Props {
   stickyHeaderIndices?: number[];
   /** For a page of ListGroups, which stand out from its background. */
   grouped?: boolean;
+  /** Pulling the page down. */
+  refresh?: {refreshing: boolean, onRefresh: () => void};
 }
 
 // The frame of a page of cards and forms: scrolling, and as wide as the rest of the app's content.
-export const PageFrame = ({children, stickyHeaderIndices, grouped}: Props) => {
+export const PageFrame = ({children, stickyHeaderIndices, grouped, refresh}: Props) => {
   const {colors} = useAppTheme();
   return (
     <Surface style={[CentralStyles.screen, grouped && {backgroundColor: colors.groupedPage}]}>
       <ScrollViewWithPosition stickyHeaderIndices={stickyHeaderIndices}
+        refreshControl={refresh && <RefreshControl {...refresh} />}
         contentContainerStyle={[CentralStyles.contentContainer, styles.page, grouped && styles.grouped]}>
         {children}
       </ScrollViewWithPosition>

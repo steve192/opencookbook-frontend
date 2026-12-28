@@ -1,6 +1,7 @@
 import {ParseKeys, TFunction} from 'i18next';
 import {Nutrients} from '../api/types/nutrition';
 import {MacroStyle} from '../api/types/planning';
+import {KCAL_PER_GRAM} from './nutrition';
 
 /** The styles a cook can ask for; balanced is what asking for none means. */
 export const MACRO_STYLES: MacroStyle[] = ['LOW_CARB', 'LOW_FAT', 'HIGH_PROTEIN'];
@@ -21,8 +22,6 @@ const MACRO_STYLE_LABEL_KEYS: Record<MacroStyle, ParseKeys> = {
  */
 export const macroStyleLabel = (t: TFunction, macroStyle: MacroStyle): string =>
   t(MACRO_STYLE_LABEL_KEYS[macroStyle]);
-
-const KCAL_PER_GRAM = {carbohydrates: 4, fat: 9, protein: 4};
 
 /**
  * @param {Nutrients} nutrients what a recipe has, complete or it would mislead

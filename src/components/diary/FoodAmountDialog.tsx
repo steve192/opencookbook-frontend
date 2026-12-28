@@ -1,0 +1,41 @@
+import React, {useState} from 'react';
+import {useTranslation} from 'react-i18next';
+import {DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {foodEntry} from '../../helper/diary/entries';
+import {useDiaryChanges} from '../../helper/diary/useDiary';
+import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {withPortal} from '../../helper/withPortal';
+import {Popup, PopupButton} from '../Popup';
+import {FoodAmountForm, useFoodAmount} from './FoodAmountForm';
+import {MealChips} from './MealChips';
+
+interface Props {
+  food: DiaryFood;
+  day: string;
+  meal: DiaryMeal;
+  onClose: () => void;
+}
+
+export const FoodAmountDialog = withPortal(function FoodAmountDialog(props: Props) {
+  const {t} = useTranslation('translation');
+  const texts = useDiaryTexts();
+  const {add} = useDiaryChanges();
+  const [meal, setMeal] = useState(props.meal);
+  const amount = useFoodAmount(props.food);
+
+  const addIt = () => {
+    add(foodEntry(props.food, amount.amount!, amount.nutrients!, props.day, meal));
+    props.onClose();
+  };
+
+  return (
+    <Popup testID='food-amount' title={t('diary.portion.howMuch')} onDismiss={props.onClose}
+      actions={
+        <PopupButton testID='food-amount-add' mode="contained" disabled={!amount.savable} onPress={addIt}>
+          {texts.addTo(meal)}
+        </PopupButton>}>
+      <FoodAmountForm food={props.food} amount={amount} />
+      <MealChips meal={meal} onChange={setMeal} />
+    </Popup>
+  );
+});

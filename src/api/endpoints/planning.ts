@@ -71,7 +71,7 @@ const planningApi = api.injectEndpoints({
       // Adds the week's meals to the weekplan; meals planned by hand stay.
       acceptPlanDraft: builder.mutation<PlanDraft, DraftRef>({
         query: (draft) => ({url: draftUrl(draft, '/accept'), method: 'POST', body: {}}),
-        invalidatesTags: ['Weekplan'],
+        invalidatesTags: ['Weekplan', 'DiaryDish'],
       }),
       discardPlanDraft: builder.mutation<void, DraftRef>({
         query: (draft) => ({url: draftUrl(draft), method: 'DELETE'}),

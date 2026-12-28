@@ -1,0 +1,166 @@
+import {Aisle} from '../aisles';
+import {Nutrients} from './nutrition';
+import {MealType} from './recipes';
+
+export type DiaryMeal = Exclude<MealType, 'DESSERT'>;
+
+export type FoodUnit = 'GRAM' | 'MILLILITRE';
+
+export interface FoodPicture {
+  icon: string | null;
+  aisle: Aisle;
+}
+
+export interface DiaryEntry {
+  /** Chosen by the app, so an entry made offline can be changed before it was ever sent. */
+  id: string;
+  /** yyyy-MM-dd */
+  day: string;
+  meal: DiaryMeal;
+  name: string;
+  /** Null, like the unit, where only the calories are known. */
+  amount: number | null;
+  unit: FoodUnit | 'SERVING' | null;
+  /** Of the whole amount. */
+  nutrients: Nutrients;
+  recipeId: number | null;
+  catalogueFoodId: number | null;
+  diaryFoodId: number | null;
+  /** The weekplan meal it was. */
+  plannedMealId: string | null;
+  /** Null for a recipe, which has a photo, and for just calories. */
+  picture: FoodPicture | null;
+}
+
+/** Without numbers for somebody who just keeps track. */
+export interface DiaryTarget {
+  energyKcal: number | null;
+  protein: number | null;
+  carbohydrates: number | null;
+  fat: number | null;
+}
+
+export interface DatedDiaryTarget extends DiaryTarget {
+  /** yyyy-MM-dd */
+  validFrom: string;
+}
+
+export interface DiaryDays {
+  entries: DiaryEntry[];
+  /** Oldest first; each counts until the next one starts. */
+  targets: DatedDiaryTarget[];
+}
+
+export interface DiaryHabit {
+  /** As they had it last. */
+  last: DiaryEntry;
+  times: number;
+}
+
+/** Something to add on a day, before anybody has to search for it. */
+export interface OpenDish {
+  /** Null for a meal that is only a text. */
+  recipeId: number | null;
+  title: string;
+  /** Null for a dish nobody planned. */
+  plannedMealId: string | null;
+  /** Earlier than the day for leftovers. */
+  cookedOn: string;
+  servings: number | null;
+  /** What somebody else put on your plate. */
+  plate: {servedBy: string, grams: number[], nutrients: Nutrients | null} | null;
+}
+
+/** How the weight of a pot is known, the best first. */
+export type WeightSource = 'WEIGHED' | 'PLAIN_FOOD' | 'LIKE_LAST_TIME' | 'ESTIMATED';
+
+export interface DishPot {
+  ingredients: {id: number, name: string}[];
+  /** Of everything in it. */
+  nutrients: Nutrients;
+  /** Of the finished food; null, like its source, where nothing says how heavy it is. */
+  grams: number | null;
+  source: WeightSource | null;
+}
+
+/** A recipe as it was cooked on a day. */
+export interface Dish {
+  recipeId: number;
+  title: string;
+  cookedOn: string;
+  servings: number;
+  quality: 'COMPLETE' | 'INCOMPLETE' | 'UNAVAILABLE';
+  /** The first holds whatever has no pot of its own. */
+  pots: DishPot[];
+  /** What you had of it last, by eye. */
+  lastServings: number | null;
+  /** The others you can fill a plate for. */
+  members: {id: number, name: string}[];
+}
+
+export interface DishChange {
+  servings: number;
+  pots: {ingredientIds: number[], grams: number | null}[];
+}
+
+/** What somebody put on the plates of others. */
+export interface ServedPlates {
+  /** The day they are eaten. */
+  servedOn: string;
+  /** Grams for each pot, in their order; all zero takes the plate back. */
+  plates: {memberId: number, grams: number[]}[];
+}
+
+/** Something to add by weight or volume. */
+export interface DiaryFood {
+  /** The plain food it is or is linked to. */
+  catalogueFoodId: number | null;
+  /** Null for a plain food. */
+  diaryFoodId: number | null;
+  barcode: string | null;
+  name: string;
+  packageSize: number | null;
+  unit: FoodUnit;
+  /** Per 100 of the unit. */
+  nutrients: Nutrients;
+  /** What pieces of it weigh, by unit key. */
+  portions: {unitKey: string, grams: number}[];
+  /** Whose entry it is; null for a plain food. */
+  origin: 'MINE' | 'HOUSEHOLD' | 'EVERYBODY' | null;
+  picture: FoodPicture | null;
+}
+
+/** Either linked to a plain food or with the values on its label. */
+export interface DiaryFoodDraft {
+  name: string;
+  packageSize: number | null;
+  unit: FoodUnit;
+  catalogueFoodId?: number;
+  /** Per 100 of the unit. */
+  nutrients?: Nutrients;
+}
+
+export interface DiaryFoodSearch {
+  plainFoods: DiaryFood[];
+  products: DiaryFood[];
+}
+
+export interface DiaryStatistics {
+  /** Those with entries, in order. */
+  days: DiaryStatisticsDay[];
+  sources: DiarySource[];
+}
+
+export interface DiaryStatisticsDay {
+  day: string;
+  nutrients: Nutrients;
+  /** Per nutrient the energy of the entries that know it. */
+  knownForKcal: Nutrients;
+}
+
+/** One thing and all you had of it. */
+export interface DiarySource {
+  last: DiaryEntry;
+  times: number;
+  nutrients: Nutrients;
+}

@@ -40,6 +40,8 @@ interface Props {
     /** Whether the lines may be corrected, which only a recipe of your own may. */
     canCorrect: boolean;
     renderSheet: (sheetProps: NutritionSheetProps) => ReactNode;
+    /** What can be done with them, shown below. */
+    actions?: ReactNode;
   };
 }
 
@@ -188,6 +190,7 @@ export const RecipeDetailView = (props: Props) => {
           {renderFacts()}
           {renderIngredientsSection()}
           {renderNutritionRow() ?? <Divider />}
+          {props.nutrition?.actions}
           {/* Read before cooking; an offer to write one only gets in the way there. */}
           {props.recipe.note && props.note}
           {renderStepsSection()}

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet} from 'react-native';
 import {List, Searchbar, Text} from 'react-native-paper';
@@ -6,13 +6,12 @@ import {useSearchCatalogueQuery} from '../api/endpoints/catalogue';
 import {useLinkIngredientMutation} from '../api/endpoints/nutrition';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {formatNutrient} from '../helper/nutrition';
+import {useDelayed} from '../helper/useDelayed';
 import {withPortal} from '../helper/withPortal';
 import {useAppTheme} from '../styles/CentralStyles';
 import {AppScrollView} from './AppScrollView';
 import {shownLanguage} from '../i18n/languages';
 import {Popup, PopupButton} from './Popup';
-
-const SEARCH_DELAY_MS = 300;
 
 interface Props {
   ingredientId: number;
@@ -27,7 +26,7 @@ export const IngredientLinkDialog = withPortal(function IngredientLinkDialog(pro
   const theme = useAppTheme();
 
   const [query, setQuery] = useState(props.ingredientName);
-  const [searched, setSearched] = useState(props.ingredientName.trim());
+  const searched = useDelayed(query);
   const search = useSearchCatalogueQuery({q: searched}, {skip: searched === ''});
   const foods = searched === '' ? [] : search.data ?? [];
   const searching = search.isFetching;
@@ -36,11 +35,6 @@ export const IngredientLinkDialog = withPortal(function IngredientLinkDialog(pro
   const [linkFailure, setLinkFailure] = useState<string>();
   const failure = linkFailure ??
     (search.error ? t(errorMessageKey(search.error, 'nutrition.link.searchFailed')) : undefined);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setSearched(query.trim()), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [query]);
 
   const link = async (catalogueFoodId: number | null) => {
     setLinkFailure(undefined);

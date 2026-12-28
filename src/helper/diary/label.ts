@@ -1,0 +1,53 @@
+import {DiaryFoodDraft} from '../../api/types/diary';
+import {Nutrients} from '../../api/types/nutrition';
+import {KCAL_PER_GRAM} from '../nutrition';
+import {NO_NUTRIENTS} from './entries';
+
+export type LabelKey = Exclude<keyof Nutrients, 'energyKj'>;
+
+export type LabelValues = Partial<Record<LabelKey, number>>;
+
+/** Fibre is the only value a label may leave out. */
+const MANDATORY: LabelKey[] = ['energyKcal', 'fat', 'saturatedFat', 'carbohydrates', 'sugar', 'protein', 'salt'];
+
+const PURE_FAT_KCAL = 900;
+
+/** Alcohol and sweeteners count differently, so this only asks. */
+const TOLERATED_DIFFERENCE = 0.2;
+
+export type LabelProblem = 'tooMuchEnergy' | 'saturatedAboveFat' | 'sugarAboveCarbohydrates' | 'tooMuchAltogether';
+
+export const isComplete = (values: LabelValues): boolean => MANDATORY.every((key) => values[key] !== undefined);
+
+/**
+ * @param {LabelValues} values what was typed so far, per 100
+ * @param {string} unit g or ml; 100 ml may weigh more than 100 g
+ * @return {LabelProblem | undefined} what no label can say, if there is something
+ */
+export const labelProblem = (values: LabelValues, unit: DiaryFoodDraft['unit']): LabelProblem | undefined => {
+  const {energyKcal = 0, fat, saturatedFat = 0, carbohydrates, sugar = 0, protein = 0, salt = 0, fibre = 0} = values;
+  if (energyKcal > PURE_FAT_KCAL) {
+    return 'tooMuchEnergy';
+  }
+  if (fat !== undefined && saturatedFat > fat) {
+    return 'saturatedAboveFat';
+  }
+  if (carbohydrates !== undefined && sugar > carbohydrates) {
+    return 'sugarAboveCarbohydrates';
+  }
+  return unit === 'GRAM' && (fat ?? 0) + (carbohydrates ?? 0) + protein + salt + fibre > 100 ?
+    'tooMuchAltogether' : undefined;
+};
+
+/**
+ * @param {LabelValues} values a complete label
+ * @return {boolean} whether its energy is about what the rest of it adds up to
+ */
+export const addsUp = ({energyKcal = 0, fat = 0, carbohydrates = 0, protein = 0, fibre = 0}: LabelValues): boolean => {
+  const expected = fat * KCAL_PER_GRAM.fat + carbohydrates * KCAL_PER_GRAM.carbohydrates +
+    protein * KCAL_PER_GRAM.protein + fibre * KCAL_PER_GRAM.fibre;
+  // Rounding alone makes a large difference between small numbers.
+  return Math.abs(energyKcal - expected) <= Math.max(10, expected * TOLERATED_DIFFERENCE);
+};
+
+export const toNutrients = (values: LabelValues): Nutrients => ({...NO_NUTRIENTS, ...values});

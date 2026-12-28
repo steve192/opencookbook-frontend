@@ -12,6 +12,7 @@ import {registerOfflineListeners} from '../offline/listeners';
 import {persistStorage} from '../offline/storage';
 import authSlice, {logout} from './features/authSlice';
 import cookingReducer, {cookingSlice} from './features/cookingSlice';
+import diaryReducer, {diarySlice} from './features/diarySlice';
 import searchReducer, {searchSlice} from './features/searchSlice';
 import settingsReducer, {settingsSlice} from './features/settingsSlice';
 import serverApiLevelSlice from './features/serverApiLevelSlice';
@@ -19,6 +20,7 @@ import shoppingSlice from './features/shoppingSlice';
 import timersSlice from './features/timersSlice';
 import toolsSlice from './features/toolsSlice';
 import {registerCookingListeners} from './cookingListeners';
+import {registerDiaryListeners} from './diaryListeners';
 import {registerLanguageListeners} from './languageListeners';
 import {listenerMiddleware} from './listenerMiddleware';
 import {registerServerApiLevelListeners} from './serverApiLevelListeners';
@@ -46,6 +48,8 @@ const rootReducer = combineReducers({
   shopping: persisted('shopping', shoppingSlice),
   // Unsent answers survive app updates too.
   cooking: persisted(cookingSlice.name, cookingReducer),
+  // Unsent entries survive app updates too.
+  diary: persisted(diarySlice.name, diaryReducer),
   search: persisted(searchSlice.name, searchReducer),
   tools: persisted('tools', toolsSlice),
   // Survives app updates, so the first requests after one already suit the server.
@@ -69,6 +73,7 @@ registerOfflineListeners();
 registerServerApiLevelListeners();
 registerLanguageListeners();
 registerCookingListeners();
+registerDiaryListeners();
 
 // The server refused the refresh token: the sign in is over, wherever the app happens to be.
 onSessionRejected(() => store.dispatch(logout()));

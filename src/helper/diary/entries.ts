@@ -1,0 +1,124 @@
+import {DatedDiaryTarget, DiaryEntry, DiaryFood, DiaryMeal, DiaryTarget} from '../../api/types/diary';
+import {Nutrients} from '../../api/types/nutrition';
+import {DiaryChange} from '../../redux/features/diarySlice';
+import {mealTypeAt} from '../mealTypes';
+import {scaleNutrients} from '../nutrition';
+import {todayKey} from '../weekplan';
+
+export const DIARY_MEALS: DiaryMeal[] = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'];
+
+export const NO_NUTRIENTS: Nutrients = {
+  energyKcal: null, energyKj: null, fat: null, saturatedFat: null, carbohydrates: null, sugar: null, fibre: null,
+  protein: null, salt: null,
+};
+
+const NUTRIENT_KEYS = Object.keys(NO_NUTRIENTS) as (keyof Nutrients)[];
+
+export const withoutEntry = (entries: DiaryEntry[], id: string): DiaryEntry[] =>
+  entries.filter((entry) => entry.id !== id);
+
+/**
+ * @param {DiaryEntry[]} entries the entries so far
+ * @param {DiaryEntry} saved a new entry, or a changed one
+ * @return {DiaryEntry[]} the entries with it, a changed one at its old place
+ */
+export const withEntry = (entries: DiaryEntry[], saved: DiaryEntry): DiaryEntry[] =>
+  entries.some(({id}) => id === saved.id) ?
+    entries.map((entry) => entry.id === saved.id ? saved : entry) :
+    [...entries, saved];
+
+/**
+ * @param {DiaryEntry[]} entries what the server knows
+ * @param {DiaryChange[]} unsent what it doesn't know yet, oldest first
+ * @return {DiaryEntry[]} the diary as its owner left it
+ */
+export const withUnsent = (entries: DiaryEntry[], unsent: DiaryChange[]): DiaryEntry[] =>
+  unsent.reduce((changed, change) =>
+    change.kind === 'SAVE' ? withEntry(changed, change.entry) : withoutEntry(changed, change.id), entries);
+
+/**
+ * @param {Nutrients[]} all what to add up
+ * @return {Nutrients} the sums, each over those that know it; null where none does
+ */
+export const sumOf = (all: Nutrients[]): Nutrients => {
+  const sums = {...NO_NUTRIENTS};
+  for (const nutrients of all) {
+    for (const key of NUTRIENT_KEYS) {
+      const value = nutrients[key];
+      if (value !== null) {
+        sums[key] = (sums[key] ?? 0) + value;
+      }
+    }
+  }
+  return sums;
+};
+
+export const energyOf = (entries: DiaryEntry[]): number =>
+  sumOf(entries.map(({nutrients}) => nutrients)).energyKcal ?? 0;
+
+/**
+ * @param {DatedDiaryTarget[]} targets every target, oldest first
+ * @param {string} day the day (yyyy-MM-dd)
+ * @return {DiaryTarget | undefined} the one that counted then
+ */
+export const targetOn = (targets: DatedDiaryTarget[], day: string): DiaryTarget | undefined =>
+  targets.findLast(({validFrom}) => validFrom <= day);
+
+export const withAmount = (entry: DiaryEntry, amount: number): DiaryEntry =>
+  entry.amount === null ? entry :
+    {...entry, amount, nutrients: scaleNutrients(entry.nutrients, amount / entry.amount)};
+
+// Of an entry with only calories.
+export const withEnergy = (entry: DiaryEntry, energyKcal: number): DiaryEntry =>
+  ({...entry, nutrients: {...entry.nutrients, energyKcal}});
+
+const NOTHING = {
+  amount: null, unit: null, nutrients: NO_NUTRIENTS, recipeId: null, catalogueFoodId: null, diaryFoodId: null,
+  plannedMealId: null, picture: null,
+};
+
+export const caloriesEntry = (name: string, energyKcal: number, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
+  ({...NOTHING, name, day, meal, nutrients: {...NO_NUTRIENTS, energyKcal}});
+
+export const foodEntry = (food: DiaryFood, amount: number, nutrients: Nutrients, day: string, meal: DiaryMeal):
+    Omit<DiaryEntry, 'id'> => ({
+  ...NOTHING, name: food.name, day, meal, amount, unit: food.unit, nutrients, picture: food.picture,
+  // A product linked to a plain food is still that product.
+  catalogueFoodId: food.diaryFoodId === null ? food.catalogueFoodId : null, diaryFoodId: food.diaryFoodId,
+});
+
+export const recipeEntry = (recipe: {recipeId: number, name: string, plannedMealId: string | null}, amount: number,
+    unit: 'SERVING' | 'GRAM', nutrients: Nutrients, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
+  ({...NOTHING, ...recipe, amount, unit, nutrients, day, meal});
+
+/**
+ * @param {DiaryEntry} entry something eaten before
+ * @param {string} day when it is eaten again
+ * @param {DiaryMeal} meal at which meal
+ * @return {DiaryEntry} the same again, no longer tied to a planned meal
+ */
+export const hadAgain = ({id: _id, ...entry}: DiaryEntry, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
+  ({...entry, day, meal, plannedMealId: null});
+
+const SNACK_FROM_HOUR = 15;
+const SNACK_UNTIL_HOUR = 17;
+
+export const mealAt = (hour: number): DiaryMeal =>
+  hour >= SNACK_FROM_HOUR && hour < SNACK_UNTIL_HOUR ? 'SNACK' : mealTypeAt(hour);
+
+/**
+ * @param {string} day the day something is added to
+ * @return {DiaryMeal} the meal it probably was; for another day than today, the one with the most to add
+ */
+export const usualMeal = (day: string): DiaryMeal => day === todayKey() ? mealAt(new Date().getHours()) : 'DINNER';
+
+/** The server's limits. */
+export const MOST_KCAL = 20_000;
+const MOST_AMOUNT = 100_000;
+
+/**
+ * @param {object} entry the amount and values of a new or changed entry
+ * @return {boolean} whether the server takes it, which it only says once nobody waits for it any more
+ */
+export const isSavable = ({amount, nutrients: {energyKcal}}: Pick<DiaryEntry, 'amount' | 'nutrients'>): boolean =>
+  (amount === null || (amount > 0 && amount <= MOST_AMOUNT)) && energyKcal !== null && energyKcal <= MOST_KCAL;
