@@ -1,6 +1,6 @@
 import {useTranslation} from 'react-i18next';
 import {useSetDiaryTargetMutation} from '../../api/endpoints/diary';
-import {DiaryTarget} from '../../api/types/diary';
+import {StoredDiaryTarget} from '../../api/types/diary';
 import {errorMessageKey} from '../apiErrorMessage';
 import {SnackbarUtil} from '../GlobalSnackbar';
 import {todayKey} from '../weekplan';
@@ -12,7 +12,7 @@ import {todayKey} from '../weekplan';
 export const useSaveTarget = (onSaved: () => void) => {
   const {t} = useTranslation('translation');
   const [setTarget, {isLoading: saving}] = useSetDiaryTargetMutation();
-  const save = (target: DiaryTarget) => {
+  const save = (target: StoredDiaryTarget) => {
     setTarget({...target, validFrom: todayKey()}).unwrap()
         .then(onSaved)
         .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));

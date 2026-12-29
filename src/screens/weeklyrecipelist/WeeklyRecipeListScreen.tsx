@@ -8,7 +8,7 @@ import {Appbar, Button, Surface, Text} from 'react-native-paper';
 import XDate from 'xdate';
 import {useSetWeekplanDayMutation} from '../../api/endpoints/weekplan';
 import {Recipe} from '../../api/types/recipes';
-import {WeekplanDay, WeekplanDayRecipeInfo} from '../../api/types/weekplan';
+import {WeekplanDay, PlannedMeal} from '../../api/types/weekplan';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {printHtmlDocument} from '../../helper/printHtmlDocument';
@@ -253,7 +253,7 @@ export const WeeklyRecipeListScreen = (props: Props) => {
     void persist(withMealMoved(day, fromIndex, toIndex));
   };
 
-  const openRecipe = (meal: WeekplanDayRecipeInfo) => {
+  const openRecipe = (meal: PlannedMeal) => {
     meal.recipeId !== undefined && props.navigation.navigate('RecipeScreen', {recipeId: meal.recipeId});
   };
 

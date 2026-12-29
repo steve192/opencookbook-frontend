@@ -22,11 +22,13 @@ import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {Popup, PopupButton} from '../Popup';
 import {DishWeight} from './DishWeight';
+import {DishWeightLink} from './DishWeightLink';
 import {EnergyLine} from './EnergyLine';
 import {JustCaloriesDialog} from './JustCaloriesDialog';
 import {MealChips} from './MealChips';
+import {MealTargetBar} from './MealTargetBar';
 import {AfterCooking, NotEatingYetButton} from './NotEatingYetButton';
-import {Plates, PlatesOfOthers} from './Plates';
+import {amountsOf, OwnPlate, PlatesOfOthers, TypedPlates} from './Plates';
 import {ServingsChoice} from './ServingsChoice';
 
 /** What was cooked, and what of it to add. */
@@ -102,8 +104,6 @@ interface DialogProps extends Props {
   serving: Nutrients;
 }
 
-const amountsOf = (typed: string[]): number[] => typed.map((text) => typedAmount(text) ?? 0);
-
 const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef, dish, serving, ...props}: DialogProps) {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
@@ -119,7 +119,7 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
   const usual = dish?.lastServings ?? 1;
   const [servings, setServings] = useState(usual);
   const [plate, setPlate] = useState<string[]>(of.plate?.map(String) ?? []);
-  const [others, setOthers] = useState<PlatesOfOthers>({});
+  const [others, setOthers] = useState<TypedPlates>({});
   const [failure, setFailure] = useState<string>();
   const division = dish && divisionKey(ownPotsOf(dish));
   const [weighedDivision, setWeighedDivision] = useState(division);
@@ -165,8 +165,7 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
   if (dish && weighingDish) {
     return (
       <DishWeight key={division} dishRef={dishRef} dish={dish} onDismiss={props.onClose}
-        onSaved={() => setWeighingDish(false)} onBack={() => setWeighingDish(false)}
-        plates={dish.pots.map((_, index) => total(plates.map((each) => each[index] ?? 0)))} />
+        onSaved={() => setWeighingDish(false)} onBack={() => setWeighingDish(false)} />
     );
   }
 
@@ -187,6 +186,7 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
       </>}>
       <Text variant="bodyMedium" style={{color: colors.onSurfaceVariant}}>
         {dish ? t('diary.portion.cookedFor', {title: eaten.name, count: dish.servings}) : eaten.name}
+        {weighing && <DishWeightLink dish={dish} onPress={() => setWeighingDish(true)} />}
       </Text>
       {dish &&
         <SegmentedButtons value={weighing ? 'scale' : 'eye'} onValueChange={(way) => setWantsToWeigh(way === 'scale')}
@@ -195,15 +195,17 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
             {value: 'scale', icon: 'scale', label: t('diary.portion.weighIt'), testID: 'portion-weigh'},
           ]} />}
       {weighing ?
-        <Plates dish={dish} plate={plate} onPlateChange={setPlate} others={others} onOthersChange={setOthers}
-          onWeighDish={() => setWeighingDish(true)} /> :
+        <OwnPlate dish={dish} typed={plate} onChange={setPlate} /> :
         <ServingsChoice servings={servings} onChange={setServings} shortcuts={shortcuts} />}
       <EnergyLine nutrients={nutrients}
         note={weighing || gramsPerServing === undefined ? undefined :
-          t('diary.portion.about', {amount: texts.roughGrams(gramsPerServing * servings)})} />
+          t('diary.portion.about', {amount: texts.roughGrams(gramsPerServing * servings)})}>
+        <MealTargetBar day={day} meal={meal} energyKcal={nutrients?.energyKcal ?? 0} />
+      </EnergyLine>
       {tooMuch && <Text style={{color: colors.error}}>{t('diary.portion.tooMuch')}</Text>}
       {failure && <Text style={{color: colors.error}}>{failure}</Text>}
       <MealChips meal={meal} onChange={setMeal} />
+      {weighing && <PlatesOfOthers dish={dish} plates={others} onChange={setOthers} />}
     </Popup>
   );
 });

@@ -30,6 +30,7 @@
     "bringimportfailed": "L’envoi vers Bring® n’a pas marché. Réessaie.",
     "appVersion": "Version {{version}}",
     "appVersionWithBuild": "Version {{version}} (build {{build}})",
+    "appVersionPreview": "{{label}} · Préversion du {{time}}",
     "undo": "Annuler",
     "done": "Terminé",
     "leftoversFrom": "Restes de {{day}}",
@@ -2262,7 +2263,8 @@
       "eaten": "consommées jusqu’ici",
       "left": "kcal restantes",
       "over": "kcal de trop",
-      "eatenOf": "{{eaten}} sur {{target}} consommées"
+      "eatenOf": "{{eaten}} sur {{target}} consommées",
+      "of": "{{eaten}} sur {{target}}"
     },
     "open": {
       "today": "Encore prévu aujourd’hui",
@@ -2311,10 +2313,13 @@
       "tooMuch": "Il n’y en avait pas autant dans la casserole. Une faute de frappe ?",
       "unknown": "Désolé, on ne peut pas calculer les calories de ce plat. Si tu les connais à peu près, saisis-les.",
       "nextQuestion": "Ensuite, on te demandera combien tu en as mangé.",
-      "notEatingYet": "Pas encore à table"
+      "notEatingYet": "Pas encore à table",
+      "foodWeighed": "{{weight}} pesés",
+      "foodEstimated": "environ {{weight}}, estimés",
+      "weighFood": "à peser"
     },
     "dish": {
-      "title": "Combien pèse le plat ?",
+      "title": "Combien pèse ce que tu as cuisiné ?",
       "hint": "Il suffit de le peser une fois pour tout le monde. Si tu ne mets rien, on estime le poids.",
       "weighed": "{{weight}}, pesés",
       "plainFood": "pas besoin de peser",
@@ -2323,17 +2328,13 @@
       "unknown": "pas encore pesé",
       "justFood": "Juste la nourriture",
       "withPot": "Avec la casserole",
-      "whatIsLeft": "Assiettes et restes",
       "needsNoWeight": "Pas besoin de peser cette casserole, ton assiette suffit.",
       "foodWeight": "Poids de la nourriture",
       "justFoodHint": "Pose la casserole vide sur la balance, remets à zéro, puis ajoute la nourriture.",
       "potWithFood": "Casserole pleine",
       "emptyPot": "Casserole vide",
-      "onAllPlates": "Toutes les assiettes",
-      "leftOver": "Restes",
       "foodIn": "{{weight}} de nourriture",
       "potHint": "Pèse la casserole avant que quelqu’un se serve. On déduit le poids de la casserole vide.",
-      "leftHint": "Tu ne l’as pas pesé avant ? Pas de problème, pèse ce qu’il y a dans les assiettes et ce qui reste.",
       "severalPots": "Cuisiné dans plusieurs casseroles ?",
       "changePots": "Modifier les casseroles",
       "whatHadItsOwn": "Qu’est-ce que tu as cuit à part ?",
@@ -2341,7 +2342,7 @@
       "onePot": "Tout dans une casserole",
       "potNumber": "Casserole {{number}}",
       "anotherPot": "Une casserole de plus",
-      "whole": "Le plat entier"
+      "whole": "En tout"
     },
     "food": {
       "piece": "1 pièce",
@@ -2362,8 +2363,8 @@
         "dinner": "Reprendre le dîner d’hier",
         "snack": "Reprendre les en-cas d’hier"
       },
-      "plainFoods": "Aliments",
-      "products": "Produits",
+      "plainFoods": "Aliments courants · valeurs moyennes",
+      "products": "Produits · valeurs de l’emballage",
       "nothing": "Rien trouvé. Essaie un autre mot.",
       "offline": "Il faut être en ligne pour chercher des aliments et des produits."
     },
@@ -2385,7 +2386,7 @@
       "unknownHint": "Ajoute-le une fois et on le reconnaîtra la prochaine fois.",
       "fromPackage": "Saisir les infos de l’emballage",
       "fromPackageHint": "Par exemple pour du muesli, une sauce ou un plat préparé",
-      "plainFood": "Choisir un aliment de base",
+      "plainFood": "Choisir un aliment courant",
       "plainFoodHint": "Par exemple du lait, de la farine, des œufs ou des flocons d’avoine",
       "mine": "Ajouté par toi. Tout le monde le verra dès que d’autres l’auront ajouté aussi.",
       "household": "Ajouté par quelqu’un de ton foyer.",
@@ -2416,7 +2417,7 @@
     "products": {
       "title": "Mes produits",
       "hint": "Les produits que tu as ajoutés",
-      "add": "Ajouter ton propre aliment",
+      "add": "Ajouter ton propre produit",
       "delete": "Supprimer le produit",
       "deleteHint": "Les entrées de ton journal sont conservées."
     },
@@ -2509,7 +2510,7 @@
       "eaten": "{{energy}} consommées",
       "planned": "environ {{energy}} prévues",
       "left": "reste {{energy}}",
-      "incomplete": "certains repas ne sont pas comptés",
+      "incomplete": "tout n’est pas compté",
       "inDiary": "dans ton journal",
       "add": "Ajouter au journal",
       "onlyYou": "Ton foyer ne voit pas tes calories",
@@ -2605,8 +2606,8 @@
       "hint": "Touche un ingrédient pour le modifier. Si l’emballage a un code-barres, scanne-le : les valeurs nutritionnelles seront plus précises."
     },
     "pot": {
-      "choose": "Choisir la casserole",
-      "title": "Dans quelle casserole est le plat ?",
+      "choose": "Choisir",
+      "title": "Casserole, poêle ou plat à four",
       "hint": "On retire le poids de la casserole vide.",
       "new": "Une autre casserole",
       "newHint": "Combien pèse la casserole vide ? On s’en souviendra pour la prochaine fois.",
@@ -2619,8 +2620,10 @@
       "now": "En préparation",
       "earlier": "Pas encore terminé",
       "continue": "Continuer",
-      "delete": "Supprimer ce plat ?",
-      "deleteHint": "Tout ce qui a été saisi pour {{name}} sera perdu, pour tout le monde à la maison."
+      "delete": "Supprimer {{name}} ?",
+      "deleteHint": "La cuisson n’est pas terminée. Tout ce qui a été saisi sera perdu, aussi pour les autres chez toi.",
+      "deleteCookedHint": "C’est cuisiné, mais pas encore mangé. Tout ce qui a été saisi sera perdu, aussi pour les autres chez toi.",
+      "recipeStays": "La recette est conservée."
     },
     "earlier": {
       "title": "Un plat d’un autre jour",
@@ -2629,12 +2632,42 @@
       "none": "Aucun plat cuisiné n’est encore enregistré."
     },
     "weigh": {
-      "title": "Peser le plat terminé",
+      "title": "Peser ce que tu as cuisiné",
       "optional": "(facultatif)",
       "before": "avant",
       "after": "après",
       "sameCalories": "Toujours {{energy}}",
-      "why": "En cuisant, l’eau s’évapore. Le plat devient plus léger, mais les calories restent. Avec son poids, on sait mieux ce qui arrive dans ton assiette."
+      "why": "En cuisant, l’eau s’évapore. Ce que tu as cuisiné devient plus léger, mais les calories restent. Avec le poids, on sait mieux ce qui arrive dans ton assiette."
+    },
+    "division": {
+      "title": "Répartir l’objectif du jour",
+      "question": "Comment aimes-tu manger ?",
+      "questionHint": "Si tu veux, chaque repas reçoit sa part de l’objectif du jour. Tu peux changer ça à tout moment.",
+      "meals": "Repas",
+      "none": "Ne pas répartir",
+      "noneHint": "Un seul objectif pour toute la journée",
+      "even": "À parts égales",
+      "evenHint": "Tous les repas de la même taille",
+      "morning": "Plus le matin",
+      "morningHint": "Grand petit-déjeuner, dîner léger",
+      "evening": "Plus le soir",
+      "eveningHint": "Petit-déjeuner léger, grand dîner",
+      "own": "Répartir moi-même",
+      "ownHint": "Par exemple sans petit-déjeuner",
+      "noRightWay": "Il n’y a pas de bonne ou de mauvaise façon. Ce qui compte, c’est le total de la journée.",
+      "percent": "{{percent}} %",
+      "rest": "le reste",
+      "lessFor": "Moins pour {{name}}",
+      "moreFor": "Plus pour {{name}}",
+      "weekend": "Week-end",
+      "everyDay": "Pareil tous les jours",
+      "moreAtWeekend": "Plus le week-end",
+      "moreAtWeekendHint": "Et un peu moins en semaine",
+      "sameWeek": "Sur toute la semaine, le total reste le même.",
+      "tooLittle": "Ton objectif du jour est trop bas pour ça. Il te resterait trop peu en semaine.",
+      "saturdaySunday": "Samedi et dimanche",
+      "mondayToFriday": "Du lundi au vendredi",
+      "extra": "{{percent}} % de plus le week-end"
     }
   }
 }

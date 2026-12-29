@@ -1,16 +1,15 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {IconButton, Text, TextInput} from 'react-native-paper';
 import {
-  useAddPotMutation, useChangePotMutation, useDeletePotMutation, useGetCookingQuery, useGetPotsQuery,
+  useAddPotMutation, useChangePotMutation, useDeletePotMutation, useGetCookedDishQuery, useGetPotsQuery,
 } from '../../api/endpoints/diaryCooking';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {typedAmount} from '../../helper/typedNumber';
 import {useSending} from '../../helper/useSending';
 import {withPortal} from '../../helper/withPortal';
 import {useAppTheme} from '../../styles/CentralStyles';
-import {ChoiceField} from '../ChoiceField';
 import {AmountField} from '../diary/AmountField';
 import {ListGroup} from '../ListGroup';
 import {ListRow, RadioListRow} from '../ListRow';
@@ -18,19 +17,21 @@ import {Popup, PopupButton} from '../Popup';
 import {HintText} from '../QuestionSection';
 
 // The pot a dish is in, so nobody has to weigh it empty every time.
-export const PotField = ({dishId, style}: {dishId: number, style?: StyleProp<ViewStyle>}) => {
+export const PotRow = ({dishId}: {dishId: number}) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const {data: pots} = useGetPotsQuery();
-  const {data: dish} = useGetCookingQuery(dishId);
+  const {data: dish} = useGetCookedDishQuery(dishId);
   const [changePot] = useChangePotMutation();
   const [choosing, setChoosing] = useState(false);
   const potId = dish?.potId ?? null;
   const pot = pots?.find(({id}) => id === potId);
   return (
     <>
-      <ChoiceField testID='choose-pot' style={style} label={t(pot ? 'diary.pot.pot' : 'diary.pot.choose')}
-        value={pot ? `${pot.name}, ${texts.grams(pot.grams)}` : ''} onPress={() => setChoosing(true)} />
+      <ListGroup>
+        <ListRow opensPage testID='choose-pot' icon="pot-steam-outline" title={t('diary.pot.pot')}
+          value={pot ? `${pot.name}, ${texts.grams(pot.grams)}` : t('diary.pot.choose')} onPress={() => setChoosing(true)} />
+      </ListGroup>
       {choosing &&
         <PotDialog potId={potId} onChange={(chosen) => changePot({id: dishId, potId: chosen}).unwrap()} onClose={() => setChoosing(false)} />}
     </>

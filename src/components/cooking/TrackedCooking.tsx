@@ -3,14 +3,14 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Checkbox} from 'react-native-paper';
 import {
-  useChangeCookingMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
+  useChangeCookedDishMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
 } from '../../api/endpoints/diaryCooking';
 import {DiaryMeal} from '../../api/types/diary';
-import {Cooking} from '../../api/types/diaryCooking';
+import {CookedDish} from '../../api/types/diaryCooking';
 import {Recipe} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {addedIn, cookedAt, isDifferent} from '../../helper/diary/cooking';
-import {useCooking} from '../../helper/diary/useCooking';
+import {useCookedDish} from '../../helper/diary/useCookedDish';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {useCheckedIngredients} from '../../helper/useCheckedIngredients';
 import {useMarkAsCooked} from '../../helper/useCookedQuestion';
@@ -37,13 +37,13 @@ interface Props {
 
 // Cooking a recipe for the diary: what goes in can be changed in every step, and is eaten at the end.
 export const TrackedCooking = ({dishId, ...props}: Props) => {
-  const {data: dish, error, refetch} = useCooking(dishId);
+  const {data: dish, error, refetch} = useCookedDish(dishId);
   return dish ? <Steps {...props} dish={dish} /> : <QueryFallback error={error} onRetry={refetch} />;
 };
 
-const Steps = ({recipe, dish, navigation, initialStep, plannedMealId, meal}: Omit<Props, 'dishId'> & {dish: Cooking}) => {
+const Steps = ({recipe, dish, navigation, initialStep, plannedMealId, meal}: Omit<Props, 'dishId'> & {dish: CookedDish}) => {
   const {t} = useTranslation('translation');
-  const [changeCooking] = useChangeCookingMutation();
+  const [changeCookedDish] = useChangeCookedDishMutation();
   const [saveIngredient] = useSaveCookedIngredientMutation();
   const [removeIngredient] = useRemoveCookedIngredientMutation();
   const markAsCooked = useMarkAsCooked();
@@ -55,7 +55,7 @@ const Steps = ({recipe, dish, navigation, initialStep, plannedMealId, meal}: Omi
       (id) => removeIngredient({dishId, id}).unwrap());
 
   const remember = () => {
-    changeCooking({id: dishId, change: {remembered: !dish.remembered}}).unwrap()
+    changeCookedDish({id: dishId, change: {remembered: !dish.remembered}}).unwrap()
         .catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
   };
   const finish = () => {
@@ -65,7 +65,7 @@ const Steps = ({recipe, dish, navigation, initialStep, plannedMealId, meal}: Omi
     setFinished(true);
   };
 
-  const list = (ingredients: Cooking['ingredients'], look: {ticked?: boolean, explained?: boolean} = {}) => (
+  const list = (ingredients: CookedDish['ingredients'], look: {ticked?: boolean, explained?: boolean} = {}) => (
     <CookedIngredients hasRecipe explained={look.explained} ingredients={ingredients} onChange={change} onScan={scan}
       checklist={look.ticked ? checklist : undefined} />
   );

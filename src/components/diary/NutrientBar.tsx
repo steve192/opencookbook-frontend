@@ -5,9 +5,9 @@ import Animated, {useReducedMotion} from 'react-native-reanimated';
 import {useAppTheme} from '../../styles/CentralStyles';
 
 interface Props {
-  /** Left out where the row around it says it. */
+  /** Left out, like the value, where something around it says it. */
   label?: string;
-  value: string;
+  value?: string;
   /** From 0 to 1; more fills the bar. */
   progress: number;
   /** Where along the bar a reference lies, from 0 to 1. */
@@ -19,10 +19,11 @@ export const NutrientBar = ({label, value, progress, markAt}: Props) => {
   const still = useReducedMotion();
   return (
     <View style={styles.nutrient}>
-      <View style={styles.texts}>
-        {label && <Text variant="bodySmall">{label}</Text>}
-        <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{value}</Text>
-      </View>
+      {value !== undefined &&
+        <View style={styles.texts}>
+          {label && <Text variant="bodySmall">{label}</Text>}
+          <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>{value}</Text>
+        </View>}
       <View style={[styles.track, {backgroundColor: colors.surfaceVariant}]}>
         <Animated.View style={[styles.bar, {
           backgroundColor: colors.primary,

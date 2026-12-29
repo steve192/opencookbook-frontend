@@ -39,7 +39,7 @@ export interface CookedIngredient {
 }
 
 /** A dish as it is cooked. */
-export interface Cooking {
+export interface CookedDish {
   id: number;
   /** Null for a dish without a recipe. */
   recipeId: number | null;
@@ -57,11 +57,11 @@ export interface Cooking {
   ingredients: CookedIngredient[];
 }
 
-export interface RecipeCooking {
+export interface RecipeDishes {
   /** What is tracked that day already. */
-  current: Cooking | null;
+  current: CookedDish | null;
   /** How it was cooked the last time somebody wanted that remembered. */
-  remembered: Cooking | null;
+  remembered: CookedDish | null;
 }
 
 export interface NewDish {
@@ -76,7 +76,7 @@ export interface NewDish {
 }
 
 /** Only what somebody changed, as others at home may change the rest. */
-export interface CookingChange extends Partial<Pick<Cooking, 'title' | 'servings' | 'remembered'>> {
+export interface CookedDishChange extends Partial<Pick<CookedDish, 'title' | 'servings' | 'remembered'>> {
   /** Offers it every day until somebody eats from it. */
   notEatingYet?: boolean;
 }

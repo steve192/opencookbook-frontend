@@ -2,13 +2,13 @@ import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Icon, Text} from 'react-native-paper';
-import {Cooking} from '../../api/types/diaryCooking';
+import {CookedDish} from '../../api/types/diaryCooking';
 import {notCounted, scanSuggestions} from '../../helper/diary/cooking';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useAppTheme} from '../../styles/CentralStyles';
 
 // What everything in a dish comes to, and what would make that more exact.
-export const DishTotal = ({dish}: {dish: Cooking}) => {
+export const DishTotal = ({dish}: {dish: CookedDish}) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();

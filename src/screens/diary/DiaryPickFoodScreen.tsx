@@ -3,7 +3,7 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Button, Searchbar} from 'react-native-paper';
 import {useSaveDiaryProductMutation} from '../../api/endpoints/diary';
-import {DiaryFood} from '../../api/types/diary';
+import {FoodOrProduct} from '../../api/types/diary';
 import {FoodRow} from '../../components/diary/FoodRow';
 import {ListGroup} from '../../components/ListGroup';
 import {PageFrame} from '../../components/PageFrame';
@@ -26,7 +26,7 @@ export const DiaryPickFoodScreen = ({navigation, route}: Props) => {
   const {currentData, error} = useFoodSearch(text);
   const [save, {isLoading: saving}] = useSaveDiaryProductMutation();
 
-  const pick = ({name, unit, catalogueFoodId}: DiaryFood) => {
+  const pick = ({name, unit, catalogueFoodId}: FoodOrProduct) => {
     save({barcode, draft: {name, unit, packageSize: null, catalogueFoodId: catalogueFoodId!}}).unwrap()
         // Below is the page of the barcode, which knows it now.
         .then(() => navigation.goBack())

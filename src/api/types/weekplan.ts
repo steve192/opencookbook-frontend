@@ -1,4 +1,4 @@
-export interface WeekplanDayRecipeInfo {
+export interface PlannedMeal {
     /** The meal's id, kept across edits of its day; absent until the server has saved the meal. */
     id?: string;
     /** The planned recipe; absent for a spontaneous meal. */
@@ -17,7 +17,7 @@ export interface WeekplanDayRecipeInfo {
  * of what it returns: the title of a saved recipe is resolved server side, and
  * only a spontaneous meal carries one of its own.
  */
-export interface WeekplanDayRecipeRequest {
+export interface PlannedMealRequest {
     id?: string;
     type: 'SIMPLE_RECIPE' | 'NORMAL_RECIPE'
     recipeId?: number;
@@ -28,7 +28,7 @@ export interface WeekplanDayRecipeRequest {
 
 export interface WeekplanDay {
     day: string,
-    recipes: WeekplanDayRecipeInfo[]
+    recipes: PlannedMeal[]
     /** Which plan the day belongs to; absent for your own. */
     householdId?: string | null;
     householdName?: string | null;

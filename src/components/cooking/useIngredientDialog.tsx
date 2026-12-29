@@ -1,7 +1,7 @@
 import {useIsFocused, useNavigation, useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
-import {CookedIngredient, CookedIngredientChange, Cooking} from '../../api/types/diaryCooking';
+import {CookedIngredient, CookedIngredientChange, CookedDish} from '../../api/types/diaryCooking';
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {CookedIngredientDialog} from './CookedIngredientDialog';
@@ -24,7 +24,7 @@ interface Edited {
  * @param {Function} remove removes one that was added
  * @return {object} the ways to open the dialog, and the dialog
  */
-export const useIngredientDialog = (save: (id: string, change: CookedIngredientChange) => Promise<Cooking>,
+export const useIngredientDialog = (save: (id: string, change: CookedIngredientChange) => Promise<CookedDish>,
     remove: (id: string) => Promise<unknown>) => {
   const navigation = useNavigation<NativeStackNavigationProp<MainNavigationProps, CookingScreen>>();
   const route = useRoute<NativeStackScreenProps<MainNavigationProps, CookingScreen>['route']>();

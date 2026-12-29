@@ -17,6 +17,7 @@ import {OfferedTimer, runningTimerCount, timerKey} from '../../helper/cookingTim
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {findIngredientsWithoutStep, matchIngredientsInStep} from '../../helper/ingredientMatching';
 import {findStepDurations} from '../../helper/recipeDuration';
+import {useScrolledToEnd} from '../../helper/useScrolledToEnd';
 import {useTimerActions} from '../../helper/useTimerActions';
 import {useVoiceControl} from '../../helper/useVoiceControl';
 import {VoiceCommand} from '../../helper/voiceCommands';
@@ -99,14 +100,27 @@ export const CookingSteps = (props: Props) => {
 
   const timerActions = useTimerActions();
   const isLast = currentStep >= pageCount - 1;
+  const lastPage = useScrolledToEnd();
+  // Nobody finishes before they saw what the last page asks.
+  const canFinish = isLast && (!props.lastPage || lastPage.atEnd);
+  const nextIcon = isLast ? 'arrow-down' : 'chevron-right';
+  const goOn = () => {
+    if (canFinish) {
+      props.onFinish();
+    } else if (isLast) {
+      lastPage.scrollToEnd();
+    } else {
+      setCurrentStep(currentStep + 1);
+    }
+  };
 
   // Each answers with what to say, for what the screen does not show by itself.
   const voiceActions: Record<VoiceCommand, () => string | void> = {
     next: () => {
-      if (isLast) {
+      if (canFinish) {
         return t('screens.guidedCooking.voice.lastStep');
       }
-      setCurrentStep(currentStep + 1);
+      goOn();
     },
     back: () => {
       if (currentStep === 0) {
@@ -248,7 +262,7 @@ export const CookingSteps = (props: Props) => {
         {[
           ...steps.map((step, stepIndex) => renderStepPage(step, stepIndex)),
           ...(props.lastPage ? [
-            <AppScrollView key="last" contentContainerStyle={[CentralStyles.contentContainer, styles.content]}>
+            <AppScrollView key="last" {...lastPage.scrollProps} contentContainerStyle={[CentralStyles.contentContainer, styles.content]}>
               {props.lastPage.content(onLastPage)}
             </AppScrollView>,
           ] : []),
@@ -267,11 +281,11 @@ export const CookingSteps = (props: Props) => {
         </Button>
         <Button
           mode="contained"
-          icon={isLast ? 'check' : 'chevron-right'}
+          icon={canFinish ? 'check' : nextIcon}
           contentStyle={styles.nextContent}
           testID='cooking-next'
-          onPress={() => isLast ? props.onFinish() : setCurrentStep(currentStep + 1)}>
-          {isLast ? t('screens.guidedCooking.finish') : t('common.next')}
+          onPress={goOn}>
+          {canFinish ? t('screens.guidedCooking.finish') : t('common.next')}
         </Button>
       </View>
     </Surface>

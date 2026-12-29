@@ -12,6 +12,7 @@ import {AmountField} from './AmountField';
 import {EnergyFields, energyFrom, TypedEnergy, typedEnergyOf} from './EnergyFields';
 import {EnergyLine} from './EnergyLine';
 import {MealChips} from './MealChips';
+import {MealTargetBar} from './MealTargetBar';
 import {ServingsChoice} from './ServingsChoice';
 
 interface Props {
@@ -64,7 +65,10 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
           <AmountField label={t('diary.portion.howMuch')} unit={unitSymbol(entry.unit)} value={typed ?? String(Math.round(known))}
             onChange={setTyped} />
         </View>}
-      {entry.unit !== null && <EnergyLine nutrients={changed?.nutrients} />}
+      {entry.unit !== null &&
+        <EnergyLine nutrients={changed?.nutrients}>
+          <MealTargetBar day={entry.day} meal={meal} energyKcal={changed?.nutrients.energyKcal ?? 0} changedId={entry.id} />
+        </EnergyLine>}
       <MealChips meal={meal} onChange={setMeal} />
     </Popup>
   );

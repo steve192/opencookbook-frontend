@@ -4,11 +4,11 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, SegmentedButtons, Surface, Text, TextInput} from 'react-native-paper';
 import {
-  useAddDiaryFoodMutation, useDeleteDiaryFoodMutation, useGetMyDiaryFoodsQuery, useSaveDiaryProductMutation,
-  useUpdateDiaryFoodMutation,
+  useAddDiaryProductMutation, useDeleteDiaryProductMutation, useGetMyDiaryProductsQuery, useSaveDiaryProductMutation,
+  useUpdateDiaryProductMutation,
 } from '../../api/endpoints/diary';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {DiaryFood, DiaryFoodDraft} from '../../api/types/diary';
+import {FoodOrProduct, ProductDraft} from '../../api/types/diary';
 import {AmountField} from '../../components/diary/AmountField';
 import {LoadingScreen} from '../../components/LoadingScreen';
 import {Notice} from '../../components/Notice';
@@ -39,35 +39,35 @@ const PROBLEM_TEXTS = {
   tooMuchAltogether: 'diary.label.tooMuchAltogether',
 } as const;
 
-// A product or food with the values on its package: a new one, or one to correct.
+// A product with the values on its package: a new one, or one to correct.
 export const DiaryLabelScreen = (props: Props) => {
-  const {barcode, foodId} = props.route.params ?? {};
+  const {barcode, productId} = props.route.params ?? {};
   const {product, isLoading: loadingProduct} = useDiaryProduct(barcode);
-  const mine = useGetMyDiaryFoodsQuery(foodId === undefined ? skipToken : undefined);
-  const known = barcode === undefined ? mine.data?.find(({diaryFoodId}) => diaryFoodId === foodId) : product;
+  const mine = useGetMyDiaryProductsQuery(productId === undefined ? skipToken : undefined);
+  const known = barcode === undefined ? mine.data?.find(({diaryFoodId}) => diaryFoodId === productId) : product;
   if (loadingProduct || mine.isLoading) {
     return <LoadingScreen />;
   }
   return <LabelForm {...props} known={known} />;
 };
 
-const typedOf = ({nutrients}: DiaryFood): Partial<Record<LabelKey, string>> =>
+const typedOf = ({nutrients}: FoodOrProduct): Partial<Record<LabelKey, string>> =>
   Object.fromEntries(NUTRIENT_ROWS.map(({key}) => [key, String(nutrients[key] ?? '')]));
 
-const LabelForm = ({navigation, route, known}: Props & {known: DiaryFood | undefined}) => {
+const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | undefined}) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const online = useIsOnline();
   const {barcode} = route.params ?? {};
   const [name, setName] = useState(known?.name ?? '');
   const [packageSize, setPackageSize] = useState(known?.packageSize ? String(known.packageSize) : '');
-  const [unit, setUnit] = useState<DiaryFoodDraft['unit']>(known?.unit ?? 'GRAM');
+  const [unit, setUnit] = useState<ProductDraft['unit']>(known?.unit ?? 'GRAM');
   const [linkedTo, setLinkedTo] = useState(known?.catalogueFoodId ?? undefined);
   const [typed, setTyped] = useState<Partial<Record<LabelKey, string>>>(known ? typedOf(known) : {});
   const [saveProduct, savingProduct] = useSaveDiaryProductMutation();
-  const [addFood, adding] = useAddDiaryFoodMutation();
-  const [updateFood, updating] = useUpdateDiaryFoodMutation();
-  const [deleteFood, deleting] = useDeleteDiaryFoodMutation();
+  const [addProduct, adding] = useAddDiaryProductMutation();
+  const [updateProduct, updating] = useUpdateDiaryProductMutation();
+  const [deleteProduct, deleting] = useDeleteDiaryProductMutation();
   const busy = savingProduct.isLoading || adding.isLoading || updating.isLoading || deleting.isLoading;
   const own = known?.origin === 'MINE' ? known.diaryFoodId : null;
 
@@ -80,14 +80,14 @@ const LabelForm = ({navigation, route, known}: Props & {known: DiaryFood | undef
   const ready = name.trim() !== '' && (linkedTo !== undefined || (complete && !problem));
 
   const failed = (error: unknown) => SnackbarUtil.show({message: t(errorMessageKey(error))});
-  const send = (draft: DiaryFoodDraft) => {
+  const send = (draft: ProductDraft) => {
     if (barcode !== undefined) {
       return saveProduct({barcode, draft}).unwrap();
     }
-    return own ? updateFood({id: own, draft}).unwrap() : addFood(draft).unwrap();
+    return own ? updateProduct({id: own, draft}).unwrap() : addProduct(draft).unwrap();
   };
   const save = () => {
-    const draft: DiaryFoodDraft = {name: name.trim(), packageSize: typedAmount(packageSize) || null, unit,
+    const draft: ProductDraft = {name: name.trim(), packageSize: typedAmount(packageSize) || null, unit,
       ...(linkedTo === undefined ? {nutrients: toNutrients(values)} : {catalogueFoodId: linkedTo})};
     send(draft).then(() => navigation.goBack()).catch(failed);
   };
@@ -99,7 +99,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: DiaryFood | undef
     confirm: t('common.delete'),
     destructive: true,
     onConfirm: () => {
-      deleteFood(own!).unwrap().then(() => navigation.goBack()).catch(failed);
+      deleteProduct(own!).unwrap().then(() => navigation.goBack()).catch(failed);
     },
   });
 
@@ -118,7 +118,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: DiaryFood | undef
             <Button compact style={styles.unlink} onPress={() => setLinkedTo(undefined)}>{t('diary.product.fromPackage')}</Button>
           </View> :
           <>
-            <SegmentedButtons value={unit} onValueChange={(value) => setUnit(value as DiaryFoodDraft['unit'])}
+            <SegmentedButtons value={unit} onValueChange={(value) => setUnit(value as ProductDraft['unit'])}
               buttons={[{value: 'GRAM', label: t('diary.label.per100g')}, {value: 'MILLILITRE', label: t('diary.label.per100ml')}]} />
             <View>
               {NUTRIENT_ROWS.map(({key, labelKey, unit: nutrientUnit, partOfAbove}) => {

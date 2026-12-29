@@ -1,10 +1,12 @@
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {TFunction} from 'i18next';
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useGetUserInfoQuery, useSetFoodDiaryMutation, useSetStartPageMutation} from '../../api/endpoints/account';
-import {useDeleteDiaryMutation, useExportDiaryMutation, useGetMyDiaryFoodsQuery} from '../../api/endpoints/diary';
+import {useDeleteDiaryMutation, useExportDiaryMutation, useGetMyDiaryProductsQuery} from '../../api/endpoints/diary';
 import {StartPage} from '../../api/types/account';
-import {DiaryTarget} from '../../api/types/diary';
+import {StoredDiaryTarget} from '../../api/types/diary';
+import {SPLIT_TEXTS} from '../../components/diary/DivisionFields';
 import {typedEnergyOf} from '../../components/diary/EnergyFields';
 import {TargetFields, targetFrom} from '../../components/diary/TargetFields';
 import {ListGroup} from '../../components/ListGroup';
@@ -12,6 +14,8 @@ import {ListRow, RadioListRow, SwitchListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
 import {Popup, PopupButton} from '../../components/Popup';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
+import {MACROS} from '../../helper/diary/macros';
+import {dividedLike, divisionOf, splitOf} from '../../helper/diary/targets';
 import {useDiaryTarget} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useFoodDiary} from '../../helper/diary/useFoodDiary';
@@ -28,7 +32,7 @@ import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiarySettingsScreen'>;
 
-const TargetDialog = withPortal(function TargetDialog({target, onClose}: {target: DiaryTarget | undefined, onClose: () => void}) {
+const TargetDialog = withPortal(function TargetDialog({target, onClose}: {target: StoredDiaryTarget | undefined, onClose: () => void}) {
   const {t} = useTranslation('translation');
   const [typed, setTyped] = useState(typedEnergyOf(target));
   const {save, saving} = useSaveTarget(onClose);
@@ -36,7 +40,7 @@ const TargetDialog = withPortal(function TargetDialog({target, onClose}: {target
   return (
     <Popup title={t('diary.settings.target')} busy={saving} onDismiss={onClose}
       actions={
-        <PopupButton testID='target-save' mode="contained" loading={saving} disabled={!changed || saving} onPress={() => save(changed!)}>
+        <PopupButton testID='target-save' mode="contained" loading={saving} disabled={!changed || saving} onPress={() => save(dividedLike(changed!, divisionOf(target)))}>
           {t('common.save')}
         </PopupButton>}>
       <TargetFields typed={typed} onChange={setTyped} />
@@ -104,8 +108,18 @@ export const DiarySettingsScreen = ({navigation}: Props) => {
 
 const ProductsRow = ({onPress}: {onPress: () => void}) => {
   const {t} = useTranslation('translation');
-  const {data} = useGetMyDiaryFoodsQuery();
+  const {data} = useGetMyDiaryProductsQuery();
   return <ListRow opensPage icon="barcode" title={t('diary.products.title')} value={data && String(data.length)} onPress={onPress} />;
+};
+
+const describeDivision = (t: TFunction, target: StoredDiaryTarget): string => {
+  const {mealShares, weekendExtraPercent} = divisionOf(target);
+  const split = mealShares && splitOf(mealShares);
+  const own = mealShares ? 'diary.division.own' : 'diary.division.none';
+  return [
+    t(split ? SPLIT_TEXTS[split].title : own),
+    ...(weekendExtraPercent > 0 ? [t('diary.division.extra', {percent: weekendExtraPercent})] : []),
+  ].join(' · ');
 };
 
 // Only for somebody who keeps the diary.
@@ -123,16 +137,16 @@ const Choices = ({navigation}: Pick<Props, 'navigation'>) => {
   const startWith = (startPage: StartPage) => () => {
     setStartPage(startPage).unwrap().catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
   };
-  const grams = target ? [target.protein, target.carbohydrates, target.fat] : [];
   return (
     <>
       <ListGroup title={t('diary.settings.target')}>
         <ListRow testID='edit-target' icon="fire" title={t('diary.calories.label')} disabled={!online}
           value={target?.energyKcal != null ? texts.kcal(target.energyKcal) : t('diary.settings.noTarget')}
-          description={grams.every((value) => value != null) && grams.length > 0 ?
-            t('diary.settings.macros', {protein: texts.grams(grams[0]!), carbohydrates: texts.grams(grams[1]!), fat: texts.grams(grams[2]!)}) :
-            undefined}
+          description={target && MACROS.every(({key}) => target[key] !== null) ? texts.macros(target) : undefined}
           onPress={() => setEditing(true)} />
+        {target?.energyKcal != null &&
+          <ListRow opensPage testID='divide-target' icon="chart-donut" title={t('diary.division.title')} description={describeDivision(t, target)}
+            disabled={!online} onPress={() => navigation.navigate('DiaryDivisionScreen')} />}
         <ListRow opensPage icon="calculator-variant-outline" title={t('diary.settings.calculate')} disabled={!online}
           onPress={() => navigation.navigate('DiarySetupScreen')} />
       </ListGroup>

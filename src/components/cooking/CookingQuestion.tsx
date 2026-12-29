@@ -2,7 +2,7 @@ import React, {useEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 import {Portal, Text} from 'react-native-paper';
-import {useGetRecipeCookingQuery, useStartCookingMutation} from '../../api/endpoints/diaryCooking';
+import {useGetRecipeDishesQuery, useStartCookingMutation} from '../../api/endpoints/diaryCooking';
 import {Recipe} from '../../api/types/recipes';
 import {useSending} from '../../helper/useSending';
 import {todayKey} from '../../helper/weekplan';
@@ -27,7 +27,7 @@ export const CookingQuestion = ({recipe, servings, forDiary, onTrack, onJustCook
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const today = todayKey();
-  const {currentData: known} = useGetRecipeCookingQuery({recipeId: recipe.id!, day: today});
+  const {currentData: known} = useGetRecipeDishesQuery({recipeId: recipe.id!, day: today});
   const [startCooking] = useStartCookingMutation();
   const {busy: starting, failure, send} = useSending();
   const differencesOf = useDifferencesText();

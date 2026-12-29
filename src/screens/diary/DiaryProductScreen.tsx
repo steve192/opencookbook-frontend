@@ -4,7 +4,7 @@ import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
-import {DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
 import {FoodAmountForm, useFoodAmount} from '../../components/diary/FoodAmountForm';
 import {MealChips} from '../../components/diary/MealChips';
 import {LoadingScreen} from '../../components/LoadingScreen';
@@ -57,10 +57,10 @@ const ORIGIN_TEXTS = {
   MINE: 'diary.product.mine',
   HOUSEHOLD: 'diary.product.household',
   EVERYBODY: 'diary.product.everybody',
-} as const satisfies Record<NonNullable<DiaryFood['origin']>, string>;
+} as const satisfies Record<NonNullable<FoodOrProduct['origin']>, string>;
 
 interface KnownProductProps extends Pick<Props, 'navigation'> {
-  product: DiaryFood;
+  product: FoodOrProduct;
   place: {day: string, meal: DiaryMeal, barcode: string};
 }
 
@@ -78,7 +78,7 @@ const KnownProduct = ({navigation, place, product}: KnownProductProps) => {
   return (
     <Surface style={CentralStyles.screen}>
       <PageFrame>
-        <FoodAmountForm food={product} amount={amount} />
+        <FoodAmountForm food={product} amount={amount} day={day} meal={meal} />
         <MealChips meal={meal} onChange={setMeal} />
         <View style={styles.origin}>
           {product.origin && <HintText>{t(ORIGIN_TEXTS[product.origin])}</HintText>}

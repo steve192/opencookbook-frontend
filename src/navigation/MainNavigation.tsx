@@ -35,6 +35,7 @@ import {DiaryLabelScreen} from '../screens/diary/DiaryLabelScreen';
 import {DiaryProductsScreen} from '../screens/diary/DiaryProductsScreen';
 import {DiarySettingsScreen} from '../screens/diary/DiarySettingsScreen';
 import {DiarySetupScreen} from '../screens/diary/DiarySetupScreen';
+import {DiaryDivisionScreen} from '../screens/diary/DiaryDivisionScreen';
 import {DiaryStatisticsScreen} from '../screens/diary/DiaryStatisticsScreen';
 import {DiaryNutrientScreen} from '../screens/diary/DiaryNutrientScreen';
 import {PasswordResetScreen} from '../screens/PasswordResetScreen';
@@ -389,6 +390,7 @@ const MainStackNavigation = () => {
             <MainStack.Screen name="DiaryProductsScreen" component={DiaryProductsScreen} options={{title: t('diary.products.title')}} />
             <MainStack.Screen name="DiarySettingsScreen" component={DiarySettingsScreen} options={{title: t('diary.title')}} />
             <MainStack.Screen name="DiarySetupScreen" component={DiarySetupScreen} options={{title: t('diary.wizard.title')}} />
+            <MainStack.Screen name="DiaryDivisionScreen" component={DiaryDivisionScreen} options={{title: t('diary.division.title')}} />
             <MainStack.Screen name="DiaryStatisticsScreen" component={DiaryStatisticsScreen} options={{title: t('diary.statistics.title')}} />
             <MainStack.Screen name="DiaryNutrientScreen" component={DiaryNutrientScreen} options={{title: t('diary.statistics.title')}} />
           </>}

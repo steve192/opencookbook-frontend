@@ -29,6 +29,7 @@
     "bringimportfailed": "Could not send to Bring®. Please try again.",
     "appVersion": "Version {{version}}",
     "appVersionWithBuild": "Version {{version}} (build {{build}})",
+    "appVersionPreview": "{{label}} · Preview build, {{time}}",
     "undo": "Undo",
     "done": "Done",
     "leftoversFrom": "Leftovers from {{day}}",
@@ -2260,7 +2261,8 @@
       "eaten": "eaten so far",
       "left": "kcal left",
       "over": "kcal over",
-      "eatenOf": "{{eaten}} of {{target}} eaten"
+      "eatenOf": "{{eaten}} of {{target}} eaten",
+      "of": "{{eaten}} of {{target}}"
     },
     "open": {
       "today": "Still planned today",
@@ -2309,10 +2311,13 @@
       "tooMuch": "There wasn't that much in the pot. Is there a typo?",
       "unknown": "Sorry, we can't work out the calories for this one. If you know them roughly, just enter them.",
       "nextQuestion": "Next we'll ask how much you had.",
-      "notEatingYet": "Not eating yet"
+      "notEatingYet": "Not eating yet",
+      "foodWeighed": "{{weight}} weighed",
+      "foodEstimated": "about {{weight}}, estimated",
+      "weighFood": "weigh the food"
     },
     "dish": {
-      "title": "How much does the dish weigh?",
+      "title": "How much does the food weigh?",
       "hint": "You only have to weigh it once for everybody. If you leave this empty, we'll estimate the weight.",
       "weighed": "{{weight}}, weighed",
       "plainFood": "needs no weighing",
@@ -2321,17 +2326,13 @@
       "unknown": "not weighed yet",
       "justFood": "Just the food",
       "withPot": "With the pot",
-      "whatIsLeft": "Plates and leftovers",
       "needsNoWeight": "You don't have to weigh this pot, your plate is enough.",
       "foodWeight": "Weight of the food",
       "justFoodHint": "Put the empty pot on the scale, set it to zero, then add the food.",
       "potWithFood": "Full pot",
       "emptyPot": "Empty pot",
-      "onAllPlates": "All plates together",
-      "leftOver": "Leftovers",
       "foodIn": "{{weight}} of food",
       "potHint": "Weigh the pot before anyone takes some. We'll subtract the weight of the empty pot.",
-      "leftHint": "Didn't weigh it before? No problem, just weigh what's on the plates and what's left.",
       "severalPots": "Cooked in more than one pot?",
       "changePots": "Change pots",
       "whatHadItsOwn": "What did you cook separately?",
@@ -2339,12 +2340,12 @@
       "onePot": "All in one pot",
       "potNumber": "Pot {{number}}",
       "anotherPot": "One more pot",
-      "whole": "The whole dish"
+      "whole": "In total"
     },
     "food": {
       "piece": "1 piece",
       "slice": "1 slice",
-      "portion": "1 portion",
+      "portion": "1 serving",
       "wholePackage": "Whole package",
       "per100": "{{energy}} per 100 {{unit}}"
     },
@@ -2360,8 +2361,8 @@
         "dinner": "Copy yesterday's dinner",
         "snack": "Copy yesterday's snacks"
       },
-      "plainFoods": "Foods",
-      "products": "Products",
+      "plainFoods": "General foods · average values",
+      "products": "Products · values from the package",
       "nothing": "Nothing found. Try another word.",
       "offline": "You need to be online to search for foods and products."
     },
@@ -2383,7 +2384,7 @@
       "unknownHint": "Add it once and we'll recognise it next time.",
       "fromPackage": "Enter the details from the package",
       "fromPackageHint": "For example for muesli, sauces or ready meals",
-      "plainFood": "Pick a basic food",
+      "plainFood": "Pick a general food",
       "plainFoodHint": "For example milk, flour, eggs or oats",
       "mine": "Added by you. Everybody will see it once enough other people have added it too.",
       "household": "Added by someone in your household.",
@@ -2414,7 +2415,7 @@
     "products": {
       "title": "My products",
       "hint": "Products you've added yourself",
-      "add": "Add your own food",
+      "add": "Add your own product",
       "delete": "Delete product",
       "deleteHint": "Your diary entries won't be deleted."
     },
@@ -2473,7 +2474,7 @@
     "question": {
       "title": "Would you like to keep a food diary?",
       "intro": "Keep track of what you eat. Your recipes and your week plan are already there.",
-      "scan": "Scan packages, weigh portions",
+      "scan": "Scan packages, weigh your servings",
       "statistics": "Statistics by week, month and year",
       "onlyYou": "Only visible to you",
       "consent": "When you set up your diary, you allow CookPal to store what you eat. You can delete everything at any time.",
@@ -2507,7 +2508,7 @@
       "eaten": "{{energy}} eaten",
       "planned": "about {{energy}} planned",
       "left": "{{energy}} left",
-      "incomplete": "not all meals counted",
+      "incomplete": "not everything counted",
       "inDiary": "in your diary",
       "add": "Add to diary",
       "onlyYou": "Your household can't see your calories",
@@ -2603,8 +2604,8 @@
       "hint": "Tap an ingredient to change it. If the package has a barcode, scan it and the nutrition values will match your product."
     },
     "pot": {
-      "choose": "Choose pot",
-      "title": "Which pot is the food in?",
+      "choose": "Choose",
+      "title": "Pot, pan or baking dish",
       "hint": "We'll take off what the pot weighs empty.",
       "new": "Another pot",
       "newHint": "How much does the pot weigh when it's empty? We'll remember it for next time.",
@@ -2617,22 +2618,54 @@
       "now": "Cooking now",
       "earlier": "Not finished yet",
       "continue": "Continue",
-      "delete": "Delete this dish?",
-      "deleteHint": "Everything you entered for {{name}} will be gone, for everybody at home."
+      "delete": "Delete {{name}}?",
+      "deleteHint": "Still being cooked. Everything entered for it will be gone, for the others at home too.",
+      "deleteCookedHint": "Cooked, but not eaten yet. Everything entered for it will be gone, for the others at home too.",
+      "recipeStays": "The recipe stays."
     },
     "earlier": {
-      "title": "A meal from a previous day",
+      "title": "Food from another day",
       "hint": "Leftovers, or something you forgot to add",
       "search": "Search by name",
       "none": "Nothing you cooked has been saved yet."
     },
     "weigh": {
-      "title": "Weigh the finished dish",
+      "title": "Weigh the finished food",
       "optional": "(optional)",
       "before": "before",
       "after": "after",
       "sameCalories": "Still {{energy}}",
       "why": "Water evaporates while you cook. The food gets lighter, but the calories stay. With its weight we know better what ends up on your plate."
+    },
+    "division": {
+      "title": "Split your daily target",
+      "question": "How do you like to eat?",
+      "questionHint": "If you like, each meal gets its share of your daily target. You can change this at any time.",
+      "meals": "Meals",
+      "none": "Don't split",
+      "noneHint": "Just one target for the whole day",
+      "even": "Evenly",
+      "evenHint": "All meals the same size",
+      "morning": "More in the morning",
+      "morningHint": "Big breakfast, light dinner",
+      "evening": "More in the evening",
+      "eveningHint": "Small breakfast, big dinner",
+      "own": "Set it myself",
+      "ownHint": "For example without breakfast",
+      "noRightWay": "There's no right or wrong here. What matters is what the whole day adds up to.",
+      "percent": "{{percent}}%",
+      "rest": "the rest",
+      "lessFor": "Less for {{name}}",
+      "moreFor": "More for {{name}}",
+      "weekend": "Weekend",
+      "everyDay": "The same every day",
+      "moreAtWeekend": "More at the weekend",
+      "moreAtWeekendHint": "And a little less during the week",
+      "sameWeek": "Over the whole week it stays the same.",
+      "tooLittle": "Your daily target is too low for this. There would be too little left during the week.",
+      "saturdaySunday": "Saturday and Sunday",
+      "mondayToFriday": "Monday to Friday",
+      "extra": "{{percent}}% more at the weekend"
     }
   }
 }

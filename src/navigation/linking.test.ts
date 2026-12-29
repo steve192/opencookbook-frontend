@@ -28,6 +28,7 @@ describe('linking', () => {
     ['RecipeWizardScreen', {editing: false, hasDraft: true}],
     ['CollectionEditScreen', {collectionId: 7}],
     ['CollectionEditScreen', {automatic: true}],
+    ['DiaryLabelScreen', {productId: 5}],
     ['RecipeSearchScreen', {householdId: 'h1', filters: {...NO_FILTERS, maxMinutes: 30, ingredients: ['Kürbis']}}],
     ['WeekplanWizardScreen', {weekOffset: -1, householdId: 'h1'}],
     ['PlanDraftScreen', {draftId: 12}],

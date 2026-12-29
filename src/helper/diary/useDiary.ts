@@ -2,14 +2,15 @@ import {skipToken} from '@reduxjs/toolkit/query';
 import {useCallback, useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useGetDiaryWeekQuery} from '../../api/endpoints/diary';
-import {DatedDiaryTarget, DiaryEntry, DiaryTarget} from '../../api/types/diary';
+import {DatedDiaryTarget, DiaryEntry, StoredDiaryTarget} from '../../api/types/diary';
 import {diaryChanged, entriesAdded} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {newClientId} from '../clientId';
 import {SnackbarUtil} from '../GlobalSnackbar';
 import {VibrationUtils} from '../VibrationUtil';
 import {todayKey, weekKeyOf} from '../weekplan';
-import {targetOn, withUnsent} from './entries';
+import {withUnsent} from './entries';
+import {averageTargetOn} from './targets';
 import {useFoodDiary} from './useFoodDiary';
 
 const NO_TARGETS: DatedDiaryTarget[] = [];
@@ -37,12 +38,12 @@ export const useDiaryDay = (day: string) => {
 
 /**
  * @param {string} [day] the day it counts on, today if left out
- * @return {DiaryTarget | undefined} the target, for somebody who keeps a diary
+ * @return {StoredDiaryTarget | undefined} the target of an average day, for somebody who keeps a diary
  */
-export const useDiaryTarget = (day = todayKey()): DiaryTarget | undefined => {
+export const useDiaryTarget = (day = todayKey()): StoredDiaryTarget | undefined => {
   const {on} = useFoodDiary();
   const {targets} = useDiaryWeek(on ? weekKeyOf(todayKey()) : undefined);
-  return targetOn(targets, day);
+  return averageTargetOn(targets, day);
 };
 
 /** An entry before it has an id. */

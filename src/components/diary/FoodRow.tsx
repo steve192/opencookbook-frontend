@@ -1,12 +1,12 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
-import {DiaryFood} from '../../api/types/diary';
+import {FoodOrProduct} from '../../api/types/diary';
 import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {ListRow} from '../ListRow';
 import {FoodThumbnail} from './FoodThumbnail';
 
 interface Props {
-  food: DiaryFood;
+  food: FoodOrProduct;
   onPress: () => void;
 }
 

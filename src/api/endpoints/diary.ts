@@ -4,7 +4,7 @@ import {addDays} from '../../helper/diary/days';
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {queryString} from '../queryString';
 import {
-  DatedDiaryTarget, DiaryDays, DiaryEntry, DiaryFood, DiaryFoodDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
+  DatedDiaryTarget, DiaryDays, DiaryEntry, FoodOrProduct, ProductDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
   DishChange, OpenDish, ServedPlates,
 } from '../types/diary';
 
@@ -91,38 +91,38 @@ const diaryApi = api.injectEndpoints({
       searchDiaryFoods: builder.query<DiaryFoodSearch, string>({
         query: (query) => ({url: '/diary/foods' + queryString({query})}),
         keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
-        providesTags: ['DiaryFood'],
+        providesTags: ['DiaryProduct'],
       }),
-      getMyDiaryFoods: builder.query<DiaryFood[], void>({
+      getMyDiaryProducts: builder.query<FoodOrProduct[], void>({
         query: () => ({url: '/diary/foods/mine'}),
-        providesTags: ['DiaryFood'],
+        providesTags: ['DiaryProduct'],
       }),
       // Kept, so a product scanned once is known offline.
-      getDiaryProduct: builder.query<DiaryFood, string>({
+      getDiaryProduct: builder.query<FoodOrProduct, string>({
         query: (barcode) => ({url: `/diary/foods/barcode/${barcode}`}),
-        providesTags: ['DiaryFood'],
+        providesTags: ['DiaryProduct'],
       }),
       // A new one, or your own version of a known one.
-      saveDiaryProduct: builder.mutation<DiaryFood, {barcode: string, draft: DiaryFoodDraft}>({
+      saveDiaryProduct: builder.mutation<FoodOrProduct, {barcode: string, draft: ProductDraft}>({
         query: ({barcode, draft}) => ({url: `/diary/foods/barcode/${barcode}`, method: 'PUT', body: draft}),
         onQueryStarted: ({barcode}, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data)),
               () => undefined);
         },
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
       // One without a barcode.
-      addDiaryFood: builder.mutation<DiaryFood, DiaryFoodDraft>({
+      addDiaryProduct: builder.mutation<FoodOrProduct, ProductDraft>({
         query: (draft) => ({url: '/diary/foods', method: 'POST', body: draft}),
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
-      updateDiaryFood: builder.mutation<DiaryFood, {id: number, draft: DiaryFoodDraft}>({
+      updateDiaryProduct: builder.mutation<FoodOrProduct, {id: number, draft: ProductDraft}>({
         query: ({id, draft}) => ({url: `/diary/foods/${id}`, method: 'PUT', body: draft}),
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
-      deleteDiaryFood: builder.mutation<void, number>({
+      deleteDiaryProduct: builder.mutation<void, number>({
         query: (id) => ({url: `/diary/foods/${id}`, method: 'DELETE'}),
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
     };
   },
@@ -140,12 +140,12 @@ export const {
   useSaveDishMutation,
   useServePlatesMutation,
   useSearchDiaryFoodsQuery,
-  useGetMyDiaryFoodsQuery,
+  useGetMyDiaryProductsQuery,
   useGetDiaryProductQuery,
   useSaveDiaryProductMutation,
-  useAddDiaryFoodMutation,
-  useUpdateDiaryFoodMutation,
-  useDeleteDiaryFoodMutation,
+  useAddDiaryProductMutation,
+  useUpdateDiaryProductMutation,
+  useDeleteDiaryProductMutation,
 } = diaryApi;
 
 export const diaryEndpoints = diaryApi.endpoints;

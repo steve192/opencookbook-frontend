@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {DiaryFood} from '../../api/types/diary';
-import {CookedIngredient, CookedProduct, Cooking} from '../../api/types/diaryCooking';
+import {FoodOrProduct} from '../../api/types/diary';
+import {CookedIngredient, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {
   addedIn, cookedAt, ingredientChange, isDifferent, missingOf, notCounted, scanSuggestions, withFood, writtenInstead,
 } from './cooking';
@@ -16,15 +16,15 @@ const milk: CookedIngredient = {
   status: 'RESOLVED', warns: false, written,
 };
 
-const cooking = (...ingredients: CookedIngredient[]): Cooking => ({
+const cooking = (...ingredients: CookedIngredient[]): CookedDish => ({
   id: 1, recipeId: 2, title: 'Curry', cookedOn: '2026-12-28', servings: 4, state: 'COOKING', remembered: false, potId: 3,
   nutrients: NO_NUTRIENTS, ingredients,
 });
 
-const food = (changed: Partial<DiaryFood>): DiaryFood => ({
+const food = (changed: Partial<FoodOrProduct>): FoodOrProduct => ({
   diaryFoodId: null, catalogueFoodId: 9, name: 'Cream', unit: 'GRAM', nutrients: {...NO_NUTRIENTS, energyKcal: 300},
   barcode: null, packageSize: null, ...changed,
-} as DiaryFood);
+} as FoodOrProduct);
 
 describe('an ingredient that went in', () => {
   it('is the recipe\'s, however its scaled amount was rounded', () => {

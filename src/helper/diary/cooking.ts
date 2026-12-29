@@ -1,5 +1,5 @@
-import {DiaryFood} from '../../api/types/diary';
-import {CookedIngredient, CookedIngredientChange, CookedProduct, Cooking} from '../../api/types/diaryCooking';
+import {FoodOrProduct} from '../../api/types/diary';
+import {CookedIngredient, CookedIngredientChange, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {amountLabel} from '../servings';
 
 /** Amounts of a recipe are scaled, so equal ones may differ in the last digit. */
@@ -11,17 +11,17 @@ export const USUAL_SERVINGS = 2;
 export const MOST_COOKED_SERVINGS = 100;
 
 /**
- * @param {Cooking} dish the dish
+ * @param {CookedDish} dish the dish
  * @param {number[]} indexes places in the recipe's ingredients
  * @return {CookedIngredient[]} what became of those ingredients
  */
-export const cookedAt = (dish: Cooking, indexes: number[]): CookedIngredient[] =>
+export const cookedAt = (dish: CookedDish, indexes: number[]): CookedIngredient[] =>
   indexes.flatMap((index) => dish.ingredients.filter(({written}) => written?.index === index));
 
-export const addedIn = (dish: Cooking, step: number): CookedIngredient[] =>
+export const addedIn = (dish: CookedDish, step: number): CookedIngredient[] =>
   dish.ingredients.filter((ingredient) => ingredient.step === step);
 
-export const usedIngredients = (dish: Cooking): CookedIngredient[] => dish.ingredients.filter(({leftOut}) => !leftOut);
+export const usedIngredients = (dish: CookedDish): CookedIngredient[] => dish.ingredients.filter(({leftOut}) => !leftOut);
 
 export const sameAmount = ({amount, unit}: Pick<CookedIngredient, 'amount' | 'unit'>, written: NonNullable<CookedIngredient['written']>): boolean =>
   (unit ?? '') === (written.unit ?? '') &&
@@ -73,15 +73,15 @@ export const missingOf = ({status, warns}: CookedIngredient): Missing | undefine
 const MOST_SUGGESTED = 3;
 
 /**
- * @param {Cooking} dish the dish
+ * @param {CookedDish} dish the dish
  * @return {string[]} the names of what its calories depend on most among what is worth scanning
  */
-export const scanSuggestions = (dish: Cooking): string[] =>
+export const scanSuggestions = (dish: CookedDish): string[] =>
   usedIngredients(dish).filter(({worthScanning, energyKcal}) => worthScanning && energyKcal !== null && energyKcal > 0)
       .sort((one, other) => other.energyKcal! - one.energyKcal!)
       .slice(0, MOST_SUGGESTED).map(({name}) => name);
 
-export const notCounted = (dish: Cooking): string[] =>
+export const notCounted = (dish: CookedDish): string[] =>
   usedIngredients(dish).filter((ingredient) => missingOf(ingredient) !== undefined).map(({name}) => name);
 
 /** An ingredient while somebody says what goes in. */
@@ -93,16 +93,16 @@ export interface IngredientDraft extends Pick<CookedIngredient, 'name' | 'produc
 export const asWritten = ({name, amount, unit}: NonNullable<CookedIngredient['written']>): IngredientDraft =>
   ({name, amount, unit, product: null});
 
-const productOf = ({diaryFoodId, name, packageSize, unit}: DiaryFood): CookedProduct | null =>
+const productOf = ({diaryFoodId, name, packageSize, unit}: FoodOrProduct): CookedProduct | null =>
   diaryFoodId === null ? null : {id: diaryFoodId, name, packageSize, unit};
 
 /**
  * @param {IngredientDraft | undefined} draft what it was so far, whose amount stays unless a package says how much it holds
- * @param {DiaryFood} food what was chosen instead
+ * @param {FoodOrProduct} food what was chosen instead
  * @param {string} unit the unit of the food
  * @return {IngredientDraft} the food in its place; a product is a kind of the ingredient it is used for
  */
-export const withFood = (draft: IngredientDraft | undefined, food: DiaryFood, unit: string): IngredientDraft => {
+export const withFood = (draft: IngredientDraft | undefined, food: FoodOrProduct, unit: string): IngredientDraft => {
   const product = productOf(food);
   return {
     name: product && draft ? draft.name : food.name,

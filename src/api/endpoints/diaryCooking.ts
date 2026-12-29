@@ -1,7 +1,7 @@
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {queryString} from '../queryString';
 import {
-  CookedIngredientChange, Cooking, CookingChange, EarlierDish, KitchenPot, NewDish, RecipeCooking,
+  CookedIngredientChange, CookedDish, CookedDishChange, EarlierDish, KitchenPot, NewDish, RecipeDishes,
 } from '../types/diaryCooking';
 import {RECIPE_CHANGED} from './recipes';
 
@@ -12,35 +12,35 @@ const MADE_FROM_IT = [{type: 'DiaryDish', id: 'OPEN'}, {type: 'DiaryDish', id: '
 
 const diaryCookingApi = api.injectEndpoints({
   endpoints: (builder) => {
-    const cookingChange = <Arg>(request: (arg: Arg) => {url: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown}) =>
-      builder.mutation<Cooking, Arg>({
+    const dishMutation = <Arg>(request: (arg: Arg) => {url: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown}) =>
+      builder.mutation<CookedDish, Arg>({
         query: request,
         onQueryStarted: (_arg, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => dispatch(diaryCookingApi.util.upsertQueryEntries(
-              [{endpointName: 'getCooking', arg: data.id, value: data}])), () => undefined);
+              [{endpointName: 'getCookedDish', arg: data.id, value: data}])), () => undefined);
         },
         invalidatesTags: [...MADE_FROM_IT],
       });
     return {
-      getRecipeCooking: builder.query<RecipeCooking, {recipeId: number, day: string}>({
+      getRecipeDishes: builder.query<RecipeDishes, {recipeId: number, day: string}>({
         query: ({recipeId, day}) => ({url: `/diary/recipes/${recipeId}/cooking` + queryString({day})}),
         keepUnusedDataFor: 0,
         providesTags: [{type: 'DiaryDish', id: 'COOKING'}],
       }),
-      getCooking: builder.query<Cooking, number>({
+      getCookedDish: builder.query<CookedDish, number>({
         query: (id) => ({url: dishUrl(id)}),
         providesTags: [{type: 'DiaryDish', id: 'COOKING'}],
       }),
-      startCooking: cookingChange<NewDish>((body) => ({url: '/diary/dishes', method: 'POST', body})),
-      changeCooking: cookingChange<{id: number, change: CookingChange}>(
+      startCooking: dishMutation<NewDish>((body) => ({url: '/diary/dishes', method: 'POST', body})),
+      changeCookedDish: dishMutation<{id: number, change: CookedDishChange}>(
           ({id, change}) => ({url: dishUrl(id), method: 'PUT', body: change})),
-      changePot: cookingChange<{id: number, potId: number | null}>(
+      changePot: dishMutation<{id: number, potId: number | null}>(
           ({id, potId}) => ({url: `${dishUrl(id)}/pot`, method: 'PUT', body: {potId}})),
-      saveCookedIngredient: cookingChange<{dishId: number, id: string, change: CookedIngredientChange}>(
+      saveCookedIngredient: dishMutation<{dishId: number, id: string, change: CookedIngredientChange}>(
           ({dishId, id, change}) => ({url: `${dishUrl(dishId)}/ingredients/${id}`, method: 'PUT', body: change})),
-      removeCookedIngredient: cookingChange<{dishId: number, id: string}>(
+      removeCookedIngredient: dishMutation<{dishId: number, id: string}>(
           ({dishId, id}) => ({url: `${dishUrl(dishId)}/ingredients/${id}`, method: 'DELETE'})),
-      deleteCooking: builder.mutation<void, number>({
+      deleteCookedDish: builder.mutation<void, number>({
         query: (id) => ({url: dishUrl(id), method: 'DELETE'}),
         invalidatesTags: ['DiaryDish'],
       }),
@@ -70,14 +70,14 @@ const diaryCookingApi = api.injectEndpoints({
 });
 
 export const {
-  useGetRecipeCookingQuery,
-  useGetCookingQuery,
+  useGetRecipeDishesQuery,
+  useGetCookedDishQuery,
   useStartCookingMutation,
-  useChangeCookingMutation,
+  useChangeCookedDishMutation,
   useChangePotMutation,
   useSaveCookedIngredientMutation,
   useRemoveCookedIngredientMutation,
-  useDeleteCookingMutation,
+  useDeleteCookedDishMutation,
   useKeepAsRecipeMutation,
   useGetEarlierDishesQuery,
   useGetPotsQuery,

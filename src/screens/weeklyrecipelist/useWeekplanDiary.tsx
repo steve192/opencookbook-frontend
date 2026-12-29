@@ -3,11 +3,11 @@ import {useTranslation} from 'react-i18next';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {Icon, Text} from 'react-native-paper';
 import {useGetRecipesQuery} from '../../api/endpoints/recipes';
-import {WeekplanDayRecipeInfo} from '../../api/types/weekplan';
+import {PlannedMeal} from '../../api/types/weekplan';
 import {PortionOf, PortionSheet} from '../../components/diary/PortionSheet';
 import {dayEnergy} from '../../helper/diary/dayEnergy';
 import {isInDiary, servingOf} from '../../helper/diary/dishes';
-import {targetOn} from '../../helper/diary/entries';
+import {targetOn} from '../../helper/diary/targets';
 import {useCooksFirst} from '../../helper/diary/useCooksFirst';
 import {useDiaryWeek} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
@@ -22,10 +22,10 @@ import {useAppTheme} from '../../styles/CentralStyles';
 export interface DiaryOfDay {
   /** What the day comes to, for the person signed in only. */
   summary: React.ReactNode;
-  ofMeal: (meal: WeekplanDayRecipeInfo) => React.ReactNode;
+  ofMeal: (meal: PlannedMeal) => React.ReactNode;
 }
 
-const plannedMealOf = ({id, recipeId}: WeekplanDayRecipeInfo) => ({plannedMealId: id ?? null, recipeId: recipeId ?? null});
+const plannedMealOf = ({id, recipeId}: PlannedMeal) => ({plannedMealId: id ?? null, recipeId: recipeId ?? null});
 
 /**
  * @param {string} weekKey the Monday of the week shown
@@ -33,7 +33,7 @@ const plannedMealOf = ({id, recipeId}: WeekplanDayRecipeInfo) => ({plannedMealId
  * @return {object} what the diary adds to a day, undefined for somebody without one or while it was never read, whether
  *   that includes calories, and the dialog asking for a portion
  */
-export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: WeekplanDayRecipeInfo) => void) => {
+export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: PlannedMeal) => void) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
@@ -54,7 +54,7 @@ export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: We
     return energy == null ? [] : [[recipe.id!, energy] as const];
   })), [recipes]);
 
-  const summaryOf = (day: string, meals: WeekplanDayRecipeInfo[]): string | undefined => {
+  const summaryOf = (day: string, meals: PlannedMeal[]): string | undefined => {
     const {eaten, stillPlanned, incomplete} = dayEnergy(entries.filter((entry) => entry.day === day), meals.map(plannedMealOf),
         (recipeId) => kcalOfRecipe.get(recipeId));
     const target = targetOn(targets, day)?.energyKcal;
@@ -78,10 +78,10 @@ export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: We
     </Pressable>
   );
 
-  const cookLink = (day: string, meal: WeekplanDayRecipeInfo) =>
+  const cookLink = (day: string, meal: PlannedMeal) =>
     link('weekplan-cook', 'pot-steam-outline', t('diary.weekplan.cook'), () => onCook(day, meal));
 
-  const diaryOf = (day: string, meals: WeekplanDayRecipeInfo[]): DiaryOfDay => {
+  const diaryOf = (day: string, meals: PlannedMeal[]): DiaryOfDay => {
     const summary = wanted && summaryOf(day, meals);
     return {
       summary: summary && <Text variant="bodySmall" testID={`calories-${day}`} style={styles.summary}>{summary}</Text>,

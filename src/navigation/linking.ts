@@ -61,10 +61,11 @@ export const LINKING_SCREENS = {
       DiaryScanScreen: 'diary/scan',
       DiaryProductScreen: 'diary/product/:barcode',
       DiaryPickFoodScreen: 'diary/product/:barcode/food',
-      DiaryLabelScreen: {path: 'diary/label', parse: {foodId: Number}},
+      DiaryLabelScreen: {path: 'diary/label', parse: {productId: Number}},
       DiaryProductsScreen: 'settings/diary/products',
       DiarySettingsScreen: 'settings/diary',
       DiarySetupScreen: 'settings/diary/setup',
+      DiaryDivisionScreen: 'settings/diary/division',
       DiaryStatisticsScreen: 'diary/statistics',
       DiaryNutrientScreen: {path: 'diary/statistics/:nutrient', parse: {offset: Number}},
       OverviewScreen: {

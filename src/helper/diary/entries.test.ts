@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {
-  energyOf, foodEntry, hadAgain, isSavable, mealAt, NO_NUTRIENTS, sumOf, targetOn, withAmount, withUnsent,
+  energyOf, foodEntry, hadAgain, isSavable, mealAt, NO_NUTRIENTS, sumOf, withAmount, withUnsent,
 } from './entries';
 import {entry} from './testDiary';
 
@@ -41,17 +41,6 @@ describe('diary entries', () => {
     expect(foodEntry(food, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK')).toMatchObject({catalogueFoodId: null, diaryFoodId: 9});
     expect(foodEntry({...food, diaryFoodId: null}, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
         .toMatchObject({catalogueFoodId: 7, diaryFoodId: null});
-  });
-});
-
-describe('the target of a day', () => {
-  const target = (validFrom: string, energyKcal: number) => ({validFrom, energyKcal, protein: null, carbohydrates: null, fat: null});
-
-  it('is the one that counted then', () => {
-    const targets = [target('2026-12-01', 2000), target('2026-12-20', 1800)];
-    expect(targetOn(targets, '2026-11-30')).toBeUndefined();
-    expect(targetOn(targets, '2026-12-19')?.energyKcal).toBe(2000);
-    expect(targetOn(targets, '2026-12-20')?.energyKcal).toBe(1800);
   });
 });
 

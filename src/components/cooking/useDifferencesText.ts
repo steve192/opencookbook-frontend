@@ -1,5 +1,5 @@
 import {useTranslation} from 'react-i18next';
-import {CookedIngredient, Cooking} from '../../api/types/diaryCooking';
+import {CookedIngredient, CookedDish} from '../../api/types/diaryCooking';
 import {isDifferent} from '../../helper/diary/cooking';
 import {amountLabel} from '../../helper/servings';
 import {shownLanguage} from '../../i18n/languages';
@@ -14,7 +14,7 @@ const nameOf = ({product, name}: CookedIngredient): string => product?.name ?? n
  */
 export const useDifferencesText = () => {
   const {t, i18n} = useTranslation('translation');
-  return (dish: Cooking, factor: number): string => {
+  return (dish: CookedDish, factor: number): string => {
     const different = dish.ingredients.filter(isDifferent);
     const named = different.slice(0, MOST_NAMED).map((ingredient) => ingredient.leftOut ?
       t('diary.cooking.without', {name: nameOf(ingredient)}) :

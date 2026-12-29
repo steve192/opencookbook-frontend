@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Icon, IconButton, Searchbar, Surface, Text, TouchableRipple} from 'react-native-paper';
 import {useGetOftenQuery} from '../../api/endpoints/diary';
-import {DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
 import {EntryRow} from '../../components/diary/EntryRow';
 import {FoodAmountDialog} from '../../components/diary/FoodAmountDialog';
 import {FoodGroups} from '../../components/diary/FoodGroups';
@@ -64,7 +64,7 @@ const WayButton = ({icon, label, testID, onPress}: WayProps) => {
   );
 };
 
-type Asked = {kind: 'food', food: DiaryFood} | {kind: 'recipe', of: PortionOf} | {kind: 'calories'};
+type Asked = {kind: 'food', food: FoodOrProduct} | {kind: 'recipe', of: PortionOf} | {kind: 'calories'};
 
 export const DiaryAddScreen = ({navigation, route}: Props) => {
   const {t} = useTranslation('translation');

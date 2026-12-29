@@ -6,10 +6,10 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Checkbox, Icon, Surface, Text, TextInput} from 'react-native-paper';
 import {useGetOpenDishesQuery} from '../api/endpoints/diary';
 import {
-  useChangeCookingMutation, useKeepAsRecipeMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
+  useChangeCookedDishMutation, useKeepAsRecipeMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
   useStartCookingMutation,
 } from '../api/endpoints/diaryCooking';
-import {Cooking} from '../api/types/diaryCooking';
+import {CookedDish} from '../api/types/diaryCooking';
 import {AddIngredientButton, CookedIngredients} from '../components/cooking/CookedIngredients';
 import {DishTotal} from '../components/cooking/DishTotal';
 import {FinishedDish} from '../components/cooking/FinishedDish';
@@ -22,7 +22,7 @@ import {HintText} from '../components/QuestionSection';
 import {ScreenFooter} from '../components/ScreenFooter';
 import {errorMessageKey} from '../helper/apiErrorMessage';
 import {MOST_COOKED_SERVINGS, usedIngredients, USUAL_SERVINGS} from '../helper/diary/cooking';
-import {useCooking} from '../helper/diary/useCooking';
+import {useCookedDish} from '../helper/diary/useCookedDish';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {DISH_NAME_MAX_LENGTH} from '../helper/nameLimits';
 import {useDelayed} from '../helper/useDelayed';
@@ -40,7 +40,7 @@ export const CookFreelyScreen = (props: Props) => {
   const {currentData: open, isLoading} = useGetOpenDishesQuery(
       plannedMealId !== undefined && dishId === undefined ? cookedOn(day) : skipToken);
   const started = dishId ?? open?.find((dish) => dish.plannedMealId === plannedMealId)?.dishId ?? undefined;
-  const {currentData: dish, error, refetch} = useCooking(started);
+  const {currentData: dish, error, refetch} = useCookedDish(started);
   if (isLoading || (started !== undefined && !dish)) {
     return <QueryFallback error={error} onRetry={refetch} />;
   }
@@ -53,12 +53,12 @@ const cookedOn = (day: string | undefined): string => {
   return day !== undefined && day < today ? day : today;
 };
 
-const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
+const FreeCooking = ({navigation, route, dish}: Props & {dish?: CookedDish}) => {
   const {t} = useTranslation('translation');
   const online = useIsOnline();
   const {day, meal, plannedMealId, title: planned} = route.params ?? {};
   const [startCooking] = useStartCookingMutation();
-  const [changeCooking] = useChangeCookingMutation();
+  const [changeCookedDish] = useChangeCookedDishMutation();
   const [saveIngredient] = useSaveCookedIngredientMutation();
   const [removeIngredient] = useRemoveCookedIngredientMutation();
   const [keepAsRecipe] = useKeepAsRecipeMutation();
@@ -75,14 +75,14 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
   const settledServings = useDelayed(String(servings));
 
   const failed = (error: unknown) => SnackbarUtil.show({message: t(errorMessageKey(error))});
-  const save = async (of: Cooking) => {
+  const save = async (of: CookedDish) => {
     const typed = typedTitle?.trim();
     const isRenamed = typed !== undefined && typed !== savedTitle.current;
     if (!isRenamed && chosenServings === undefined) {
       return;
     }
     try {
-      await changeCooking({id: of.id, change: {title: isRenamed ? typed : undefined, servings: chosenServings}}).unwrap();
+      await changeCookedDish({id: of.id, change: {title: isRenamed ? typed : undefined, servings: chosenServings}}).unwrap();
       savedTitle.current = typed;
     } finally {
       setChosenServings((chosen) => chosen === chosenServings ? undefined : chosen);
@@ -113,11 +113,11 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
       async (id, changed) => saveIngredient({dishId: await startedDishId(), id, change: changed}).unwrap(),
       (id) => removeIngredient({dishId: dish!.id, id}).unwrap());
 
-  const finish = async (of: Cooking) => {
+  const finish = async (of: CookedDish) => {
     await save(of);
     setFinished(true);
   };
-  const keepIfWanted = (of: Cooking) => {
+  const keepIfWanted = (of: CookedDish) => {
     if (keeping && named) {
       keepAsRecipe(of.id).unwrap().catch(failed);
     }

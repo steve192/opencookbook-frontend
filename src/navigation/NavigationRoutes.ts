@@ -87,10 +87,11 @@ export type MainNavigationProps = {
     DiaryProductScreen: (DiaryPlace | ScanFor) & { barcode: string }
     DiaryPickFoodScreen: { barcode: string }
     /** A product by its barcode, a food without one by its id, or a new one of those. */
-    DiaryLabelScreen: { barcode?: string, foodId?: number } | undefined
+    DiaryLabelScreen: { barcode?: string, productId?: number } | undefined
     DiaryProductsScreen: undefined
     DiarySettingsScreen: undefined
     DiarySetupScreen: undefined
+    DiaryDivisionScreen: undefined
     DiaryStatisticsScreen: undefined
     /** The period in weeks, months or years from the current one. */
     DiaryNutrientScreen: { nutrient: OverviewNutrient, kind?: PeriodKind, offset?: number }

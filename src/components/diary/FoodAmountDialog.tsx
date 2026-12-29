@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
 import {foodEntry} from '../../helper/diary/entries';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
@@ -10,7 +10,7 @@ import {FoodAmountForm, useFoodAmount} from './FoodAmountForm';
 import {MealChips} from './MealChips';
 
 interface Props {
-  food: DiaryFood;
+  food: FoodOrProduct;
   day: string;
   meal: DiaryMeal;
   onClose: () => void;
@@ -34,7 +34,7 @@ export const FoodAmountDialog = withPortal(function FoodAmountDialog(props: Prop
         <PopupButton testID='food-amount-add' mode="contained" disabled={!amount.savable} onPress={addIt}>
           {texts.addTo(meal)}
         </PopupButton>}>
-      <FoodAmountForm food={props.food} amount={amount} />
+      <FoodAmountForm food={props.food} amount={amount} day={props.day} meal={meal} />
       <MealChips meal={meal} onChange={setMeal} />
     </Popup>
   );

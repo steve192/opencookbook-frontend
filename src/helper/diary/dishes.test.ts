@@ -72,6 +72,8 @@ describe('a dish', () => {
     const cooked = [entry('soup', 1, {recipeId: 3, dishId: 7})];
     expect(isInDiary(cooked, {recipeId: 3, plannedMealId: null, dishId: 7})).toBe(true);
     expect(isInDiary(cooked, {recipeId: 3, plannedMealId: null, dishId: 8})).toBe(false);
+    const planned = [entry('soup', 1, {recipeId: 3, plannedMealId: 'noon', dishId: 7})];
+    expect(isInDiary(planned, {recipeId: 3, plannedMealId: 'noon', dishId: 8})).toBe(false);
   });
 });
 

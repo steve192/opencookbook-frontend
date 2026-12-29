@@ -5,7 +5,7 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, IconButton} from 'react-native-paper';
 import {useGetOpenDishesQuery} from '../../api/endpoints/diary';
-import {useDeleteCookingMutation} from '../../api/endpoints/diaryCooking';
+import {useDeleteCookedDishMutation} from '../../api/endpoints/diaryCooking';
 import {useRecipe} from '../../api/endpoints/recipes';
 import {DiaryEntry, DiaryMeal, OpenDish} from '../../api/types/diary';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
@@ -27,19 +27,26 @@ import {PortionSheet} from './PortionSheet';
 
 const pictureOf = ({recipeId, picture}: OpenDish) => <FoodThumbnail recipeId={recipeId} picture={picture} />;
 
+const isUnfinished = ({state}: OpenDish): boolean => state === 'COOKING';
+// Servers before level 9 know no state.
+const isCooked = ({state}: OpenDish): boolean => state === 'KEPT' || state === 'FINISHED';
+
 const DeleteDishButton = ({dish}: {dish: OpenDish}) => {
   const {t} = useTranslation('translation');
   const name = useDiaryTexts().dishName(dish);
   const online = useIsOnline();
-  const [deleteCooking, {isLoading: deleting}] = useDeleteCookingMutation();
+  const [deleteCookedDish, {isLoading: deleting}] = useDeleteCookedDishMutation();
   const askToDelete = () => PromptUtil.show({
-    title: t('diary.unfinished.delete'),
-    message: t('diary.unfinished.deleteHint', {name}),
+    title: t('diary.unfinished.delete', {name}),
+    message: [
+      t(isUnfinished(dish) ? 'diary.unfinished.deleteHint' : 'diary.unfinished.deleteCookedHint'),
+      ...(dish.recipeId === null ? [] : [t('diary.unfinished.recipeStays')]),
+    ].join(' '),
     cancel: t('common.cancel'),
     confirm: t('common.delete'),
     destructive: true,
     onConfirm: () => {
-      deleteCooking(dish.dishId!).unwrap().catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
+      deleteCookedDish(dish.dishId!).unwrap().catch((error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
     },
   });
   return (
@@ -114,12 +121,8 @@ const UnfinishedRow = ({dish, meal}: {dish: OpenDish, meal?: DiaryMeal}) => {
   );
 };
 
-const isUnfinished = ({state}: OpenDish): boolean => state === 'COOKING';
-// Servers before level 9 know no state.
-const isCooked = ({state}: OpenDish): boolean => state === 'KEPT' || state === 'FINISHED';
-
 const keyOf = ({plannedMealId, dishId, recipeId, cookedOn}: OpenDish): string =>
-  plannedMealId ?? `${dishId ?? recipeId}-${cookedOn}`;
+  [plannedMealId, dishId, recipeId, cookedOn].join();
 
 interface Props {
   day: string;

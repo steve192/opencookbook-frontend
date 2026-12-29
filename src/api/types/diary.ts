@@ -35,15 +35,31 @@ export interface DiaryEntry {
   picture: FoodPicture | null;
 }
 
-/** Without numbers for somebody who just keeps track. */
+/** What each meal gets of a day's target, in percent. */
+export interface MealShares {
+  breakfast: number;
+  lunch: number;
+  dinner: number;
+  snack: number;
+}
+
+/** What a day has. Without numbers for somebody who just keeps track. */
 export interface DiaryTarget {
   energyKcal: number | null;
   protein: number | null;
   carbohydrates: number | null;
   fat: number | null;
+  /** Null where the day isn't divided. Servers before level 9 don't know it, nor the weekend. */
+  mealShares?: MealShares | null;
 }
 
-export interface DatedDiaryTarget extends DiaryTarget {
+/** As somebody set it, for an average day of the week. */
+export interface StoredDiaryTarget extends DiaryTarget {
+  /** How much more Saturday and Sunday get than the other days, which get less for it. */
+  weekendExtraPercent?: number;
+}
+
+export interface DatedDiaryTarget extends StoredDiaryTarget {
   /** yyyy-MM-dd */
   validFrom: string;
 }
@@ -126,7 +142,7 @@ export interface ServedPlates {
 }
 
 /** Something to add by weight or volume. */
-export interface DiaryFood {
+export interface FoodOrProduct {
   /** The plain food it is or is linked to. */
   catalogueFoodId: number | null;
   /** Null for a plain food. */
@@ -145,7 +161,7 @@ export interface DiaryFood {
 }
 
 /** Either linked to a plain food or with the values on its label. */
-export interface DiaryFoodDraft {
+export interface ProductDraft {
   name: string;
   packageSize: number | null;
   unit: FoodUnit;
@@ -155,8 +171,8 @@ export interface DiaryFoodDraft {
 }
 
 export interface DiaryFoodSearch {
-  plainFoods: DiaryFood[];
-  products: DiaryFood[];
+  plainFoods: FoodOrProduct[];
+  products: FoodOrProduct[];
 }
 
 export interface DiaryStatistics {

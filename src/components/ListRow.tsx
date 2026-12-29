@@ -12,6 +12,8 @@ interface Props {
   icon?: string;
   /** At the left, in place of an icon. */
   left?: React.ReactNode;
+  /** Without the room for an icon, in a flush ListGroup. */
+  flush?: boolean;
   /** The current choice, so nobody has to open the row to see it. */
   value?: string;
   /** At the right, after the value. */
@@ -39,10 +41,11 @@ export const ListRow = (props: Props) => {
   const titleColor = props.tone ? toneColor[props.tone] : colors.onSurface;
   const content = (
     <View style={[styles.row, props.disabled && styles.disabled]}>
-      <View style={styles.left}>
-        {props.left ?? (props.icon &&
-          <Icon source={props.icon} size={24} color={props.tone ? titleColor : colors.onSurfaceVariant} />)}
-      </View>
+      {!props.flush &&
+        <View style={styles.left}>
+          {props.left ?? (props.icon &&
+            <Icon source={props.icon} size={24} color={props.tone ? titleColor : colors.onSurfaceVariant} />)}
+        </View>}
       <View style={styles.text}>
         <Text variant="bodyLarge" style={{color: titleColor}}>{props.title}</Text>
         {props.description &&

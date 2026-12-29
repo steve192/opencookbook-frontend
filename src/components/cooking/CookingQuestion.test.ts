@@ -12,7 +12,7 @@ vi.mock('react-native-paper', () => ({Portal: ({children}: {children: unknown}) 
 vi.mock('react-native', () => ({View: () => null}));
 vi.mock('react-i18next', () => ({useTranslation: () => ({t: (key: string) => key})}));
 vi.mock('../../api/endpoints/diaryCooking', () => ({
-  useGetRecipeCookingQuery: () => ({currentData: known}),
+  useGetRecipeDishesQuery: () => ({currentData: known}),
   useStartCookingMutation: () => [startCooking],
 }));
 vi.mock('../../styles/CentralStyles', () => ({useAppTheme: () => ({colors: {}})}));

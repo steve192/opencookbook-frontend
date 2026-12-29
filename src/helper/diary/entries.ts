@@ -1,4 +1,4 @@
-import {DatedDiaryTarget, DiaryEntry, DiaryFood, DiaryMeal, DiaryTarget} from '../../api/types/diary';
+import {DiaryEntry, DiaryMeal, FoodOrProduct} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
 import {DiaryChange} from '../../redux/features/diarySlice';
 import {mealTypeAt} from '../mealTypes';
@@ -57,14 +57,6 @@ export const sumOf = (all: Nutrients[]): Nutrients => {
 export const energyOf = (entries: DiaryEntry[]): number =>
   sumOf(entries.map(({nutrients}) => nutrients)).energyKcal ?? 0;
 
-/**
- * @param {DatedDiaryTarget[]} targets every target, oldest first
- * @param {string} day the day (yyyy-MM-dd)
- * @return {DiaryTarget | undefined} the one that counted then
- */
-export const targetOn = (targets: DatedDiaryTarget[], day: string): DiaryTarget | undefined =>
-  targets.findLast(({validFrom}) => validFrom <= day);
-
 export const withAmount = (entry: DiaryEntry, amount: number): DiaryEntry =>
   entry.amount === null ? entry :
     {...entry, amount, nutrients: scaleNutrients(entry.nutrients, amount / entry.amount)};
@@ -81,7 +73,7 @@ const NOTHING = {
 export const caloriesEntry = (name: string, values: EnergyAndMacros, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
   ({...NOTHING, name, day, meal, nutrients: {...NO_NUTRIENTS, ...values}});
 
-export const foodEntry = (food: DiaryFood, amount: number, nutrients: Nutrients, day: string, meal: DiaryMeal):
+export const foodEntry = (food: FoodOrProduct, amount: number, nutrients: Nutrients, day: string, meal: DiaryMeal):
     Omit<DiaryEntry, 'id'> => ({
   ...NOTHING, name: food.name, day, meal, amount, unit: food.unit, nutrients, picture: food.picture,
   // A product linked to a plain food is still that product.

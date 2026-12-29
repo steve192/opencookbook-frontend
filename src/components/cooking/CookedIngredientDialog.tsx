@@ -2,8 +2,8 @@ import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Keyboard, StyleSheet, View} from 'react-native';
 import {Button, IconButton, Searchbar, Text, TextInput} from 'react-native-paper';
-import {DiaryFood} from '../../api/types/diary';
-import {CookedIngredient, CookedIngredientChange, Cooking} from '../../api/types/diaryCooking';
+import {FoodOrProduct} from '../../api/types/diary';
+import {CookedIngredient, CookedIngredientChange, CookedDish} from '../../api/types/diaryCooking';
 import {newClientId} from '../../helper/clientId';
 import {
   asWritten, IngredientDraft, ingredientChange, missingOf, sameAmount, withFood, writtenInstead,
@@ -36,10 +36,10 @@ interface Props {
   /** Hidden while the camera is open. */
   visible: boolean;
   /** What the camera found, until it is taken. */
-  scanned: DiaryFood | undefined;
+  scanned: FoodOrProduct | undefined;
   onScannedTaken: () => void;
   onScan: () => void;
-  onSave: (id: string, change: CookedIngredientChange) => Promise<Cooking>;
+  onSave: (id: string, change: CookedIngredientChange) => Promise<CookedDish>;
   /** Only for something that is not the recipe's. */
   onRemove?: () => Promise<unknown>;
   onClose: () => void;
@@ -82,7 +82,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
     Keyboard.dismiss();
     setChoosing(false);
   };
-  const choose = (food: DiaryFood) => change(withFood(draft, food, unitSymbol(food.unit)), true);
+  const choose = (food: FoodOrProduct) => change(withFood(draft, food, unitSymbol(food.unit)), true);
 
   useEffect(() => {
     if (props.scanned) {
@@ -193,7 +193,7 @@ interface FoodChoiceProps {
   /** Looked up at once, so what is like it is there to pick. */
   initial: string | undefined;
   onScan: () => void;
-  onFood: (food: DiaryFood) => void;
+  onFood: (food: FoodOrProduct) => void;
   /** For what nobody knows. */
   onName: (name: string) => void;
   onBack?: () => void;

@@ -3,7 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Icon, Surface, Text, TouchableRipple} from 'react-native-paper';
 import XDate from 'xdate';
-import {WeekplanDay, WeekplanDayRecipeInfo} from '../../api/types/weekplan';
+import {WeekplanDay, PlannedMeal} from '../../api/types/weekplan';
 import {useLeftoversLabel} from '../../helper/leftovers';
 import {formatMonth} from '../../helper/weekplan';
 import {LeftoverSource} from '../../helper/weekplanDay';
@@ -21,7 +21,7 @@ interface Props {
   /** False while offline: the plan can be read but not changed. */
   editable: boolean;
   onAddPress: () => void;
-  onMealPress: (meal: WeekplanDayRecipeInfo) => void;
+  onMealPress: (meal: PlannedMeal) => void;
   onMealRemovePress: (plan: WeekplanDay, index: number) => void;
   onMealMove: (plan: WeekplanDay, fromIndex: number, toIndex: number) => void;
   /** What the plan cooked in the week before the day, which a meal can be leftovers of. */
@@ -39,7 +39,7 @@ export const WeekplanDayCard = (props: Props) => {
   const {t} = useTranslation('translation');
   const leftoversLabel = useLeftoversLabel();
 
-  const leftoversOf = (plan: WeekplanDay, meal: WeekplanDayRecipeInfo, index: number) => {
+  const leftoversOf = (plan: WeekplanDay, meal: PlannedMeal, index: number) => {
     const change = (cookedOn: string | null) =>
       props.editable ? () => props.onLeftoverChange(plan, index, cookedOn) : undefined;
     if (meal.leftoverOf) {

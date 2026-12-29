@@ -1,4 +1,4 @@
-import {DiaryFoodDraft} from '../../api/types/diary';
+import {ProductDraft} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
 import {KCAL_PER_GRAM} from '../nutrition';
 import {NO_NUTRIENTS} from './entries';
@@ -24,7 +24,7 @@ export const isComplete = (values: LabelValues): boolean => MANDATORY.every((key
  * @param {string} unit g or ml; 100 ml may weigh more than 100 g
  * @return {LabelProblem | undefined} what no label can say, if there is something
  */
-export const labelProblem = (values: LabelValues, unit: DiaryFoodDraft['unit']): LabelProblem | undefined => {
+export const labelProblem = (values: LabelValues, unit: ProductDraft['unit']): LabelProblem | undefined => {
   const {energyKcal = 0, fat, saturatedFat = 0, carbohydrates, sugar = 0, protein = 0, salt = 0, fibre = 0} = values;
   if (energyKcal > PURE_FAT_KCAL) {
     return 'tooMuchEnergy';

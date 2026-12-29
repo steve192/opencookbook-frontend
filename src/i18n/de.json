@@ -29,6 +29,7 @@
     "bringimportfailed": "Das Senden an Bring® hat nicht geklappt. Versuch es bitte noch einmal.",
     "appVersion": "Version {{version}}",
     "appVersionWithBuild": "Version {{version}} (Build {{build}})",
+    "appVersionPreview": "{{label}} · Vorschau vom {{time}}",
     "undo": "Rückgängig",
     "done": "Fertig",
     "leftoversFrom": "Reste von {{day}}",
@@ -2266,7 +2267,8 @@
       "eaten": "bisher gegessen",
       "left": "kcal übrig",
       "over": "kcal drüber",
-      "eatenOf": "{{eaten}} von {{target}} gegessen"
+      "eatenOf": "{{eaten}} von {{target}} gegessen",
+      "of": "{{eaten}} von {{target}}"
     },
     "open": {
       "today": "Heute noch geplant",
@@ -2315,7 +2317,10 @@
       "tooMuch": "So viel war nicht im Topf. Hast du dich vertippt?",
       "unknown": "Hier können wir die Kalorien leider nicht berechnen. Wenn du sie ungefähr kennst, trag sie einfach ein.",
       "nextQuestion": "Danach fragen wir dich noch, wie viel du gegessen hast.",
-      "notEatingYet": "Noch nicht essen"
+      "notEatingYet": "Noch nicht essen",
+      "foodWeighed": "{{weight}} gewogen",
+      "foodEstimated": "etwa {{weight}}, geschätzt",
+      "weighFood": "Essen wiegen"
     },
     "dish": {
       "title": "Wie viel wiegt das Gericht?",
@@ -2327,17 +2332,13 @@
       "unknown": "noch nicht gewogen",
       "justFood": "Nur das Essen",
       "withPot": "Mit Topf",
-      "whatIsLeft": "Teller und Reste",
       "needsNoWeight": "Diesen Topf musst du nicht wiegen, dein Teller reicht.",
       "foodWeight": "Gewicht des Essens",
       "justFoodHint": "Stell den leeren Topf auf die Waage, drück auf null und füll dann das Essen ein.",
       "potWithFood": "Voller Topf",
       "emptyPot": "Leerer Topf",
-      "onAllPlates": "Alle Teller zusammen",
-      "leftOver": "Reste",
       "foodIn": "{{weight}} Essen",
       "potHint": "Wieg den Topf, bevor sich jemand etwas nimmt. Das Gewicht des leeren Topfs ziehen wir ab.",
-      "leftHint": "Vorher nicht gewogen? Kein Problem, wieg einfach, was auf den Tellern ist und was übrig bleibt.",
       "severalPots": "In mehreren Töpfen gekocht?",
       "changePots": "Töpfe ändern",
       "whatHadItsOwn": "Was hast du extra gekocht?",
@@ -2345,7 +2346,7 @@
       "onePot": "Alles in einem Topf",
       "potNumber": "Topf {{number}}",
       "anotherPot": "Noch ein Topf",
-      "whole": "Das ganze Gericht"
+      "whole": "Insgesamt"
     },
     "food": {
       "piece": "1 Stück",
@@ -2366,8 +2367,8 @@
         "dinner": "Abendessen von gestern übernehmen",
         "snack": "Snacks von gestern übernehmen"
       },
-      "plainFoods": "Lebensmittel",
-      "products": "Produkte",
+      "plainFoods": "Allgemeine Lebensmittel · Durchschnittswerte",
+      "products": "Produkte · Werte von der Packung",
       "nothing": "Nichts gefunden. Versuch es mal mit einem anderen Wort.",
       "offline": "Du musst online sein, um nach Lebensmitteln und Produkten zu suchen."
     },
@@ -2389,7 +2390,7 @@
       "unknownHint": "Trag es einmal ein, dann erkennen wir es beim nächsten Mal.",
       "fromPackage": "Angaben von der Packung eintragen",
       "fromPackageHint": "Zum Beispiel für Müsli, Soßen oder Fertiggerichte",
-      "plainFood": "Einfaches Lebensmittel auswählen",
+      "plainFood": "Allgemeines Lebensmittel auswählen",
       "plainFoodHint": "Zum Beispiel Milch, Mehl, Eier oder Haferflocken",
       "mine": "Von dir eingetragen. Sobald es genug andere auch eintragen, sehen es alle.",
       "household": "Von jemandem aus deinem Haushalt eingetragen.",
@@ -2420,7 +2421,7 @@
     "products": {
       "title": "Meine Produkte",
       "hint": "Produkte, die du selbst eingetragen hast",
-      "add": "Eigenes Lebensmittel anlegen",
+      "add": "Eigenes Produkt anlegen",
       "delete": "Produkt löschen",
       "deleteHint": "Deine Tagebucheinträge bleiben erhalten."
     },
@@ -2609,8 +2610,8 @@
       "hint": "Tipp auf eine Zutat, um sie zu ändern. Bei Packungen mit Barcode kannst du dein Produkt scannen, dann stimmen die Nährwerte genauer."
     },
     "pot": {
-      "choose": "Topf wählen",
-      "title": "In welchem Topf ist das Essen?",
+      "choose": "Auswählen",
+      "title": "Topf, Pfanne oder Form",
       "hint": "Was der Topf leer wiegt, ziehen wir ab.",
       "new": "Anderer Topf",
       "newHint": "Wie viel wiegt der Topf, wenn er leer ist? Wir merken ihn uns fürs nächste Mal.",
@@ -2623,8 +2624,10 @@
       "now": "Wird gerade gekocht",
       "earlier": "Noch nicht fertig",
       "continue": "Weiter",
-      "delete": "Gericht löschen?",
-      "deleteHint": "Alles, was für {{name}} eingetragen wurde, ist dann weg, auch für die anderen bei dir zu Hause."
+      "delete": "{{name}} löschen?",
+      "deleteHint": "Noch nicht fertig gekocht. Alles, was dafür eingetragen wurde, ist dann weg, auch für die anderen bei dir zu Hause.",
+      "deleteCookedHint": "Schon gekocht, aber noch nicht gegessen. Alles, was dafür eingetragen wurde, ist dann weg, auch für die anderen bei dir zu Hause.",
+      "recipeStays": "Das Rezept bleibt erhalten."
     },
     "earlier": {
       "title": "Essen von einem anderen Tag",
@@ -2639,6 +2642,36 @@
       "after": "nachher",
       "sameCalories": "Immer noch {{energy}}",
       "why": "Beim Kochen verdampft Wasser. Das Essen wird leichter, die Kalorien bleiben. Mit dem Gewicht wissen wir genauer, was auf deinem Teller landet."
+    },
+    "division": {
+      "title": "Tagesziel aufteilen",
+      "question": "Wie isst du am liebsten?",
+      "questionHint": "Wenn du magst, bekommt jede Mahlzeit ihren Teil vom Tagesziel. Du kannst das jederzeit ändern.",
+      "meals": "Mahlzeiten",
+      "none": "Nicht aufteilen",
+      "noneHint": "Nur ein Ziel für den ganzen Tag",
+      "even": "Gleichmäßig",
+      "evenHint": "Alle Mahlzeiten gleich groß",
+      "morning": "Morgens mehr",
+      "morningHint": "Großes Frühstück, leichtes Abendessen",
+      "evening": "Abends mehr",
+      "eveningHint": "Kleines Frühstück, großes Abendessen",
+      "own": "Selbst einteilen",
+      "ownHint": "Zum Beispiel ohne Frühstück",
+      "noRightWay": "Hier gibt es kein Richtig oder Falsch. Wichtig ist, was am Ende des Tages zusammenkommt.",
+      "percent": "{{percent}} %",
+      "rest": "der Rest",
+      "lessFor": "Weniger für {{name}}",
+      "moreFor": "Mehr für {{name}}",
+      "weekend": "Wochenende",
+      "everyDay": "Jeden Tag gleich",
+      "moreAtWeekend": "Am Wochenende mehr",
+      "moreAtWeekendHint": "Dafür unter der Woche etwas weniger",
+      "sameWeek": "Über die ganze Woche bleibt es gleich viel.",
+      "tooLittle": "Dein Tagesziel ist dafür zu niedrig. Unter der Woche bliebe sonst zu wenig übrig.",
+      "saturdaySunday": "Samstag und Sonntag",
+      "mondayToFriday": "Montag bis Freitag",
+      "extra": "am Wochenende {{percent}} % mehr"
     }
   }
 }
