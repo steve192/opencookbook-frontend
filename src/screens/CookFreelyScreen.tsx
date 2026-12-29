@@ -21,7 +21,7 @@ import {QueryFallback} from '../components/QueryFallback';
 import {HintText} from '../components/QuestionSection';
 import {ScreenFooter} from '../components/ScreenFooter';
 import {errorMessageKey} from '../helper/apiErrorMessage';
-import {MOST_COOKED_SERVINGS, usedIngredients, USUAL_SERVINGS} from '../helper/diary/cooking';
+import {beingCooked, MOST_COOKED_SERVINGS, usedIngredients, USUAL_SERVINGS} from '../helper/diary/cooking';
 import {useCookedDish} from '../helper/diary/useCookedDish';
 import {SnackbarUtil} from '../helper/GlobalSnackbar';
 import {DISH_NAME_MAX_LENGTH} from '../helper/nameLimits';
@@ -39,7 +39,13 @@ export const CookFreelyScreen = (props: Props) => {
   // Somebody may have started this meal of the week plan already.
   const {currentData: open, isLoading} = useGetOpenDishesQuery(
       plannedMealId !== undefined && dishId === undefined ? cookedOn(day) : skipToken);
-  const started = dishId ?? open?.find((dish) => dish.plannedMealId === plannedMealId)?.dishId ?? undefined;
+  const started = dishId ?? beingCooked(open, (dish) => dish.plannedMealId === plannedMealId);
+  // It stays the one on this page, also once somebody else ate from it.
+  useEffect(() => {
+    if (dishId === undefined && started !== undefined) {
+      props.navigation.setParams({dishId: started});
+    }
+  }, [started]);
   const {currentData: dish, error, refetch} = useCookedDish(started);
   if (isLoading || (started !== undefined && !dish)) {
     return <QueryFallback error={error} onRetry={refetch} />;

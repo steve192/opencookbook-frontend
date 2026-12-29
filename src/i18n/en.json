@@ -2618,6 +2618,8 @@
       "newHint": "Put the empty pot on the scale. You only have to do this once.",
       "name": "Name, e.g. \"Big pot\"",
       "weight": "Empty weight",
+      "deleteTitle": "Delete this pot?",
+      "deleteMessage": "Nobody in your household will be able to pick \"{{name}}\" any more.",
       "unknown": "I don't know",
       "pot": "Pot"
     },

@@ -2624,6 +2624,8 @@
       "newHint": "Stell den leeren Topf auf die Waage. Das musst du nur einmal machen.",
       "name": "Name, z. B. „Großer Topf“",
       "weight": "Leergewicht",
+      "deleteTitle": "Topf löschen?",
+      "deleteMessage": "„{{name}}“ steht dann niemandem in deinem Haushalt mehr zur Auswahl.",
       "unknown": "Weiß ich nicht",
       "pot": "Topf"
     },

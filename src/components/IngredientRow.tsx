@@ -15,7 +15,7 @@ interface Props {
   dense?: boolean;
   /** Not used after all. */
   leftOut?: boolean;
-  /** What pressing the name does; without it, that ticks the ingredient off too. */
+  /** What pressing the name does; without it, the whole row ticks the ingredient off. */
   onPress?: () => void;
   /** Below the name. */
   details?: React.ReactNode;
@@ -29,23 +29,40 @@ export const IngredientRow = ({name, note, tick, greyedOut, dense, leftOut, onPr
   const checked = tick?.checked ?? false;
   const struck = leftOut || checked;
   const color = struck || greyedOut ? colors.onSurfaceDisabled : undefined;
+  const rowStyle = [styles.row, dense && styles.denseRow];
+  const tickStyle = [styles.tick, dense && styles.denseTick];
+  const circle = <Icon source={checked ? 'check-circle' : 'circle-outline'} size={dense ? 20 : 26} color={checked ? colors.primary : colors.onSurfaceVariant} />;
+  const texts = (
+    <View style={[styles.texts, dense && styles.denseTexts]}>
+      <Text variant={dense ? 'bodyMedium' : 'bodyLarge'} style={[color && {color}, struck && styles.struck]}>
+        {name}
+        <IngredientNote note={note} color={color} />
+      </Text>
+      {details}
+    </View>
+  );
+  if (tick && !onPress) {
+    return (
+      <TouchableRipple testID='tick-ingredient' accessibilityRole="checkbox" aria-checked={checked} onPress={tick.onToggle}>
+        <View testID='ingredient' style={rowStyle}>
+          <View style={tickStyle}>{circle}</View>
+          <View style={styles.name}>{texts}</View>
+          {right}
+        </View>
+      </TouchableRipple>
+    );
+  }
   return (
-    <View testID='ingredient' style={[styles.row, dense && styles.denseRow]}>
+    <View testID='ingredient' style={rowStyle}>
       {tick &&
         <TouchableRipple borderless testID='tick-ingredient' accessibilityRole="checkbox" aria-checked={checked}
-          accessibilityLabel={name} style={[styles.tick, dense && styles.denseTick]} onPress={tick.onToggle}>
-          <Icon source={checked ? 'check-circle' : 'circle-outline'} size={dense ? 20 : 26} color={checked ? colors.primary : colors.onSurfaceVariant} />
+          accessibilityLabel={name} style={tickStyle} onPress={tick.onToggle}>
+          {circle}
         </TouchableRipple>}
       {/* Between two things to press. */}
-      {tick && onPress && <View style={[styles.line, {backgroundColor: colors.outlineVariant}]} />}
-      <TouchableRipple testID='ingredient-name' accessibilityRole="button" style={styles.name} onPress={onPress ?? tick?.onToggle}>
-        <View style={[styles.texts, dense && styles.denseTexts]}>
-          <Text variant={dense ? 'bodyMedium' : 'bodyLarge'} style={[color && {color}, struck && styles.struck]}>
-            {name}
-            <IngredientNote note={note} color={color} />
-          </Text>
-          {details}
-        </View>
+      {tick && <View style={[styles.line, {backgroundColor: colors.outlineVariant}]} />}
+      <TouchableRipple testID='ingredient-name' accessibilityRole="button" style={styles.name} onPress={onPress}>
+        {texts}
       </TouchableRipple>
       {right}
     </View>

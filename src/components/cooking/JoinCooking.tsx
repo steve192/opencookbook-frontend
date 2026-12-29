@@ -1,5 +1,6 @@
 import {useEffect} from 'react';
 import {useGetOpenDishesQuery} from '../../api/endpoints/diary';
+import {beingCooked} from '../../helper/diary/cooking';
 import {todayKey} from '../../helper/weekplan';
 
 interface Props {
@@ -10,10 +11,10 @@ interface Props {
 // Goes on with the dish somebody comes back to, whenever it was started. Asks nothing.
 export const JoinCooking = ({recipeId, onTrack}: Props) => {
   const {currentData: dishes} = useGetOpenDishesQuery(todayKey());
-  const dishId = dishes?.find((dish) => dish.recipeId === recipeId && dish.state === 'COOKING')?.dishId;
+  const dishId = beingCooked(dishes, (dish) => dish.recipeId === recipeId);
 
   useEffect(() => {
-    if (dishId != null) {
+    if (dishId !== undefined) {
       onTrack(dishId);
     }
   }, [dishId]);

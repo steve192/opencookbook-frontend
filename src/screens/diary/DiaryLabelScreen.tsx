@@ -20,6 +20,7 @@ import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {addsUp, isComplete, LabelKey, labelProblem, LabelValues, toNutrients} from '../../helper/diary/label';
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
 import {unitSymbol} from '../../helper/diary/useDiaryTexts';
+import {useServerWithFirstDiary} from '../../helper/diary/useServerWithFirstDiary';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {PRODUCT_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {NUTRIENT_ROWS} from '../../helper/nutrition';
@@ -58,6 +59,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   const {colors} = useAppTheme();
   const online = useIsOnline();
   const {barcode} = route.params ?? {};
+  const serverWithoutBrands = useServerWithFirstDiary();
   const [brand, setBrand] = useState(known?.brand ?? '');
   const [name, setName] = useState(known?.name ?? '');
   const [packageSize, setPackageSize] = useState(known?.packageSize ? String(known.packageSize) : '');
@@ -106,7 +108,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   return (
     <Surface style={CentralStyles.screen}>
       <PageFrame>
-        <BrandField value={brand} onChange={setBrand} />
+        {!serverWithoutBrands && <BrandField value={brand} onChange={setBrand} />}
         <TextInput testID='label-name' mode="outlined" label={t('diary.label.name')} value={name} maxLength={PRODUCT_NAME_MAX_LENGTH}
           onChangeText={setName} />
         <View style={styles.package}>

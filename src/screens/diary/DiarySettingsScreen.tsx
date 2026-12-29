@@ -22,6 +22,7 @@ import {useDiaryMeals} from '../../helper/diary/useDiaryMeals';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useFoodDiary} from '../../helper/diary/useFoodDiary';
 import {useSaveTarget} from '../../helper/diary/useSaveTarget';
+import {useServerWithFirstDiary} from '../../helper/diary/useServerWithFirstDiary';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {mealTypeLabel} from '../../helper/mealTypes';
 import {PromptUtil} from '../../helper/Prompt';
@@ -157,6 +158,7 @@ const Choices = ({navigation}: Pick<Props, 'navigation'>) => {
   const {caloriesInWeekplan, askWhenCooking} = useAppSelector((state) => state.diary);
   const target = useDiaryTarget();
   const meals = useDiaryMeals();
+  const serverWithFirstDiary = useServerWithFirstDiary();
   const [editing, setEditing] = useState(false);
 
   const startWith = (startPage: StartPage) => () => {
@@ -169,13 +171,13 @@ const Choices = ({navigation}: Pick<Props, 'navigation'>) => {
           value={target?.energyKcal != null ? texts.kcal(target.energyKcal) : t('diary.settings.noTarget')}
           description={target && MACROS.every(({key}) => target[key] !== null) ? texts.macros(target) : undefined}
           onPress={() => setEditing(true)} />
-        {target?.energyKcal != null &&
+        {target?.energyKcal != null && !serverWithFirstDiary &&
           <ListRow opensPage testID='divide-target' icon="chart-donut" title={t('diary.division.title')} description={describeDivision(t, target, meals)}
             disabled={!online} onPress={() => navigation.navigate('DiaryDivisionScreen')} />}
         <ListRow opensPage icon="calculator-variant-outline" title={t('diary.settings.calculate')} disabled={!online}
           onPress={() => navigation.navigate('DiarySetupScreen')} />
       </ListGroup>
-      <MealSwitches />
+      {!serverWithFirstDiary && <MealSwitches />}
       <ListGroup radio title={t('diary.settings.startPage')}>
         <RadioListRow title={t('screens.overview.myRecipes')} checked={userInfo?.startPage !== 'DIARY'} disabled={!online}
           onPress={startWith('RECIPES')} />

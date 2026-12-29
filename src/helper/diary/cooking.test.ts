@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
-import {FoodOrProduct} from '../../api/types/diary';
+import {FoodOrProduct, OpenDish} from '../../api/types/diary';
 import {CookedIngredient, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {
-  addedIn, cookedAt, ingredientChange, isDifferent, missingOf, notCounted, scanSuggestions, withFood, writtenInstead,
+  addedIn, beingCooked, cookedAt, ingredientChange, isDifferent, missingOf, notCounted, scanSuggestions, withFood, writtenInstead,
 } from './cooking';
 import {NO_NUTRIENTS} from './entries';
 
@@ -116,3 +116,15 @@ describe('using something else', () => {
   });
 });
 
+
+describe('going on with a dish', () => {
+  const dish = (dishId: number, state: OpenDish['state']): OpenDish => ({
+    dishId, state, recipeId: null, title: 'Soup', picture: null, plannedMealId: 'meal', cookedOn: '2026-12-28', servings: 2, plate: null,
+  });
+  const ofTheMeal = ({plannedMealId}: OpenDish) => plannedMealId === 'meal';
+
+  it('leaves one alone that somebody ate from or keeps for later', () => {
+    expect(beingCooked([dish(1, 'FINISHED'), dish(2, 'KEPT')], ofTheMeal)).toBeUndefined();
+    expect(beingCooked([dish(1, 'FINISHED'), dish(3, 'COOKING')], ofTheMeal)).toBe(3);
+  });
+});

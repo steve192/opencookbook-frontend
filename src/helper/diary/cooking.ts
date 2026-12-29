@@ -1,4 +1,4 @@
-import {FoodOrProduct} from '../../api/types/diary';
+import {FoodOrProduct, OpenDish} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {amountLabel} from '../servings';
 import {fullName} from './entries';
@@ -10,6 +10,14 @@ const SAME_AMOUNT = 0.001;
 export const USUAL_SERVINGS = 2;
 
 export const MOST_COOKED_SERVINGS = 100;
+
+/**
+ * @param {OpenDish[] | undefined} dishes what there is to eat on a day, once known
+ * @param {Function} isWanted whether a dish is of the recipe or the planned meal
+ * @return {number | undefined} the one somebody is still cooking; one that is done is over
+ */
+export const beingCooked = (dishes: OpenDish[] | undefined, isWanted: (dish: OpenDish) => boolean): number | undefined =>
+  dishes?.find((dish) => dish.state === 'COOKING' && isWanted(dish))?.dishId ?? undefined;
 
 /**
  * @param {CookedDish} dish the dish

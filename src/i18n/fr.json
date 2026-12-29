@@ -2620,6 +2620,8 @@
       "newHint": "Pose la casserole vide sur la balance. Tu n’auras à le faire qu’une fois.",
       "name": "Nom, par ex. « Grande casserole »",
       "weight": "Poids à vide",
+      "deleteTitle": "Supprimer cette casserole ?",
+      "deleteMessage": "Plus personne dans ton foyer ne pourra choisir « {{name}} ».",
       "unknown": "Je ne sais pas",
       "pot": "Casserole"
     },

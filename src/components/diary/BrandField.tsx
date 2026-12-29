@@ -9,6 +9,9 @@ import {useDelayed} from '../../helper/useDelayed';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {ChoiceChips} from '../ChoiceChips';
 
+/** One letter is in nearly every brand. */
+const FEWEST_LETTERS = 2;
+
 interface Props {
   value: string;
   onChange: (brand: string) => void;
@@ -20,7 +23,7 @@ export const BrandField = ({value, onChange}: Props) => {
   const online = useIsOnline();
   const [typing, setTyping] = useState(false);
   const text = useDelayed(value);
-  const {currentData: brands = []} = useGetDiaryBrandsQuery(typing && online && text !== '' ? text : skipToken);
+  const {currentData: brands = []} = useGetDiaryBrandsQuery(typing && online && text.length >= FEWEST_LETTERS ? text : skipToken);
   const change = (brand: string, typed: boolean) => {
     onChange(brand);
     setTyping(typed);

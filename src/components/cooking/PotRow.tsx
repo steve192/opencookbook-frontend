@@ -5,7 +5,9 @@ import {IconButton, Text, TextInput} from 'react-native-paper';
 import {
   useAddPotMutation, useChangePotMutation, useDeletePotMutation, useGetCookedDishQuery, useGetPotsQuery,
 } from '../../api/endpoints/diaryCooking';
+import {KitchenPot} from '../../api/types/diaryCooking';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {PromptUtil} from '../../helper/Prompt';
 import {typedAmount} from '../../helper/typedNumber';
 import {useSending} from '../../helper/useSending';
 import {withPortal} from '../../helper/withPortal';
@@ -60,6 +62,14 @@ const PotDialog = withPortal(function PotDialog({potId, onChange, onClose}: Dial
   const {busy, failure, send} = useSending();
   const grams = typedAmount(typed);
   const choose = (chosen: number | null) => send(() => onChange(chosen), onClose);
+  const askToDelete = (pot: KitchenPot) => PromptUtil.show({
+    title: t('diary.pot.deleteTitle'),
+    message: t('diary.pot.deleteMessage', {name: pot.name}),
+    destructive: true,
+    confirm: t('common.delete'),
+    cancel: t('common.cancel'),
+    onConfirm: () => send(() => deletePot(pot.id).unwrap()),
+  });
   const problem = failure && <Text style={{color: colors.error}}>{failure}</Text>;
 
   if (adding) {
@@ -92,7 +102,7 @@ const PotDialog = withPortal(function PotDialog({potId, onChange, onClose}: Dial
                 onPress={() => choose(pot.id)} />
             </View>
             <IconButton icon="delete-outline" size={20} disabled={busy} accessibilityLabel={t('common.removeNamed', {name: pot.name})}
-              onPress={() => send(() => deletePot(pot.id).unwrap())} />
+              onPress={() => askToDelete(pot)} />
           </View>
         ))}
         <RadioListRow title={t('diary.pot.unknown')} checked={potId === null} disabled={busy} onPress={() => choose(null)} />

@@ -4,6 +4,7 @@ import {View} from 'react-native';
 import {Portal, Text} from 'react-native-paper';
 import {useGetRecipeDishesQuery, useStartCookingMutation} from '../../api/endpoints/diaryCooking';
 import {Recipe} from '../../api/types/recipes';
+import {MOST_COOKED_SERVINGS} from '../../helper/diary/cooking';
 import {useSending} from '../../helper/useSending';
 import {todayKey} from '../../helper/weekplan';
 import {useAppTheme} from '../../styles/CentralStyles';
@@ -22,16 +23,21 @@ interface Props {
   onBack: () => void;
 }
 
+// Where that can't be read, the question is asked all the same.
+const NOTHING_KNOWN = {current: null, remembered: null};
+
 // Asks before cooking whether it is for the diary. Joins in without asking where it is being cooked already.
-export const CookingQuestion = ({recipe, servings, forDiary, onTrack, onJustCook, onBack}: Props) => {
+export const CookingQuestion = ({recipe, servings: wanted, forDiary, onTrack, onJustCook, onBack}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const today = todayKey();
-  const {currentData: known} = useGetRecipeDishesQuery({recipeId: recipe.id!, day: today});
+  const {currentData, isError} = useGetRecipeDishesQuery({recipeId: recipe.id!, day: today});
   const [startCooking] = useStartCookingMutation();
   const {busy: starting, failure, send} = useSending();
   const differencesOf = useDifferencesText();
+  const known = currentData ?? (isError ? NOTHING_KNOWN : undefined);
   const current = known?.current;
+  const servings = Math.min(Math.max(wanted, 1), MOST_COOKED_SERVINGS);
 
   useEffect(() => {
     if (current) {
