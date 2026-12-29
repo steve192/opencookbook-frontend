@@ -23,9 +23,7 @@ export const addedIn = (dish: Cooking, step: number): CookedIngredient[] =>
 
 export const usedIngredients = (dish: Cooking): CookedIngredient[] => dish.ingredients.filter(({leftOut}) => !leftOut);
 
-export const shownName = ({product, name}: Pick<CookedIngredient, 'product' | 'name'>): string => product?.name ?? name;
-
-const sameAmount = ({amount, unit}: CookedIngredient, written: NonNullable<CookedIngredient['written']>): boolean =>
+export const sameAmount = ({amount, unit}: Pick<CookedIngredient, 'amount' | 'unit'>, written: NonNullable<CookedIngredient['written']>): boolean =>
   (unit ?? '') === (written.unit ?? '') &&
   (amount === null || written.amount === null ?
     amount === written.amount :
@@ -52,58 +50,45 @@ export const writtenInstead = (ingredient: CookedIngredient, locale: string): st
   }
   const parts = [
     ...(sameAmount(ingredient, written) ? [] : [amountLabel(written, locale)]),
-    ...(shownName(ingredient) === written.name ? [] : [written.name]),
+    ...(ingredient.name === written.name ? [] : [written.name]),
   ].filter((part) => part !== '');
   return parts.length > 0 ? parts.join(' ') : undefined;
 };
 
-/** Where the calories of an ingredient come from, or why there are none; undefined where that makes no difference. */
-export type CalorieSource = 'PRODUCT' | 'AVERAGE' | 'UNKNOWN_FOOD' | 'UNKNOWN_AMOUNT';
+/** Why the calories of an ingredient don't count. */
+export type Missing = 'FOOD' | 'AMOUNT';
 
-export const calorieSourceOf = ({product, status, warns}: CookedIngredient): CalorieSource | undefined => {
-  if (status === 'RESOLVED') {
-    return product ? 'PRODUCT' : 'AVERAGE';
-  }
-  if (!warns) {
+/**
+ * @param {CookedIngredient} ingredient what went in
+ * @return {Missing | undefined} what is not known of it; undefined where that makes no difference
+ */
+export const missingOf = ({status, warns}: CookedIngredient): Missing | undefined => {
+  if (status === 'RESOLVED' || !warns) {
     return undefined;
   }
-  return status === 'UNLINKED' ? 'UNKNOWN_FOOD' : 'UNKNOWN_AMOUNT';
+  return status === 'UNLINKED' ? 'FOOD' : 'AMOUNT';
 };
 
-/** What the calories of a dish are made of. */
-export interface DishSources {
-  products: number;
-  averages: number;
-  /** The names of what is not counted. */
-  missing: string[];
-}
+/** More would be a list nobody reads. */
+const MOST_SUGGESTED = 3;
 
-export const sourcesOf = (dish: Cooking): DishSources => {
-  const all = usedIngredients(dish).map((ingredient) => ({name: shownName(ingredient), source: calorieSourceOf(ingredient)}));
-  const count = (wanted: CalorieSource) => all.filter(({source}) => source === wanted).length;
-  return {
-    products: count('PRODUCT'),
-    averages: count('AVERAGE'),
-    missing: all.filter(({source}) => source === 'UNKNOWN_FOOD' || source === 'UNKNOWN_AMOUNT').map(({name}) => name),
-  };
-};
+/**
+ * @param {Cooking} dish the dish
+ * @return {string[]} the names of what its calories depend on most among what is worth scanning
+ */
+export const scanSuggestions = (dish: Cooking): string[] =>
+  usedIngredients(dish).filter(({worthScanning, energyKcal}) => worthScanning && energyKcal !== null && energyKcal > 0)
+      .sort((one, other) => other.energyKcal! - one.energyKcal!)
+      .slice(0, MOST_SUGGESTED).map(({name}) => name);
+
+export const notCounted = (dish: Cooking): string[] =>
+  usedIngredients(dish).filter((ingredient) => missingOf(ingredient) !== undefined).map(({name}) => name);
 
 /** An ingredient while somebody says what goes in. */
 export interface IngredientDraft extends Pick<CookedIngredient, 'name' | 'product' | 'amount' | 'unit'> {
   /** Left out where only the server can tell; null where no calories are known. */
   per100?: CookedIngredient['per100'];
 }
-
-/**
- * @param {IngredientDraft} draft an ingredient that was exchanged and not saved yet
- * @return {CalorieSource | undefined} where its calories will come from, as far as that can be told
- */
-export const draftSourceOf = ({product, per100}: IngredientDraft): CalorieSource | undefined => {
-  if (product) {
-    return 'PRODUCT';
-  }
-  return per100 === undefined ? undefined : per100 ? 'AVERAGE' : 'UNKNOWN_FOOD';
-};
 
 export const asWritten = ({name, amount, unit}: NonNullable<CookedIngredient['written']>): IngredientDraft =>
   ({name, amount, unit, product: null});
@@ -112,9 +97,9 @@ const productOf = ({diaryFoodId, name, packageSize, unit}: DiaryFood): CookedPro
   diaryFoodId === null ? null : {id: diaryFoodId, name, packageSize, unit};
 
 /**
- * @param {IngredientDraft | undefined} draft what it was so far, whose amount stays
+ * @param {IngredientDraft | undefined} draft what it was so far, whose amount stays unless a package says how much it holds
  * @param {DiaryFood} food what was chosen instead
- * @param {string} unit the unit of something new
+ * @param {string} unit the unit of the food
  * @return {IngredientDraft} the food in its place; a product is a kind of the ingredient it is used for
  */
 export const withFood = (draft: IngredientDraft | undefined, food: DiaryFood, unit: string): IngredientDraft => {
@@ -123,8 +108,7 @@ export const withFood = (draft: IngredientDraft | undefined, food: DiaryFood, un
     name: product && draft ? draft.name : food.name,
     product,
     per100: {energyKcal: food.nutrients.energyKcal, unit: food.unit},
-    amount: draft?.amount ?? null,
-    unit: draft ? draft.unit : unit,
+    ...(product?.packageSize ? {amount: product.packageSize, unit} : {amount: draft?.amount ?? null, unit: draft ? draft.unit : unit}),
   };
 };
 

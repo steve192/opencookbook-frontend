@@ -1,45 +1,52 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, View} from 'react-native';
+import {StyleProp, StyleSheet, View, ViewStyle} from 'react-native';
 import {IconButton, Text, TextInput} from 'react-native-paper';
-import {useAddPotMutation, useDeletePotMutation, useGetPotsQuery} from '../../api/endpoints/diaryCooking';
+import {
+  useAddPotMutation, useChangePotMutation, useDeletePotMutation, useGetCookingQuery, useGetPotsQuery,
+} from '../../api/endpoints/diaryCooking';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {typedAmount} from '../../helper/typedNumber';
 import {useSending} from '../../helper/useSending';
 import {withPortal} from '../../helper/withPortal';
 import {useAppTheme} from '../../styles/CentralStyles';
+import {ChoiceField} from '../ChoiceField';
 import {AmountField} from '../diary/AmountField';
 import {ListGroup} from '../ListGroup';
 import {ListRow, RadioListRow} from '../ListRow';
 import {Popup, PopupButton} from '../Popup';
 import {HintText} from '../QuestionSection';
 
-interface Props {
-  potId: number | null;
-  onChange: (potId: number | null) => Promise<unknown>;
-}
-
-// What the dish is cooked in, so nobody has to weigh the empty pot at the end.
-export const PotRow = ({potId, onChange}: Props) => {
+// The pot a dish is in, so nobody has to weigh it empty every time.
+export const PotField = ({dishId, style}: {dishId: number, style?: StyleProp<ViewStyle>}) => {
   const {t} = useTranslation('translation');
+  const texts = useDiaryTexts();
   const {data: pots} = useGetPotsQuery();
+  const {data: dish} = useGetCookingQuery(dishId);
+  const [changePot] = useChangePotMutation();
   const [choosing, setChoosing] = useState(false);
+  const potId = dish?.potId ?? null;
   const pot = pots?.find(({id}) => id === potId);
   return (
     <>
-      <ListGroup>
-        <ListRow testID='choose-pot' icon="pot-steam-outline" title={t('diary.pot.cookingIn')}
-          value={pot?.name ?? t('diary.pot.choose')} opensPage onPress={() => setChoosing(true)} />
-      </ListGroup>
-      {choosing && <PotDialog potId={potId} onChange={onChange} onClose={() => setChoosing(false)} />}
+      <ChoiceField testID='choose-pot' style={style} label={t(pot ? 'diary.pot.pot' : 'diary.pot.choose')}
+        value={pot ? `${pot.name}, ${texts.grams(pot.grams)}` : ''} onPress={() => setChoosing(true)} />
+      {choosing &&
+        <PotDialog potId={potId} onChange={(chosen) => changePot({id: dishId, potId: chosen}).unwrap()} onClose={() => setChoosing(false)} />}
     </>
   );
 };
 
+interface DialogProps {
+  potId: number | null;
+  onChange: (potId: number | null) => Promise<unknown>;
+  onClose: () => void;
+}
+
 /** The server's limit. */
 const NAME_MAX_LENGTH = 60;
 
-const PotDialog = withPortal(function PotDialog({potId, onChange, onClose}: Props & {onClose: () => void}) {
+const PotDialog = withPortal(function PotDialog({potId, onChange, onClose}: DialogProps) {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();

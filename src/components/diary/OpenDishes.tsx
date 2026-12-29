@@ -12,6 +12,7 @@ import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {isInDiary, servingOf, total} from '../../helper/diary/dishes';
 import {dishEntry, usualMeal} from '../../helper/diary/entries';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
+import {useCooksFirst} from '../../helper/diary/useCooksFirst';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {lastCookedShort} from '../../helper/lastCooked';
@@ -49,16 +50,22 @@ const DeleteDishButton = ({dish}: {dish: OpenDish}) => {
 
 interface RowProps {
   dish: OpenDish;
+  meal?: DiaryMeal;
   onAskHowMuch: () => void;
   onAddPlate: (plate: NonNullable<OpenDish['plate']>) => void;
 }
 
-const OpenDishRow = ({dish, onAskHowMuch, onAddPlate}: RowProps) => {
+const OpenDishRow = ({dish, meal, onAskHowMuch, onAddPlate}: RowProps) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const {data: recipe} = useRecipe(dish.recipeId);
   const energy = recipe && servingOf(recipe)?.energyKcal;
-  const {plate} = dish;
+  const navigation = useNavigation<NativeStackNavigationProp<MainNavigationProps>>();
+  const cooksFirst = useCooksFirst();
+  const {plate, recipeId, plannedMealId, servings} = dish;
+  const toCook = recipeId !== null && plannedMealId !== null && dish.state === null && !plate && cooksFirst(recipe, dish.cookedOn);
+  const cook = () => navigation.navigate('GuidedCookingScreen',
+      {recipeId: recipeId!, scaledServings: servings ?? undefined, forDiary: true, plannedMealId: plannedMealId!, meal});
   const serving = energy == null ? undefined : t('diary.open.serving', {energy: texts.kcal(energy)});
   // How long ago it was cooked says more than what the recipe has.
   const cooked = isCooked(dish) ? lastCookedShort(t, dish.cookedOn, todayKey()) : serving;
@@ -67,19 +74,21 @@ const OpenDishRow = ({dish, onAskHowMuch, onAddPlate}: RowProps) => {
     cooked;
   return (
     <ListRow title={texts.dishName(dish)} description={description} left={pictureOf(dish)}
-      onPress={onAskHowMuch}
+      onPress={toCook ? cook : onAskHowMuch}
       right={
         <View style={styles.actions}>
           {dish.state === 'KEPT' && <DeleteDishButton dish={dish} />}
           {plate?.nutrients ?
             <Button compact mode="contained" testID='add-plate' onPress={() => onAddPlate(plate)}>{t('diary.open.add')}</Button> :
-            <Button compact mode="contained-tonal" testID='how-much' onPress={onAskHowMuch}>{t('diary.open.add')}</Button>}
+            <Button compact mode="contained-tonal" testID={toCook ? 'cook-planned' : 'how-much'} onPress={toCook ? cook : onAskHowMuch}>
+              {t(toCook ? 'diary.weekplan.cook' : 'diary.open.add')}
+            </Button>}
         </View>} />
   );
 };
 
 // Still being cooked, by anybody at home.
-const UnfinishedRow = ({dish}: {dish: OpenDish}) => {
+const UnfinishedRow = ({dish, meal}: {dish: OpenDish, meal?: DiaryMeal}) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const online = useIsOnline();
@@ -89,8 +98,8 @@ const UnfinishedRow = ({dish}: {dish: OpenDish}) => {
   const today = todayKey();
 
   const goOn = () => recipeId === null ?
-    navigation.navigate('CookFreelyScreen', {dishId, plannedMealId: plannedMealId ?? undefined}) :
-    navigation.navigate('GuidedCookingScreen', {recipeId, dishId});
+    navigation.navigate('CookFreelyScreen', {dishId, plannedMealId: plannedMealId ?? undefined, meal}) :
+    navigation.navigate('GuidedCookingScreen', {recipeId, dishId, plannedMealId: plannedMealId ?? undefined, meal});
 
   return (
     <ListRow title={texts.dishName(dish)} left={pictureOf(dish)} onPress={goOn} disabled={!online}
@@ -141,12 +150,12 @@ export const OpenDishes = ({day, meal, entries}: Props) => {
   const group = (title: string, rows: OpenDish[]) => rows.length > 0 &&
     <ListGroup title={title}>
       {rows.map((dish) => (
-        <OpenDishRow key={keyOf(dish)} dish={dish} onAskHowMuch={() => setAsked(dish)}
+        <OpenDishRow key={keyOf(dish)} dish={dish} meal={meal} onAskHowMuch={() => setAsked(dish)}
           onAddPlate={(plate) => addPlate(dish, plate)} />
       ))}
     </ListGroup>;
   const unfinishedGroup = (title: string, rows: OpenDish[]) => rows.length > 0 &&
-    <ListGroup title={title}>{rows.map((dish) => <UnfinishedRow key={keyOf(dish)} dish={dish} />)}</ListGroup>;
+    <ListGroup title={title}>{rows.map((dish) => <UnfinishedRow key={keyOf(dish)} dish={dish} meal={meal} />)}</ListGroup>;
 
   return (
     <>

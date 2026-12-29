@@ -26,6 +26,10 @@ export interface CookedIngredient {
   product: CookedProduct | null;
   /** Null where no calories are known. */
   per100: {energyKcal: number | null, unit: FoodUnit} | null;
+  /** Of all that is used of it; null where nobody knows. */
+  energyKcal: number | null;
+  /** Whether its package may say something else than the average that counts. */
+  worthScanning: boolean;
   /** Null for one left out. */
   status: NutritionLineStatus | null;
   /** Whether something noticeable is not counted. */

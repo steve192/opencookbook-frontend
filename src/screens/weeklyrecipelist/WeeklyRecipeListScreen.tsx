@@ -91,8 +91,9 @@ export const WeeklyRecipeListScreen = (props: Props) => {
 
   const {today, weekStart, days, plans, loadedDays, known, error, loading, reload} = useWeekplanWeek(weekOffset);
   const weekStartKey = toDayKey(weekStart);
-  const diary = useWeekplanDiary(weekStartKey, (day, {id, title}) =>
-    props.navigation.navigate('CookFreelyScreen', {day, title, plannedMealId: id}));
+  const diary = useWeekplanDiary(weekStartKey, (day, {id, title, recipeId, servings}) => recipeId === undefined ?
+    props.navigation.navigate('CookFreelyScreen', {day, title, plannedMealId: id}) :
+    props.navigation.navigate('GuidedCookingScreen', {recipeId, scaledServings: servings ?? undefined, plannedMealId: id}));
   // Only what is still ahead can be planned; a week that is over gets no plan action at all
   const todayKey = toDayKey(today);
   const plannable = useMemo(() => plannableDays(weekStart, today), [weekStartKey, todayKey]);

@@ -13,6 +13,8 @@ interface Edited {
   /** Left out for something new. */
   ingredient?: CookedIngredient;
   step: number | null;
+  /** The camera was opened right from the list, so the dialog waits for what it finds. */
+  scanning?: boolean;
 }
 
 /**
@@ -39,16 +41,31 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
   }, [product]);
 
   const close = () => setEdited(undefined);
+
+  useEffect(() => {
+    if (focused && edited?.scanning && scannedBarcode === undefined) {
+      close();
+    }
+  }, [focused]);
+
+  const openCamera = () => navigation.navigate('DiaryScanScreen', {forDish: route.key});
   const ingredient = edited?.ingredient;
   const isOfRecipe = ingredient?.written != null;
 
   return {
     change: (changed: CookedIngredient) => setEdited({ingredient: changed, step: changed.step}),
+    scan: (scannedFor: CookedIngredient) => {
+      setEdited({ingredient: scannedFor, step: scannedFor.step, scanning: true});
+      openCamera();
+    },
     add: (step: number | null) => setEdited({step}),
     dialog: edited &&
-      <CookedIngredientDialog key={ingredient?.id} ingredient={ingredient} step={edited.step} visible={focused} scanned={product}
-        onScannedTaken={() => navigation.setParams({scannedBarcode: undefined})}
-        onScan={() => navigation.navigate('DiaryScanScreen', {forDish: route.key})}
+      <CookedIngredientDialog key={ingredient?.id} ingredient={ingredient} step={edited.step} visible={focused && !edited.scanning} scanned={product}
+        onScannedTaken={() => {
+          navigation.setParams({scannedBarcode: undefined});
+          setEdited({...edited, scanning: false});
+        }}
+        onScan={openCamera}
         onSave={save}
         onRemove={ingredient && !isOfRecipe ? () => remove(ingredient.id) : undefined}
         onClose={close} />,

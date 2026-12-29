@@ -7,10 +7,12 @@ import {DishRef, useSaveDishMutation} from '../../api/endpoints/diary';
 import {Dish, WeightSource} from '../../api/types/diary';
 import {dishChange, needsWeight, potName} from '../../helper/diary/dishes';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useTracksCooking} from '../../helper/diary/useTracksCooking';
 import {typedAmount} from '../../helper/typedNumber';
 import {useSending} from '../../helper/useSending';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {ChoiceChips} from '../ChoiceChips';
+import {PotField} from '../cooking/PotField';
 import {Popup, PopupButton} from '../Popup';
 import {HintText, QuestionSection} from '../QuestionSection';
 import {AmountField} from './AmountField';
@@ -40,9 +42,9 @@ export const dishWeightText = (t: TFunction, texts: ReturnType<typeof useDiaryTe
   }).join('\n');
 };
 
-type Way = 'food' | 'pot' | 'left';
+type Way = 'pot' | 'food' | 'left';
 
-const WAYS: Way[] = ['food', 'pot', 'left'];
+const WAYS: Way[] = ['pot', 'food', 'left'];
 
 const WAY_TEXTS = {
   food: {label: 'diary.dish.justFood', hint: 'diary.dish.justFoodHint'},
@@ -59,9 +61,10 @@ interface Typed {
   left: string;
 }
 
-// Null where the food's weight was left out or taken out, undefined where the numbers can't be right.
+// Null where nothing was weighed, undefined where the numbers can't be right.
 const weightOf = ({way, food, full, empty, plates, left}: Typed): number | null | undefined => {
-  if (way === 'food' && food.trim() === '') {
+  const onScale = {food, pot: full, left: plates + left}[way];
+  if (onScale.trim() === '') {
     return null;
   }
   const typed = {food: [food], pot: [full, empty], left: [plates, left]}[way];
@@ -75,30 +78,35 @@ interface Props {
   dishRef: DishRef;
   dish: Dish;
   /** Grams on everybody's plates per pot, as far as they were typed. */
-  plates: number[];
-  onBack: () => void;
+  plates?: number[];
+  onSaved: () => void;
+  /** Left out where it was not opened from another popup. */
+  onBack?: () => void;
   onDismiss: () => void;
 }
 
 // Asks how heavy the finished dish is, for each pot that can't be told without a scale.
-export const DishWeight = ({dishRef, dish, plates, onBack, onDismiss}: Props) => {
+export const DishWeight = ({dishRef, dish, plates = [], onSaved, onBack, onDismiss}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
+  const tracksCooking = useTracksCooking();
   const texts = useDiaryTexts();
   const [saveDish] = useSaveDishMutation();
   const {busy: saving, failure, send} = useSending();
   const [dividing, setDividing] = useState(false);
   const [typed, setTyped] = useState<Typed[]>(() => dish.pots.map((pot, index) => ({
-    way: index === 0 && dish.emptyPot && pot.source !== 'WEIGHED' ? 'pot' : 'food',
-    food: pot.source === 'WEIGHED' ? String(pot.grams) : '', full: '', left: '',
-    empty: index === 0 && dish.emptyPot ? String(dish.emptyPot) : '',
+    way: pot.source === 'WEIGHED' ? 'food' : 'pot',
+    food: pot.source === 'WEIGHED' ? String(pot.grams) : '', full: '', empty: '', left: '',
     plates: plates[index] ? String(plates[index]) : '',
   })));
 
-  const weighed = dish.pots.map((pot, index) => needsWeight(pot) ? weightOf(typed[index]) : null);
+  // Of the others somebody types what they weigh empty.
+  const isPotChosen = (index: number) => index === 0 && dish.dishId !== null && tracksCooking;
+  const weighed = dish.pots.map((pot, index) => !needsWeight(pot) ? null :
+    weightOf({...typed[index], ...(isPotChosen(index) && {empty: String(dish.emptyPot ?? '')})}));
 
   const save = () => send(() => saveDish({dish: dishRef,
-    change: dishChange(dish, {weighed: weighed.map((grams) => grams ?? null)})}).unwrap(), onBack);
+    change: dishChange(dish, {weighed: weighed.map((grams) => grams ?? null)})}).unwrap(), onSaved);
 
   // Inside, so what was typed is still there on coming back.
   if (dividing) {
@@ -133,7 +141,7 @@ export const DishWeight = ({dishRef, dish, plates, onBack, onDismiss}: Props) =>
                 {way === 'pot' &&
                   <View style={styles.fields}>
                     {field('full', t('diary.dish.potWithFood'))}
-                    {field('empty', t('diary.dish.emptyPot'))}
+                    {isPotChosen(index) ? <PotField dishId={dish.dishId!} style={styles.pot} /> : field('empty', t('diary.dish.emptyPot'))}
                   </View>}
                 {way === 'left' &&
                   <View style={styles.fields}>
@@ -158,5 +166,6 @@ export const DishWeight = ({dishRef, dish, plates, onBack, onDismiss}: Props) =>
 
 const styles = StyleSheet.create({
   fields: {flexDirection: 'row', flexWrap: 'wrap', gap: 12},
+  pot: {flexBasis: '100%'},
   pots: {alignSelf: 'flex-start'},
 });

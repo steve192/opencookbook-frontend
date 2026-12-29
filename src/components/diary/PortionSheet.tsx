@@ -16,6 +16,7 @@ import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {scaleNutrients} from '../../helper/nutrition';
 import {typedAmount} from '../../helper/typedNumber';
 import {withPortal} from '../../helper/withPortal';
+import {showDiaryDay} from '../../navigation/showDiaryDay';
 import {portionWayChosen} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {useAppTheme} from '../../styles/CentralStyles';
@@ -53,7 +54,8 @@ interface Props extends AfterCooking {
 }
 
 /**
- * Asks how much somebody had of what was cooked. Without knowing its calories, it asks for those instead.
+ * Asks how much somebody had of what was cooked and then shows it in the diary. Without knowing its calories, it asks
+ * for those instead.
  *
  * @param {Props} props what was cooked, and when it was eaten
  * @return {JSX.Element} the sheet
@@ -79,7 +81,11 @@ export const PortionSheet = (props: Props) => {
   if (!serving) {
     return (
       <JustCaloriesDialog of={eaten}
-        why={t('diary.portion.unknown')} day={props.day} meal={meal} onClose={props.onClose} onAdded={props.onAdded}
+        why={t('diary.portion.unknown')} day={props.day} meal={meal} onClose={props.onClose}
+        onAdded={() => {
+          props.onAdded?.();
+          showDiaryDay(props.day);
+        }}
         onNotEatingYet={props.onNotEatingYet} />
     );
   }
@@ -153,11 +159,13 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
     add(added);
     props.onAdded?.();
     props.onClose();
+    showDiaryDay(day);
   };
 
   if (dish && weighingDish) {
     return (
-      <DishWeight key={division} dishRef={dishRef} dish={dish} onDismiss={props.onClose} onBack={() => setWeighingDish(false)}
+      <DishWeight key={division} dishRef={dishRef} dish={dish} onDismiss={props.onClose}
+        onSaved={() => setWeighingDish(false)} onBack={() => setWeighingDish(false)}
         plates={dish.pots.map((_, index) => total(plates.map((each) => each[index] ?? 0)))} />
     );
   }

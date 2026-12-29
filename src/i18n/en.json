@@ -404,7 +404,7 @@
         "sharedTitle": "Our note",
         "add": "Add a note",
         "placeholder": "e.g. Less salt next time",
-        "remember": "Remember for next time"
+        "remember": "Note for next time"
       },
       "moreActions": "More",
       "sharing": {
@@ -2561,8 +2561,6 @@
       "withoutRecipe": "Cook without a recipe",
       "withoutRecipeHint": "Just add what goes in",
       "unnamed": "What you cooked on {{day}}",
-      "product": "Product",
-      "averageValue": "Average value",
       "noCalories": "No calories known",
       "amountUnclear": "Amount unclear",
       "added": "Added",
@@ -2584,12 +2582,8 @@
       "addNamedHint": "We won't know its calories",
       "allIngredients": "All ingredients",
       "total": "All together",
-      "products_one": "{{count}} product",
-      "products_other": "{{count}} products",
-      "averages_one": "{{count}} average value",
-      "averages_other": "{{count}} average values",
       "notCounted": "Not counted: {{names}}",
-      "remember": "Remember it like this for next time",
+      "remember": "Keep these changes for next time",
       "waitsInDiary": "We'll keep it in your diary until you eat",
       "name": "What are you cooking?",
       "namePlaceholder": "Vegetable stir-fry",
@@ -2599,18 +2593,25 @@
       "keepAsRecipe": "Also keep it as a recipe",
       "needsName": "It needs a name for that.",
       "emptyPot": "The pot is still empty",
-      "emptyPotHint": "Add whatever goes in, one by one. You can stop any time and carry on later."
+      "emptyPotHint": "Add whatever goes in, one by one. You can stop any time and carry on later.",
+      "howQuestion": "How are you cooking it today?",
+      "aboutEnergy": "about {{energy}}",
+      "scanFor": "Scan your product for {{name}}",
+      "amountLikeWritten": "{{amount}} like the recipe",
+      "worthScanning": "Even more exact with the barcode of: {{names}}",
+      "hintTitle": "Cooking it a bit differently?",
+      "hint": "Tap an ingredient to change it. If the package has a barcode, scan it and the nutrition values will match your product."
     },
     "pot": {
-      "cookingIn": "Cooking in",
       "choose": "Choose pot",
-      "title": "What are you cooking in?",
-      "hint": "We'll take off its empty weight at the end.",
+      "title": "Which pot is the food in?",
+      "hint": "We'll take off what the pot weighs empty.",
       "new": "Another pot",
-      "newHint": "Weigh it now, while it's empty. We'll remember it for next time.",
+      "newHint": "How much does the pot weigh when it's empty? We'll remember it for next time.",
       "name": "Name, like \"Big pot\"",
       "weight": "Empty weight",
-      "unknown": "I don't know"
+      "unknown": "I don't know",
+      "pot": "Pot"
     },
     "unfinished": {
       "now": "Cooking now",
@@ -2624,6 +2625,14 @@
       "hint": "Leftovers, or something you forgot to add",
       "search": "Search by name",
       "none": "Nothing you cooked has been saved yet."
+    },
+    "weigh": {
+      "title": "Weigh the finished dish",
+      "optional": "(optional)",
+      "before": "before",
+      "after": "after",
+      "sameCalories": "Still {{energy}}",
+      "why": "Water evaporates while you cook. The food gets lighter, but the calories stay. With its weight we know better what ends up on your plate."
     }
   }
 }

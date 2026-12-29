@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
-import {Keyboard, Pressable, StyleProp, View, ViewStyle} from 'react-native';
-import {TextInput} from 'react-native-paper';
+import {Keyboard, StyleProp, ViewStyle} from 'react-native';
+import {ChoiceField} from './ChoiceField';
 import {Option, SelectionPopupModal} from './SelectionPopupModal';
 
 
@@ -38,19 +38,7 @@ export const SelectionPopup = (props: Props) => {
 
   return (
     <>
-      <Pressable
-        style={props.style}
-        onPress={() => openModal()}>
-        <View pointerEvents="none">
-          {/* Display only: a field that can take focus gets it from Android without a tap */}
-          <TextInput
-            label={props.label}
-            dense={props.dense}
-            mode="outlined"
-            editable={false}
-            value={props.value}/>
-        </View>
-      </Pressable>
+      <ChoiceField label={props.label} value={props.value} dense={props.dense} style={props.style} onPress={openModal} />
 
       {modalVisible && <SelectionPopupModal
         title={props.label}

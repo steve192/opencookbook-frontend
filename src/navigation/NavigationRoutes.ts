@@ -56,9 +56,13 @@ export type MainNavigationProps = {
     /** By id rather than the recipe itself: parameters go into the address bar, where a recipe is "[object Object]". */
     /**
      * Without scaledServings, cooking is for the servings the recipe itself says. `dishId` goes on with what is tracked for
-     * the diary already.
+     * the diary already; `forDiary` tracks it without asking whether to. The meal of the week plan and `meal` are where in
+     * the diary it goes.
      */
-    GuidedCookingScreen: { recipeId: number, scaledServings?: number, initialStep?: number, dishId?: number } & ScanAnswer
+    GuidedCookingScreen: {
+      recipeId: number, scaledServings?: number, initialStep?: number, dishId?: number, forDiary?: boolean, plannedMealId?: string,
+      meal?: DiaryMeal,
+    } & ScanAnswer
     /** Without `dishId` it starts with the first ingredient. `day` and `meal` are where in the diary it goes. */
     CookFreelyScreen: (Partial<DiaryPlace> & { dishId?: number, title?: string, plannedMealId?: string } & ScanAnswer) | undefined
     HouseholdScreen: { householdId: string }
@@ -105,7 +109,8 @@ export type OverviewNavigationProps = {
     RecipesListScreen: NavigatorScreenParams<RecipeScreenNavigation>,
     WeeklyScreen: undefined,
     ShoppingScreen: undefined,
-    DiaryScreen: undefined,
+    /** Shows that day once. */
+    DiaryScreen: { day?: string } | undefined,
     MoreScreen: undefined,
 }
 

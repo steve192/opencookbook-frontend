@@ -35,7 +35,9 @@ export const GuidedCookingScreen = (props: Props) => {
 };
 
 const GuidedCooking = ({navigation, route, recipe}: Props & {recipe: Recipe}) => {
-  const {recipeId, initialStep, scaledServings = recipe.servings} = route.params;
+  const {recipeId, initialStep, scaledServings = recipe.servings, plannedMealId, meal} = route.params;
+  // Without steps there is nothing to just cook.
+  const forDiary = route.params.forDiary || recipe.preparationSteps.length === 0;
   // Kept here, as a timer notification opens the screen anew without it.
   const [dishId, setDishId] = useState(route.params.dishId);
   // From a timer's notification.
@@ -51,7 +53,10 @@ const GuidedCooking = ({navigation, route, recipe}: Props & {recipe: Recipe}) =>
   const checklist = useCheckedIngredients();
 
   if (dishId !== undefined) {
-    return <TrackedCooking dishId={dishId} recipe={recipe} navigation={navigation} initialStep={initialStep} />;
+    return (
+      <TrackedCooking dishId={dishId} recipe={recipe} navigation={navigation} initialStep={initialStep} plannedMealId={plannedMealId}
+        meal={meal} />
+    );
   }
 
   const finish = () => {
@@ -80,8 +85,9 @@ const GuidedCooking = ({navigation, route, recipe}: Props & {recipe: Recipe}) =>
         renderStepIngredients={(indexes) => indexes.length > 0 ? list(indexes) : <NothingForStep />}
         renderOtherIngredients={list} />
       {tracksCooking && comesBack && !justCooking && <JoinCooking recipeId={recipeId} onTrack={setDishId} />}
-      {tracksCooking && !comesBack && asks && startedOnline && !justCooking &&
-        <CookingQuestion recipe={recipe} servings={scaledServings} onTrack={setDishId} onJustCook={() => setJustCooking(true)} />}
+      {tracksCooking && !comesBack && (asks || forDiary) && startedOnline && !justCooking &&
+        <CookingQuestion recipe={recipe} servings={scaledServings} forDiary={forDiary} onTrack={setDishId}
+          onJustCook={() => setJustCooking(true)} onBack={navigation.goBack} />}
     </>
   );
 };

@@ -15,17 +15,20 @@ interface Props {
   meal?: DiaryMeal;
   /** Closed without an answer, so the dish stays unfinished. */
   onBack: () => void;
-  onDone: () => void;
+  /** Cooking is over, before the diary or whatever comes next is shown. */
+  onDone?: () => void;
+  onEatLater: () => void;
 }
 
 // Asks how much somebody had of what they just cooked, unless they eat later.
-export const FinishedDish = ({dish, plannedMealId, day, meal, onBack, onDone}: Props) => {
+export const FinishedDish = ({dish, plannedMealId, day, meal, onBack, onDone, onEatLater}: Props) => {
   const {t} = useTranslation('translation');
   const [changeCooking] = useChangeCookingMutation();
   const {id: dishId, recipeId, title, cookedOn} = dish;
   const eatLater = () => {
     changeCooking({id: dishId, change: {notEatingYet: true}}).unwrap().then(() => {
-      onDone();
+      onDone?.();
+      onEatLater();
       SnackbarUtil.show({message: t('diary.cooking.waitsInDiary')});
     }, (error) => SnackbarUtil.show({message: t(errorMessageKey(error))}));
   };

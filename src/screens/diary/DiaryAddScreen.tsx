@@ -142,7 +142,7 @@ interface ResultsProps {
   onAsk: (asked: Asked) => void;
 }
 
-// Your own recipes first, then plain foods, then what comes in packages.
+// Your own recipes first, then products, then plain foods.
 const Results = ({text, onAsk}: ResultsProps) => {
   const {t} = useTranslation('translation');
   const readable = useReadableRecipes();

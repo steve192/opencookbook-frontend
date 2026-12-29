@@ -20,7 +20,7 @@ import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiaryEarlierScreen'>;
 
 // Everything cooked at home before a day, the latest first.
-export const DiaryEarlierScreen = ({navigation, route}: Props) => {
+export const DiaryEarlierScreen = ({route}: Props) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const {day, meal} = route.params;
@@ -42,7 +42,7 @@ export const DiaryEarlierScreen = ({navigation, route}: Props) => {
       {dishes?.length === 0 && <HintText>{t(query === '' ? 'diary.earlier.none' : 'diary.add.nothing')}</HintText>}
       {error && <HintText>{t(errorMessageKey(error))}</HintText>}
       {asked &&
-        <PortionSheet of={{...asked, plannedMealId: null}} day={day} meal={meal} onAdded={navigation.goBack} onClose={() => setAsked(undefined)} />}
+        <PortionSheet of={{...asked, plannedMealId: null}} day={day} meal={meal} onClose={() => setAsked(undefined)} />}
     </PageFrame>
   );
 };

@@ -6,11 +6,12 @@ import {DiaryFood} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, Cooking} from '../../api/types/diaryCooking';
 import {newClientId} from '../../helper/clientId';
 import {
-  asWritten, calorieSourceOf, draftSourceOf, IngredientDraft, ingredientChange, isDifferent, shownName, withFood, writtenInstead,
+  asWritten, IngredientDraft, ingredientChange, missingOf, sameAmount, withFood, writtenInstead,
 } from '../../helper/diary/cooking';
 import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useFoodSearch} from '../../helper/diary/useFoodSearch';
 import {comparableText} from '../../helper/ingredientMatching';
+import {amountLabel} from '../../helper/servings';
 import {INGREDIENT_WORD_MAX_LENGTH} from '../../helper/nameLimits';
 import {typedAmount} from '../../helper/typedNumber';
 import {useDelayed} from '../../helper/useDelayed';
@@ -25,7 +26,7 @@ import {ListRow} from '../ListRow';
 import {Popup, PopupButton} from '../Popup';
 import {HintText} from '../QuestionSection';
 import {SelectionPopup} from '../SelectionPopup';
-import {SourceLine} from './CookedIngredients';
+import {CalorieLines} from './CalorieLines';
 
 interface Props {
   /** Left out for something new. */
@@ -92,7 +93,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
 
   if (choosing || !draft) {
     return (
-      <FoodChoice visible={visible} initial={ingredient && shownName(ingredient)} onScan={props.onScan} onDismiss={props.onClose}
+      <FoodChoice visible={visible} initial={ingredient?.name} onScan={props.onScan} onDismiss={props.onClose}
         onBack={draft && (() => setChoosing(false))} onFood={choose}
         onName={(name) => change({name, product: null, per100: null, amount: draft?.amount ?? null, unit: draft?.unit ?? null}, true)} />
     );
@@ -102,7 +103,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
   const id = ingredient?.id ?? newId;
   const save = (then: () => void) => send(() => props.onSave(id, ingredientChange(draft, ingredient?.step ?? props.step)), (dish) => {
     const saved = dish.ingredients.find((each) => each.id === id);
-    if (exchanged && !unclear && saved && calorieSourceOf(saved) === 'UNKNOWN_AMOUNT') {
+    if (exchanged && !unclear && saved && missingOf(saved) === 'AMOUNT') {
       setUnclear(true);
     } else {
       then();
@@ -124,16 +125,21 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
       label: `${t('diary.food.wholePackage')} (${texts.measured(packageSize, product.unit)})`,
       draft: {...draft, amount: packageSize, unit: unitSymbol(product.unit)},
     }] : []),
-    ...(current && written && isDifferent(current) ? [{
+    ...(written && written.amount !== null && !sameAmount(draft, written) ? [{
+      label: t('diary.cooking.amountLikeWritten', {amount: amountLabel(written, texts.locale)}),
+      draft: {...draft, amount: written.amount, unit: written.unit},
+    }] : []),
+    ...(written && draft.name !== written.name ? [{
       label: t('diary.cooking.likeWritten'),
       draft: asWritten(written),
     }] : []),
   ];
   const instead = current && writtenInstead(current, texts.locale);
-  const source = exchanged || !ingredient ? draftSourceOf(draft) : calorieSourceOf(ingredient);
+  const unknownFood = !product && per100 === null ? 'FOOD' : undefined;
+  const missing = unclear ? 'AMOUNT' : exchanged || !ingredient ? unknownFood : missingOf(ingredient);
 
   return (
-    <Popup testID='cooked-ingredient-dialog' visible={visible} title={shownName(draft)} busy={busy} onDismiss={props.onClose}
+    <Popup testID='cooked-ingredient-dialog' visible={visible} title={draft.name} busy={busy} onDismiss={props.onClose}
       actions={<>
         {!ingredient && <PopupButton testID='next-ingredient' disabled={busy || !isReadable} onPress={() => save(another)}>
           {t('diary.cooking.nextOne')}
@@ -172,7 +178,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
         <View style={styles.texts}>
           {per100?.energyKcal != null &&
             <Text variant="bodyMedium">{t('diary.food.per100', {energy: texts.kcal(per100.energyKcal), unit: unitSymbol(per100.unit)})}</Text>}
-          <SourceLine source={unclear ? 'UNKNOWN_AMOUNT' : source} />
+          <CalorieLines product={product?.name} missing={missing} />
         </View>
         <IconButton testID='scan-ingredient' icon="barcode-scan" accessibilityLabel={t('diary.add.scan')} onPress={props.onScan} />
         <Button compact testID='other-food' textColor={colors.primaryText} onPress={() => setChoosing(true)}>{t('diary.cooking.otherFood')}</Button>

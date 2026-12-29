@@ -37,10 +37,8 @@ interface Props {
   renderStepIngredients: (indexes: number[], step: number) => React.ReactNode;
   /** Ingredients of other steps, or of none. */
   renderOtherIngredients: (indexes: number[], greyedOut?: boolean) => React.ReactNode;
-  /** On top of the first step. */
-  before?: React.ReactNode;
   /** One more page after the steps. */
-  lastPage?: {title: string, content: React.ReactNode};
+  lastPage?: {title: string, content: (shown: boolean) => React.ReactNode};
   onFinish: () => void;
 }
 
@@ -175,7 +173,6 @@ export const CookingSteps = (props: Props) => {
 
     return (
       <AppScrollView key={stepIndex} contentContainerStyle={[CentralStyles.contentContainer, styles.content]}>
-        {stepIndex === 0 && props.before}
         {!!recipe.note &&
           <NoteCard recipe={recipe} expanded={noteOpen} onPress={() => setNoteOpen(!noteOpen)} />
         }
@@ -252,7 +249,7 @@ export const CookingSteps = (props: Props) => {
           ...steps.map((step, stepIndex) => renderStepPage(step, stepIndex)),
           ...(props.lastPage ? [
             <AppScrollView key="last" contentContainerStyle={[CentralStyles.contentContainer, styles.content]}>
-              {props.lastPage.content}
+              {props.lastPage.content(onLastPage)}
             </AppScrollView>,
           ] : []),
         ]}

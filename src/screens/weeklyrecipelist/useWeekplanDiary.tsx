@@ -8,6 +8,7 @@ import {PortionOf, PortionSheet} from '../../components/diary/PortionSheet';
 import {dayEnergy} from '../../helper/diary/dayEnergy';
 import {isInDiary, servingOf} from '../../helper/diary/dishes';
 import {targetOn} from '../../helper/diary/entries';
+import {useCooksFirst} from '../../helper/diary/useCooksFirst';
 import {useDiaryWeek} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useFoodDiary} from '../../helper/diary/useFoodDiary';
@@ -28,7 +29,7 @@ const plannedMealOf = ({id, recipeId}: WeekplanDayRecipeInfo) => ({plannedMealId
 
 /**
  * @param {string} weekKey the Monday of the week shown
- * @param {Function} onCook starts cooking a meal that has no recipe
+ * @param {Function} onCook starts cooking a meal
  * @return {object} what the diary adds to a day, undefined for somebody without one or while it was never read, whether
  *   that includes calories, and the dialog asking for a portion
  */
@@ -38,7 +39,9 @@ export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: We
   const texts = useDiaryTexts();
   const {on} = useFoodDiary();
   const wanted = useAppSelector((state) => state.diary.caloriesInWeekplan);
+  const asksWhenCooking = useAppSelector((state) => state.diary.askWhenCooking);
   const tracksCooking = useTracksCooking();
+  const cooksFirst = useCooksFirst();
   const online = useIsOnline();
   const {entries: known, targets} = useDiaryWeek(on ? weekKey : undefined);
   const entries = known ?? [];
@@ -75,6 +78,9 @@ export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: We
     </Pressable>
   );
 
+  const cookLink = (day: string, meal: WeekplanDayRecipeInfo) =>
+    link('weekplan-cook', 'pot-steam-outline', t('diary.weekplan.cook'), () => onCook(day, meal));
+
   const diaryOf = (day: string, meals: WeekplanDayRecipeInfo[]): DiaryOfDay => {
     const summary = wanted && summaryOf(day, meals);
     return {
@@ -85,8 +91,7 @@ export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: We
         if (recipeId === null) {
           return (
             <View style={styles.meal}>
-              {had ? factLine(t('diary.weekplan.inDiary')) :
-                tracksCooking && online && link('weekplan-cook', 'pot-steam-outline', t('diary.weekplan.cook'), () => onCook(day, meal))}
+              {had ? factLine(t('diary.weekplan.inDiary')) : tracksCooking && online && cookLink(day, meal)}
             </View>
           );
         }
@@ -94,13 +99,16 @@ export const useWeekplanDiary = (weekKey: string, onCook: (day: string, meal: We
           return null;
         }
         const energy = kcalOfRecipe.get(recipeId);
+        const cookedOn = meal.leftoverOf ?? day;
+        const toCook = asksWhenCooking && cooksFirst(recipes?.find(({id}) => id === recipeId), cookedOn);
         // Not both: what somebody had is rarely exactly one serving.
         const fact = had ? t('diary.weekplan.inDiary') : energy !== undefined && texts.kcal(energy);
         return (
           <View style={styles.meal}>
             {fact && factLine(fact)}
-            {!had && day <= today && link('weekplan-add-to-diary', 'notebook-plus-outline', t('diary.weekplan.add'),
-                () => setAsked({day, of: {recipeId, plannedMealId, title: meal.title, cookedOn: meal.leftoverOf ?? day}}))}
+            {!had && day <= today && (toCook ? cookLink(day, meal) :
+              link('weekplan-add-to-diary', 'notebook-plus-outline', t('diary.weekplan.add'),
+                  () => setAsked({day, of: {recipeId, plannedMealId, title: meal.title, cookedOn}})))}
           </View>
         );
       },

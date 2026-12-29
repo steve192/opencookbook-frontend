@@ -6,15 +6,15 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Checkbox, Icon, Surface, Text, TextInput} from 'react-native-paper';
 import {useGetOpenDishesQuery} from '../api/endpoints/diary';
 import {
-  useChangeCookingMutation, useChangePotMutation, useKeepAsRecipeMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
+  useChangeCookingMutation, useKeepAsRecipeMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
   useStartCookingMutation,
 } from '../api/endpoints/diaryCooking';
 import {Cooking} from '../api/types/diaryCooking';
 import {AddIngredientButton, CookedIngredients} from '../components/cooking/CookedIngredients';
 import {DishTotal} from '../components/cooking/DishTotal';
 import {FinishedDish} from '../components/cooking/FinishedDish';
-import {PotRow} from '../components/cooking/PotRow';
 import {useIngredientDialog} from '../components/cooking/useIngredientDialog';
+import {WeighDish} from '../components/cooking/WeighDish';
 import {CountStepper} from '../components/CountStepper';
 import {PageFrame} from '../components/PageFrame';
 import {QueryFallback} from '../components/QueryFallback';
@@ -59,7 +59,6 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
   const {day, meal, plannedMealId, title: planned} = route.params ?? {};
   const [startCooking] = useStartCookingMutation();
   const [changeCooking] = useChangeCookingMutation();
-  const [changePot] = useChangePotMutation();
   const [saveIngredient] = useSaveCookedIngredientMutation();
   const [removeIngredient] = useRemoveCookedIngredientMutation();
   const [keepAsRecipe] = useKeepAsRecipeMutation();
@@ -110,7 +109,7 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
     navigation.setParams({dishId: id});
     return id;
   };
-  const {change, add, dialog} = useIngredientDialog(
+  const {change, scan, add, dialog} = useIngredientDialog(
       async (id, changed) => saveIngredient({dishId: await startedDishId(), id, change: changed}).unwrap(),
       (id) => removeIngredient({dishId: dish!.id, id}).unwrap());
 
@@ -118,11 +117,10 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
     await save(of);
     setFinished(true);
   };
-  const done = (of: Cooking) => {
+  const keepIfWanted = (of: Cooking) => {
     if (keeping && named) {
       keepAsRecipe(of.id).unwrap().catch(failed);
     }
-    navigation.goBack();
   };
 
   return (
@@ -137,10 +135,9 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
         {dish && dish.ingredients.length > 0 ?
           <>
             <View>
-              <CookedIngredients hasRecipe={false} ingredients={dish.ingredients} onChange={change} />
+              <CookedIngredients explained hasRecipe={false} ingredients={dish.ingredients} onChange={change} onScan={scan} />
               <AddIngredientButton onPress={() => add(null)} />
             </View>
-            <PotRow potId={dish.potId} onChange={(potId) => changePot({id: dish.id, potId}).unwrap()} />
             <DishTotal dish={dish} />
             {!dish.remembered &&
               <View>
@@ -149,6 +146,7 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
                   onPress={() => setKeeping(!keeping)} />
                 {!named && <HintText>{t('diary.cooking.needsName')}</HintText>}
               </View>}
+            <WeighDish shown dish={dish} />
           </> :
           <EmptyPot onAdd={() => add(null)} />}
       </PageFrame>
@@ -161,7 +159,7 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: Cooking}) => {
       {dialog}
       {finished && dish &&
         <FinishedDish dish={dish} plannedMealId={plannedMealId} day={cookedOn(day)} meal={meal}
-          onBack={() => setFinished(false)} onDone={() => done(dish)} />}
+          onBack={() => setFinished(false)} onDone={() => keepIfWanted(dish)} onEatLater={navigation.goBack} />}
     </Surface>
   );
 };

@@ -16,7 +16,7 @@ import {ListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
 import {PeriodBar} from '../../components/PeriodBar';
 import {QueryFallback} from '../../components/QueryFallback';
-import {addDays} from '../../helper/diary/days';
+import {addDays, daysBetween} from '../../helper/diary/days';
 import {DIARY_MEALS, energyOf, targetOn} from '../../helper/diary/entries';
 import {useDiaryDay} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
@@ -32,7 +32,7 @@ type Props = CompositeScreenProps<
 >;
 
 // What somebody ate on a day, and what of it is still open.
-export const DiaryScreen = ({navigation}: Props) => {
+export const DiaryScreen = ({navigation, route}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
@@ -48,6 +48,14 @@ export const DiaryScreen = ({navigation}: Props) => {
     setRefreshing(true);
     void Promise.all([refetch(), refetchDishes()]).finally(() => setRefreshing(false));
   };
+
+  const shownDay = route.params?.day;
+  useEffect(() => {
+    if (shownDay !== undefined) {
+      setDaysAgo(Math.max(0, daysBetween(shownDay, today)));
+      navigation.setParams({day: undefined});
+    }
+  }, [shownDay]);
 
   useEffect(() => {
     const applyHeaderOptions = () => setAppbarOptions(navigation.getParent(), {

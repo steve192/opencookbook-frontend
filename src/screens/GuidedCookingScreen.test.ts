@@ -13,7 +13,7 @@ const askWhetherCooked = vi.fn();
 const withUndo = vi.fn();
 
 vi.mock('../api/endpoints/recipes', () => ({
-  useRecipe: () => ({data: {id: 1, servings: 4, neededIngredients: [], lastCookedOn: null}}),
+  useRecipe: () => ({data: {id: 1, servings: 4, preparationSteps: ['Stir'], neededIngredients: [], lastCookedOn: null}}),
 }));
 vi.mock('../components/cooking/CookingQuestion', () => ({CookingQuestion: vi.fn(() => null)}));
 vi.mock('../components/cooking/CookingSteps', () => ({CookingSteps: vi.fn(() => null)}));
@@ -86,6 +86,15 @@ describe('cooking mode', () => {
 
     expect(askWhetherCooked).not.toHaveBeenCalled();
     expect(withUndo).toHaveBeenCalled();
+  });
+
+  it('tracks a meal picked in the diary even where asking is turned off', () => {
+    account.asks = false;
+    render(screen({forDiary: true, plannedMealId: 'm1'}));
+    expect(question().forDiary).toBe(true);
+    act(() => question().onTrack(7));
+
+    expect(vi.mocked(TrackedCooking).mock.lastCall![0]).toMatchObject({dishId: 7, plannedMealId: 'm1'});
   });
 
   it('tracks the dish it was answered with', () => {

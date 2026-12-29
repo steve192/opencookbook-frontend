@@ -1,10 +1,11 @@
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Checkbox, Divider} from 'react-native-paper';
+import {Checkbox} from 'react-native-paper';
 import {
-  useChangeCookingMutation, useChangePotMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
+  useChangeCookingMutation, useRemoveCookedIngredientMutation, useSaveCookedIngredientMutation,
 } from '../../api/endpoints/diaryCooking';
+import {DiaryMeal} from '../../api/types/diary';
 import {Cooking} from '../../api/types/diaryCooking';
 import {Recipe} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
@@ -21,14 +22,17 @@ import {CookingSteps} from './CookingSteps';
 import {DishTotal} from './DishTotal';
 import {FinishedDish} from './FinishedDish';
 import {NothingForStep} from './NothingForStep';
-import {PotRow} from './PotRow';
 import {useIngredientDialog} from './useIngredientDialog';
+import {WeighDish} from './WeighDish';
 
 interface Props {
   recipe: Recipe;
   dishId: number;
   navigation: NativeStackNavigationProp<MainNavigationProps, 'GuidedCookingScreen'>;
   initialStep?: number;
+  plannedMealId?: string;
+  /** Left out, the time of day decides. */
+  meal?: DiaryMeal;
 }
 
 // Cooking a recipe for the diary: what goes in can be changed in every step, and is eaten at the end.
@@ -37,17 +41,16 @@ export const TrackedCooking = ({dishId, ...props}: Props) => {
   return dish ? <Steps {...props} dish={dish} /> : <QueryFallback error={error} onRetry={refetch} />;
 };
 
-const Steps = ({recipe, dish, navigation, initialStep}: Omit<Props, 'dishId'> & {dish: Cooking}) => {
+const Steps = ({recipe, dish, navigation, initialStep, plannedMealId, meal}: Omit<Props, 'dishId'> & {dish: Cooking}) => {
   const {t} = useTranslation('translation');
   const [changeCooking] = useChangeCookingMutation();
-  const [changePot] = useChangePotMutation();
   const [saveIngredient] = useSaveCookedIngredientMutation();
   const [removeIngredient] = useRemoveCookedIngredientMutation();
   const markAsCooked = useMarkAsCooked();
   const checklist = useCheckedIngredients<string>();
   const [finished, setFinished] = useState(false);
   const {id: dishId, cookedOn} = dish;
-  const {change, add, dialog} = useIngredientDialog(
+  const {change, scan, add, dialog} = useIngredientDialog(
       (id, changed) => saveIngredient({dishId, id, change: changed}).unwrap(),
       (id) => removeIngredient({dishId, id}).unwrap());
 
@@ -62,40 +65,39 @@ const Steps = ({recipe, dish, navigation, initialStep}: Omit<Props, 'dishId'> & 
     setFinished(true);
   };
 
-  const pot = (
-    <PotRow potId={dish.potId} onChange={(potId) => changePot({id: dishId, potId}).unwrap()} />
+  const list = (ingredients: Cooking['ingredients'], look: {ticked?: boolean, explained?: boolean} = {}) => (
+    <CookedIngredients hasRecipe explained={look.explained} ingredients={ingredients} onChange={change} onScan={scan}
+      checklist={look.ticked ? checklist : undefined} />
   );
-  const list = (ingredients: Cooking['ingredients'], ticked = true) =>
-    <CookedIngredients hasRecipe ingredients={ingredients} onChange={change} checklist={ticked ? checklist : undefined} />;
 
   return (
     <>
-      <CookingSteps recipe={recipe} navigation={navigation} initialStep={initialStep} before={pot} onFinish={finish}
+      <CookingSteps recipe={recipe} navigation={navigation} initialStep={initialStep} onFinish={finish}
         renderStepIngredients={(indexes, step) => {
           const ingredients = [...cookedAt(dish, indexes), ...addedIn(dish, step)];
           return (
             <>
-              {ingredients.length > 0 ? list(ingredients) : <NothingForStep />}
+              {ingredients.length > 0 ? list(ingredients, {ticked: true, explained: true}) : <NothingForStep />}
               <AddIngredientButton onPress={() => add(step)} />
             </>
           );
         }}
-        renderOtherIngredients={(indexes) => list(cookedAt(dish, indexes))}
-        lastPage={{title: t('diary.cooking.allIngredients'), content: (
+        renderOtherIngredients={(indexes) => list(cookedAt(dish, indexes), {ticked: true})}
+        lastPage={{title: t('diary.cooking.allIngredients'), content: (shown) => (
           <>
-            {list(dish.ingredients, false)}
+            {list(dish.ingredients, {explained: true})}
             <AddIngredientButton onPress={() => add(null)} />
-            <Divider />
-            {pot}
             <DishTotal dish={dish} />
             {dish.ingredients.some(isDifferent) &&
               <Checkbox.Item testID='remember-cooking' mode="android" position="leading" labelStyle={{textAlign: 'left'}}
                 label={t('diary.cooking.remember')} status={dish.remembered ? 'checked' : 'unchecked'} onPress={remember} />}
+            <WeighDish dish={dish} shown={shown} />
           </>
         )}} />
       {dialog}
       {finished &&
-        <FinishedDish dish={dish} day={todayKey()} onBack={() => setFinished(false)} onDone={navigation.goBack} />}
+        <FinishedDish dish={dish} plannedMealId={plannedMealId} day={todayKey()} meal={meal} onBack={() => setFinished(false)}
+          onEatLater={navigation.goBack} />}
     </>
   );
 };

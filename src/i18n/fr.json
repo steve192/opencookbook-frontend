@@ -406,7 +406,7 @@
         "sharedTitle": "Notre note",
         "add": "Ajouter une note",
         "placeholder": "p. ex. Moins de sel la prochaine fois",
-        "remember": "À retenir pour la prochaine fois"
+        "remember": "Note pour la prochaine fois"
       },
       "moreActions": "Plus",
       "sharing": {
@@ -2563,8 +2563,6 @@
       "withoutRecipe": "Cuisiner sans recette",
       "withoutRecipeHint": "Ajoute simplement ce que tu mets dedans",
       "unnamed": "Cuisiné le {{day}}",
-      "product": "Produit",
-      "averageValue": "Valeur moyenne",
       "noCalories": "Calories inconnues",
       "amountUnclear": "Quantité à préciser",
       "added": "Ajouté",
@@ -2586,12 +2584,8 @@
       "addNamedHint": "On ne connaîtra pas ses calories",
       "allIngredients": "Tous les ingrédients",
       "total": "En tout",
-      "products_one": "{{count}} produit",
-      "products_other": "{{count}} produits",
-      "averages_one": "{{count}} valeur moyenne",
-      "averages_other": "{{count}} valeurs moyennes",
       "notCounted": "Non compté : {{names}}",
-      "remember": "Retenir pour la prochaine fois",
+      "remember": "Garder ces changements pour la prochaine fois",
       "waitsInDiary": "Ton plat t’attend dans ton journal",
       "name": "Que cuisines-tu ?",
       "namePlaceholder": "Poêlée de légumes",
@@ -2601,18 +2595,25 @@
       "keepAsRecipe": "Enregistrer aussi comme recette",
       "needsName": "Pour cela, il faut lui donner un nom.",
       "emptyPot": "La casserole est encore vide",
-      "emptyPotHint": "Ajoute ce que tu mets dedans, au fur et à mesure. Tu peux t’arrêter et reprendre plus tard."
+      "emptyPotHint": "Ajoute ce que tu mets dedans, au fur et à mesure. Tu peux t’arrêter et reprendre plus tard.",
+      "howQuestion": "Comment le cuisines-tu aujourd’hui ?",
+      "aboutEnergy": "environ {{energy}}",
+      "scanFor": "Scanner ton produit pour {{name}}",
+      "amountLikeWritten": "{{amount}} comme la recette",
+      "worthScanning": "Encore plus précis avec le code-barres de : {{names}}",
+      "hintTitle": "Tu cuisines un peu autrement ?",
+      "hint": "Touche un ingrédient pour le modifier. Si l’emballage a un code-barres, scanne-le : les valeurs nutritionnelles seront plus précises."
     },
     "pot": {
-      "cookingIn": "Cuisson dans",
-      "choose": "Choisir",
-      "title": "Dans quoi cuisines-tu ?",
-      "hint": "On retirera son poids à vide à la fin.",
+      "choose": "Choisir la casserole",
+      "title": "Dans quelle casserole est le plat ?",
+      "hint": "On retire le poids de la casserole vide.",
       "new": "Une autre casserole",
-      "newHint": "Pèse-la maintenant, tant qu’elle est vide. On s’en souviendra pour la prochaine fois.",
+      "newHint": "Combien pèse la casserole vide ? On s’en souviendra pour la prochaine fois.",
       "name": "Nom, par ex. « Grande casserole »",
       "weight": "Poids à vide",
-      "unknown": "Je ne sais pas"
+      "unknown": "Je ne sais pas",
+      "pot": "Casserole"
     },
     "unfinished": {
       "now": "En préparation",
@@ -2626,6 +2627,14 @@
       "hint": "Des restes ou un oubli",
       "search": "Chercher par nom",
       "none": "Aucun plat cuisiné n’est encore enregistré."
+    },
+    "weigh": {
+      "title": "Peser le plat terminé",
+      "optional": "(facultatif)",
+      "before": "avant",
+      "after": "après",
+      "sameCalories": "Toujours {{energy}}",
+      "why": "En cuisant, l’eau s’évapore. Le plat devient plus léger, mais les calories restent. Avec son poids, on sait mieux ce qui arrive dans ton assiette."
     }
   }
 }

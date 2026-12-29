@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {DiaryFood} from '../../api/types/diary';
 import {CookedIngredient, CookedProduct, Cooking} from '../../api/types/diaryCooking';
 import {
-  addedIn, asWritten, calorieSourceOf, cookedAt, draftSourceOf, ingredientChange, isDifferent, sourcesOf, withFood, writtenInstead,
+  addedIn, cookedAt, ingredientChange, isDifferent, missingOf, notCounted, scanSuggestions, withFood, writtenInstead,
 } from './cooking';
 import {NO_NUTRIENTS} from './entries';
 
@@ -12,7 +12,8 @@ const written = {index: 0, name: 'coconut milk', amount: 400, unit: 'ml'};
 
 const milk: CookedIngredient = {
   id: 'a', name: 'coconut milk', amount: 400, unit: 'ml', note: '', leftOut: false, step: null, product: null,
-  per100: {energyKcal: 200, unit: 'GRAM'}, status: 'RESOLVED', warns: false, written,
+  per100: {energyKcal: 200, unit: 'GRAM'}, energyKcal: 800, worthScanning: false,
+  status: 'RESOLVED', warns: false, written,
 };
 
 const cooking = (...ingredients: CookedIngredient[]): Cooking => ({
@@ -47,7 +48,7 @@ describe('an ingredient that went in', () => {
   it('tells only what the recipe says differently', () => {
     expect(writtenInstead(milk, 'en')).toBeUndefined();
     expect(writtenInstead({...milk, amount: 300}, 'en')).toBe('400 ml');
-    expect(writtenInstead({...milk, product: LIGHT_MILK}, 'en')).toBe('coconut milk');
+    expect(writtenInstead({...milk, product: LIGHT_MILK}, 'en')).toBeUndefined();
     expect(writtenInstead({...milk, name: 'cream', amount: 200}, 'en')).toBe('400 ml coconut milk');
     expect(writtenInstead({...milk, written: null}, 'en')).toBeUndefined();
   });
@@ -61,22 +62,31 @@ describe('an ingredient that went in', () => {
   });
 });
 
-describe('where calories come from', () => {
-  it('tells a product, an average and what is missing apart', () => {
-    expect(calorieSourceOf({...milk, product: LIGHT_MILK})).toBe('PRODUCT');
-    expect(calorieSourceOf(milk)).toBe('AVERAGE');
-    expect(calorieSourceOf({...milk, status: 'UNLINKED', warns: true})).toBe('UNKNOWN_FOOD');
-    expect(calorieSourceOf({...milk, status: 'NO_AMOUNT', warns: true})).toBe('UNKNOWN_AMOUNT');
+describe('what is not known', () => {
+  it('is the food or its amount', () => {
+    expect(missingOf(milk)).toBeUndefined();
+    expect(missingOf({...milk, status: 'UNLINKED', warns: true})).toBe('FOOD');
+    expect(missingOf({...milk, status: 'NO_AMOUNT', warns: true})).toBe('AMOUNT');
   });
 
   it('leaves a pinch of salt alone', () => {
-    expect(calorieSourceOf({...milk, status: 'NO_AMOUNT'})).toBeUndefined();
+    expect(missingOf({...milk, status: 'NO_AMOUNT'})).toBeUndefined();
   });
 
-  it('is counted over everything that went in', () => {
-    const dish = cooking(milk, {...milk, product: LIGHT_MILK},
-        {...milk, name: 'my spice', status: 'UNLINKED', warns: true}, {...milk, leftOut: true, status: null});
-    expect(sourcesOf(dish)).toEqual({products: 1, averages: 1, missing: ['my spice']});
+  it('is told for everything that went in', () => {
+    const dish = cooking(milk, {...milk, name: 'my spice', status: 'UNLINKED', warns: true},
+        {...milk, name: 'cream', status: 'UNLINKED', warns: true, leftOut: true});
+    expect(notCounted(dish)).toEqual(['my spice']);
+  });
+});
+
+describe('what is worth scanning', () => {
+  it('is suggested by how much depends on it', () => {
+    const scan = (name: string, energyKcal: number | null, changed: Partial<CookedIngredient> = {}) =>
+      ({...milk, name, energyKcal, worthScanning: true, ...changed});
+    const dish = cooking(milk, scan('yogurt', 95), scan('water', 0), scan('sausage', 600), scan('stock', 20), scan('bread', 300),
+        scan('mystery', null), scan('cream', 900, {leftOut: true}));
+    expect(scanSuggestions(dish)).toEqual(['sausage', 'bread', 'yogurt']);
   });
 });
 
@@ -86,6 +96,11 @@ describe('using something else', () => {
         .toMatchObject({name: 'coconut milk', product: {id: 5}, amount: 400, unit: 'ml', per100: {energyKcal: 300, unit: 'MILLILITRE'}});
   });
 
+  it('takes all of a package that says how much it holds', () => {
+    expect(withFood({...milk, amount: 200}, food({diaryFoodId: 5, packageSize: 330, unit: 'MILLILITRE'}), 'ml'))
+        .toMatchObject({name: 'coconut milk', amount: 330, unit: 'ml'});
+  });
+
   it('takes over the name of another food', () => {
     expect(withFood({...milk, product: LIGHT_MILK}, food({}), 'g'))
         .toMatchObject({name: 'Cream', product: null, amount: 400, unit: 'ml'});
@@ -93,13 +108,6 @@ describe('using something else', () => {
 
   it('starts something new without an amount', () => {
     expect(withFood(undefined, food({}), 'g')).toMatchObject({name: 'Cream', amount: null, unit: 'g'});
-  });
-
-  it('tells where its calories will come from before it is saved', () => {
-    expect(draftSourceOf(withFood(undefined, food({diaryFoodId: 5}), 'g'))).toBe('PRODUCT');
-    expect(draftSourceOf(withFood(undefined, food({}), 'g'))).toBe('AVERAGE');
-    expect(draftSourceOf({name: 'my spice', product: null, per100: null, amount: 1, unit: null})).toBe('UNKNOWN_FOOD');
-    expect(draftSourceOf(asWritten(written))).toBeUndefined();
   });
 
   it('is sent with the product\'s id', () => {

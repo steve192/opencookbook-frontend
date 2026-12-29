@@ -404,7 +404,7 @@
         "sharedTitle": "Unsere Notiz",
         "add": "Notiz hinzufügen",
         "placeholder": "z. B. Nächstes Mal weniger Salz",
-        "remember": "Fürs nächste Mal merken"
+        "remember": "Notiz fürs nächste Mal"
       },
       "moreActions": "Mehr",
       "sharing": {
@@ -2567,8 +2567,6 @@
       "withoutRecipe": "Ohne Rezept kochen",
       "withoutRecipeHint": "Einfach eintragen, was reinkommt",
       "unnamed": "Gekocht am {{day}}",
-      "product": "Produkt",
-      "averageValue": "Durchschnittswert",
       "noCalories": "Kalorien unbekannt",
       "amountUnclear": "Menge unklar",
       "added": "Dazugekommen",
@@ -2590,12 +2588,8 @@
       "addNamedHint": "Die Kalorien kennen wir dann nicht",
       "allIngredients": "Alle Zutaten",
       "total": "Alles zusammen",
-      "products_one": "{{count}} Produkt",
-      "products_other": "{{count}} Produkte",
-      "averages_one": "{{count}} Durchschnittswert",
-      "averages_other": "{{count}} Durchschnittswerte",
       "notCounted": "Nicht mitgezählt: {{names}}",
-      "remember": "Fürs nächste Mal so merken",
+      "remember": "Änderungen fürs nächste Mal übernehmen",
       "waitsInDiary": "Das Essen wartet im Tagebuch auf dich",
       "name": "Was kochst du?",
       "namePlaceholder": "Gemüsepfanne",
@@ -2605,18 +2599,25 @@
       "keepAsRecipe": "Auch als Rezept speichern",
       "needsName": "Dafür braucht es einen Namen.",
       "emptyPot": "Der Topf ist noch leer",
-      "emptyPotHint": "Trag nach und nach ein, was reinkommt. Du kannst jederzeit aufhören und später weitermachen."
+      "emptyPotHint": "Trag nach und nach ein, was reinkommt. Du kannst jederzeit aufhören und später weitermachen.",
+      "howQuestion": "Wie kochst du es heute?",
+      "aboutEnergy": "etwa {{energy}}",
+      "scanFor": "Produkt für {{name}} scannen",
+      "amountLikeWritten": "{{amount}} wie im Rezept",
+      "worthScanning": "Noch genauer mit dem Barcode von: {{names}}",
+      "hintTitle": "Kochst du etwas anders?",
+      "hint": "Tipp auf eine Zutat, um sie zu ändern. Bei Packungen mit Barcode kannst du dein Produkt scannen, dann stimmen die Nährwerte genauer."
     },
     "pot": {
-      "cookingIn": "Gekocht wird in",
       "choose": "Topf wählen",
-      "title": "Worin kochst du?",
-      "hint": "Das Leergewicht ziehen wir am Ende ab.",
+      "title": "In welchem Topf ist das Essen?",
+      "hint": "Was der Topf leer wiegt, ziehen wir ab.",
       "new": "Anderer Topf",
-      "newHint": "Wieg ihn jetzt, solange er leer ist. Fürs nächste Mal merken wir ihn uns.",
+      "newHint": "Wie viel wiegt der Topf, wenn er leer ist? Wir merken ihn uns fürs nächste Mal.",
       "name": "Name, z. B. „Großer Topf“",
       "weight": "Leergewicht",
-      "unknown": "Weiß ich nicht"
+      "unknown": "Weiß ich nicht",
+      "pot": "Topf"
     },
     "unfinished": {
       "now": "Wird gerade gekocht",
@@ -2630,6 +2631,14 @@
       "hint": "Reste oder etwas, das du vergessen hast",
       "search": "Nach Namen suchen",
       "none": "Bisher ist noch nichts Gekochtes gespeichert."
+    },
+    "weigh": {
+      "title": "Fertiges Gericht wiegen",
+      "optional": "(optional)",
+      "before": "vorher",
+      "after": "nachher",
+      "sameCalories": "Immer noch {{energy}}",
+      "why": "Beim Kochen verdampft Wasser. Das Essen wird leichter, die Kalorien bleiben. Mit dem Gewicht wissen wir genauer, was auf deinem Teller landet."
     }
   }
 }

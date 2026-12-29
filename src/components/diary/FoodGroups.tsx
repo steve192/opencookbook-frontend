@@ -9,7 +9,7 @@ interface Props {
   onPress: (food: DiaryFood) => void;
 }
 
-// Plain foods, then what comes in packages.
+// What comes in packages, then plain foods.
 export const FoodGroups = ({found, onPress}: Props) => {
   const {t} = useTranslation('translation');
   const rows = (foods: DiaryFood[]) => foods.map((food) => (
@@ -17,8 +17,8 @@ export const FoodGroups = ({found, onPress}: Props) => {
   ));
   return (
     <>
-      {found.plainFoods.length > 0 && <ListGroup title={t('diary.add.plainFoods')}>{rows(found.plainFoods)}</ListGroup>}
       {found.products.length > 0 && <ListGroup title={t('diary.add.products')}>{rows(found.products)}</ListGroup>}
+      {found.plainFoods.length > 0 && <ListGroup title={t('diary.add.plainFoods')}>{rows(found.plainFoods)}</ListGroup>}
     </>
   );
 };

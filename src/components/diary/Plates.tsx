@@ -1,15 +1,13 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Button, Text} from 'react-native-paper';
+import {Button} from 'react-native-paper';
 import {Dish} from '../../api/types/diary';
 import {potName} from '../../helper/diary/dishes';
-import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {useAppTheme} from '../../styles/CentralStyles';
 import {HintText} from '../QuestionSection';
 import {AmountField} from './AmountField';
-import {dishWeightText} from './DishWeight';
+import {DishWeightRow} from './DishWeightRow';
 
 interface PlateFieldsProps {
   dish: Dish;
@@ -48,19 +46,12 @@ interface Props {
 // What the scale says for their own plate and, if they fill them too, for those of their household.
 export const Plates = ({dish, plate, onPlateChange, others, onOthersChange, onWeighDish}: Props) => {
   const {t} = useTranslation('translation');
-  const {colors} = useAppTheme();
-  const texts = useDiaryTexts();
   const online = useIsOnline();
   return (
     <>
       <PlateFields dish={dish} typed={plate} onChange={onPlateChange}
         label={(pot) => pot ? t('diary.portion.onYourPlateOf', {pot}) : t('diary.portion.onYourPlate')} />
-      <View style={[styles.weight, {borderColor: colors.outlineVariant}]}>
-        <Text variant="bodyMedium" style={styles.weightText}>{dishWeightText(t, texts, dish)}</Text>
-        <Button compact testID='weigh-dish' disabled={!online} onPress={onWeighDish}>
-          {t(dish.pots.some(({source}) => source === 'WEIGHED') ? 'common.change' : 'diary.portion.weighIt')}
-        </Button>
-      </View>
+      <DishWeightRow dish={dish} onWeigh={onWeighDish} />
       {dish.members.map(({id, name}) => others[id] ?
         <View key={id} style={styles.other}>
           <PlateFields dish={dish} typed={others[id]} onChange={(typed) => onOthersChange({...others, [id]: typed})}
@@ -77,9 +68,6 @@ export const Plates = ({dish, plate, onPlateChange, others, onOthersChange, onWe
 
 const styles = StyleSheet.create({
   fields: {flexDirection: 'row', flexWrap: 'wrap', gap: 12},
-  weight: {flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, paddingLeft: 14,
-    paddingRight: 6, paddingVertical: 6},
-  weightText: {flex: 1},
   other: {gap: 4},
   addOther: {alignSelf: 'flex-start'},
 });
