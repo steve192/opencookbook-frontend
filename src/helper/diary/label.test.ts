@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {addsUp, isComplete, labelProblem} from './label';
+import {NO_NUTRIENTS} from './entries';
+import {addsUp, isComplete, labelProblem, labelTexts} from './label';
 
 const muesli = {energyKcal: 448, fat: 16, saturatedFat: 2, carbohydrates: 61, sugar: 15, fibre: 8, protein: 10, salt: 0.1};
 
@@ -30,5 +31,21 @@ describe('a label', () => {
   it('with energy far off is asked about, small numbers are not', () => {
     expect(addsUp({...muesli, energyKcal: 844})).toBe(false);
     expect(addsUp({energyKcal: 2, fat: 0, saturatedFat: 0, carbohydrates: 0.2, sugar: 0, protein: 0.1, salt: 0})).toBe(true);
+  });
+});
+
+describe('the fields of a label', () => {
+  const read = {...NO_NUTRIENTS, ...muesli, fibre: null};
+
+  it('show what was read, and nothing where that was unsure', () => {
+    expect(labelTexts({}, read, 'de')).toMatchObject({fat: '16', salt: '0,1', fibre: ''});
+  });
+
+  it('keep what somebody typed, even nothing', () => {
+    expect(labelTexts({fat: '12', salt: ''}, read, 'de')).toMatchObject({fat: '12', salt: '', sugar: '15'});
+  });
+
+  it('are empty while there is nothing yet', () => {
+    expect(labelTexts({}, undefined, 'de')).toMatchObject({fat: ''});
   });
 });

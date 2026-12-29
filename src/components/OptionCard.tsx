@@ -7,6 +7,8 @@ interface Props {
   icon: string;
   title: string;
   description: string;
+  /** The way most people should take. */
+  recommended?: boolean;
   onPress: () => void;
 }
 
@@ -14,7 +16,7 @@ interface Props {
 export const OptionCard = (props: Props) => {
   const theme = useAppTheme();
   return (
-    <TouchableRipple style={styles.card} borderless onPress={props.onPress}>
+    <TouchableRipple style={[styles.card, props.recommended && {backgroundColor: theme.colors.secondaryContainer}]} borderless onPress={props.onPress}>
       <View style={styles.content}>
         <View style={[styles.icon, {backgroundColor: theme.colors.primaryContainer}]}>
           <Icon source={props.icon} size={26} color={theme.colors.onPrimaryContainer} />

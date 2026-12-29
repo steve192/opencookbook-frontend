@@ -1,12 +1,15 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
-import {Icon, Surface, Text} from 'react-native-paper';
+import {StyleSheet, View} from 'react-native';
+import {ActivityIndicator, Icon, Surface, Text} from 'react-native-paper';
 import {useAppTheme} from '../styles/CentralStyles';
 
 interface Props {
   icon: string;
+  /** Turns in place of the icon while something is under way. */
+  busy?: boolean;
   /** A warning is about results that will be poor; information is about something to complete. */
   tone: 'warning' | 'information';
+  title?: string;
   children: string;
 }
 
@@ -18,8 +21,13 @@ export const Notice = (props: Props) => {
     [theme.colors.secondaryContainer, theme.colors.onSecondaryContainer];
   return (
     <Surface style={[styles.notice, {backgroundColor: background}]} elevation={0}>
-      <Icon source={props.icon} size={20} color={foreground} />
-      <Text variant="bodySmall" style={[styles.text, {color: foreground}]}>{props.children}</Text>
+      {props.busy ?
+        <ActivityIndicator size={20} color={foreground} /> :
+        <Icon source={props.icon} size={20} color={foreground} />}
+      <View style={styles.text}>
+        {props.title && <Text variant="titleSmall" style={{color: foreground}}>{props.title}</Text>}
+        <Text variant="bodySmall" style={{color: foreground}}>{props.children}</Text>
+      </View>
     </Surface>
   );
 };

@@ -130,6 +130,10 @@ describe('outcomeOf', () => {
     expect(outcomeOf(job()).next).toBe('done');
   });
 
+  it('is done with a photo of a nutrition table', () => {
+    expect(outcomeOf(job({recipe: undefined, nutritionLabel: {}})).next).toBe('done');
+  });
+
   it('is done with a photo in which none of the cook\'s ingredients are', () => {
     expect(outcomeOf(job({recipe: undefined, ingredients: []})).next).toBe('done');
   });

@@ -27,6 +27,13 @@ const scanApi = api.injectEndpoints({
         return result.error ? {error: result.error} : {data: result.data as ScanJob};
       },
     }),
+    // Has a daily allowance of its own; the photo is never kept for improving recognition.
+    scanNutritionLabel: builder.mutation<ScanJob, string>({
+      queryFn: async (imageUri, _api, _extra, baseQuery) => {
+        const result = await baseQuery(uploadRequest('/ml/nutrition-label', await imageForm('image', imageUri)));
+        return result.error ? {error: result.error} : {data: result.data as ScanJob};
+      },
+    }),
     // Answered at once and costs no allowance, so it is asked for every picture taken.
     detectPageEdges: builder.mutation<DetectedPage, string>({
       queryFn: async (imageUri, _api, _extra, baseQuery) => {
@@ -66,6 +73,7 @@ const scanApi = api.injectEndpoints({
 export const {
   useScanRecipeMutation,
   useScanIngredientsMutation,
+  useScanNutritionLabelMutation,
   useDetectPageEdgesMutation,
   useLazyGetScanJobQuery,
   useRefineRecipeScanMutation,

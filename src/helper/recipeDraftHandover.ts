@@ -1,9 +1,7 @@
-/**
- * Handing a read-but-unsaved recipe to the wizard, out of band: a recipe passed as a
- * navigation param lands in the address bar as `draftRecipe=%5Bobject%20Object%5D`.
- */
+/** Handing a read-but-unsaved recipe to the wizard. */
 
 import {Recipe} from '../api/types/recipes';
+import {handover} from './handover';
 import {BlockAreas} from './recipeScanBlocks';
 
 /** The scan a draft was read from, when what becomes of it may be learned from. */
@@ -18,15 +16,8 @@ export interface Draft {
   donatedScan?: DonatedScan;
 }
 
-let waiting: Draft | undefined;
+const {hold, take} = handover<Draft>();
 
-export const holdDraft = (recipe: Recipe, donatedScan?: DonatedScan): void => {
-  waiting = {recipe, donatedScan};
-};
+export const holdDraft = (recipe: Recipe, donatedScan?: DonatedScan): void => hold({recipe, donatedScan});
 
-// Takes the draft, if one is waiting. Leaves none behind, so a reload does not re-open it.
-export const takeDraft = (): Draft | undefined => {
-  const draft = waiting;
-  waiting = undefined;
-  return draft;
-};
+export const takeDraft = take;

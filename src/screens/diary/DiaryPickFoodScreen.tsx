@@ -28,7 +28,7 @@ export const DiaryPickFoodScreen = ({navigation, route}: Props) => {
 
   const pick = ({name, unit, catalogueFoodId}: FoodOrProduct) => {
     save({barcode, draft: {brand: null, name, unit, packageSize: null, catalogueFoodId: catalogueFoodId!}}).unwrap()
-        // Below is the page of the barcode, which knows it now.
+        // Below is the page of the barcode, which knows it now, or the list of products.
         .then(() => navigation.goBack())
         .catch((error_) => SnackbarUtil.show({message: t(errorMessageKey(error_))}));
   };

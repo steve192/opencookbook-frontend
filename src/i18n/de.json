@@ -2421,10 +2421,13 @@
     },
     "products": {
       "title": "Meine Produkte",
-      "hint": "Produkte, die du selbst eingetragen hast",
       "add": "Produkt eintragen",
       "delete": "Produkt löschen",
-      "deleteHint": "Deine Tagebucheinträge bleiben erhalten."
+      "deleteHint": "Deine Tagebucheinträge bleiben erhalten.",
+      "scanHint": "Für Produkte mit Barcode",
+      "withoutBarcode": "Ohne Barcode eintragen",
+      "withoutBarcodeHint": "Zum Beispiel vom Bäcker oder Imbiss",
+      "mine": "Von dir eingetragen"
     },
     "target": {
       "limits": "Mindestens {{lowest}} kcal am Tag. Weniger solltest du nur mit ärztlicher Begleitung essen."
@@ -2681,6 +2684,19 @@
       "saturdaySunday": "Samstag und Sonntag",
       "mondayToFriday": "Montag bis Freitag",
       "extra": "am Wochenende {{percent}} % mehr"
+    },
+    "labelPhoto": {
+      "take": "Nährwerttabelle fotografieren",
+      "takeHint": "Wir lesen die Werte für dich ab",
+      "type": "Selbst eintippen",
+      "typeHint": "Wenn du gerade kein Foto machen kannst",
+      "reading": "Wir lesen die Nährwerte …",
+      "readingHint": "Gib solange schon mal Marke und Name ein.",
+      "read": "Stimmt alles?",
+      "readHint": "Vergleich die Werte kurz mit der Packung.",
+      "nothing": "Keine Nährwerte gefunden",
+      "nothingHint": "Geh etwas näher ran und achte auf gutes Licht, oder tipp die Werte selbst ein.",
+      "again": "Noch mal fotografieren"
     }
   }
 }

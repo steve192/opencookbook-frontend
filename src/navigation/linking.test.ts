@@ -37,6 +37,9 @@ describe('linking', () => {
     ['CookFreelyScreen', {day: '2026-12-28', meal: 'DINNER', dishId: 8}],
     ['CookFreelyScreen', {day: '2026-12-28', title: 'Kürbissuppe', plannedMealId: 'm1'}],
     ['DiaryEarlierScreen', {day: '2026-12-28', meal: 'LUNCH'}],
+    ['DiaryLabelScreen', {barcode: '4012345678901', hasPhoto: true}],
+    ['DiaryScanScreen', {forProducts: true}],
+    ['DiaryProductScreen', {barcode: '4012345678901', forProducts: true}],
     ['DiaryScanScreen', {forDish: 'CookFreelyScreen-abc'}],
     ['ShoppingImportScreen', {kind: 'recipe', recipeId: 3, servings: 4}],
   ])('reopens %s with %o after a reload', (name, params) => {

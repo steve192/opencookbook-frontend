@@ -83,11 +83,14 @@ export type MainNavigationProps = {
     DiaryAddScreen: DiaryPlace
     DiaryRecipesScreen: DiaryPlace
     DiaryEarlierScreen: DiaryPlace
-    DiaryScanScreen: DiaryPlace | ScanFor
-    DiaryProductScreen: (DiaryPlace | ScanFor) & { barcode: string }
+    DiaryScanScreen: DiaryPlace | ScanFor | ScanForProducts
+    DiaryProductScreen: (DiaryPlace | ScanFor | ScanForProducts) & { barcode: string }
     DiaryPickFoodScreen: { barcode: string }
-    /** A product by its barcode, a food without one by its id, or a new one of those. */
-    DiaryLabelScreen: { barcode?: string, productId?: number } | undefined
+    /**
+     * A product by its barcode, a food without one by its id, or a new one of those. `hasPhoto` reads the values from
+     * the photo left in `labelPhoto`.
+     */
+    DiaryLabelScreen: { barcode?: string, productId?: number, hasPhoto?: boolean } | undefined
     DiaryProductsScreen: undefined
     DiarySettingsScreen: undefined
     DiarySetupScreen: undefined
@@ -102,6 +105,9 @@ type DiaryPlace = { day: string, meal: DiaryMeal }
 
 /** The key of the route of the dish that a scanned product goes into. */
 export type ScanFor = { forDish: string }
+
+/** Scanned to add or correct a product, not to eat it. */
+export type ScanForProducts = { forProducts: true }
 
 /** What was scanned for a dish, until it is taken. */
 type ScanAnswer = { scannedBarcode?: string }

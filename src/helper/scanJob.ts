@@ -84,6 +84,7 @@ export const outcomeOf = (job: {
   status: ScanStatus;
   recipe?: unknown;
   ingredients?: unknown;
+  nutritionLabel?: unknown;
   photo?: {usable: boolean; problem?: string | null};
   error?: ScanError;
 }): ScanOutcome => {
@@ -99,7 +100,7 @@ export const outcomeOf = (job: {
     return {next: 'giveUp', failure: {messageKey: photoProblemMessageKey(problem),
       retryable: false}};
   }
-  if (job.status === 'COMPLETED' && (job.recipe || job.ingredients)) {
+  if (job.status === 'COMPLETED' && (job.recipe || job.ingredients || job.nutritionLabel)) {
     return {next: 'done'};
   }
   return {next: 'giveUp', failure: failureFromError(job.error)};
