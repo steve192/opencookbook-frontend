@@ -979,6 +979,19 @@
       "serverUnavailable": "Les composants du serveur n’ont pas pu être chargés.",
       "retry": "Réessayer"
     },
+    "openFoodFacts": {
+      "subtitle": "Des données sur les produits, réunies par des gens du monde entier",
+      "intro": "Open Food Facts est une base de données alimentaire libre, tenue à jour par des gens du monde entier. CookPal en utilise les codes-barres, les marques, les noms, les tailles d’emballage, les valeurs nutritionnelles et les pays de vente.",
+      "onThisServer": "Sur ce serveur",
+      "products": "{{products}} produits",
+      "exported": "Données du {{date}}",
+      "download": "Télécharger les données",
+      "downloadHint": "Les données les plus récentes dans un fichier, accessibles à tous",
+      "mayUse": "Tu peux réutiliser ces données et les partager sous la même licence.",
+      "more": "En savoir plus",
+      "licenceHint": "La licence de ces données",
+      "yoursStaysApart": "Ce que tu saisis toi-même reste dans CookPal et ne fait pas partie de ces données."
+    },
     "more": {
       "screenTitle": "Plus",
       "showAllTools": "Tout afficher"
@@ -2365,6 +2378,7 @@
       },
       "plainFoods": "Sans marque · valeurs moyennes",
       "products": "Produits · valeurs de l’emballage",
+      "productsOfCookPal": "CookPal · valeurs de l’emballage",
       "nothing": "Rien trouvé. Essaie un autre mot.",
       "offline": "Il faut être en ligne pour chercher des aliments et des produits."
     },
@@ -2388,11 +2402,21 @@
       "fromPackageHint": "Par exemple pour du muesli, une sauce ou un plat préparé",
       "plainFood": "Choisir dans la liste des aliments",
       "plainFoodHint": "Par exemple du lait, de la farine, des œufs ou des flocons d’avoine",
-      "mine": "Ajouté par toi. Tout le monde le verra dès que d’autres l’auront ajouté aussi.",
-      "household": "Ajouté par quelqu’un de ton foyer.",
-      "everybody": "Ajouté par d’autres personnes.",
       "edit": "Modifier le produit",
       "wrong": "Quelque chose ne va pas ?"
+    },
+    "chooseSource": {
+      "title": "Choisir un produit",
+      "whichFits": "Quelles infos correspondent ?",
+      "doesItFit": "Ces infos correspondent ?",
+      "compare": "Compare-les vite avec ton emballage.",
+      "notInCookPal": "CookPal ne connaît pas encore ce produit.",
+      "enter": "Saisir toi-même les infos de l’emballage",
+      "enterHint": "Si aucune des deux ne correspond"
+    },
+    "openFoodFacts": {
+      "source": "Données d’<website>Open Food Facts</website> · Licence <licence>ODbL</licence>",
+      "more": "Afficher plus"
     },
     "pick": {
       "title": "C’est quel aliment ?",

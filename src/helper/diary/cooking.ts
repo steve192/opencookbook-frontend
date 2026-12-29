@@ -1,7 +1,7 @@
 import {FoodOrProduct, OpenDish} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {amountLabel} from '../servings';
-import {fullName} from './entries';
+import {fullName, openFoodFactsBarcode} from './entries';
 
 /** Amounts of a recipe are scaled, so equal ones may differ in the last digit. */
 const SAME_AMOUNT = 0.001;
@@ -102,8 +102,8 @@ export interface IngredientDraft extends Pick<CookedIngredient, 'name' | 'produc
 export const asWritten = ({name, amount, unit}: NonNullable<CookedIngredient['written']>): IngredientDraft =>
   ({name, amount, unit, product: null});
 
-const productOf = (food: FoodOrProduct): CookedProduct | null => food.diaryFoodId === null ? null :
-  {id: food.diaryFoodId, name: fullName(food), packageSize: food.packageSize, unit: food.unit};
+const productOf = (food: FoodOrProduct): CookedProduct | null => food.origin === null ? null :
+  {id: food.diaryFoodId, openFoodFactsBarcode: openFoodFactsBarcode(food), name: fullName(food), packageSize: food.packageSize, unit: food.unit};
 
 /**
  * @param {IngredientDraft | undefined} draft what it was so far, whose amount stays unless a package says how much it holds
@@ -122,4 +122,5 @@ export const withFood = (draft: IngredientDraft | undefined, food: FoodOrProduct
 };
 
 export const ingredientChange = ({name, product, amount, unit}: IngredientDraft, step: number | null,
-    leftOut = false): CookedIngredientChange => ({name, amount, unit, diaryFoodId: product?.id ?? null, step, leftOut});
+    leftOut = false): CookedIngredientChange => ({name, amount, unit, diaryFoodId: product?.id ?? null,
+  openFoodFactsBarcode: product?.openFoodFactsBarcode ?? null, step, leftOut});

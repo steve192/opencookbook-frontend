@@ -41,6 +41,9 @@ describe('diary entries', () => {
     expect(foodEntry(food, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK')).toMatchObject({catalogueFoodId: null, diaryFoodId: 9});
     expect(foodEntry({...food, diaryFoodId: null}, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
         .toMatchObject({catalogueFoodId: 7, diaryFoodId: null});
+    expect(foodEntry(food, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK').openFoodFactsBarcode).toBeNull();
+    expect(foodEntry({...food, catalogueFoodId: null, diaryFoodId: null, origin: 'OPEN_FOOD_FACTS'}, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
+        .toMatchObject({catalogueFoodId: null, diaryFoodId: null, openFoodFactsBarcode: '1'});
   });
 });
 

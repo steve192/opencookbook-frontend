@@ -23,7 +23,7 @@ const cooking = (...ingredients: CookedIngredient[]): CookedDish => ({
 
 const food = (changed: Partial<FoodOrProduct>): FoodOrProduct => ({
   diaryFoodId: null, catalogueFoodId: 9, name: 'Cream', unit: 'GRAM', nutrients: {...NO_NUTRIENTS, energyKcal: 300},
-  barcode: null, packageSize: null, ...changed,
+  barcode: null, packageSize: null, origin: null, ...changed,
 } as FoodOrProduct);
 
 describe('an ingredient that went in', () => {
@@ -92,13 +92,18 @@ describe('what is worth scanning', () => {
 
 describe('using something else', () => {
   it('keeps amount and ingredient for a product', () => {
-    expect(withFood(milk, food({diaryFoodId: 5, catalogueFoodId: null, name: LIGHT_MILK.name, unit: 'MILLILITRE'}), 'ml'))
+    expect(withFood(milk, food({diaryFoodId: 5, origin: 'MINE', catalogueFoodId: null, name: LIGHT_MILK.name, unit: 'MILLILITRE'}), 'ml'))
         .toMatchObject({name: 'coconut milk', product: {id: 5}, amount: 400, unit: 'ml', per100: {energyKcal: 300, unit: 'MILLILITRE'}});
   });
 
   it('takes all of a package that says how much it holds', () => {
-    expect(withFood({...milk, amount: 200}, food({diaryFoodId: 5, packageSize: 330, unit: 'MILLILITRE'}), 'ml'))
+    expect(withFood({...milk, amount: 200}, food({diaryFoodId: 5, origin: 'EVERYBODY', packageSize: 330, unit: 'MILLILITRE'}), 'ml'))
         .toMatchObject({name: 'coconut milk', amount: 330, unit: 'ml'});
+  });
+
+  it('names a product of Open Food Facts by its barcode', () => {
+    const draft = withFood(milk, food({origin: 'OPEN_FOOD_FACTS', catalogueFoodId: null, barcode: '4012345678901'}), 'g');
+    expect(ingredientChange(draft, null)).toMatchObject({name: 'coconut milk', diaryFoodId: null, openFoodFactsBarcode: '4012345678901'});
   });
 
   it('takes over the name of another food', () => {
@@ -112,7 +117,7 @@ describe('using something else', () => {
 
   it('is sent with the product\'s id', () => {
     expect(ingredientChange({...milk, product: LIGHT_MILK}, 2))
-        .toEqual({name: 'coconut milk', amount: 400, unit: 'ml', diaryFoodId: 5, step: 2, leftOut: false});
+        .toEqual({name: 'coconut milk', amount: 400, unit: 'ml', diaryFoodId: 5, openFoodFactsBarcode: null, step: 2, leftOut: false});
   });
 });
 

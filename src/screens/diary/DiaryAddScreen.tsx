@@ -151,14 +151,15 @@ interface ResultsProps {
   onAsk: (asked: Asked) => void;
 }
 
-// Your own recipes first, then products, then plain foods.
+// Your own recipes first, then foods.
 const Results = ({text, onAsk}: ResultsProps) => {
   const {t} = useTranslation('translation');
   const readable = useReadableRecipes();
   const recipes = useMemo(() => text === '' ? [] : searchRecipes(readable, text).byName.slice(0, MOST_RECIPES), [readable, text]);
   const search = useFoodSearch(text);
   const foods = search.currentData;
-  const nothing = recipes.length === 0 && foods?.plainFoods.length === 0 && foods.products.length === 0;
+  const nothing = recipes.length === 0 && foods?.plainFoods.length === 0 && foods.products.length === 0 &&
+    !foods.openFoodFacts?.length;
   return (
     <>
       {recipes.length > 0 &&

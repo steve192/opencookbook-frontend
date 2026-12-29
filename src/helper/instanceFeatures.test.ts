@@ -32,6 +32,14 @@ describe('instanceFeatures', () => {
       toolsPublic: true}).toolsPublic).toBe(true);
   });
 
+  it('has Open Food Facts only once the instance says which data it uses', () => {
+    const openFoodFacts = {exported: '2026-12-29', products: 3, downloadUrl: 'https://example.com/products.jsonl.gz'};
+    expect(instanceFeatures().openFoodFacts).toBeNull();
+    expect(instanceFeatures({sharingEnabled: true, householdsEnabled: true, ocrImportEnabled: false,
+      apiKeysEnabled: false, setupRequired: false, signupMode: 'OPEN', mailEnabled: true, googleSignIn: null, toolsPublic: false, openFoodFacts})
+        .openFoodFacts).toEqual(openFoodFacts);
+  });
+
   it('offers Google only once the instance names its clients', () => {
     const googleSignIn = {clientId: 'web.apps.googleusercontent.com', androidClientId: null};
     expect(instanceFeatures().googleSignIn).toBeNull();

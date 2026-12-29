@@ -5,7 +5,7 @@ import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {queryString} from '../queryString';
 import {
   DatedDiaryTarget, DiaryDays, DiaryEntry, FoodOrProduct, ProductDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
-  DishChange, OpenDish, ServedPlates,
+  DishChange, OpenDish, ScannedProduct, ServedPlates,
 } from '../types/diary';
 
 /** Something tracked while it was cooked, or else a recipe on the day it was cooked. */
@@ -107,12 +107,19 @@ const diaryApi = api.injectEndpoints({
         query: (barcode) => ({url: `/diary/foods/barcode/${barcode}`}),
         providesTags: ['DiaryProduct'],
       }),
+      // Both sources of a barcode. Kept, for the same reason.
+      getScannedProduct: builder.query<ScannedProduct, string>({
+        query: (barcode) => ({url: `/diary/foods/scan/${barcode}`}),
+        providesTags: ['DiaryProduct'],
+      }),
       // A new one, or your own version of a known one.
       saveDiaryProduct: builder.mutation<FoodOrProduct, {barcode: string, draft: ProductDraft}>({
         query: ({barcode, draft}) => ({url: `/diary/foods/barcode/${barcode}`, method: 'PUT', body: draft}),
         onQueryStarted: ({barcode}, {dispatch, queryFulfilled}) => {
-          queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data)),
-              () => undefined);
+          queryFulfilled.then(({data}) => {
+            dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data));
+            dispatch(diaryApi.util.updateQueryData('getScannedProduct', barcode, (scanned) => ({...scanned, own: data})));
+          }, () => undefined);
         },
         invalidatesTags: ['DiaryProduct'],
       }),
@@ -148,6 +155,7 @@ export const {
   useSearchDiaryFoodsQuery,
   useGetMyDiaryProductsQuery,
   useGetDiaryProductQuery,
+  useGetScannedProductQuery,
   useSaveDiaryProductMutation,
   useAddDiaryProductMutation,
   useUpdateDiaryProductMutation,

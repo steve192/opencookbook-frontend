@@ -977,6 +977,19 @@
       "serverUnavailable": "Die Komponenten des Servers konnten nicht geladen werden.",
       "retry": "Erneut versuchen"
     },
+    "openFoodFacts": {
+      "subtitle": "Produktdaten, die Menschen aus aller Welt zusammentragen",
+      "intro": "Open Food Facts ist eine freie Datenbank für Lebensmittel, die von Menschen aus aller Welt gepflegt wird. CookPal nutzt daraus Barcode, Marke, Name, Packungsgröße, Nährwerte und Verkaufsländer.",
+      "onThisServer": "Auf diesem Server",
+      "products": "{{products}} Produkte",
+      "exported": "Stand vom {{date}}",
+      "download": "Daten herunterladen",
+      "downloadHint": "Die aktuellen Daten als Datei, frei für alle",
+      "mayUse": "Du darfst die Daten unter derselben Lizenz weiterverwenden und weitergeben.",
+      "more": "Mehr dazu",
+      "licenceHint": "Die Lizenz dieser Daten",
+      "yoursStaysApart": "Was du selbst einträgst, bleibt bei CookPal und gehört nicht zu diesen Daten."
+    },
     "more": {
       "screenTitle": "Mehr",
       "showAllTools": "Alle anzeigen"
@@ -2369,6 +2382,7 @@
       },
       "plainFoods": "Ohne Marke · Durchschnittswerte",
       "products": "Produkte · Werte von der Packung",
+      "productsOfCookPal": "CookPal · Werte von der Packung",
       "nothing": "Nichts gefunden. Versuch es mal mit einem anderen Wort.",
       "offline": "Du musst online sein, um nach Lebensmitteln und Produkten zu suchen."
     },
@@ -2392,11 +2406,21 @@
       "fromPackageHint": "Zum Beispiel für Müsli, Soßen oder Fertiggerichte",
       "plainFood": "Aus der Lebensmittelliste wählen",
       "plainFoodHint": "Zum Beispiel Milch, Mehl, Eier oder Haferflocken",
-      "mine": "Von dir eingetragen. Sobald es genug andere auch eintragen, sehen es alle.",
-      "household": "Von jemandem aus deinem Haushalt eingetragen.",
-      "everybody": "Von anderen Leuten eingetragen.",
       "edit": "Produkt bearbeiten",
       "wrong": "Stimmt etwas nicht?"
+    },
+    "chooseSource": {
+      "title": "Produkt wählen",
+      "whichFits": "Welche Angaben passen?",
+      "doesItFit": "Passen diese Angaben?",
+      "compare": "Vergleich sie kurz mit deiner Packung.",
+      "notInCookPal": "Bei CookPal gibt es das Produkt noch nicht.",
+      "enter": "Selbst von der Packung eintragen",
+      "enterHint": "Wenn beides nicht stimmt"
+    },
+    "openFoodFacts": {
+      "source": "Daten aus <website>Open Food Facts</website> · Lizenz <licence>ODbL</licence>",
+      "more": "Mehr anzeigen"
     },
     "pick": {
       "title": "Welches Lebensmittel ist es?",

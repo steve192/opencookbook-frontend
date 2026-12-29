@@ -8,6 +8,7 @@ import {withPortal} from '../../helper/withPortal';
 import {Popup, PopupButton} from '../Popup';
 import {FoodAmountForm, useFoodAmount} from './FoodAmountForm';
 import {MealChips} from './MealChips';
+import {OpenFoodFactsSource} from './OpenFoodFactsSource';
 
 interface Props {
   food: FoodOrProduct;
@@ -36,6 +37,7 @@ export const FoodAmountDialog = withPortal(function FoodAmountDialog(props: Prop
         </PopupButton>}>
       <FoodAmountForm food={props.food} amount={amount} day={props.day} meal={meal} />
       <MealChips meal={meal} onChange={setMeal} />
+      {props.food.origin === 'OPEN_FOOD_FACTS' && <OpenFoodFactsSource />}
     </Popup>
   );
 });

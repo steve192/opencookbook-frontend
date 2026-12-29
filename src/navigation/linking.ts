@@ -53,6 +53,7 @@ export const LINKING_SCREENS = {
       ShoppingSettingsScreen: 'settings/shopping',
       ImportSettingsScreen: 'settings/import',
       AboutScreen: 'settings/about',
+      OpenFoodFactsScreen: 'settings/openFoodFacts',
       AppearanceSettingsScreen: 'settings/appearance',
       ApiKeysScreen: 'settings/apiKeys',
       DiaryAddScreen: 'diary/add',

@@ -61,6 +61,7 @@ import {AboutScreen} from '../screens/settings/AboutScreen';
 import {AccountSettingsScreen} from '../screens/settings/AccountSettingsScreen';
 import {ApiKeysScreen} from '../screens/settings/ApiKeysScreen';
 import {AppearanceSettingsScreen} from '../screens/settings/AppearanceSettingsScreen';
+import {OpenFoodFactsScreen} from '../screens/settings/OpenFoodFactsScreen';
 import {OpenSourceLicensesScreen} from '../screens/settings/OpenSourceLicensesScreen';
 import {ImportSettingsScreen} from '../screens/settings/ImportSettingsScreen';
 import {ShoppingSettingsScreen} from '../screens/settings/ShoppingSettingsScreen';
@@ -342,6 +343,7 @@ const MainStackNavigation = () => {
           component={RegularsScreen}
           options={{title: t('screens.shopping.regulars.title')}}
         />
+        <MainStack.Screen name="OpenFoodFactsScreen" component={OpenFoodFactsScreen} options={{title: 'Open Food Facts'}} />
         <MainStack.Screen
           name="OpenSourceLicensesScreen"
           component={OpenSourceLicensesScreen}

@@ -22,6 +22,7 @@ import {useAppTheme} from '../../styles/CentralStyles';
 import {AppScrollView} from '../AppScrollView';
 import {ChoiceChips} from '../ChoiceChips';
 import {FoodGroups} from '../diary/FoodGroups';
+import {OpenFoodFactsSource} from '../diary/OpenFoodFactsSource';
 import {ListRow} from '../ListRow';
 import {Popup, PopupButton} from '../Popup';
 import {HintText} from '../QuestionSection';
@@ -183,6 +184,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
         <IconButton testID='scan-ingredient' icon="barcode-scan" accessibilityLabel={t('diary.add.scan')} onPress={props.onScan} />
         <Button compact testID='other-food' textColor={colors.primaryText} onPress={() => setChoosing(true)}>{t('diary.cooking.otherFood')}</Button>
       </View>
+      {product?.openFoodFactsBarcode && <OpenFoodFactsSource />}
       {failure && <Text style={{color: colors.error}}>{failure}</Text>}
     </Popup>
   );

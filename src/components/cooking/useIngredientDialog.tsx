@@ -2,7 +2,7 @@ import {useIsFocused, useNavigation, useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
 import {CookedIngredient, CookedIngredientChange, CookedDish} from '../../api/types/diaryCooking';
-import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
+import {useScannedProduct} from '../../helper/diary/useScannedProduct';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {CookedIngredientDialog} from './CookedIngredientDialog';
 
@@ -30,8 +30,8 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
   const route = useRoute<NativeStackScreenProps<MainNavigationProps, CookingScreen>['route']>();
   const focused = useIsFocused();
   const [edited, setEdited] = useState<Edited>();
-  const {scannedBarcode} = route.params ?? {};
-  const {product} = useDiaryProduct(scannedBarcode);
+  const {scannedBarcode, scannedSource = 'own'} = route.params ?? {};
+  const {[scannedSource]: product} = useScannedProduct(scannedBarcode);
 
   // The dialog is gone where the page was loaded again while scanning.
   useEffect(() => {
@@ -62,7 +62,7 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
     dialog: edited &&
       <CookedIngredientDialog key={ingredient?.id} ingredient={ingredient} step={edited.step} visible={focused && !edited.scanning} scanned={product}
         onScannedTaken={() => {
-          navigation.setParams({scannedBarcode: undefined});
+          navigation.setParams({scannedBarcode: undefined, scannedSource: undefined});
           setEdited({...edited, scanning: false});
         }}
         onScan={openCamera}

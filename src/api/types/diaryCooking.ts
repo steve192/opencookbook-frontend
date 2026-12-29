@@ -5,7 +5,10 @@ import {NutritionLineStatus, Nutrients} from './nutrition';
 export type DishState = 'COOKING' | 'KEPT' | 'FINISHED';
 
 export interface CookedProduct {
-  id: number;
+  /** Null for one of Open Food Facts, which has its barcode instead. */
+  id: number | null;
+  /** Servers before level 11 leave it out. */
+  openFoodFactsBarcode?: string | null;
   name: string;
   packageSize: number | null;
   unit: FoodUnit;
@@ -83,6 +86,7 @@ export interface CookedDishChange extends Partial<Pick<CookedDish, 'title' | 'se
 
 export interface CookedIngredientChange extends Pick<CookedIngredient, 'name' | 'amount' | 'unit' | 'leftOut'> {
   diaryFoodId: number | null;
+  openFoodFactsBarcode: string | null;
   /** Only counts for a new one. */
   step: number | null;
 }

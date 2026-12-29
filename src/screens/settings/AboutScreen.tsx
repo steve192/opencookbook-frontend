@@ -6,7 +6,9 @@ import {useOpenLegalDocument} from '../../components/LegalLinks';
 import {ListGroup} from '../../components/ListGroup';
 import {ListRow} from '../../components/ListRow';
 import {PageFrame} from '../../components/PageFrame';
+import {useFoodDiary} from '../../helper/diary/useFoodDiary';
 import {useAppVersionLabel} from '../../helper/useAppVersionLabel';
+import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useAppSelector} from '../../redux/hooks';
 
@@ -16,6 +18,8 @@ export const AboutScreen = ({navigation}: Props) => {
   const {t} = useTranslation('translation');
   const backendUrl = useAppSelector((state) => state.settings.backendUrl);
   const openLegalDocument = useOpenLegalDocument();
+  const {openFoodFacts} = useInstanceFeatures();
+  const {on: keepsDiary} = useFoodDiary();
   const versionLabel = useAppVersionLabel();
 
   return (
@@ -32,6 +36,9 @@ export const AboutScreen = ({navigation}: Props) => {
         <ListRow opensPage icon="scale-balance" title={t('screens.licenses.title')}
           description={t('screens.licenses.subtitle')}
           onPress={() => navigation.navigate('OpenSourceLicensesScreen')} />
+        {openFoodFacts && keepsDiary &&
+          <ListRow opensPage icon="barcode" title="Open Food Facts" description={t('screens.openFoodFacts.subtitle')}
+            onPress={() => navigation.navigate('OpenFoodFactsScreen')} />}
       </ListGroup>
     </PageFrame>
   );

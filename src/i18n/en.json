@@ -977,6 +977,19 @@
       "serverUnavailable": "The server's components couldn't be loaded.",
       "retry": "Try again"
     },
+    "openFoodFacts": {
+      "subtitle": "Product data collected by people all over the world",
+      "intro": "Open Food Facts is a free food database that people all over the world keep up to date. CookPal uses its barcodes, brands, names, package sizes, nutrition values and countries of sale.",
+      "onThisServer": "On this server",
+      "products": "{{products}} products",
+      "exported": "As of {{date}}",
+      "download": "Download the data",
+      "downloadHint": "The latest data as a file, free for everyone",
+      "mayUse": "You may use the data and pass it on under the same licence.",
+      "more": "Find out more",
+      "licenceHint": "The licence of this data",
+      "yoursStaysApart": "What you enter yourself stays with CookPal and is not part of this data."
+    },
     "more": {
       "screenTitle": "More",
       "showAllTools": "Show all"
@@ -2363,6 +2376,7 @@
       },
       "plainFoods": "Without a brand · average values",
       "products": "Products · values from the package",
+      "productsOfCookPal": "CookPal · values from the package",
       "nothing": "Nothing found. Try another word.",
       "offline": "You need to be online to search for foods and products."
     },
@@ -2386,11 +2400,21 @@
       "fromPackageHint": "For example for muesli, sauces or ready meals",
       "plainFood": "Pick from the food list",
       "plainFoodHint": "For example milk, flour, eggs or oats",
-      "mine": "Added by you. Everybody will see it once enough other people have added it too.",
-      "household": "Added by someone in your household.",
-      "everybody": "Added by other people.",
       "edit": "Edit product",
       "wrong": "Something not right?"
+    },
+    "chooseSource": {
+      "title": "Choose a product",
+      "whichFits": "Which one matches?",
+      "doesItFit": "Does this match?",
+      "compare": "Quickly compare it with your package.",
+      "notInCookPal": "CookPal doesn't have this product yet.",
+      "enter": "Enter it from the package yourself",
+      "enterHint": "If neither is right"
+    },
+    "openFoodFacts": {
+      "source": "Data from <website>Open Food Facts</website> · <licence>ODbL</licence> licence",
+      "more": "Show more"
     },
     "pick": {
       "title": "Which food is it?",

@@ -70,11 +70,19 @@ export const withValues = <T extends NewDiaryEntry>(entry: T, values: EnergyAndM
 
 const NOTHING = {
   amount: null, unit: null, nutrients: NO_NUTRIENTS, recipeId: null, catalogueFoodId: null, diaryFoodId: null,
+  openFoodFactsBarcode: null,
   plannedMealId: null, dishId: null, picture: null,
 };
 
 export const caloriesEntry = (name: string, values: EnergyAndMacros, day: string, meal: DiaryMeal): NewDiaryEntry =>
   ({...NOTHING, name, day, meal, nutrients: {...NO_NUTRIENTS, ...values}});
+
+/**
+ * @param {FoodOrProduct} food the food
+ * @return {string | null} its barcode where it is from Open Food Facts, whose products have no other id
+ */
+export const openFoodFactsBarcode = ({origin, barcode}: Pick<FoodOrProduct, 'origin' | 'barcode'>): string | null =>
+  origin === 'OPEN_FOOD_FACTS' ? barcode : null;
 
 // With its brand, for where there is only one line.
 export const fullName = ({brand, name}: Pick<FoodOrProduct, 'brand' | 'name'>): string => brand ? `${brand} ${name}` : name;
@@ -84,6 +92,7 @@ export const foodEntry = (food: FoodOrProduct, amount: number, nutrients: Nutrie
   ...NOTHING, name: fullName(food), day, meal, amount, unit: food.unit, nutrients, picture: food.picture,
   // A product linked to a plain food is still that product.
   catalogueFoodId: food.diaryFoodId === null ? food.catalogueFoodId : null, diaryFoodId: food.diaryFoodId,
+  openFoodFactsBarcode: openFoodFactsBarcode(food),
 });
 
 /** Something cooked that is eaten. */

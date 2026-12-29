@@ -27,6 +27,8 @@ export interface DiaryEntry {
   recipeId: number | null;
   catalogueFoodId: number | null;
   diaryFoodId: number | null;
+  /** The product of Open Food Facts it was; servers before level 11 leave it out. */
+  openFoodFactsBarcode?: string | null;
   /** The weekplan meal it was. */
   plannedMealId: string | null;
   /** What it was cooked as; null for anything else. */
@@ -145,7 +147,7 @@ export interface ServedPlates {
 export interface FoodOrProduct {
   /** The plain food it is or is linked to. */
   catalogueFoodId: number | null;
-  /** Null for a plain food. */
+  /** Null for a plain food, and for a product of Open Food Facts. */
   diaryFoodId: number | null;
   barcode: string | null;
   /** Null for a plain food, or where nobody said; servers before level 9 leave it out. */
@@ -157,8 +159,8 @@ export interface FoodOrProduct {
   nutrients: Nutrients;
   /** What pieces of it weigh, by unit key. */
   portions: {unitKey: string, grams: number}[];
-  /** Whose entry it is; null for a plain food. */
-  origin: 'MINE' | 'HOUSEHOLD' | 'EVERYBODY' | null;
+  /** Whose entry it is, or where else it is from; null for a plain food. */
+  origin: 'MINE' | 'HOUSEHOLD' | 'EVERYBODY' | 'OPEN_FOOD_FACTS' | null;
   picture: FoodPicture | null;
 }
 
@@ -176,6 +178,14 @@ export interface ProductDraft {
 export interface DiaryFoodSearch {
   plainFoods: FoodOrProduct[];
   products: FoodOrProduct[];
+  /** A list of its own, never mixed with the products; servers before level 11 leave it out. */
+  openFoodFacts?: FoodOrProduct[];
+}
+
+/** What a barcode is, from two sources that stay apart; both null where nobody knows. */
+export interface ScannedProduct {
+  own: FoodOrProduct | null;
+  openFoodFacts: FoodOrProduct | null;
 }
 
 export interface DiaryStatistics {

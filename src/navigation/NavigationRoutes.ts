@@ -78,13 +78,15 @@ export type MainNavigationProps = {
     ShoppingSettingsScreen: undefined
     ImportSettingsScreen: undefined
     AboutScreen: undefined
+    OpenFoodFactsScreen: undefined
     AppearanceSettingsScreen: undefined
     ApiKeysScreen: undefined
     DiaryAddScreen: DiaryPlace
     DiaryRecipesScreen: DiaryPlace
     DiaryEarlierScreen: DiaryPlace
     DiaryScanScreen: DiaryPlace | ScanFor | ScanForProducts
-    DiaryProductScreen: (DiaryPlace | ScanFor | ScanForProducts) & { barcode: string }
+    /** Asks which of both sources is right, unless `source` says it. */
+    DiaryProductScreen: (DiaryPlace | ScanFor | ScanForProducts) & { barcode: string, source?: ProductSource }
     DiaryPickFoodScreen: { barcode: string }
     /**
      * A product by its barcode, a food without one by its id, or a new one of those. `hasPhoto` reads the values from
@@ -110,7 +112,10 @@ export type ScanFor = { forDish: string }
 export type ScanForProducts = { forProducts: true }
 
 /** What was scanned for a dish, until it is taken. */
-type ScanAnswer = { scannedBarcode?: string }
+type ScanAnswer = { scannedBarcode?: string, scannedSource?: ProductSource }
+
+/** Who says what a barcode is: the people here, or Open Food Facts. */
+export type ProductSource = 'own' | 'openFoodFacts'
 
 export type OverviewNavigationProps = {
     RecipesListScreen: NavigatorScreenParams<RecipeScreenNavigation>,
