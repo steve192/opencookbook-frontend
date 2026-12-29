@@ -54,8 +54,17 @@ export type MainNavigationProps = {
     /** Searches your own cookbook, or the household's. */
     RecipeSearchScreen: { householdId?: string, filters?: RecipeFilters } | undefined
     /** By id rather than the recipe itself: parameters go into the address bar, where a recipe is "[object Object]". */
-    /** Without scaledServings, cooking is for the servings the recipe itself says. */
-    GuidedCookingScreen: { recipeId: number, scaledServings?: number, initialStep?: number }
+    /**
+     * Without scaledServings, cooking is for the servings the recipe itself says. `dishId` goes on with what is tracked for
+     * the diary already; `forDiary` tracks it without asking whether to. The meal of the week plan and `meal` are where in
+     * the diary it goes.
+     */
+    GuidedCookingScreen: {
+      recipeId: number, scaledServings?: number, initialStep?: number, dishId?: number, forDiary?: boolean, plannedMealId?: string,
+      meal?: DiaryMeal,
+    } & ScanAnswer
+    /** Without `dishId` it starts with the first ingredient. `day` and `meal` are where in the diary it goes. */
+    CookFreelyScreen: (Partial<DiaryPlace> & { dishId?: number, title?: string, plannedMealId?: string } & ScanAnswer) | undefined
     HouseholdScreen: { householdId: string }
     /** Opening an invitation link. The token is the invitation. */
     HouseholdInviteScreen: { token: string }
@@ -73,14 +82,16 @@ export type MainNavigationProps = {
     ApiKeysScreen: undefined
     DiaryAddScreen: DiaryPlace
     DiaryRecipesScreen: DiaryPlace
-    DiaryScanScreen: DiaryPlace
-    DiaryProductScreen: DiaryPlace & { barcode: string }
+    DiaryEarlierScreen: DiaryPlace
+    DiaryScanScreen: DiaryPlace | ScanFor
+    DiaryProductScreen: (DiaryPlace | ScanFor) & { barcode: string }
     DiaryPickFoodScreen: { barcode: string }
     /** A product by its barcode, a food without one by its id, or a new one of those. */
-    DiaryLabelScreen: { barcode?: string, foodId?: number } | undefined
+    DiaryLabelScreen: { barcode?: string, productId?: number } | undefined
     DiaryProductsScreen: undefined
     DiarySettingsScreen: undefined
     DiarySetupScreen: undefined
+    DiaryDivisionScreen: undefined
     DiaryStatisticsScreen: undefined
     /** The period in weeks, months or years from the current one. */
     DiaryNutrientScreen: { nutrient: OverviewNutrient, kind?: PeriodKind, offset?: number }
@@ -89,11 +100,18 @@ export type MainNavigationProps = {
 /** Where in the diary something goes. */
 type DiaryPlace = { day: string, meal: DiaryMeal }
 
+/** The key of the route of the dish that a scanned product goes into. */
+export type ScanFor = { forDish: string }
+
+/** What was scanned for a dish, until it is taken. */
+type ScanAnswer = { scannedBarcode?: string }
+
 export type OverviewNavigationProps = {
     RecipesListScreen: NavigatorScreenParams<RecipeScreenNavigation>,
     WeeklyScreen: undefined,
     ShoppingScreen: undefined,
-    DiaryScreen: undefined,
+    /** Shows that day once. */
+    DiaryScreen: { day?: string } | undefined,
     MoreScreen: undefined,
 }
 

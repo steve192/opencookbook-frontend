@@ -7,9 +7,10 @@ const COUNTING_MILLIS = 700;
  * Counts to a number instead of jumping there.
  *
  * @param {number} target the whole number to show in the end
+ * @param {number} [millis] how long that takes
  * @return {number} the one to show now
  */
-export const useCountedNumber = (target: number): number => {
+export const useCountedNumber = (target: number, millis = COUNTING_MILLIS): number => {
   const still = useReducedMotion();
   const [shown, setShown] = useState(target);
   const latest = useRef(target);
@@ -21,7 +22,7 @@ export const useCountedNumber = (target: number): number => {
     }
     let frame = requestAnimationFrame((start) => {
       const count = (now: number) => {
-        const done = Math.min(1, (now - start) / COUNTING_MILLIS);
+        const done = Math.min(1, (now - start) / millis);
         latest.current = Math.round(from + (target - from) * (1 - (1 - done) ** 3));
         setShown(latest.current);
         if (done < 1) {
@@ -31,7 +32,7 @@ export const useCountedNumber = (target: number): number => {
       count(start);
     });
     return () => cancelAnimationFrame(frame);
-  }, [still, target]);
+  }, [still, target, millis]);
 
   return still ? target : shown;
 };

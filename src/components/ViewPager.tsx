@@ -10,6 +10,8 @@ interface Props {
     children: ReactNode | ReactNode[],
 }
 
+// A column, so that a scroll view inside is no higher than the page and scrolls.
+const SLIDE_STYLE = {display: 'flex', flexDirection: 'column', height: '100%', width: '100%', overflow: 'hidden'} as const;
 
 export const ViewPager = (props: Props) => {
   const [swiperInstance, setSwiperInstance] = useState<any>();
@@ -31,7 +33,7 @@ export const ViewPager = (props: Props) => {
   const slides = React.Children.toArray(props.children).map((child) => (
     <SwiperSlide
       key={React.isValidElement(child) && child.key != null ? child.key : undefined}
-      style={{height: '100%', width: '100%', overflow: 'hidden'}}>
+      style={SLIDE_STYLE}>
       {child}
     </SwiperSlide>
   ));

@@ -1,5 +1,5 @@
 import {Recipe} from '../api/types/recipes';
-import {WeekplanDay, WeekplanDayRecipeInfo} from '../api/types/weekplan';
+import {WeekplanDay, PlannedMeal} from '../api/types/weekplan';
 import XDate from 'xdate';
 import {uniqueBy} from './arrays';
 import {moveItem} from './listOrder';
@@ -103,9 +103,9 @@ export interface LeftoverSource {
 
 export const LEFTOVER_DAYS = 7;
 
-type CookedMeal = WeekplanDayRecipeInfo & {recipeId: number};
+type CookedMeal = PlannedMeal & {recipeId: number};
 
-const isCooked = (meal: WeekplanDayRecipeInfo): meal is CookedMeal =>
+const isCooked = (meal: PlannedMeal): meal is CookedMeal =>
   meal.type === 'NORMAL_RECIPE' && !meal.leftoverOf && typeof meal.recipeId === 'number';
 
 /**

@@ -1,15 +1,16 @@
 import React from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
-import {Button, Text} from 'react-native-paper';
+import {Button} from 'react-native-paper';
 import {Dish} from '../../api/types/diary';
-import {potName} from '../../helper/diary/dishes';
+import {plateNutrients, potName} from '../../helper/diary/dishes';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {typedAmount} from '../../helper/typedNumber';
 import {useIsOnline} from '../../offline/useIsOnline';
-import {useAppTheme} from '../../styles/CentralStyles';
 import {HintText} from '../QuestionSection';
 import {AmountField} from './AmountField';
-import {dishWeightText} from './DishWeight';
+
+export const amountsOf = (typed: string[]): number[] => typed.map((text) => typedAmount(text) ?? 0);
 
 interface PlateFieldsProps {
   dish: Dish;
@@ -33,53 +34,45 @@ const PlateFields = ({dish, typed, onChange, label}: PlateFieldsProps) => {
   );
 };
 
+// What the scale says for their own plate.
+export const OwnPlate = (props: Omit<PlateFieldsProps, 'label'>) => {
+  const {t} = useTranslation('translation');
+  return <PlateFields {...props} label={(pot) => pot ? t('diary.portion.onYourPlateOf', {pot}) : t('diary.portion.onYourPlate')} />;
+};
+
 /** What was typed for each pot, by the household member whose plate it is. */
-export type PlatesOfOthers = Record<number, string[]>;
+export type TypedPlates = Record<number, string[]>;
 
 interface Props {
   dish: Dish;
-  plate: string[];
-  onPlateChange: (typed: string[]) => void;
-  others: PlatesOfOthers;
-  onOthersChange: (others: PlatesOfOthers) => void;
-  onWeighDish: () => void;
+  plates: TypedPlates;
+  onChange: (plates: TypedPlates) => void;
 }
 
-// What the scale says for their own plate and, if they fill them too, for those of their household.
-export const Plates = ({dish, plate, onPlateChange, others, onOthersChange, onWeighDish}: Props) => {
+// The plates of the others at home, for whoever fills them too.
+export const PlatesOfOthers = ({dish, plates, onChange}: Props) => {
   const {t} = useTranslation('translation');
-  const {colors} = useAppTheme();
-  const texts = useDiaryTexts();
   const online = useIsOnline();
-  return (
-    <>
-      <PlateFields dish={dish} typed={plate} onChange={onPlateChange}
-        label={(pot) => pot ? t('diary.portion.onYourPlateOf', {pot}) : t('diary.portion.onYourPlate')} />
-      <View style={[styles.weight, {borderColor: colors.outlineVariant}]}>
-        <Text variant="bodyMedium" style={styles.weightText}>{dishWeightText(t, texts, dish)}</Text>
-        <Button compact testID='weigh-dish' disabled={!online} onPress={onWeighDish}>
-          {t(dish.pots.some(({source}) => source === 'WEIGHED') ? 'common.change' : 'diary.portion.weighIt')}
-        </Button>
-      </View>
-      {dish.members.map(({id, name}) => others[id] ?
-        <View key={id} style={styles.other}>
-          <PlateFields dish={dish} typed={others[id]} onChange={(typed) => onOthersChange({...others, [id]: typed})}
-            label={(pot) => pot ? t('diary.portion.onPlateOfOf', {name, pot}) : t('diary.portion.onPlateOf', {name})} />
-          <HintText>{t('diary.portion.waitsForThem', {name})}</HintText>
-        </View> :
-        <Button key={id} compact icon="plus" style={styles.addOther} disabled={!online}
-          onPress={() => onOthersChange({...others, [id]: []})}>
-          {t('diary.portion.addPlateOf', {name})}
-        </Button>)}
-    </>
-  );
+  return dish.members.map(({id, name}) => plates[id] ?
+    <View key={id} style={styles.other}>
+      <PlateFields dish={dish} typed={plates[id]} onChange={(typed) => onChange({...plates, [id]: typed})}
+        label={(pot) => pot ? t('diary.portion.onPlateOfOf', {name, pot}) : t('diary.portion.onPlateOf', {name})} />
+      <PlateEnergy dish={dish} grams={amountsOf(plates[id])} />
+      <HintText>{t('diary.portion.waitsForThem', {name})}</HintText>
+    </View> :
+    <Button key={id} compact icon="plus" style={styles.addOther} disabled={!online} onPress={() => onChange({...plates, [id]: []})}>
+      {t('diary.portion.addPlateOf', {name})}
+    </Button>);
+};
+
+const PlateEnergy = ({dish, grams}: {dish: Dish, grams: number[]}) => {
+  const texts = useDiaryTexts();
+  const nutrients = plateNutrients(dish.pots, grams);
+  return nutrients && <HintText>{texts.energyAndMacros(nutrients)}</HintText>;
 };
 
 const styles = StyleSheet.create({
   fields: {flexDirection: 'row', flexWrap: 'wrap', gap: 12},
-  weight: {flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 12, paddingLeft: 14,
-    paddingRight: 6, paddingVertical: 6},
-  weightText: {flex: 1},
   other: {gap: 4},
   addOther: {alignSelf: 'flex-start'},
 });

@@ -1,3 +1,4 @@
+import {DiaryMeal} from './diary';
 import {ShoppingProvider} from './shopping';
 
 export interface UserInfo {
@@ -16,6 +17,8 @@ export interface UserInfo {
   /** Null while nobody asked whether they want one. */
   foodDiary?: boolean | null;
   startPage?: StartPage;
+  /** What somebody never eats; servers before API level 9 leave it out. */
+  hiddenDiaryMeals?: DiaryMeal[];
 }
 
 export type Feature = 'FOOD_DIARY';

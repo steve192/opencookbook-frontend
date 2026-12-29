@@ -1,5 +1,3 @@
-import {IngredientUse} from '../api/types/recipes';
-
 /**
  * How much more or less a recipe needs when cooked for other servings. A recipe that states no
  * servings is taken as written for one.
@@ -24,12 +22,12 @@ export const formatAmount = (amount: number, locale?: string): string =>
 /**
  * An ingredient's amount and unit as a recipe shows them.
  *
- * @param {IngredientUse} ingredient the ingredient of the recipe
+ * @param {object} ingredient the ingredient of the recipe
  * @param {string} locale how the decimal is written
  * @param {number} factor what the amount is scaled by
  * @return {string} "1,5 EL", "Prise", or nothing
  */
-export const amountLabel = (ingredient: IngredientUse, locale: string, factor = 1): string => {
+export const amountLabel = (ingredient: {amount: number | null, unit: string | null}, locale: string, factor = 1): string => {
   const amount = ingredient.amount && ingredient.amount > 0 ? formatAmount(ingredient.amount * factor, locale) : '';
-  return `${amount} ${ingredient.unit}`.trim();
+  return `${amount} ${ingredient.unit ?? ''}`.trim();
 };

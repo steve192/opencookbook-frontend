@@ -3,10 +3,10 @@ import {toDayKey, weekKeyOf} from '../../helper/weekplan';
 import {planKey} from '../../helper/weekplanDay';
 import {api} from '../api';
 import {householdScope} from '../queryString';
-import {WeekplanDay, WeekplanDayRecipeInfo, WeekplanDayRecipeRequest} from '../types/weekplan';
+import {WeekplanDay, PlannedMeal, PlannedMealRequest} from '../types/weekplan';
 
 // A saved recipe is referenced by its recipe id; a spontaneous meal carries its own title.
-const toRequestMeal = (meal: WeekplanDayRecipeInfo): WeekplanDayRecipeRequest =>
+const toRequestMeal = (meal: PlannedMeal): PlannedMealRequest =>
   meal.type === 'NORMAL_RECIPE' ?
     {id: meal.id, type: meal.type, recipeId: meal.recipeId, servings: meal.servings, leftoverOf: meal.leftoverOf} :
     {id: meal.id, type: meal.type, title: meal.title};

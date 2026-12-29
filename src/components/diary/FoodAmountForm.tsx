@@ -2,10 +2,10 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Text} from 'react-native-paper';
-import {DiaryFood} from '../../api/types/diary';
+import {DiaryMeal, FoodOrProduct} from '../../api/types/diary';
 import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {uniqueBy} from '../../helper/arrays';
-import {isSavable} from '../../helper/diary/entries';
+import {fullName, isSavable} from '../../helper/diary/entries';
 import {scaleNutrients} from '../../helper/nutrition';
 import {typedAmount} from '../../helper/typedNumber';
 import {useAppTheme} from '../../styles/CentralStyles';
@@ -13,6 +13,7 @@ import {ChoiceChips} from '../ChoiceChips';
 import {AmountField} from './AmountField';
 import {EnergyLine} from './EnergyLine';
 import {FoodThumbnail} from './FoodThumbnail';
+import {MealTargetBar} from './MealTargetBar';
 
 const USUAL_AMOUNT = 100;
 
@@ -28,11 +29,11 @@ const PIECES = {
 /**
  * How much of a food somebody had.
  *
- * @param {DiaryFood} food the food
+ * @param {FoodOrProduct} food the food
  * @return {object} the typed amount, undefined unless it is one, what it has, whether it can be
  *   added, and the way to change it
  */
-export const useFoodAmount = (food: DiaryFood) => {
+export const useFoodAmount = (food: FoodOrProduct) => {
   const [typed, setTyped] = useState(String(USUAL_AMOUNT));
   const amount = typedAmount(typed) || undefined;
   const nutrients = amount ? scaleNutrients(food.nutrients, amount / PER) : undefined;
@@ -40,11 +41,13 @@ export const useFoodAmount = (food: DiaryFood) => {
 };
 
 interface Props {
-  food: DiaryFood;
+  food: FoodOrProduct;
   amount: ReturnType<typeof useFoodAmount>;
+  day: string;
+  meal: DiaryMeal;
 }
 
-export const FoodAmountForm = ({food, amount}: Props) => {
+export const FoodAmountForm = ({food, amount, day, meal}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
@@ -63,7 +66,7 @@ export const FoodAmountForm = ({food, amount}: Props) => {
       <View style={styles.food}>
         <FoodThumbnail picture={food.picture} size={56} />
         <View style={styles.name}>
-          <Text variant="titleMedium">{food.name}</Text>
+          <Text variant="titleMedium">{fullName(food)}</Text>
           <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>
             {t('diary.food.per100', {energy: texts.kcal(food.nutrients.energyKcal ?? 0), unit: unitSymbol(food.unit)})}
           </Text>
@@ -77,7 +80,9 @@ export const FoodAmountForm = ({food, amount}: Props) => {
         <ChoiceChips compact values={shortcuts.map(({grams}) => grams)} isChosen={(grams) => grams === amount.amount}
           label={(grams) => shortcuts.find((shortcut) => shortcut.grams === grams)!.label}
           onToggle={(grams) => amount.setTyped(String(grams))} />}
-      <EnergyLine nutrients={amount.nutrients} />
+      <EnergyLine nutrients={amount.nutrients}>
+        <MealTargetBar day={day} meal={meal} energyKcal={amount.nutrients?.energyKcal ?? 0} />
+      </EnergyLine>
     </View>
   );
 };

@@ -2,14 +2,18 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Portal, Surface, Text} from 'react-native-paper';
-import {DiaryTarget} from '../../api/types/diary';
+import {StoredDiaryTarget} from '../../api/types/diary';
 import {typedAmount} from '../../helper/typedNumber';
 import {
   ACTIVITIES, Activity, ACTIVITY_FACTORS, ADULT_AGE, Body, Goal, goalsFor, isAdultBody, KCAL_STEP, kcalFor, LOWEST_KCAL,
   proteinPerKg, RESTING_ENERGY, Sex, targetWithProtein,
 } from '../../helper/diary/energyNeed';
 import {MOST_KCAL} from '../../helper/diary/entries';
+import {EnergyAndMacros} from '../../helper/diary/macros';
+import {dividedLike, divisionOf, TargetDivision} from '../../helper/diary/targets';
+import {useDiaryTarget} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useServerWithFirstDiary} from '../../helper/diary/useServerWithFirstDiary';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 import {ChoiceChips} from '../ChoiceChips';
 import {CountStepper} from '../CountStepper';
@@ -22,12 +26,13 @@ import {HintText} from '../QuestionSection';
 import {ScreenFooter} from '../ScreenFooter';
 import {StepProgressBar} from '../StepProgressBar';
 import {AmountField} from './AmountField';
+import {DivisionFields} from './DivisionFields';
 import {typedEnergyOf} from './EnergyFields';
 import {TargetFields, targetFrom} from './TargetFields';
 
-type Step = 'you' | 'day' | 'goal' | 'result' | 'ownNumber';
+type Step = 'you' | 'day' | 'goal' | 'result' | 'division' | 'ownNumber';
 
-const STEPS: Step[] = ['you', 'day', 'goal', 'result'];
+const STEPS: Step[] = ['you', 'day', 'goal', 'result', 'division'];
 
 const SEXES: Sex[] = ['FEMALE', 'MALE'];
 
@@ -44,11 +49,11 @@ const GOAL_TEXTS = {KEEP: 'diary.wizard.keep', LOSE: 'diary.wizard.lose', TRACK:
 
 const RESULT_TEXTS = {KEEP: 'diary.wizard.toKeep', LOSE: 'diary.wizard.toLose', TRACK: 'diary.wizard.track'} as const;
 
-const NO_TARGET: DiaryTarget = {energyKcal: null, protein: null, carbohydrates: null, fat: null};
+const NO_TARGET: StoredDiaryTarget = {energyKcal: null, protein: null, carbohydrates: null, fat: null};
 
 interface Props {
   /** Called with the finished target; without numbers for somebody who just keeps track. */
-  onDone: (target: DiaryTarget) => void;
+  onDone: (target: StoredDiaryTarget) => void;
   doneLabel: string;
   saving: boolean;
 }
@@ -65,6 +70,11 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
   const [chosenGoal, setChosenGoal] = useState<Goal>('KEEP');
   const [adjusted, setAdjusted] = useState<number>();
   const [ownNumber, setOwnNumber] = useState(typedEnergyOf(undefined));
+  const [undivided, setUndivided] = useState<{amounts: EnergyAndMacros, from: Step}>();
+  const [chosenDivision, setChosenDivision] = useState<TargetDivision>();
+  const current = useDiaryTarget();
+  const serverCannotDivide = useServerWithFirstDiary();
+  const steps = serverCannotDivide ? STEPS.filter((each) => each !== 'division') : STEPS;
   const [formulaShown, setFormulaShown] = useState(false);
 
   const age = typedAmount(typed.age);
@@ -72,12 +82,13 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
   const tooYoung = age !== undefined && age >= 6 && age < ADULT_AGE;
   const adult = isAdultBody(body) ? body : undefined;
 
-  const back = {you: undefined, day: 'you', goal: 'day', result: 'goal', ownNumber: 'you'} as const satisfies Record<Step, Step | undefined>;
+  const back = {you: undefined, day: 'you', goal: 'day', result: 'goal', ownNumber: 'you',
+    division: undivided?.from} as const satisfies Record<Step, Step | undefined>;
   const previous = back[step];
 
   const layout = (content: React.ReactNode, next: {label: string, disabled?: boolean, onPress: () => void}) => (
     <Surface style={[CentralStyles.screen, {backgroundColor: colors.groupedPage}]}>
-      {step !== 'ownNumber' && <StepProgressBar progress={(STEPS.indexOf(step) + 1) / STEPS.length} />}
+      {step !== 'ownNumber' && <StepProgressBar progress={(steps.indexOf(step) + 1) / steps.length} />}
       <PageFrame grouped>{content}</PageFrame>
       <ScreenFooter>
         {previous && <Button disabled={saving} onPress={() => setStep(previous)}>{t('common.back')}</Button>}
@@ -94,12 +105,29 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
     </View>
   );
 
+  const divide = (amounts: EnergyAndMacros) => {
+    setUndivided({amounts, from: step});
+    setStep('division');
+  };
+  const nextWith = (amounts: EnergyAndMacros) => serverCannotDivide ?
+    {label: doneLabel, onPress: () => onDone(amounts)} :
+    {label: t('common.next'), onPress: () => divide(amounts)};
+
+  if (step === 'division' && undivided) {
+    const {amounts} = undivided;
+    const division = chosenDivision ?? divisionOf(current);
+    return layout(<>
+      {heading(t('diary.division.question'), t('diary.division.questionHint'))}
+      <DivisionFields target={amounts} division={dividedLike(amounts, division)} onChange={setChosenDivision} />
+    </>, {label: doneLabel, onPress: () => onDone(dividedLike(amounts, division))});
+  }
+
   if (step === 'ownNumber') {
     const target = targetFrom(ownNumber);
     return layout(<>
       {heading(t('diary.wizard.ownNumber'))}
       <TargetFields typed={ownNumber} onChange={setOwnNumber} />
-    </>, {label: doneLabel, disabled: !target, onPress: () => onDone(target!)});
+    </>, {...nextWith(target!), disabled: !target});
   }
 
   if (step === 'you' || !adult) {
@@ -211,7 +239,7 @@ export const EnergyWizard = ({onDone, doneLabel, saving}: Props) => {
         <Text variant="bodyMedium">{t('diary.wizard.formulaText')}</Text>
       </Popup>
     </Portal>
-  </>, {label: doneLabel, onPress: () => onDone(target)});
+  </>, nextWith(target));
 };
 
 const styles = StyleSheet.create({

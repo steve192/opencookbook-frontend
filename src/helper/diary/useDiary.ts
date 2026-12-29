@@ -2,14 +2,15 @@ import {skipToken} from '@reduxjs/toolkit/query';
 import {useCallback, useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import {useGetDiaryWeekQuery} from '../../api/endpoints/diary';
-import {DatedDiaryTarget, DiaryEntry, DiaryTarget} from '../../api/types/diary';
+import {DatedDiaryTarget, DiaryEntry, StoredDiaryTarget} from '../../api/types/diary';
 import {diaryChanged, entriesAdded} from '../../redux/features/diarySlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {newClientId} from '../clientId';
 import {SnackbarUtil} from '../GlobalSnackbar';
 import {VibrationUtils} from '../VibrationUtil';
 import {todayKey, weekKeyOf} from '../weekplan';
-import {targetOn, withUnsent} from './entries';
+import {NewDiaryEntry, withUnsent} from './entries';
+import {averageTargetOn} from './targets';
 import {useFoodDiary} from './useFoodDiary';
 
 const NO_TARGETS: DatedDiaryTarget[] = [];
@@ -37,16 +38,13 @@ export const useDiaryDay = (day: string) => {
 
 /**
  * @param {string} [day] the day it counts on, today if left out
- * @return {DiaryTarget | undefined} the target, for somebody who keeps a diary
+ * @return {StoredDiaryTarget | undefined} the target of an average day, for somebody who keeps a diary
  */
-export const useDiaryTarget = (day = todayKey()): DiaryTarget | undefined => {
+export const useDiaryTarget = (day = todayKey()): StoredDiaryTarget | undefined => {
   const {on} = useFoodDiary();
   const {targets} = useDiaryWeek(on ? weekKeyOf(todayKey()) : undefined);
-  return targetOn(targets, day);
+  return averageTargetOn(targets, day);
 };
-
-/** An entry before it has an id. */
-export type NewDiaryEntry = Omit<DiaryEntry, 'id'>;
 
 export const useDiaryChanges = () => {
   const {t} = useTranslation('translation');
@@ -56,18 +54,24 @@ export const useDiaryChanges = () => {
     dispatch(diaryChanged({kind: 'SAVE', entry}));
   }, [dispatch]);
 
-  const add = useCallback((...entries: NewDiaryEntry[]) => {
+  /** Quietly where the diary opens and shows it; `told` where somebody stays, `undoable` for more than they could check. */
+  const add = useCallback((entries: NewDiaryEntry[], feedback?: 'told' | 'undoable') => {
     const added = entries.map((entry) => ({...entry, id: newClientId()}));
     dispatch(entriesAdded(added.map(({id}) => id)));
     added.forEach(save);
     VibrationUtils.tap();
+    if (!feedback) {
+      return;
+    }
     SnackbarUtil.show({
       aboveFooter: true,
       message: added.length === 1 ?
         t('diary.entry.added', {name: added[0].name}) :
         t('diary.entry.severalAdded', {count: added.length}),
-      action: t('common.undo'),
-      onAction: () => added.forEach(({id, day}) => dispatch(diaryChanged({kind: 'DELETE', id, day}))),
+      ...(feedback === 'undoable' && {
+        action: t('common.undo'),
+        onAction: () => added.forEach(({id, day}) => dispatch(diaryChanged({kind: 'DELETE', id, day}))),
+      }),
     });
   }, [dispatch, save, t]);
 

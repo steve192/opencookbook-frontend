@@ -39,6 +39,8 @@ interface ReorderButtonProps {
 export const WeekplanMealRow = (props: Props) => {
   const theme = useAppTheme();
   const {t} = useTranslation('translation');
+  // A disabled Pressable would disable the links in it as well.
+  const Main = props.onPress ? Pressable : View;
 
   // A pair of these replaces a drag handle: dragging needs a gesture library and
   // a scroll container that yields to it, while two arrows work with a keyboard,
@@ -59,10 +61,7 @@ export const WeekplanMealRow = (props: Props) => {
 
   return (
     <View style={styles.row}>
-      <Pressable
-        style={styles.main}
-        disabled={!props.onPress}
-        onPress={props.onPress}>
+      <Main style={styles.main} onPress={props.onPress}>
         <View style={[styles.thumbnail, {backgroundColor: theme.colors.surfaceVariant}]}>
           {props.imageUuid ?
             <RecipeImageComponent
@@ -82,7 +81,7 @@ export const WeekplanMealRow = (props: Props) => {
         {props.onPress &&
           <Icon source="chevron-right" size={20} color={theme.colors.onSurfaceVariant} />
         }
-      </Pressable>
+      </Main>
       {props.leftovers &&
         <IconButton
           icon={props.leftovers.active ? LEFTOVERS_ICON_ACTIVE : LEFTOVERS_ICON}

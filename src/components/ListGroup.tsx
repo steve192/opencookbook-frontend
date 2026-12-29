@@ -27,12 +27,14 @@ interface Props {
   footer?: string;
   /** Whether one of its rows is chosen, as in RadioListRows. */
   radio?: boolean;
+  /** Whether no row has an icon, so that all of them start at the edge. */
+  flush?: boolean;
   /** Its rows, with a divider between them. */
   children?: React.ReactNode;
 }
 
 // Rows that belong together. For a page with PageFrame's grouped background.
-export const ListGroup = ({title, footer, radio, children}: Props) => {
+export const ListGroup = ({title, footer, radio, flush, children}: Props) => {
   const {colors} = useAppTheme();
   const rows = React.Children.toArray(children);
   return (
@@ -43,7 +45,7 @@ export const ListGroup = ({title, footer, radio, children}: Props) => {
           accessibilityRole={radio ? 'radiogroup' : undefined} accessibilityLabel={radio ? title : undefined}>
           {rows.map((row, index) => (
             <React.Fragment key={React.isValidElement(row) ? row.key : index}>
-              {index > 0 && <Divider style={[styles.divider, {backgroundColor: colors.surfaceVariant}]} />}
+              {index > 0 && <Divider style={[flush ? styles.flushDivider : styles.divider, {backgroundColor: colors.surfaceVariant}]} />}
               {row}
             </React.Fragment>
           ))}
@@ -59,5 +61,6 @@ const styles = StyleSheet.create({
   heading: {flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 16},
   title: {flex: 1},
   divider: {marginLeft: 56},
+  flushDivider: {marginLeft: 16},
   footer: {paddingHorizontal: 16},
 });

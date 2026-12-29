@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {cookedLately, dishChange, dishServing, divisionKey, holdsTooMuch, isInDiary, plateNutrients,
-  servingGrams, servingOf} from './dishes';
+  richnessOf, servingGrams, servingOf} from './dishes';
 import {NO_NUTRIENTS} from './entries';
 import {dish, entry, pot} from './testDiary';
 
@@ -67,6 +67,14 @@ describe('a dish', () => {
     expect(isInDiary([entry('soup', 1, {recipeId: 3})], {recipeId: 3, plannedMealId: 'noon'})).toBe(true);
     expect(isInDiary([entry('soup', 1)], {recipeId: null, plannedMealId: null})).toBe(false);
   });
+
+  it('is in the diary as the same dish, however often its recipe was cooked', () => {
+    const cooked = [entry('soup', 1, {recipeId: 3, dishId: 7})];
+    expect(isInDiary(cooked, {recipeId: 3, plannedMealId: null, dishId: 7})).toBe(true);
+    expect(isInDiary(cooked, {recipeId: 3, plannedMealId: null, dishId: 8})).toBe(false);
+    const planned = [entry('soup', 1, {recipeId: 3, plannedMealId: 'noon', dishId: 7})];
+    expect(isInDiary(planned, {recipeId: 3, plannedMealId: 'noon', dishId: 8})).toBe(false);
+  });
 });
 
 describe('a serving of a recipe', () => {
@@ -75,5 +83,18 @@ describe('a serving of a recipe', () => {
   it('is worked out from the whole recipe', () => {
     expect(servingOf({nutrition, servings: 4})?.energyKcal).toBe(200);
     expect(servingOf({nutrition: undefined, servings: 4})).toBeUndefined();
+  });
+});
+
+describe('how rich a dish is', () => {
+  it('is told by the calories of 100 g', () => {
+    expect([1000, 2000, 3000].map((energyKcal) => richnessOf(dish(pot(energyKcal, 1000, 'ESTIMATED')))))
+        .toEqual([{kcalPer100g: 100, richness: 'LIGHT'}, {kcalPer100g: 200, richness: 'NORMAL'}, {kcalPer100g: 300, richness: 'RICH'}]);
+  });
+
+  it('counts every pot, and is not known without all their weights', () => {
+    expect(richnessOf(dish(pot(1000, 1000, 'WEIGHED'), pot(1000, 250, 'WEIGHED', 2)))?.kcalPer100g).toBe(160);
+    expect(richnessOf(dish(pot(1000, 1000, 'WEIGHED'), pot(1000, null, null, 2)))).toBeUndefined();
+    expect(richnessOf(dish(pot(0, 500, 'WEIGHED')))).toBeUndefined();
   });
 });

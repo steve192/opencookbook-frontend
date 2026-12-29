@@ -1,8 +1,11 @@
 import {useFocusEffect} from '@react-navigation/native';
 import {useCallback, useEffect} from 'react';
+import {useTranslation} from 'react-i18next';
 import {AppState} from 'react-native';
-import {cookingFinished, recipePageLeft, recipeViewed} from '../redux/features/cookingSlice';
+import {Recipe} from '../api/types/recipes';
+import {cookedAnswered, cookingFinished, recipePageLeft, recipeViewed} from '../redux/features/cookingSlice';
 import {useAppDispatch} from '../redux/hooks';
+import {SnackbarUtil} from './GlobalSnackbar';
 import {useServerWithoutCollections} from './useCookbook';
 import {todayKey} from './weekplan';
 
@@ -70,4 +73,27 @@ export const useAskWhetherCooked = (recipeId: number) => {
       dispatch(cookingFinished({recipeId, day: todayKey()}));
     }
   }, [recipeId, cannotAsk, dispatch]);
+};
+
+/**
+ * @return {object} the ways to say that a recipe was cooked on a day; `withUndo` tells so and offers to take it back
+ */
+export const useMarkAsCooked = () => {
+  const {t} = useTranslation('translation');
+  const dispatch = useAppDispatch();
+
+  const quietly = useCallback(({id: recipeId}: Recipe, day: string) => {
+    dispatch(cookedAnswered({recipeId: recipeId!, day, cooked: true, lastCookedOn: day}));
+  }, [dispatch]);
+
+  const withUndo = useCallback((recipe: Recipe, day: string) => {
+    quietly(recipe, day);
+    SnackbarUtil.show({
+      message: t('cooked.remembered'),
+      action: t('common.undo'),
+      onAction: () => dispatch(cookedAnswered({recipeId: recipe.id!, day, cooked: false, lastCookedOn: recipe.lastCookedOn ?? null})),
+    });
+  }, [dispatch, quietly, t]);
+
+  return {quietly, withUndo};
 };

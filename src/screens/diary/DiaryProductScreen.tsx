@@ -1,11 +1,13 @@
+import {CommonActions} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
-import {DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
 import {FoodAmountForm, useFoodAmount} from '../../components/diary/FoodAmountForm';
 import {MealChips} from '../../components/diary/MealChips';
+import {LoadingScreen} from '../../components/LoadingScreen';
 import {OptionCard} from '../../components/OptionCard';
 import {PageFrame} from '../../components/PageFrame';
 import {HintText} from '../../components/QuestionSection';
@@ -17,7 +19,7 @@ import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
-import {MainNavigationProps} from '../../navigation/NavigationRoutes';
+import {MainNavigationProps, ScanFor} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles from '../../styles/CentralStyles';
 
@@ -31,24 +33,44 @@ export const DiaryProductScreen = (props: Props) => {
     return <UnknownProduct {...props} />;
   }
   if (product) {
-    return <KnownProduct {...props} product={product} />;
+    return 'forDish' in props.route.params ?
+      <HandedOver navigation={props.navigation} barcode={barcode} forDish={props.route.params.forDish} /> :
+      <KnownProduct {...props} place={props.route.params} product={product} />;
   }
   return <QueryFallback error={error} onRetry={refetch} />;
+};
+
+interface HandedOverProps extends Pick<Props, 'navigation'>, ScanFor {
+  barcode: string;
+}
+
+// The dish it was scanned for asks how much of it goes in.
+const HandedOver = ({navigation, barcode, forDish}: HandedOverProps) => {
+  useEffect(() => {
+    navigation.dispatch({...CommonActions.setParams({scannedBarcode: barcode}), source: forDish});
+    navigation.goBack();
+  }, []);
+  return <LoadingScreen />;
 };
 
 const ORIGIN_TEXTS = {
   MINE: 'diary.product.mine',
   HOUSEHOLD: 'diary.product.household',
   EVERYBODY: 'diary.product.everybody',
-} as const satisfies Record<NonNullable<DiaryFood['origin']>, string>;
+} as const satisfies Record<NonNullable<FoodOrProduct['origin']>, string>;
 
-const KnownProduct = ({navigation, route, product}: Props & {product: DiaryFood}) => {
+interface KnownProductProps extends Pick<Props, 'navigation'> {
+  product: FoodOrProduct;
+  place: {day: string, meal: DiaryMeal, barcode: string};
+}
+
+const KnownProduct = ({navigation, place, product}: KnownProductProps) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const online = useIsOnline();
-  const {day, barcode} = route.params;
+  const {day, barcode} = place;
   const {add} = useDiaryChanges();
-  const [meal, setMeal] = useState<DiaryMeal>(route.params.meal);
+  const [meal, setMeal] = useState<DiaryMeal>(place.meal);
   const amount = useFoodAmount(product);
 
   useEffect(() => setAppbarOptions(navigation, {title: texts.addTo(meal)}), [navigation, texts, meal]);
@@ -56,7 +78,7 @@ const KnownProduct = ({navigation, route, product}: Props & {product: DiaryFood}
   return (
     <Surface style={CentralStyles.screen}>
       <PageFrame>
-        <FoodAmountForm food={product} amount={amount} />
+        <FoodAmountForm food={product} amount={amount} day={day} meal={meal} />
         <MealChips meal={meal} onChange={setMeal} />
         <View style={styles.origin}>
           {product.origin && <HintText>{t(ORIGIN_TEXTS[product.origin])}</HintText>}
@@ -68,7 +90,7 @@ const KnownProduct = ({navigation, route, product}: Props & {product: DiaryFood}
       </PageFrame>
       <ScreenFooter>
         <Button testID='product-add' mode="contained" disabled={!amount.savable} onPress={() => {
-          add(foodEntry(product, amount.amount!, amount.nutrients!, day, meal));
+          add([foodEntry(product, amount.amount!, amount.nutrients!, day, meal)], 'told');
           navigation.goBack();
         }}>
           {texts.addTo(meal)}

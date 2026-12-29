@@ -276,6 +276,7 @@ jobs:
         with:
           context: .
           push: true
+          build-args: RELEASE_BUILD=true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.semantic-preview.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.semantic-preview.outputs.version }}
@@ -300,6 +301,8 @@ jobs:
 
       - name: Publish Expo update
         if: ${{ env.EXPO_TOKEN != '' }}
+        env:
+          RELEASE_BUILD: "true"
         run: npm run publish-expo-production
 
   build-android:

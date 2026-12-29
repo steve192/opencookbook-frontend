@@ -2,7 +2,7 @@ import {DiaryEntry} from '../../api/types/diary';
 import {energyOf} from './entries';
 import {isInDiary} from './dishes';
 
-export interface PlannedMeal {
+export interface MealToEat {
   plannedMealId: string | null;
   recipeId: number | null;
 }
@@ -19,11 +19,11 @@ export interface DayEnergy {
  * What a day of the week plan adds up to for one person.
  *
  * @param {DiaryEntry[]} entries what they ate that day
- * @param {PlannedMeal[]} meals what is planned
+ * @param {MealToEat[]} meals what is planned
  * @param {Function} servingKcal the calories of one serving of a recipe, if known
  * @return {DayEnergy} the sums
  */
-export const dayEnergy = (entries: DiaryEntry[], meals: PlannedMeal[],
+export const dayEnergy = (entries: DiaryEntry[], meals: MealToEat[],
     servingKcal: (recipeId: number) => number | undefined): DayEnergy => {
   const open = meals.filter((meal) => !isInDiary(entries, meal));
   const known = open.map(({recipeId}) => recipeId === null ? undefined : servingKcal(recipeId));

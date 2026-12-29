@@ -18,15 +18,23 @@ export const A_LOT = 1.75;
 
 export const total = (grams: number[]) => grams.reduce((sum, value) => sum + value, 0);
 
+const MOST_TELLING_IDS = ['plannedMealId', 'dishId', 'recipeId'] as const;
+
 /**
+ * Told by the first id both have. Another dish is another one, also of the same planned meal.
+ *
  * @param {DiaryEntry[]} entries what is in the diary on that day
  * @param {object} dish something to add
  * @return {boolean} whether it was added already
  */
-export const isInDiary = (entries: DiaryEntry[], dish: Pick<DiaryEntry, 'plannedMealId' | 'recipeId'>): boolean =>
-  entries.some(({plannedMealId, recipeId}) => plannedMealId !== null && dish.plannedMealId !== null ?
-    plannedMealId === dish.plannedMealId :
-    recipeId !== null && recipeId === dish.recipeId);
+export const isInDiary = (entries: DiaryEntry[], dish: Pick<DiaryEntry, 'plannedMealId' | 'recipeId'> & Partial<Pick<DiaryEntry, 'dishId'>>):
+    boolean => entries.some((entry) => {
+  if (entry.dishId != null && dish.dishId != null && entry.dishId !== dish.dishId) {
+    return false;
+  }
+  const shared = MOST_TELLING_IDS.find((key) => entry[key] != null && dish[key] != null);
+  return shared !== undefined && entry[shared] === dish[shared];
+});
 
 /**
  * @param {Recipe} recipe a recipe
@@ -78,6 +86,26 @@ export const holdsTooMuch = (pots: DishPot[], plates: number[][]): boolean =>
  */
 export const servingGrams = ({pots, servings}: Pick<Dish, 'pots' | 'servings'>): number | undefined =>
   pots.every(({grams}) => grams !== null) ? total(pots.map(({grams}) => grams ?? 0)) / servings : undefined;
+
+export type Richness = 'LIGHT' | 'NORMAL' | 'RICH';
+
+const LIGHT_BELOW_KCAL = 150;
+const RICH_ABOVE_KCAL = 250;
+
+/**
+ * @param {Dish} dish a dish
+ * @return {object | undefined} the calories of 100 g and whether that is much, as far as every pot's weight is known
+ */
+export const richnessOf = ({pots}: Pick<Dish, 'pots'>): {kcalPer100g: number, richness: Richness} | undefined => {
+  const {energyKcal} = sumOf(pots.map(({nutrients}) => nutrients));
+  const grams = pots.every((pot) => pot.grams !== null) ? total(pots.map((pot) => pot.grams ?? 0)) : 0;
+  if (!energyKcal || grams === 0) {
+    return undefined;
+  }
+  const kcalPer100g = Math.round(100 * energyKcal / grams);
+  const notLight = kcalPer100g > RICH_ABOVE_KCAL ? 'RICH' : 'NORMAL';
+  return {kcalPer100g, richness: kcalPer100g < LIGHT_BELOW_KCAL ? 'LIGHT' : notLight};
+};
 
 export const ownPotsOf = (dish: Dish): number[][] => dish.pots.slice(1).map(({ingredients}) => ingredients.map(({id}) => id));
 

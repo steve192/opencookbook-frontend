@@ -19,7 +19,7 @@ export const PageFrame = ({children, stickyHeaderIndices, grouped, refresh}: Pro
   const {colors} = useAppTheme();
   return (
     <Surface style={[CentralStyles.screen, grouped && {backgroundColor: colors.groupedPage}]}>
-      <ScrollViewWithPosition stickyHeaderIndices={stickyHeaderIndices}
+      <ScrollViewWithPosition keyboardShouldPersistTaps="handled" stickyHeaderIndices={stickyHeaderIndices}
         refreshControl={refresh && <RefreshControl {...refresh} />}
         contentContainerStyle={[CentralStyles.contentContainer, styles.page, grouped && styles.grouped]}>
         {children}

@@ -151,13 +151,10 @@ export const RecipeDetailView = (props: Props) => {
       {props.recipe.neededIngredients.length === 0 ?
         <Text style={{color: theme.colors.onSurfaceVariant}}>{t('screens.recipe.noIngredients')}</Text> :
         <IngredientList
-          ingredients={props.recipe.neededIngredients}
-          servings={props.recipe.servings}
+          recipe={props.recipe}
+          checklist={ingredientChecklist}
           scaledServings={props.scaledServings}
-          enableServingScaling={true}
-          checkedIngredients={ingredientChecklist.checked}
-          onIngredientToggle={ingredientChecklist.toggle}
-          onServingScaleChange={props.onScaledServingsChange}
+          onScaledServingsChange={props.onScaledServingsChange}
         />}
       {props.ingredientActions}
     </View>

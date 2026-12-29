@@ -10,7 +10,7 @@ export const KEEP_BRIEFLY_SECONDS = 60;
 
 export const TAG_TYPES = ['UserInfo', 'InstanceInfo', 'Recipe', 'RecipeCollection', 'Nutrition', 'Weekplan', 'Household',
   'HouseholdInvite', 'PlanningProfile', 'ApiKey', 'Share', 'Ingredient', 'Staple', 'ShoppingRegular', 'Diary',
-  'DiaryDish', 'DiaryFood'] as const;
+  'DiaryDish', 'DiaryProduct'] as const;
 
 export const api = createApi({
   reducerPath: 'api',

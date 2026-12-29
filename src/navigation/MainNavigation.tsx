@@ -17,6 +17,7 @@ import {PwaInstallPrompt} from '../pwa/PwaInstallPrompt';
 import {selectLoggedIn} from '../redux/features/authSlice';
 import {useAppSelector} from '../redux/hooks';
 import {AccountActivationScreen} from '../screens/AccountActivationScreen';
+import {CookFreelyScreen} from '../screens/CookFreelyScreen';
 import {GuidedCookingScreen} from '../screens/GuidedCookingScreen';
 import {ImportScreen} from '../screens/ImportScreen';
 import LoginScreen from '../screens/LoginScreen/LoginScreen';
@@ -26,6 +27,7 @@ import {SplashScreen} from '../screens/LoginScreen/SplashScreen';
 import {DiaryScreen} from '../screens/diary/DiaryScreen';
 import {DiaryAddScreen} from '../screens/diary/DiaryAddScreen';
 import {DiaryRecipesScreen} from '../screens/diary/DiaryRecipesScreen';
+import {DiaryEarlierScreen} from '../screens/diary/DiaryEarlierScreen';
 import {DiaryScanScreen} from '../screens/diary/DiaryScanScreen';
 import {DiaryProductScreen} from '../screens/diary/DiaryProductScreen';
 import {DiaryPickFoodScreen} from '../screens/diary/DiaryPickFoodScreen';
@@ -33,6 +35,7 @@ import {DiaryLabelScreen} from '../screens/diary/DiaryLabelScreen';
 import {DiaryProductsScreen} from '../screens/diary/DiaryProductsScreen';
 import {DiarySettingsScreen} from '../screens/diary/DiarySettingsScreen';
 import {DiarySetupScreen} from '../screens/diary/DiarySetupScreen';
+import {DiaryDivisionScreen} from '../screens/diary/DiaryDivisionScreen';
 import {DiaryStatisticsScreen} from '../screens/diary/DiaryStatisticsScreen';
 import {DiaryNutrientScreen} from '../screens/diary/DiaryNutrientScreen';
 import {PasswordResetScreen} from '../screens/PasswordResetScreen';
@@ -378,13 +381,16 @@ const MainStackNavigation = () => {
           <>
             <MainStack.Screen name="DiaryAddScreen" component={DiaryAddScreen} options={{title: t('diary.title')}} />
             <MainStack.Screen name="DiaryRecipesScreen" component={DiaryRecipesScreen} options={{title: t('diary.add.recipes')}} />
+            <MainStack.Screen name="DiaryEarlierScreen" component={DiaryEarlierScreen} options={{title: t('diary.earlier.title')}} />
+            <MainStack.Screen name="CookFreelyScreen" component={CookFreelyScreen} options={{title: t('diary.cooking.withoutRecipe')}} />
             <MainStack.Screen name="DiaryScanScreen" component={DiaryScanScreen} options={{title: t('diary.scan.title')}} />
             <MainStack.Screen name="DiaryProductScreen" component={DiaryProductScreen} options={{title: t('diary.product.new')}} />
             <MainStack.Screen name="DiaryPickFoodScreen" component={DiaryPickFoodScreen} options={{title: t('diary.pick.title')}} />
-            <MainStack.Screen name="DiaryLabelScreen" component={DiaryLabelScreen} options={{title: t('diary.product.fromPackage')}} />
+            <MainStack.Screen name="DiaryLabelScreen" component={DiaryLabelScreen} options={{title: t('diary.products.add')}} />
             <MainStack.Screen name="DiaryProductsScreen" component={DiaryProductsScreen} options={{title: t('diary.products.title')}} />
             <MainStack.Screen name="DiarySettingsScreen" component={DiarySettingsScreen} options={{title: t('diary.title')}} />
             <MainStack.Screen name="DiarySetupScreen" component={DiarySetupScreen} options={{title: t('diary.wizard.title')}} />
+            <MainStack.Screen name="DiaryDivisionScreen" component={DiaryDivisionScreen} options={{title: t('diary.division.title')}} />
             <MainStack.Screen name="DiaryStatisticsScreen" component={DiaryStatisticsScreen} options={{title: t('diary.statistics.title')}} />
             <MainStack.Screen name="DiaryNutrientScreen" component={DiaryNutrientScreen} options={{title: t('diary.statistics.title')}} />
           </>}

@@ -13,6 +13,7 @@ export const SERVER_API_LEVELS = [
   {level: 6, added: '2026-12-27'},
   {level: 7, added: '2026-12-27'},
   {level: 8, added: '2026-12-28'},
+  {level: 9, added: '2026-12-28'},
 ] as const;
 
 export type ServerLevel = (typeof SERVER_API_LEVELS)[number]['level'];

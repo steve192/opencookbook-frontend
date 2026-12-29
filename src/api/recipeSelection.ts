@@ -8,7 +8,7 @@ export const isInCookbook = (recipe: Recipe, householdId?: string): boolean =>
 
 // A recipe created a moment ago only arrives with the refetch its creation started, so a listing
 // that is being fetched cannot say yet that a recipe does not exist.
-export const recipeInListing = (recipes: Recipe[] | undefined, fetching: boolean, recipeId: number):
+export const recipeInListing = (recipes: Recipe[] | undefined, fetching: boolean, recipeId: number | null):
     {recipe?: Recipe, notFound: boolean} => {
   const recipe = recipes?.find((candidate) => candidate.id === recipeId);
   return {recipe, notFound: recipes !== undefined && !fetching && recipe === undefined};

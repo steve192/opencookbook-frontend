@@ -1,6 +1,7 @@
 import {Aisle} from '../aisles';
 import {Nutrients} from './nutrition';
 import {MealType} from './recipes';
+import {DishState} from './diaryCooking';
 
 export type DiaryMeal = Exclude<MealType, 'DESSERT'>;
 
@@ -28,19 +29,37 @@ export interface DiaryEntry {
   diaryFoodId: number | null;
   /** The weekplan meal it was. */
   plannedMealId: string | null;
+  /** What it was cooked as; null for anything else. */
+  dishId: number | null;
   /** Null for a recipe, which has a photo, and for just calories. */
   picture: FoodPicture | null;
 }
 
-/** Without numbers for somebody who just keeps track. */
+/** What each meal gets of a day's target, in percent. */
+export interface MealShares {
+  breakfast: number;
+  lunch: number;
+  dinner: number;
+  snack: number;
+}
+
+/** What a day has. Without numbers for somebody who just keeps track. */
 export interface DiaryTarget {
   energyKcal: number | null;
   protein: number | null;
   carbohydrates: number | null;
   fat: number | null;
+  /** Null where the day isn't divided. Servers before level 9 don't know it, nor the weekend. */
+  mealShares?: MealShares | null;
 }
 
-export interface DatedDiaryTarget extends DiaryTarget {
+/** As somebody set it, for an average day of the week. */
+export interface StoredDiaryTarget extends DiaryTarget {
+  /** How much more Saturday and Sunday get than the other days, which get less for it. */
+  weekendExtraPercent?: number;
+}
+
+export interface DatedDiaryTarget extends StoredDiaryTarget {
   /** yyyy-MM-dd */
   validFrom: string;
 }
@@ -59,8 +78,15 @@ export interface DiaryHabit {
 
 /** Something to add on a day, before anybody has to search for it. */
 export interface OpenDish {
-  recipeId: number;
+  /** Null, like the state, while nobody tracked it or filled a plate. */
+  dishId: number | null;
+  state: DishState | null;
+  /** Null for a dish without a recipe. */
+  recipeId: number | null;
+  /** Empty for a dish nobody named. */
   title: string;
+  /** Of a dish without a recipe. */
+  picture: FoodPicture | null;
   /** Null for a dish nobody planned. */
   plannedMealId: string | null;
   /** Earlier than the day for leftovers. */
@@ -82,19 +108,24 @@ export interface DishPot {
   source: WeightSource | null;
 }
 
-/** A recipe as it was cooked on a day. */
+export type DiaryQuality = 'COMPLETE' | 'INCOMPLETE' | 'UNAVAILABLE';
+
+/** What was cooked on a day. */
 export interface Dish {
-  recipeId: number;
+  /** Null while nobody weighed or tracked it. */
+  dishId: number | null;
   title: string;
   cookedOn: string;
   servings: number;
-  quality: 'COMPLETE' | 'INCOMPLETE' | 'UNAVAILABLE';
+  quality: DiaryQuality;
   /** The first holds whatever has no pot of its own. */
   pots: DishPot[];
   /** What you had of it last, by eye. */
   lastServings: number | null;
   /** The others you can fill a plate for. */
   members: {id: number, name: string}[];
+  /** What the pot it was cooked in weighs empty; null where nobody chose one. */
+  emptyPot: number | null;
 }
 
 export interface DishChange {
@@ -111,12 +142,14 @@ export interface ServedPlates {
 }
 
 /** Something to add by weight or volume. */
-export interface DiaryFood {
+export interface FoodOrProduct {
   /** The plain food it is or is linked to. */
   catalogueFoodId: number | null;
   /** Null for a plain food. */
   diaryFoodId: number | null;
   barcode: string | null;
+  /** Null for a plain food, or where nobody said; servers before level 9 leave it out. */
+  brand?: string | null;
   name: string;
   packageSize: number | null;
   unit: FoodUnit;
@@ -130,7 +163,8 @@ export interface DiaryFood {
 }
 
 /** Either linked to a plain food or with the values on its label. */
-export interface DiaryFoodDraft {
+export interface ProductDraft {
+  brand: string | null;
   name: string;
   packageSize: number | null;
   unit: FoodUnit;
@@ -140,8 +174,8 @@ export interface DiaryFoodDraft {
 }
 
 export interface DiaryFoodSearch {
-  plainFoods: DiaryFood[];
-  products: DiaryFood[];
+  plainFoods: FoodOrProduct[];
+  products: FoodOrProduct[];
 }
 
 export interface DiaryStatistics {

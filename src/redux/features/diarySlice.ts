@@ -14,10 +14,14 @@ export interface DiaryState {
   /** Whether portions were weighed the last time, rather than judged by eye. */
   weighing: boolean;
   caloriesInWeekplan: boolean;
-  askAfterCooking: boolean;
+  askWhenCooking: boolean;
+  /** Whether somebody read that ingredients can be changed while cooking. */
+  cookingHintDismissed: boolean;
 }
 
-const initialState: DiaryState = {unsent: [], arriving: [], weighing: false, caloriesInWeekplan: true, askAfterCooking: true};
+const initialState: DiaryState = {
+  unsent: [], arriving: [], weighing: false, caloriesInWeekplan: true, askWhenCooking: true, cookingHintDismissed: false,
+};
 
 export const diarySlice = createSlice({
   name: 'diary',
@@ -48,8 +52,11 @@ export const diarySlice = createSlice({
     caloriesInWeekplanChosen: (state, {payload}: PayloadAction<boolean>) => {
       state.caloriesInWeekplan = payload;
     },
-    askAfterCookingChosen: (state, {payload}: PayloadAction<boolean>) => {
-      state.askAfterCooking = payload;
+    askWhenCookingChosen: (state, {payload}: PayloadAction<boolean>) => {
+      state.askWhenCooking = payload;
+    },
+    cookingHintClosed: (state) => {
+      state.cookingHintDismissed = true;
     },
   },
   extraReducers: (builder) => {
@@ -59,7 +66,7 @@ export const diarySlice = createSlice({
 
 export const {
   diaryChanged, entriesAdded, entriesArrived, oldestDiaryChangeSent, diaryEmptied, portionWayChosen, caloriesInWeekplanChosen,
-  askAfterCookingChosen,
+  askWhenCookingChosen, cookingHintClosed,
 } = diarySlice.actions;
 
 export default diarySlice.reducer;

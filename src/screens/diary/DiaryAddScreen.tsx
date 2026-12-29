@@ -4,10 +4,11 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Icon, IconButton, Searchbar, Surface, Text, TouchableRipple} from 'react-native-paper';
 import {useGetOftenQuery} from '../../api/endpoints/diary';
-import {DiaryFood, DiaryMeal} from '../../api/types/diary';
+import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
+import {EntryDialog} from '../../components/diary/EntryDialog';
 import {EntryRow} from '../../components/diary/EntryRow';
 import {FoodAmountDialog} from '../../components/diary/FoodAmountDialog';
-import {FoodRow} from '../../components/diary/FoodRow';
+import {FoodGroups} from '../../components/diary/FoodGroups';
 import {FoodThumbnail} from '../../components/diary/FoodThumbnail';
 import {JustCaloriesDialog} from '../../components/diary/JustCaloriesDialog';
 import {OpenDishes} from '../../components/diary/OpenDishes';
@@ -18,16 +19,18 @@ import {PageFrame} from '../../components/PageFrame';
 import {HintText} from '../../components/QuestionSection';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {addDays} from '../../helper/diary/days';
-import {hadAgain} from '../../helper/diary/entries';
+import {hadAgain, NewDiaryEntry} from '../../helper/diary/entries';
 import {useDiaryChanges, useDiaryDay} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useFoodSearch} from '../../helper/diary/useFoodSearch';
+import {useTracksCooking} from '../../helper/diary/useTracksCooking';
 import {searchRecipes} from '../../helper/recipeSearch';
 import {useReadableRecipes} from '../../helper/useCookbook';
 import {useDelayed} from '../../helper/useDelayed';
 import {todayKey} from '../../helper/weekplan';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
+import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiaryAddScreen'>;
@@ -62,7 +65,14 @@ const WayButton = ({icon, label, testID, onPress}: WayProps) => {
   );
 };
 
-type Asked = {kind: 'food', food: DiaryFood} | {kind: 'recipe', of: PortionOf} | {kind: 'calories'};
+type Asked = {kind: 'food', food: FoodOrProduct} | {kind: 'recipe', of: PortionOf} | {kind: 'calories'} | {kind: 'again', entry: NewDiaryEntry};
+
+// Of a dish somebody may weigh the plate, of anything else only the amount can differ.
+const askedAgain = (entry: NewDiaryEntry): Asked => {
+  const {recipeId, dishId, name, unit} = entry;
+  return unit === null || (recipeId === null && dishId === null) ? {kind: 'again', entry} :
+    {kind: 'recipe', of: {recipeId, dishId, title: name, plannedMealId: null, last: entry}};
+};
 
 export const DiaryAddScreen = ({navigation, route}: Props) => {
   const {t} = useTranslation('translation');
@@ -72,6 +82,8 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
   const {entries = []} = useDiaryDay(day);
   const yesterday = useDiaryDay(addDays(day, -1)).entries?.filter((entry) => entry.meal === meal) ?? [];
   const {data: often = []} = useGetOftenQuery(todayKey());
+  const tracksCooking = useTracksCooking();
+  const online = useIsOnline();
   const [typed, setTyped] = useState('');
   const [asked, setAsked] = useState<Asked>();
   const text = useDelayed(typed);
@@ -96,17 +108,24 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
               <WayButton testID='way-calories' icon="fire" label={t('diary.calories.just')}
                 onPress={() => setAsked({kind: 'calories'})} />
             </View>
+            {tracksCooking &&
+              <ListGroup>
+                <ListRow opensPage testID='way-cook' icon="pot-steam-outline" title={t('diary.cooking.withoutRecipe')} disabled={!online}
+                  description={t('diary.cooking.withoutRecipeHint')} onPress={() => navigation.navigate('CookFreelyScreen', {day, meal})} />
+                <ListRow opensPage testID='way-earlier' icon="history" title={t('diary.earlier.title')} disabled={!online}
+                  description={t('diary.earlier.hint')} onPress={() => navigation.navigate('DiaryEarlierScreen', {day, meal})} />
+              </ListGroup>}
             <OpenDishes day={day} meal={meal} entries={entries} />
             {yesterday.length > 0 &&
               <ListGroup>
                 <ListRow testID='copy-yesterday' icon="content-copy" tone="accent" title={t(COPY_TEXTS[meal])}
                   description={yesterday.map(({name}) => name).join(', ')}
-                  onPress={() => add(...yesterday.map((entry) => hadAgain(entry, day, meal)))} />
+                  onPress={() => add(yesterday.map((entry) => hadAgain(entry, day, meal)), yesterday.length > 1 ? 'undoable' : 'told')} />
               </ListGroup>}
             {often.length > 0 &&
               <ListGroup title={t('diary.add.often')}>
                 {often.map(({last}) => {
-                  const again = () => add(hadAgain(last, day, meal));
+                  const again = () => setAsked(askedAgain(hadAgain(last, day, meal)));
                   return (
                     <EntryRow key={last.id} entry={last} onPress={again}
                       right={<IconButton icon="plus" size={20} style={styles.again}
@@ -117,6 +136,7 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
           </>}
         {asked?.kind === 'food' && <FoodAmountDialog food={asked.food} day={day} meal={meal} onClose={close} />}
         {asked?.kind === 'recipe' && <PortionSheet of={asked.of} day={day} meal={meal} onClose={close} />}
+        {asked?.kind === 'again' && <EntryDialog entry={asked.entry} onDismiss={close} />}
         {asked?.kind === 'calories' && <JustCaloriesDialog day={day} meal={meal} onClose={close} />}
       </PageFrame>
       <ScreenFooter>
@@ -131,7 +151,7 @@ interface ResultsProps {
   onAsk: (asked: Asked) => void;
 }
 
-// Your own recipes first, then plain foods, then what comes in packages.
+// Your own recipes first, then products, then plain foods.
 const Results = ({text, onAsk}: ResultsProps) => {
   const {t} = useTranslation('translation');
   const readable = useReadableRecipes();
@@ -139,9 +159,6 @@ const Results = ({text, onAsk}: ResultsProps) => {
   const search = useFoodSearch(text);
   const foods = search.currentData;
   const nothing = recipes.length === 0 && foods?.plainFoods.length === 0 && foods.products.length === 0;
-  const foodRows = (list: DiaryFood[]) => list.map((food) => (
-    <FoodRow key={`${food.diaryFoodId}-${food.catalogueFoodId}`} food={food} onPress={() => onAsk({kind: 'food', food})} />
-  ));
   return (
     <>
       {recipes.length > 0 &&
@@ -151,8 +168,7 @@ const Results = ({text, onAsk}: ResultsProps) => {
               onPress={() => onAsk({kind: 'recipe', of: {recipeId: recipe.id!, title: recipe.title, plannedMealId: null}})} />
           ))}
         </ListGroup>}
-      {foods && foods.plainFoods.length > 0 && <ListGroup title={t('diary.add.plainFoods')}>{foodRows(foods.plainFoods)}</ListGroup>}
-      {foods && foods.products.length > 0 && <ListGroup title={t('diary.add.products')}>{foodRows(foods.products)}</ListGroup>}
+      {foods && <FoodGroups found={foods} onPress={(food) => onAsk({kind: 'food', food})} />}
       {search.error && !foods && <HintText>{t('diary.add.offline')}</HintText>}
       {nothing && <HintText>{t('diary.add.nothing')}</HintText>}
     </>

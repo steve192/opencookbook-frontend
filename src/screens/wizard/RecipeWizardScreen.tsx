@@ -10,11 +10,11 @@ import {
   useCreateRecipeMutation, useDeleteRecipeMutation, useGetIngredientsQuery, useLazyGetRecipeDeletionImpactQuery,
   useOwnRecipes, useUpdateRecipeMutation,
 } from '../../api/endpoints/recipes';
-import {useGetUnitsQuery} from '../../api/endpoints/catalogue';
 import {useReportScanOutcomeMutation} from '../../api/endpoints/scan';
 import {Ingredient, IngredientUse, Recipe, RecipeDiet, RecipeWrite} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
+import {searchByName} from '../../helper/nameSearch';
 import {missesPlanningDetails, missingDetails} from '../../helper/recipeCompleteness';
 import {takeDraft} from '../../helper/recipeDraftHandover';
 import {useDerivedDiet} from '../../helper/useDerivedDiet';
@@ -43,12 +43,12 @@ import {
 import {useServerWithoutCollections} from '../../helper/useCookbook';
 import {useIngredientReading} from '../../helper/useIngredientReading';
 import {useProgressiveRender} from '../../helper/useProgressiveRender';
+import {useUnitOptions} from '../../helper/useUnitOptions';
 import {useWindowSize} from '../../helper/useWindowSize';
 import {PromptUtil} from '../../helper/Prompt';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {IngredientEntry, ingredientEntryChosen} from '../../redux/features/settingsSlice';
-import {selectServerAtMost} from '../../redux/features/serverApiLevelSlice';
 import {useAppDispatch, useAppSelector} from '../../redux/hooks';
 import {OfflineSaveHint} from '../../offline/OfflineSaveHint';
 import {useIsOnline} from '../../offline/useIsOnline';
@@ -61,20 +61,18 @@ import {RecipeFormField} from './PreparationStepFormField';
 import {ImportCompletionNotice} from './ImportCompletionNotice';
 import {PlanningDetailsSection} from './PlanningDetailsSection';
 import {AppScrollView} from '../../components/AppScrollView';
-import {shownLanguage} from '../../i18n/languages';
 
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeWizardScreen'>;
 
 const NO_INGREDIENTS: Ingredient[] = [];
-const NO_UNITS: string[] = [];
 const SAVED_ENTRY: Record<IngredientEntry, RecipeWrite['ingredientEntry']> = {text: 'TEXT', fields: 'FIELDS'};
 
 const RecipeWizardScreen = (props: Props) => {
   const theme = useAppTheme();
   const framed = useWindowSize() !== 'narrow';
 
-  const {t, i18n} = useTranslation('translation');
+  const {t} = useTranslation('translation');
   const online = useIsOnline();
   const existingRecipe: Recipe | undefined = useOwnRecipes().data?.find((recipe) => recipe.id === props.route.params?.recipeId);
   const [createRecipe] = useCreateRecipeMutation();
@@ -114,19 +112,13 @@ const RecipeWizardScreen = (props: Props) => {
   // Every row used to turn the whole ingredient and unit list into options of its own, on
   // every render, even though the picker only reads them once it is opened.
   const ingredientOptions = useMemo<Option[]>(
-      () => availableIngredients.map((ingredient) => ({
+      () => searchByName(availableIngredients, '', ({name}) => name).map((ingredient) => ({
         key: ingredient.id ? ingredient.id.toString() : ingredient.name,
         value: ingredient.name,
       })),
       [availableIngredients],
   );
-  // Servers before level 3 know no unit words; a unit can still be typed.
-  const serverWithoutUnits = useAppSelector(selectServerAtMost(2));
-  const units = useGetUnitsQuery({lang: shownLanguage(i18n)}, {skip: serverWithoutUnits}).data ?? NO_UNITS;
-  const unitOptions = useMemo<Option[]>(
-      () => units.map((unit) => ({key: unit, value: unit})),
-      [units],
-  );
+  const unitOptions = useUnitOptions();
   const resolveIngredient = useCallback(
       (name: string): Ingredient => availableIngredients.find(
           (ingredient) => ingredient.name.toLowerCase() === name.toLowerCase()) ?? {name},

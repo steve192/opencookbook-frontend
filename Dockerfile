@@ -12,6 +12,7 @@ COPY assets ./assets
 COPY public ./public
 COPY scripts ./scripts
 COPY src ./src
+ARG RELEASE_BUILD=false
 RUN npm run build-web
 
 # The landing page at the root. The built-page checks gate the image.

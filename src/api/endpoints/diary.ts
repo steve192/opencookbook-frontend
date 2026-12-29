@@ -4,17 +4,17 @@ import {addDays} from '../../helper/diary/days';
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {queryString} from '../queryString';
 import {
-  DatedDiaryTarget, DiaryDays, DiaryEntry, DiaryFood, DiaryFoodDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
+  DatedDiaryTarget, DiaryDays, DiaryEntry, FoodOrProduct, ProductDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
   DishChange, OpenDish, ServedPlates,
 } from '../types/diary';
 
-/** A recipe on the day it was cooked. */
-export interface DishRef {
-  recipeId: number;
-  cookedOn: string;
-}
+/** Something tracked while it was cooked, or else a recipe on the day it was cooked. */
+export type DishRef = {dishId: number} | {recipeId: number, cookedOn: string};
 
-const dishUrl = ({recipeId, cookedOn}: DishRef) => `/diary/recipes/${recipeId}/dishes/${cookedOn}`;
+const weightUrl = (dish: DishRef) =>
+  'dishId' in dish ? `/diary/dishes/${dish.dishId}/weight` : `/diary/recipes/${dish.recipeId}/dishes/${dish.cookedOn}`;
+
+const platesUrl = (dish: DishRef) => 'dishId' in dish ? `/diary/dishes/${dish.dishId}/plates` : `${weightUrl(dish)}/plates`;
 
 // What an entry shows up in besides its week.
 const ENTRIES_CHANGED = [{type: 'Diary', id: 'OFTEN'}, {type: 'Diary', id: 'STATISTICS'}, 'DiaryDish'] as const;
@@ -71,58 +71,63 @@ const diaryApi = api.injectEndpoints({
       // What there is to add on a day.
       getOpenDishes: builder.query<OpenDish[], string>({
         query: (day) => ({url: '/diary/dishes' + queryString({day})}),
-        providesTags: ['DiaryDish'],
+        providesTags: [{type: 'DiaryDish', id: 'OPEN'}],
       }),
       getDish: builder.query<Dish, DishRef>({
-        query: (dish) => ({url: dishUrl(dish)}),
-        providesTags: ['DiaryDish'],
+        query: (dish) => ({url: weightUrl(dish)}),
+        providesTags: [{type: 'DiaryDish', id: 'WEIGHT'}],
       }),
       saveDish: builder.mutation<Dish, {dish: DishRef, change: DishChange}>({
-        query: ({dish, change}) => ({url: dishUrl(dish), method: 'PUT', body: change}),
+        query: ({dish, change}) => ({url: weightUrl(dish), method: 'PUT', body: change}),
         onQueryStarted: ({dish}, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDish', dish, data)), () => undefined);
         },
         invalidatesTags: ['DiaryDish'],
       }),
       servePlates: builder.mutation<void, {dish: DishRef, served: ServedPlates}>({
-        query: ({dish, served}) => ({url: `${dishUrl(dish)}/plates`, method: 'PUT', body: served}),
+        query: ({dish, served}) => ({url: platesUrl(dish), method: 'PUT', body: served}),
         invalidatesTags: ['DiaryDish'],
       }),
       searchDiaryFoods: builder.query<DiaryFoodSearch, string>({
         query: (query) => ({url: '/diary/foods' + queryString({query})}),
         keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
-        providesTags: ['DiaryFood'],
+        providesTags: ['DiaryProduct'],
       }),
-      getMyDiaryFoods: builder.query<DiaryFood[], void>({
+      getDiaryBrands: builder.query<string[], string>({
+        query: (query) => ({url: '/diary/foods/brands' + queryString({query})}),
+        keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
+        providesTags: ['DiaryProduct'],
+      }),
+      getMyDiaryProducts: builder.query<FoodOrProduct[], void>({
         query: () => ({url: '/diary/foods/mine'}),
-        providesTags: ['DiaryFood'],
+        providesTags: ['DiaryProduct'],
       }),
       // Kept, so a product scanned once is known offline.
-      getDiaryProduct: builder.query<DiaryFood, string>({
+      getDiaryProduct: builder.query<FoodOrProduct, string>({
         query: (barcode) => ({url: `/diary/foods/barcode/${barcode}`}),
-        providesTags: ['DiaryFood'],
+        providesTags: ['DiaryProduct'],
       }),
       // A new one, or your own version of a known one.
-      saveDiaryProduct: builder.mutation<DiaryFood, {barcode: string, draft: DiaryFoodDraft}>({
+      saveDiaryProduct: builder.mutation<FoodOrProduct, {barcode: string, draft: ProductDraft}>({
         query: ({barcode, draft}) => ({url: `/diary/foods/barcode/${barcode}`, method: 'PUT', body: draft}),
         onQueryStarted: ({barcode}, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data)),
               () => undefined);
         },
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
       // One without a barcode.
-      addDiaryFood: builder.mutation<DiaryFood, DiaryFoodDraft>({
+      addDiaryProduct: builder.mutation<FoodOrProduct, ProductDraft>({
         query: (draft) => ({url: '/diary/foods', method: 'POST', body: draft}),
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
-      updateDiaryFood: builder.mutation<DiaryFood, {id: number, draft: DiaryFoodDraft}>({
+      updateDiaryProduct: builder.mutation<FoodOrProduct, {id: number, draft: ProductDraft}>({
         query: ({id, draft}) => ({url: `/diary/foods/${id}`, method: 'PUT', body: draft}),
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
-      deleteDiaryFood: builder.mutation<void, number>({
+      deleteDiaryProduct: builder.mutation<void, number>({
         query: (id) => ({url: `/diary/foods/${id}`, method: 'DELETE'}),
-        invalidatesTags: ['DiaryFood'],
+        invalidatesTags: ['DiaryProduct'],
       }),
     };
   },
@@ -131,6 +136,7 @@ const diaryApi = api.injectEndpoints({
 export const {
   useGetDiaryWeekQuery,
   useGetOftenQuery,
+  useGetDiaryBrandsQuery,
   useSetDiaryTargetMutation,
   useGetDiaryStatisticsQuery,
   useExportDiaryMutation,
@@ -140,12 +146,12 @@ export const {
   useSaveDishMutation,
   useServePlatesMutation,
   useSearchDiaryFoodsQuery,
-  useGetMyDiaryFoodsQuery,
+  useGetMyDiaryProductsQuery,
   useGetDiaryProductQuery,
   useSaveDiaryProductMutation,
-  useAddDiaryFoodMutation,
-  useUpdateDiaryFoodMutation,
-  useDeleteDiaryFoodMutation,
+  useAddDiaryProductMutation,
+  useUpdateDiaryProductMutation,
+  useDeleteDiaryProductMutation,
 } = diaryApi;
 
 export const diaryEndpoints = diaryApi.endpoints;

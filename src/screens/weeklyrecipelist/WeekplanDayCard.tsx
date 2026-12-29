@@ -3,12 +3,12 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Icon, Surface, Text, TouchableRipple} from 'react-native-paper';
 import XDate from 'xdate';
-import {WeekplanDay, WeekplanDayRecipeInfo} from '../../api/types/weekplan';
+import {WeekplanDay, PlannedMeal} from '../../api/types/weekplan';
 import {useLeftoversLabel} from '../../helper/leftovers';
 import {formatMonth} from '../../helper/weekplan';
 import {LeftoverSource} from '../../helper/weekplanDay';
 import {useAppTheme} from '../../styles/CentralStyles';
-import {DayCalories} from './useWeekplanCalories';
+import {DiaryOfDay} from './useWeekplanDiary';
 import {WeekplanMealRow} from './WeekplanMealRow';
 
 interface Props {
@@ -21,7 +21,7 @@ interface Props {
   /** False while offline: the plan can be read but not changed. */
   editable: boolean;
   onAddPress: () => void;
-  onMealPress: (meal: WeekplanDayRecipeInfo) => void;
+  onMealPress: (meal: PlannedMeal) => void;
   onMealRemovePress: (plan: WeekplanDay, index: number) => void;
   onMealMove: (plan: WeekplanDay, fromIndex: number, toIndex: number) => void;
   /** What the plan cooked in the week before the day, which a meal can be leftovers of. */
@@ -29,7 +29,7 @@ interface Props {
   /** @param cookedOn the day the meal is leftovers of, or null to cook it on its own day */
   onLeftoverChange: (plan: WeekplanDay, index: number, cookedOn: string | null) => void;
   /** Left out for somebody without a food diary. */
-  calories?: DayCalories;
+  diary?: DiaryOfDay;
 }
 
 // A single day of the week, as one card: the date, everything planned for it and
@@ -39,7 +39,7 @@ export const WeekplanDayCard = (props: Props) => {
   const {t} = useTranslation('translation');
   const leftoversLabel = useLeftoversLabel();
 
-  const leftoversOf = (plan: WeekplanDay, meal: WeekplanDayRecipeInfo, index: number) => {
+  const leftoversOf = (plan: WeekplanDay, meal: PlannedMeal, index: number) => {
     const change = (cookedOn: string | null) =>
       props.editable ? () => props.onLeftoverChange(plan, index, cookedOn) : undefined;
     if (meal.leftoverOf) {
@@ -94,7 +94,7 @@ export const WeekplanDayCard = (props: Props) => {
           </View>
         }
       </View>
-      {props.calories?.summary}
+      {props.diary?.summary}
 
       {props.plans.map((plan) => (
         <View key={plan.householdId ?? 'mine'}>
@@ -108,7 +108,7 @@ export const WeekplanDayCard = (props: Props) => {
               key={`${meal.type}-${meal.id}-${index}`}
               title={meal.title}
               note={meal.leftoverOf ? leftoversLabel(meal.leftoverOf) : undefined}
-              extra={props.calories?.ofMeal(meal)}
+              extra={props.diary?.ofMeal(meal)}
               leftovers={leftoversOf(plan, meal, index)}
               imageUuid={meal.titleImageUuid}
               reorderable={props.editable && plan.recipes.length > 1}
