@@ -386,7 +386,7 @@ const MainStackNavigation = () => {
             <MainStack.Screen name="DiaryScanScreen" component={DiaryScanScreen} options={{title: t('diary.scan.title')}} />
             <MainStack.Screen name="DiaryProductScreen" component={DiaryProductScreen} options={{title: t('diary.product.new')}} />
             <MainStack.Screen name="DiaryPickFoodScreen" component={DiaryPickFoodScreen} options={{title: t('diary.pick.title')}} />
-            <MainStack.Screen name="DiaryLabelScreen" component={DiaryLabelScreen} options={{title: t('diary.product.fromPackage')}} />
+            <MainStack.Screen name="DiaryLabelScreen" component={DiaryLabelScreen} options={{title: t('diary.products.add')}} />
             <MainStack.Screen name="DiaryProductsScreen" component={DiaryProductsScreen} options={{title: t('diary.products.title')}} />
             <MainStack.Screen name="DiarySettingsScreen" component={DiarySettingsScreen} options={{title: t('diary.title')}} />
             <MainStack.Screen name="DiarySetupScreen" component={DiarySetupScreen} options={{title: t('diary.wizard.title')}} />

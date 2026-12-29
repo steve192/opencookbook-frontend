@@ -18,3 +18,7 @@ export const RECIPE_NOTE_MAX_LENGTH = 2000;
 
 /** As long as the server's collection name column. */
 export const COLLECTION_NAME_MAX_LENGTH = 64;
+
+/** As long as the server's brand and name columns of products. */
+export const BRAND_MAX_LENGTH = 60;
+export const PRODUCT_NAME_MAX_LENGTH = 120;

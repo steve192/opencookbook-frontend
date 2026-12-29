@@ -73,7 +73,7 @@ export const ListRow = (props: Props) => {
   );
 };
 
-interface SwitchProps extends Pick<Props, 'title' | 'description' | 'icon' | 'left' | 'disabled'> {
+interface SwitchProps extends Pick<Props, 'title' | 'description' | 'icon' | 'left' | 'flush' | 'disabled'> {
   value: boolean;
   onChange: (value: boolean) => void;
   /** What the switch is called for screen readers, where the title does not say it. */

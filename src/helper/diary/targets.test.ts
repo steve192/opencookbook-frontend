@@ -1,8 +1,13 @@
 import {describe, expect, it} from 'vitest';
+import {DiaryMeal} from '../../api/types/diary';
+import {DIARY_MEALS} from './entries';
 import {
-  averageTargetOn, dividedLike, mealTargetOf, MEAL_SPLITS, mostWeekendExtra, splitOf, targetOn, UNDIVIDED, usualWeekendExtra, weekOf,
+  averageTargetOn, dividedLike, mealTargetOf, mostWeekendExtra, sharedAmong, splitAmong, splitOf, targetOn, UNDIVIDED, usualWeekendExtra, weekOf,
   withShare,
 } from './targets';
+
+const ALL = DIARY_MEALS;
+const EVENING = splitAmong('EVENING', ALL);
 
 const amounts = (energyKcal: number | null) => ({energyKcal, protein: 100, carbohydrates: null, fat: 60});
 const target = (validFrom: string, energyKcal: number, weekendExtraPercent = 0) => ({...amounts(energyKcal), validFrom, weekendExtraPercent});
@@ -43,37 +48,48 @@ describe('more at the weekend', () => {
 
 describe('a target divided into meals', () => {
   it('gives each its share of everything', () => {
-    const divided = {...amounts(2000), mealShares: MEAL_SPLITS.EVENING};
-    expect(mealTargetOf(divided, 'DINNER')).toEqual({energyKcal: 800, protein: 40, carbohydrates: null, fat: 24});
-    expect(mealTargetOf(divided, 'SNACK')?.energyKcal).toBe(200);
+    const divided = {...amounts(2000), mealShares: EVENING};
+    expect(mealTargetOf(divided, 'DINNER', ALL)).toEqual({energyKcal: 800, protein: 40, carbohydrates: null, fat: 24});
+    expect(mealTargetOf(divided, 'SNACK', ALL)?.energyKcal).toBe(200);
   });
 
   it('gives nothing where it is not divided, has no calories or the meal is skipped', () => {
-    expect(mealTargetOf(undefined, 'LUNCH')).toBeUndefined();
-    expect(mealTargetOf(amounts(2000), 'LUNCH')).toBeUndefined();
-    expect(mealTargetOf({...amounts(null), mealShares: MEAL_SPLITS.EVEN}, 'LUNCH')).toBeUndefined();
-    expect(mealTargetOf({...amounts(2000), mealShares: {breakfast: 0, lunch: 50, dinner: 50, snack: 0}}, 'BREAKFAST')).toBeUndefined();
+    expect(mealTargetOf(undefined, 'LUNCH', ALL)).toBeUndefined();
+    expect(mealTargetOf(amounts(2000), 'LUNCH', ALL)).toBeUndefined();
+    expect(mealTargetOf({...amounts(null), mealShares: splitAmong('EVEN', ALL)}, 'LUNCH', ALL)).toBeUndefined();
+    expect(mealTargetOf({...amounts(2000), mealShares: {breakfast: 0, lunch: 50, dinner: 50, snack: 0}}, 'BREAKFAST', ALL)).toBeUndefined();
   });
 
   it('knows the usual ways, each a whole day', () => {
-    for (const [split, shares] of Object.entries(MEAL_SPLITS)) {
-      expect(splitOf({...shares})).toBe(split);
+    for (const split of ['EVEN', 'MORNING', 'EVENING'] as const) {
+      const shares = splitAmong(split, ALL);
+      expect(splitOf({...shares}, ALL)).toBe(split);
       expect(shares.breakfast + shares.lunch + shares.dinner + shares.snack).toBe(100);
     }
   });
 
+  it('goes to the meals somebody eats, and is still a whole day', () => {
+    const noSnack: DiaryMeal[] = ['BREAKFAST', 'LUNCH', 'DINNER'];
+    expect(sharedAmong(EVENING, noSnack)).toEqual({breakfast: 22, lunch: 33, dinner: 45, snack: 0});
+    expect(splitOf(EVENING, noSnack)).toBe('EVENING');
+    expect(mealTargetOf({...amounts(2000), mealShares: EVENING}, 'SNACK', noSnack)).toBeUndefined();
+    expect(mealTargetOf({...amounts(2000), mealShares: EVENING}, 'DINNER', noSnack)?.energyKcal).toBe(900);
+    expect(sharedAmong({breakfast: 0, lunch: 0, dinner: 100, snack: 0}, ['BREAKFAST', 'LUNCH']))
+        .toEqual({breakfast: 50, lunch: 50, dinner: 0, snack: 0});
+  });
+
   it('takes what one meal gets more from the snacks, as long as they have some', () => {
-    const changed = withShare(MEAL_SPLITS.EVENING, 'BREAKFAST', 5)!;
+    const changed = withShare(EVENING, 'BREAKFAST', 5, 'SNACK')!;
     expect(changed).toEqual({breakfast: 25, lunch: 30, dinner: 40, snack: 5});
-    expect(splitOf(changed)).toBeUndefined();
-    expect(withShare({...changed, breakfast: 30, snack: 0}, 'LUNCH', 5)).toBeUndefined();
-    expect(withShare({breakfast: 0, lunch: 40, dinner: 40, snack: 20}, 'BREAKFAST', -5)).toBeUndefined();
+    expect(splitOf(changed, ALL)).toBeUndefined();
+    expect(withShare({...changed, breakfast: 30, snack: 0}, 'LUNCH', 5, 'SNACK')).toBeUndefined();
+    expect(withShare({breakfast: 0, lunch: 40, dinner: 40, snack: 20}, 'BREAKFAST', -5, 'SNACK')).toBeUndefined();
   });
 });
 
 describe('a new target', () => {
   it('is divided like the last, with as much at the weekend as it allows', () => {
-    const division = {mealShares: MEAL_SPLITS.MORNING, weekendExtraPercent: 40};
+    const division = {mealShares: splitAmong('MORNING', ALL), weekendExtraPercent: 40};
     expect(dividedLike(amounts(2000), division)).toEqual({...amounts(2000), ...division});
     expect(dividedLike(amounts(1300), division).weekendExtraPercent).toBe(25);
     expect(dividedLike(amounts(null), UNDIVIDED)).toEqual({...amounts(null), ...UNDIVIDED});

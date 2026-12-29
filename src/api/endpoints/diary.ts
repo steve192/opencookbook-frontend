@@ -93,6 +93,11 @@ const diaryApi = api.injectEndpoints({
         keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
         providesTags: ['DiaryProduct'],
       }),
+      getDiaryBrands: builder.query<string[], string>({
+        query: (query) => ({url: '/diary/foods/brands' + queryString({query})}),
+        keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
+        providesTags: ['DiaryProduct'],
+      }),
       getMyDiaryProducts: builder.query<FoodOrProduct[], void>({
         query: () => ({url: '/diary/foods/mine'}),
         providesTags: ['DiaryProduct'],
@@ -131,6 +136,7 @@ const diaryApi = api.injectEndpoints({
 export const {
   useGetDiaryWeekQuery,
   useGetOftenQuery,
+  useGetDiaryBrandsQuery,
   useSetDiaryTargetMutation,
   useGetDiaryStatisticsQuery,
   useExportDiaryMutation,

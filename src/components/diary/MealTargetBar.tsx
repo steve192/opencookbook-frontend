@@ -4,6 +4,7 @@ import {DiaryMeal} from '../../api/types/diary';
 import {energyOf} from '../../helper/diary/entries';
 import {mealTargetOf, targetOn} from '../../helper/diary/targets';
 import {useDiaryDay} from '../../helper/diary/useDiary';
+import {useDiaryMeals} from '../../helper/diary/useDiaryMeals';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {mealTypeLabel} from '../../helper/mealTypes';
 import {NutrientBar} from './NutrientBar';
@@ -21,8 +22,9 @@ interface Props {
 export const MealTargetBar = ({day, meal, energyKcal, changedId}: Props) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
+  const meals = useDiaryMeals();
   const {entries, targets} = useDiaryDay(day);
-  const target = mealTargetOf(targetOn(targets, day), meal)?.energyKcal;
+  const target = mealTargetOf(targetOn(targets, day), meal, meals)?.energyKcal;
   if (!target || !entries) {
     return null;
   }

@@ -57,12 +57,15 @@ export const sumOf = (all: Nutrients[]): Nutrients => {
 export const energyOf = (entries: DiaryEntry[]): number =>
   sumOf(entries.map(({nutrients}) => nutrients)).energyKcal ?? 0;
 
-export const withAmount = (entry: DiaryEntry, amount: number): DiaryEntry =>
+/** An entry before it has an id. */
+export type NewDiaryEntry = Omit<DiaryEntry, 'id'>;
+
+export const withAmount = <T extends NewDiaryEntry>(entry: T, amount: number): T =>
   entry.amount === null ? entry :
     {...entry, amount, nutrients: scaleNutrients(entry.nutrients, amount / entry.amount)};
 
 // For an entry whose values were typed.
-export const withValues = (entry: DiaryEntry, values: EnergyAndMacros): DiaryEntry =>
+export const withValues = <T extends NewDiaryEntry>(entry: T, values: EnergyAndMacros): T =>
   ({...entry, nutrients: {...entry.nutrients, ...values}});
 
 const NOTHING = {
@@ -70,12 +73,15 @@ const NOTHING = {
   plannedMealId: null, dishId: null, picture: null,
 };
 
-export const caloriesEntry = (name: string, values: EnergyAndMacros, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
+export const caloriesEntry = (name: string, values: EnergyAndMacros, day: string, meal: DiaryMeal): NewDiaryEntry =>
   ({...NOTHING, name, day, meal, nutrients: {...NO_NUTRIENTS, ...values}});
 
+// With its brand, for where there is only one line.
+export const fullName = ({brand, name}: Pick<FoodOrProduct, 'brand' | 'name'>): string => brand ? `${brand} ${name}` : name;
+
 export const foodEntry = (food: FoodOrProduct, amount: number, nutrients: Nutrients, day: string, meal: DiaryMeal):
-    Omit<DiaryEntry, 'id'> => ({
-  ...NOTHING, name: food.name, day, meal, amount, unit: food.unit, nutrients, picture: food.picture,
+    NewDiaryEntry => ({
+  ...NOTHING, name: fullName(food), day, meal, amount, unit: food.unit, nutrients, picture: food.picture,
   // A product linked to a plain food is still that product.
   catalogueFoodId: food.diaryFoodId === null ? food.catalogueFoodId : null, diaryFoodId: food.diaryFoodId,
 });
@@ -84,7 +90,7 @@ export const foodEntry = (food: FoodOrProduct, amount: number, nutrients: Nutrie
 export type Eaten = Pick<DiaryEntry, 'name' | 'recipeId' | 'dishId' | 'plannedMealId'>;
 
 export const dishEntry = (eaten: Eaten, amount: number, unit: 'SERVING' | 'GRAM', nutrients: Nutrients, day: string,
-    meal: DiaryMeal): Omit<DiaryEntry, 'id'> => ({...NOTHING, ...eaten, amount, unit, nutrients, day, meal});
+    meal: DiaryMeal): NewDiaryEntry => ({...NOTHING, ...eaten, amount, unit, nutrients, day, meal});
 
 /**
  * @param {DiaryEntry} entry something eaten before
@@ -92,7 +98,7 @@ export const dishEntry = (eaten: Eaten, amount: number, unit: 'SERVING' | 'GRAM'
  * @param {DiaryMeal} meal at which meal
  * @return {DiaryEntry} the same again, no longer tied to a planned meal, nor to a dish whose recipe may have been cooked since
  */
-export const hadAgain = ({id: _id, ...entry}: DiaryEntry, day: string, meal: DiaryMeal): Omit<DiaryEntry, 'id'> =>
+export const hadAgain = ({id: _id, ...entry}: DiaryEntry, day: string, meal: DiaryMeal): NewDiaryEntry =>
   ({...entry, day, meal, plannedMealId: null, dishId: entry.recipeId === null ? entry.dishId : null});
 
 const SNACK_FROM_HOUR = 15;
@@ -101,11 +107,23 @@ const SNACK_UNTIL_HOUR = 17;
 export const mealAt = (hour: number): DiaryMeal =>
   hour >= SNACK_FROM_HOUR && hour < SNACK_UNTIL_HOUR ? 'SNACK' : mealTypeAt(hour);
 
+// The snack is between lunch and dinner, though it is listed last.
+const IN_DAY_ORDER: DiaryMeal[] = ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER'];
+
+// The meal itself, or the next one somebody eats.
+const nextOf = (meals: DiaryMeal[], meal: DiaryMeal): DiaryMeal => {
+  const from = IN_DAY_ORDER.indexOf(meal);
+  return IN_DAY_ORDER.slice(from).find((each) => meals.includes(each)) ??
+    IN_DAY_ORDER.findLast((each) => meals.includes(each))!;
+};
+
 /**
  * @param {string} day the day something is added to
+ * @param {DiaryMeal[]} meals the ones somebody eats
  * @return {DiaryMeal} the meal it probably was; for another day than today, the one with the most to add
  */
-export const usualMeal = (day: string): DiaryMeal => day === todayKey() ? mealAt(new Date().getHours()) : 'DINNER';
+export const usualMeal = (day: string, meals: DiaryMeal[]): DiaryMeal =>
+  nextOf(meals, day === todayKey() ? mealAt(new Date().getHours()) : 'DINNER');
 
 /** The server's limits. */
 export const MOST_KCAL = 20_000;

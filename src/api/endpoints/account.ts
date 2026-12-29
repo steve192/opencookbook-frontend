@@ -9,6 +9,7 @@ import {IssuedTokens, readServerApiLevel, storeTokens} from '../session';
 import {
   ApiKey, ApiScope, InstanceInfo, IssuedApiKey, ShoppingSettings, SignupRequest, SignupState, StartPage, UserInfo,
 } from '../types/account';
+import {DiaryMeal} from '../types/diary';
 
 // Tokens and the server's API level are stored before the call resolves, so whatever the caller does next is
 // signed in and suits the server. A level that cannot be read leaves the server counted as speaking the app's.
@@ -83,6 +84,8 @@ const accountApi = api.injectEndpoints({
         ({url: '/users/self/food-diary', method: 'PUT', body: {enabled}})),
       setStartPage: accountChange((startPage: StartPage) =>
         ({url: '/users/self/start-page', method: 'PUT', body: {startPage}})),
+      setHiddenDiaryMeals: accountChange((meals: DiaryMeal[]) =>
+        ({url: '/users/self/hidden-diary-meals', method: 'PUT', body: {meals}})),
       deleteAccount: builder.mutation<void, {keepDonatedScans: boolean}>({
         query: (choices) => ({url: '/users/self' + queryString(choices), method: 'DELETE'}),
       }),
@@ -121,6 +124,7 @@ export const {
   useSetLanguageMutation,
   useSetFoodDiaryMutation,
   useSetStartPageMutation,
+  useSetHiddenDiaryMealsMutation,
   useDeleteAccountMutation,
   useGetApiKeysQuery,
   useCreateApiKeyMutation,

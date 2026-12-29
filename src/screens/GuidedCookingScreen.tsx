@@ -7,7 +7,7 @@ import {CookingSteps} from '../components/cooking/CookingSteps';
 import {JoinCooking} from '../components/cooking/JoinCooking';
 import {NothingForStep} from '../components/cooking/NothingForStep';
 import {TrackedCooking} from '../components/cooking/TrackedCooking';
-import {IngredientList} from '../components/IngredientList';
+import {IngredientChecklist} from '../components/IngredientChecklist';
 import {QueryFallback} from '../components/QueryFallback';
 import {useTracksCooking} from '../helper/diary/useTracksCooking';
 import {useCheckedIngredients} from '../helper/useCheckedIngredients';
@@ -69,14 +69,7 @@ const GuidedCooking = ({navigation, route, recipe}: Props & {recipe: Recipe}) =>
     navigation.goBack();
   };
   const list = (indexes: number[], greyedOut = false) => (
-    <IngredientList
-      greyedOutStyle={greyedOut}
-      ingredients={indexes.map((index) => recipe.neededIngredients[index])}
-      ingredientIndexes={indexes}
-      checkedIngredients={checklist.checked}
-      onIngredientToggle={checklist.toggle}
-      scaledServings={scaledServings}
-      servings={recipe.servings} />
+    <IngredientChecklist recipe={recipe} indexes={indexes} scaledServings={scaledServings} checklist={checklist} greyedOut={greyedOut} />
   );
 
   return (

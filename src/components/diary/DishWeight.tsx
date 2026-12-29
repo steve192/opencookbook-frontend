@@ -5,7 +5,7 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Text} from 'react-native-paper';
 import {DishRef, useSaveDishMutation} from '../../api/endpoints/diary';
 import {Dish, WeightSource} from '../../api/types/diary';
-import {dishChange, needsWeight, potName} from '../../helper/diary/dishes';
+import {dishChange, divisionKey, needsWeight, ownPotsOf, potName} from '../../helper/diary/dishes';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useTracksCooking} from '../../helper/diary/useTracksCooking';
 import {typedAmount} from '../../helper/typedNumber';
@@ -78,7 +78,10 @@ interface Props {
 }
 
 // Asks how heavy the finished dish is, for each pot that can't be told without a scale.
-export const DishWeight = ({dishRef, dish, onSaved, onBack, onDismiss}: Props) => {
+// What is typed is per pot, so it starts anew once the pots are divided differently.
+export const DishWeight = (props: Props) => <PotWeights key={divisionKey(ownPotsOf(props.dish))} {...props} />;
+
+const PotWeights = ({dishRef, dish, onSaved, onBack, onDismiss}: Props) => {
   const {t} = useTranslation('translation');
   const {colors} = useAppTheme();
   const tracksCooking = useTracksCooking();

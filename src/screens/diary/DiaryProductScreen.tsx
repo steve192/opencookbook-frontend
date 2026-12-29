@@ -90,7 +90,7 @@ const KnownProduct = ({navigation, place, product}: KnownProductProps) => {
       </PageFrame>
       <ScreenFooter>
         <Button testID='product-add' mode="contained" disabled={!amount.savable} onPress={() => {
-          add(foodEntry(product, amount.amount!, amount.nutrients!, day, meal));
+          add([foodEntry(product, amount.amount!, amount.nutrients!, day, meal)], 'told');
           navigation.goBack();
         }}>
           {texts.addTo(meal)}

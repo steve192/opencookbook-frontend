@@ -148,6 +148,8 @@ export interface FoodOrProduct {
   /** Null for a plain food. */
   diaryFoodId: number | null;
   barcode: string | null;
+  /** Null for a plain food, or where nobody said; servers before level 9 leave it out. */
+  brand?: string | null;
   name: string;
   packageSize: number | null;
   unit: FoodUnit;
@@ -162,6 +164,7 @@ export interface FoodOrProduct {
 
 /** Either linked to a plain food or with the values on its label. */
 export interface ProductDraft {
+  brand: string | null;
   name: string;
   packageSize: number | null;
   unit: FoodUnit;

@@ -13,12 +13,14 @@ import {isInDiary, servingOf, total} from '../../helper/diary/dishes';
 import {dishEntry, usualMeal} from '../../helper/diary/entries';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {useCooksFirst} from '../../helper/diary/useCooksFirst';
+import {useDiaryMeals} from '../../helper/diary/useDiaryMeals';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {lastCookedShort} from '../../helper/lastCooked';
 import {PromptUtil} from '../../helper/Prompt';
 import {todayKey} from '../../helper/weekplan';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
+import {showDiaryDay} from '../../navigation/showDiaryDay';
 import {useIsOnline} from '../../offline/useIsOnline';
 import {ListGroup} from '../ListGroup';
 import {ListRow} from '../ListRow';
@@ -137,6 +139,7 @@ export const OpenDishes = ({day, meal, entries}: Props) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const {add} = useDiaryChanges();
+  const meals = useDiaryMeals();
   const {currentData: dishes = []} = useGetOpenDishesQuery(day);
   const [asked, setAsked] = useState<OpenDish>();
   const today = todayKey();
@@ -147,8 +150,10 @@ export const OpenDishes = ({day, meal, entries}: Props) => {
   const cooked = open.filter(isCooked);
   const planned = open.filter((dish) => !isCooked(dish));
 
-  const addPlate = (dish: OpenDish, {grams, nutrients}: NonNullable<OpenDish['plate']>) =>
-    add(dishEntry({...dish, name: texts.dishName(dish)}, total(grams), 'GRAM', nutrients!, day, meal ?? usualMeal(day)));
+  const addPlate = (dish: OpenDish, {grams, nutrients}: NonNullable<OpenDish['plate']>) => {
+    add([dishEntry({...dish, name: texts.dishName(dish)}, total(grams), 'GRAM', nutrients!, day, meal ?? usualMeal(day, meals))]);
+    showDiaryDay(day);
+  };
 
   const group = (title: string, rows: OpenDish[]) => rows.length > 0 &&
     <ListGroup title={title}>

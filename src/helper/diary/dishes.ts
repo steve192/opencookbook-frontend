@@ -87,6 +87,26 @@ export const holdsTooMuch = (pots: DishPot[], plates: number[][]): boolean =>
 export const servingGrams = ({pots, servings}: Pick<Dish, 'pots' | 'servings'>): number | undefined =>
   pots.every(({grams}) => grams !== null) ? total(pots.map(({grams}) => grams ?? 0)) / servings : undefined;
 
+export type Richness = 'LIGHT' | 'NORMAL' | 'RICH';
+
+const LIGHT_BELOW_KCAL = 150;
+const RICH_ABOVE_KCAL = 250;
+
+/**
+ * @param {Dish} dish a dish
+ * @return {object | undefined} the calories of 100 g and whether that is much, as far as every pot's weight is known
+ */
+export const richnessOf = ({pots}: Pick<Dish, 'pots'>): {kcalPer100g: number, richness: Richness} | undefined => {
+  const {energyKcal} = sumOf(pots.map(({nutrients}) => nutrients));
+  const grams = pots.every((pot) => pot.grams !== null) ? total(pots.map((pot) => pot.grams ?? 0)) : 0;
+  if (!energyKcal || grams === 0) {
+    return undefined;
+  }
+  const kcalPer100g = Math.round(100 * energyKcal / grams);
+  const notLight = kcalPer100g > RICH_ABOVE_KCAL ? 'RICH' : 'NORMAL';
+  return {kcalPer100g, richness: kcalPer100g < LIGHT_BELOW_KCAL ? 'LIGHT' : notLight};
+};
+
 export const ownPotsOf = (dish: Dish): number[][] => dish.pots.slice(1).map(({ingredients}) => ingredients.map(({id}) => id));
 
 // The same for every order in which the same pots can be named.

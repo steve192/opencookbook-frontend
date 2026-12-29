@@ -3,15 +3,16 @@ import {useTranslation} from 'react-i18next';
 import {ActivityIndicator, Portal, SegmentedButtons, Text} from 'react-native-paper';
 import {DishRef, useGetDishQuery, useServePlatesMutation} from '../../api/endpoints/diary';
 import {useRecipe} from '../../api/endpoints/recipes';
-import {DiaryMeal, Dish} from '../../api/types/diary';
+import {DiaryEntry, DiaryMeal, Dish} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {
   A_BIT, A_LOT, cookedLately, dishServing, divisionKey, holdsTooMuch, ownPotsOf, plateNutrients, servingGrams, servingOf,
   total,
 } from '../../helper/diary/dishes';
-import {dishEntry, Eaten, isSavable, usualMeal} from '../../helper/diary/entries';
-import {NewDiaryEntry, useDiaryChanges} from '../../helper/diary/useDiary';
+import {dishEntry, Eaten, isSavable, NewDiaryEntry, usualMeal} from '../../helper/diary/entries';
+import {useDiaryChanges} from '../../helper/diary/useDiary';
+import {useDiaryMeals} from '../../helper/diary/useDiaryMeals';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {scaleNutrients} from '../../helper/nutrition';
 import {typedAmount} from '../../helper/typedNumber';
@@ -44,6 +45,8 @@ export interface PortionOf {
   cookedOn?: string;
   /** What somebody else already put on the plate, in grams per pot. */
   plate?: number[];
+  /** How much of it somebody had last time, to start from. */
+  last?: Pick<DiaryEntry, 'amount' | 'unit'>;
 }
 
 interface Props extends AfterCooking {
@@ -72,7 +75,8 @@ export const PortionSheet = (props: Props) => {
   const ref: DishRef = of.dishId == null ? {recipeId: of.recipeId!, cookedOn} : {dishId: of.dishId};
   const {currentData, error} = useGetDishQuery(ref);
   const dish = currentData && {...currentData, title: name};
-  const meal = props.meal ?? usualMeal(props.day);
+  const meals = useDiaryMeals();
+  const meal = props.meal ?? usualMeal(props.day, meals);
 
   // Offline there is still the recipe, which is enough to judge by eye.
   if (!dish && !error) {
@@ -115,10 +119,15 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
 
   const [weighingDish, setWeighingDish] = useState(false);
   const [meal, setMeal] = useState(props.meal);
-  const [wantsToWeigh, setWantsToWeigh] = useState(weighedLast || of.plate !== undefined);
-  const usual = dish?.lastServings ?? 1;
+  const weighedBefore = of.last?.unit === 'GRAM';
+  const [wantsToWeigh, setWantsToWeigh] = useState(of.last ? weighedBefore : weighedLast || of.plate !== undefined);
+  const usual = (of.last?.unit === 'SERVING' ? of.last.amount : dish?.lastServings) ?? 1;
   const [servings, setServings] = useState(usual);
-  const [plate, setPlate] = useState<string[]>(of.plate?.map(String) ?? []);
+  const [plate, setPlate] = useState<string[]>(() => {
+    // Of several pots nobody knows what came from which.
+    const before = weighedBefore && dish?.pots.length === 1 ? [Math.round(of.last!.amount!)] : [];
+    return (of.plate ?? before).map(String);
+  });
   const [others, setOthers] = useState<TypedPlates>({});
   const [failure, setFailure] = useState<string>();
   const division = dish && divisionKey(ownPotsOf(dish));
@@ -156,7 +165,7 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
       }
     }
     dispatch(portionWayChosen({weighing}));
-    add(added);
+    add([added]);
     props.onAdded?.();
     props.onClose();
     showDiaryDay(day);
@@ -164,14 +173,14 @@ const PortionDialog = withPortal(function PortionDialog({of, day, eaten, dishRef
 
   if (dish && weighingDish) {
     return (
-      <DishWeight key={division} dishRef={dishRef} dish={dish} onDismiss={props.onClose}
+      <DishWeight dishRef={dishRef} dish={dish} onDismiss={props.onClose}
         onSaved={() => setWeighingDish(false)} onBack={() => setWeighingDish(false)} />
     );
   }
 
   const shortcuts = [
     {servings: A_BIT, label: t('diary.portion.aBit')},
-    {servings: usual, label: dish?.lastServings ? t('diary.portion.likeLastTime') : t('diary.portion.oneServing')},
+    {servings: usual, label: of.last || dish?.lastServings ? t('diary.portion.likeLastTime') : t('diary.portion.oneServing')},
     {servings: A_LOT, label: t('diary.portion.aLot')},
   ].filter((shortcut, index) => index === 1 || shortcut.servings !== usual);
 

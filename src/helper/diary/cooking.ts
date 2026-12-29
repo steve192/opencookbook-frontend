@@ -1,6 +1,7 @@
 import {FoodOrProduct} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {amountLabel} from '../servings';
+import {fullName} from './entries';
 
 /** Amounts of a recipe are scaled, so equal ones may differ in the last digit. */
 const SAME_AMOUNT = 0.001;
@@ -93,8 +94,8 @@ export interface IngredientDraft extends Pick<CookedIngredient, 'name' | 'produc
 export const asWritten = ({name, amount, unit}: NonNullable<CookedIngredient['written']>): IngredientDraft =>
   ({name, amount, unit, product: null});
 
-const productOf = ({diaryFoodId, name, packageSize, unit}: FoodOrProduct): CookedProduct | null =>
-  diaryFoodId === null ? null : {id: diaryFoodId, name, packageSize, unit};
+const productOf = (food: FoodOrProduct): CookedProduct | null => food.diaryFoodId === null ? null :
+  {id: food.diaryFoodId, name: fullName(food), packageSize: food.packageSize, unit: food.unit};
 
 /**
  * @param {IngredientDraft | undefined} draft what it was so far, whose amount stays unless a package says how much it holds
@@ -105,7 +106,7 @@ const productOf = ({diaryFoodId, name, packageSize, unit}: FoodOrProduct): Cooke
 export const withFood = (draft: IngredientDraft | undefined, food: FoodOrProduct, unit: string): IngredientDraft => {
   const product = productOf(food);
   return {
-    name: product && draft ? draft.name : food.name,
+    name: product && draft ? draft.name : fullName(food),
     product,
     per100: {energyKcal: food.nutrients.energyKcal, unit: food.unit},
     ...(product?.packageSize ? {amount: product.packageSize, unit} : {amount: draft?.amount ?? null, unit: draft ? draft.unit : unit}),

@@ -5,7 +5,7 @@ import {Text} from 'react-native-paper';
 import {DiaryMeal, FoodOrProduct} from '../../api/types/diary';
 import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {uniqueBy} from '../../helper/arrays';
-import {isSavable} from '../../helper/diary/entries';
+import {fullName, isSavable} from '../../helper/diary/entries';
 import {scaleNutrients} from '../../helper/nutrition';
 import {typedAmount} from '../../helper/typedNumber';
 import {useAppTheme} from '../../styles/CentralStyles';
@@ -66,7 +66,7 @@ export const FoodAmountForm = ({food, amount, day, meal}: Props) => {
       <View style={styles.food}>
         <FoodThumbnail picture={food.picture} size={56} />
         <View style={styles.name}>
-          <Text variant="titleMedium">{food.name}</Text>
+          <Text variant="titleMedium">{fullName(food)}</Text>
           <Text variant="bodySmall" style={{color: colors.onSurfaceVariant}}>
             {t('diary.food.per100', {energy: texts.kcal(food.nutrients.energyKcal ?? 0), unit: unitSymbol(food.unit)})}
           </Text>

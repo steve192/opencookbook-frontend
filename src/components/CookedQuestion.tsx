@@ -57,12 +57,8 @@ const Question = ({recipeId, day, onCooked}: QuestionProps) => {
   }
 
   const confirm = () => {
-    if (onCooked) {
-      markAsCooked.quietly(recipe, day);
-      onCooked({recipeId, title: recipe.title, plannedMealId: null, cookedOn: day});
-      return;
-    }
-    markAsCooked.withUndo(recipe, day);
+    markAsCooked.quietly(recipe, day);
+    onCooked?.({recipeId, title: recipe.title, plannedMealId: null, cookedOn: day});
   };
 
   return (

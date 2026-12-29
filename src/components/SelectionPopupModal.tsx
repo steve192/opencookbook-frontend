@@ -19,6 +19,7 @@ interface ListItemData {
 
 interface Props {
     modalVisible: boolean;
+    /** In the order they are offered in while nothing is typed. */
     options: Option[];
     onClose: () => void;
     title: string;
@@ -35,7 +36,8 @@ export const SelectionPopupModal = withPortal(function SelectionPopupModal(props
   const onSearchInputChange = (newText: string) => {
     setValue(newText);
   };
-  const found = useMemo(() => searchByName(props.options, value, (option) => option.value), [props.options, value]);
+  const found = useMemo(() => value === '' ? props.options : searchByName(props.options, value, (option) => option.value),
+      [props.options, value]);
 
   const getListItemData = (): ListItemData[] => {
     let listItems: ListItemData[] = value.length > 0 ?

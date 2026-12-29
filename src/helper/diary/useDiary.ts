@@ -9,7 +9,7 @@ import {newClientId} from '../clientId';
 import {SnackbarUtil} from '../GlobalSnackbar';
 import {VibrationUtils} from '../VibrationUtil';
 import {todayKey, weekKeyOf} from '../weekplan';
-import {withUnsent} from './entries';
+import {NewDiaryEntry, withUnsent} from './entries';
 import {averageTargetOn} from './targets';
 import {useFoodDiary} from './useFoodDiary';
 
@@ -46,9 +46,6 @@ export const useDiaryTarget = (day = todayKey()): StoredDiaryTarget | undefined 
   return averageTargetOn(targets, day);
 };
 
-/** An entry before it has an id. */
-export type NewDiaryEntry = Omit<DiaryEntry, 'id'>;
-
 export const useDiaryChanges = () => {
   const {t} = useTranslation('translation');
   const dispatch = useAppDispatch();
@@ -57,18 +54,24 @@ export const useDiaryChanges = () => {
     dispatch(diaryChanged({kind: 'SAVE', entry}));
   }, [dispatch]);
 
-  const add = useCallback((...entries: NewDiaryEntry[]) => {
+  /** Quietly where the diary opens and shows it; `told` where somebody stays, `undoable` for more than they could check. */
+  const add = useCallback((entries: NewDiaryEntry[], feedback?: 'told' | 'undoable') => {
     const added = entries.map((entry) => ({...entry, id: newClientId()}));
     dispatch(entriesAdded(added.map(({id}) => id)));
     added.forEach(save);
     VibrationUtils.tap();
+    if (!feedback) {
+      return;
+    }
     SnackbarUtil.show({
       aboveFooter: true,
       message: added.length === 1 ?
         t('diary.entry.added', {name: added[0].name}) :
         t('diary.entry.severalAdded', {count: added.length}),
-      action: t('common.undo'),
-      onAction: () => added.forEach(({id, day}) => dispatch(diaryChanged({kind: 'DELETE', id, day}))),
+      ...(feedback === 'undoable' && {
+        action: t('common.undo'),
+        onAction: () => added.forEach(({id, day}) => dispatch(diaryChanged({kind: 'DELETE', id, day}))),
+      }),
     });
   }, [dispatch, save, t]);
 

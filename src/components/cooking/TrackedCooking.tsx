@@ -87,7 +87,7 @@ const Steps = ({recipe, dish, navigation, initialStep, plannedMealId, meal}: Omi
           <>
             {list(dish.ingredients, {explained: true})}
             <AddIngredientButton onPress={() => add(null)} />
-            <DishTotal dish={dish} />
+            <DishTotal dish={dish} shown={shown} />
             {dish.ingredients.some(isDifferent) &&
               <Checkbox.Item testID='remember-cooking' mode="android" position="leading" labelStyle={{textAlign: 'left'}}
                 label={t('diary.cooking.remember')} status={dish.remembered ? 'checked' : 'unchecked'} onPress={remember} />}

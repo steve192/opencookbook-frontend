@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {
-  energyOf, foodEntry, hadAgain, isSavable, mealAt, NO_NUTRIENTS, sumOf, withAmount, withUnsent,
+  energyOf, foodEntry, hadAgain, isSavable, mealAt, NO_NUTRIENTS, sumOf, usualMeal, withAmount, withUnsent,
 } from './entries';
 import {entry} from './testDiary';
 
@@ -55,5 +55,12 @@ describe('an entry the server takes', () => {
   it.each([[200, 300, true], [null, 300, true], [330, 0, true], [200, null, false], [0, 300, false], [100_001, 300, false],
     [200, 20_001, false]])('of %s with %s kcal: %s', (amount, energyKcal, taken) => {
     expect(isSavable(having(amount, energyKcal))).toBe(taken);
+  });
+});
+
+describe('the meal something is probably eaten at', () => {
+  it('is one somebody eats', () => {
+    expect(usualMeal('2020-01-01', ['BREAKFAST', 'DINNER'])).toBe('DINNER');
+    expect(usualMeal('2020-01-01', ['BREAKFAST', 'SNACK'])).toBe('SNACK');
   });
 });

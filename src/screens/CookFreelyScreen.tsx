@@ -138,7 +138,7 @@ const FreeCooking = ({navigation, route, dish}: Props & {dish?: CookedDish}) => 
               <CookedIngredients explained hasRecipe={false} ingredients={dish.ingredients} onChange={change} onScan={scan} />
               <AddIngredientButton onPress={() => add(null)} />
             </View>
-            <DishTotal dish={dish} />
+            <DishTotal shown dish={dish} />
             {!dish.remembered &&
               <View>
                 <Checkbox.Item testID='keep-as-recipe' mode="android" position="leading" style={styles.keep} labelStyle={styles.keepLabel} disabled={!named}

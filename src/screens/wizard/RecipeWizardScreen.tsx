@@ -14,6 +14,7 @@ import {useReportScanOutcomeMutation} from '../../api/endpoints/scan';
 import {Ingredient, IngredientUse, Recipe, RecipeDiet, RecipeWrite} from '../../api/types/recipes';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
+import {searchByName} from '../../helper/nameSearch';
 import {missesPlanningDetails, missingDetails} from '../../helper/recipeCompleteness';
 import {takeDraft} from '../../helper/recipeDraftHandover';
 import {useDerivedDiet} from '../../helper/useDerivedDiet';
@@ -111,7 +112,7 @@ const RecipeWizardScreen = (props: Props) => {
   // Every row used to turn the whole ingredient and unit list into options of its own, on
   // every render, even though the picker only reads them once it is opened.
   const ingredientOptions = useMemo<Option[]>(
-      () => availableIngredients.map((ingredient) => ({
+      () => searchByName(availableIngredients, '', ({name}) => name).map((ingredient) => ({
         key: ingredient.id ? ingredient.id.toString() : ingredient.name,
         value: ingredient.name,
       })),

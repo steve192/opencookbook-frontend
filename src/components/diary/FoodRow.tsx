@@ -13,8 +13,9 @@ interface Props {
 export const FoodRow = ({food, onPress}: Props) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
+  const per100 = t('diary.food.per100', {energy: texts.kcal(food.nutrients.energyKcal ?? 0), unit: unitSymbol(food.unit)});
   return (
     <ListRow title={food.name} left={<FoodThumbnail picture={food.picture} />} onPress={onPress}
-      description={t('diary.food.per100', {energy: texts.kcal(food.nutrients.energyKcal ?? 0), unit: unitSymbol(food.unit)})} />
+      description={[food.brand, per100].filter(Boolean).join(' · ')} />
   );
 };

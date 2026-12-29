@@ -24,7 +24,7 @@ export const FoodAmountDialog = withPortal(function FoodAmountDialog(props: Prop
   const amount = useFoodAmount(props.food);
 
   const addIt = () => {
-    add(foodEntry(props.food, amount.amount!, amount.nutrients!, props.day, meal));
+    add([foodEntry(props.food, amount.amount!, amount.nutrients!, props.day, meal)], 'told');
     props.onClose();
   };
 

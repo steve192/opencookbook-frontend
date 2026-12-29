@@ -17,7 +17,7 @@ const USUAL_WEEKEND_EXTRA = 20;
 /** The ways to divide a day that have a name. */
 export type MealSplit = 'EVEN' | 'MORNING' | 'EVENING';
 
-export const MEAL_SPLITS: Record<MealSplit, MealShares> = {
+const MEAL_SPLITS: Record<MealSplit, MealShares> = {
   EVEN: {breakfast: 25, lunch: 25, dinner: 25, snack: 25},
   MORNING: {breakfast: 40, lunch: 30, dinner: 20, snack: 10},
   EVENING: {breakfast: 20, lunch: 30, dinner: 40, snack: 10},
@@ -28,23 +28,49 @@ const SHARE_KEYS = {BREAKFAST: 'breakfast', LUNCH: 'lunch', DINNER: 'dinner', SN
 
 export const shareOf = (shares: MealShares, meal: DiaryMeal): number => shares[SHARE_KEYS[meal]];
 
-/**
- * @param {MealShares} shares what each meal gets
- * @return {MealSplit | undefined} what that is called, undefined for somebody's own
- */
-export const splitOf = (shares: MealShares): MealSplit | undefined =>
-  (Object.keys(MEAL_SPLITS) as MealSplit[]).find((split) =>
-    DIARY_MEALS.every((meal) => shareOf(MEAL_SPLITS[split], meal) === shareOf(shares, meal)));
+const sameShares = (one: MealShares, other: MealShares): boolean =>
+  DIARY_MEALS.every((meal) => shareOf(one, meal) === shareOf(other, meal));
 
 /**
  * @param {MealShares} shares what each meal gets
- * @param {DiaryMeal} meal the meal that gets more or less, any but the snacks
- * @param {number} percent how much more or less
- * @return {MealShares | undefined} the shares with the snacks taking the rest, undefined where that can't be
+ * @param {DiaryMeal[]} meals the ones somebody eats
+ * @return {MealShares} the same among those only, the last taking what rounding leaves
  */
-export const withShare = (shares: MealShares, meal: DiaryMeal, percent: number): MealShares | undefined => {
-  const changed = {...shares, [SHARE_KEYS[meal]]: shareOf(shares, meal) + percent, snack: shares.snack - percent};
-  return shareOf(changed, meal) >= 0 && changed.snack >= 0 ? changed : undefined;
+export const sharedAmong = (shares: MealShares, meals: DiaryMeal[]): MealShares => {
+  const sum = meals.reduce((all, meal) => all + shareOf(shares, meal), 0);
+  if (sum === WHOLE_DAY) {
+    return shares;
+  }
+  const among = {breakfast: 0, lunch: 0, dinner: 0, snack: 0};
+  let left = WHOLE_DAY;
+  meals.forEach((meal, index) => {
+    const part = sum === 0 ? 1 / meals.length : shareOf(shares, meal) / sum;
+    among[SHARE_KEYS[meal]] = index === meals.length - 1 ? left : Math.round(WHOLE_DAY * part);
+    left -= among[SHARE_KEYS[meal]];
+  });
+  return among;
+};
+
+export const splitAmong = (split: MealSplit, meals: DiaryMeal[]): MealShares => sharedAmong(MEAL_SPLITS[split], meals);
+
+/**
+ * @param {MealShares} shares what each meal gets
+ * @param {DiaryMeal[]} meals the ones somebody eats
+ * @return {MealSplit | undefined} what that is called, undefined for somebody's own
+ */
+export const splitOf = (shares: MealShares, meals: DiaryMeal[]): MealSplit | undefined =>
+  (Object.keys(MEAL_SPLITS) as MealSplit[]).find((split) => sameShares(splitAmong(split, meals), sharedAmong(shares, meals)));
+
+/**
+ * @param {MealShares} shares what each meal gets
+ * @param {DiaryMeal} meal the meal that gets more or less
+ * @param {number} percent how much more or less
+ * @param {DiaryMeal} rest another meal, which takes what is left
+ * @return {MealShares | undefined} the new shares, undefined where that can't be
+ */
+export const withShare = (shares: MealShares, meal: DiaryMeal, percent: number, rest: DiaryMeal): MealShares | undefined => {
+  const changed = {...shares, [SHARE_KEYS[meal]]: shareOf(shares, meal) + percent, [SHARE_KEYS[rest]]: shareOf(shares, rest) - percent};
+  return shareOf(changed, meal) >= 0 && shareOf(changed, rest) >= 0 ? changed : undefined;
 };
 
 const weekdayPart = (weekendExtraPercent: number): number =>
@@ -115,13 +141,14 @@ export const targetOn = (targets: DatedDiaryTarget[], day: string): DiaryTarget 
 /**
  * @param {DiaryTarget | undefined} target what a day has
  * @param {DiaryMeal} meal one of its meals
+ * @param {DiaryMeal[]} meals the ones somebody eats
  * @return {EnergyAndMacros | undefined} what the meal gets of it; undefined where the day isn't divided or the meal gets nothing
  */
-export const mealTargetOf = (target: DiaryTarget | undefined, meal: DiaryMeal): EnergyAndMacros | undefined => {
-  if (!target?.mealShares || target.energyKcal === null) {
+export const mealTargetOf = (target: DiaryTarget | undefined, meal: DiaryMeal, meals: DiaryMeal[]): EnergyAndMacros | undefined => {
+  if (!target?.mealShares || target.energyKcal === null || !meals.includes(meal)) {
     return undefined;
   }
-  const share = shareOf(target.mealShares, meal);
+  const share = shareOf(sharedAmong(target.mealShares, meals), meal);
   return share === 0 ? undefined : partOf(target, share / WHOLE_DAY);
 };
 

@@ -20,7 +20,7 @@ vi.mock('../components/cooking/CookingSteps', () => ({CookingSteps: vi.fn(() => 
 vi.mock('../components/cooking/JoinCooking', () => ({JoinCooking: vi.fn(() => null)}));
 vi.mock('../components/cooking/NothingForStep', () => ({NothingForStep: () => null}));
 vi.mock('../components/cooking/TrackedCooking', () => ({TrackedCooking: vi.fn(() => null)}));
-vi.mock('../components/IngredientList', () => ({IngredientList: () => null}));
+vi.mock('../components/IngredientChecklist', () => ({IngredientChecklist: () => null}));
 vi.mock('../components/QueryFallback', () => ({QueryFallback: () => null}));
 vi.mock('../helper/diary/useFoodDiary', () => ({useFoodDiary: () => ({on: account.keepsDiary})}));
 vi.mock('../helper/useCheckedIngredients', () => ({useCheckedIngredients: () => ({checked: [], toggle: vi.fn()})}));

@@ -10,6 +10,7 @@ import {
 import {skipToken} from '@reduxjs/toolkit/query';
 import {FoodOrProduct, ProductDraft} from '../../api/types/diary';
 import {AmountField} from '../../components/diary/AmountField';
+import {BrandField} from '../../components/diary/BrandField';
 import {LoadingScreen} from '../../components/LoadingScreen';
 import {Notice} from '../../components/Notice';
 import {PageFrame} from '../../components/PageFrame';
@@ -20,6 +21,7 @@ import {addsUp, isComplete, LabelKey, labelProblem, LabelValues, toNutrients} fr
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
 import {unitSymbol} from '../../helper/diary/useDiaryTexts';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
+import {PRODUCT_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {NUTRIENT_ROWS} from '../../helper/nutrition';
 import {PromptUtil} from '../../helper/Prompt';
 import {typedAmount} from '../../helper/typedNumber';
@@ -28,9 +30,6 @@ import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
 
 type Props = NativeStackScreenProps<MainNavigationProps, 'DiaryLabelScreen'>;
-
-/** The server's limit. */
-const NAME_MAX_LENGTH = 120;
 
 const PROBLEM_TEXTS = {
   tooMuchEnergy: 'diary.label.tooMuchEnergy',
@@ -59,6 +58,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   const {colors} = useAppTheme();
   const online = useIsOnline();
   const {barcode} = route.params ?? {};
+  const [brand, setBrand] = useState(known?.brand ?? '');
   const [name, setName] = useState(known?.name ?? '');
   const [packageSize, setPackageSize] = useState(known?.packageSize ? String(known.packageSize) : '');
   const [unit, setUnit] = useState<ProductDraft['unit']>(known?.unit ?? 'GRAM');
@@ -87,7 +87,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
     return own ? updateProduct({id: own, draft}).unwrap() : addProduct(draft).unwrap();
   };
   const save = () => {
-    const draft: ProductDraft = {name: name.trim(), packageSize: typedAmount(packageSize) || null, unit,
+    const draft: ProductDraft = {brand: brand.trim() || null, name: name.trim(), packageSize: typedAmount(packageSize) || null, unit,
       ...(linkedTo === undefined ? {nutrients: toNutrients(values)} : {catalogueFoodId: linkedTo})};
     send(draft).then(() => navigation.goBack()).catch(failed);
   };
@@ -106,7 +106,8 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   return (
     <Surface style={CentralStyles.screen}>
       <PageFrame>
-        <TextInput testID='label-name' mode="outlined" label={t('diary.label.name')} value={name} maxLength={NAME_MAX_LENGTH}
+        <BrandField value={brand} onChange={setBrand} />
+        <TextInput testID='label-name' mode="outlined" label={t('diary.label.name')} value={name} maxLength={PRODUCT_NAME_MAX_LENGTH}
           onChangeText={setName} />
         <View style={styles.package}>
           <AmountField testID='label-package' label={t('diary.label.packageSize')} unit={unitSymbol(unit)} value={packageSize}

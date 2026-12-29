@@ -3,10 +3,10 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {DiaryMeal, MealShares} from '../../api/types/diary';
 import {
-  MEAL_SPLITS, MealSplit, mostWeekendExtra, SHARE_STEP, shareOf, splitOf, TargetDivision, usualWeekendExtra, weekOf, withShare,
+  MealSplit, mostWeekendExtra, SHARE_STEP, sharedAmong, shareOf, splitAmong, splitOf, TargetDivision, usualWeekendExtra, weekOf, withShare,
 } from '../../helper/diary/targets';
-import {DIARY_MEALS} from '../../helper/diary/entries';
 import {EnergyAndMacros} from '../../helper/diary/macros';
+import {useDiaryMeals} from '../../helper/diary/useDiaryMeals';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {mealTypeLabel} from '../../helper/mealTypes';
 import {CountStepper} from '../CountStepper';
@@ -31,9 +31,12 @@ interface Props {
 // How a day's calories fall on its meals and on the days of a week. Protein, carbohydrates and fat go along.
 export const DivisionFields = (props: Props) => {
   const {division, onChange} = props;
+  const meals = useDiaryMeals();
   return (
     <>
-      <MealFields {...props} shares={division.mealShares} onChange={(mealShares) => onChange({...division, mealShares})} />
+      {meals.length > 1 &&
+        <MealFields {...props} meals={meals} shares={division.mealShares && sharedAmong(division.mealShares, meals)}
+          onChange={(mealShares) => onChange({...division, mealShares})} />}
       <WeekendFields {...props} extra={division.weekendExtraPercent}
         onChange={(weekendExtraPercent) => onChange({...division, weekendExtraPercent})} />
     </>
@@ -41,14 +44,15 @@ export const DivisionFields = (props: Props) => {
 };
 
 interface MealProps extends Pick<Props, 'target'> {
+  meals: DiaryMeal[];
   shares: MealShares | null;
   onChange: (shares: MealShares | null) => void;
 }
 
-const MealFields = ({target, shares, onChange}: MealProps) => {
+const MealFields = ({target, meals, shares, onChange}: MealProps) => {
   const {t} = useTranslation('translation');
-  const [ownShares, setOwnShares] = useState(shares !== null && splitOf(shares) === undefined);
-  const split = shares === null || ownShares ? undefined : splitOf(shares);
+  const [ownShares, setOwnShares] = useState(shares !== null && splitOf(shares, meals) === undefined);
+  const split = shares === null || ownShares ? undefined : splitOf(shares, meals);
   const choose = (chosen: MealShares | null) => {
     setOwnShares(false);
     onChange(chosen);
@@ -60,18 +64,18 @@ const MealFields = ({target, shares, onChange}: MealProps) => {
           onPress={() => choose(null)} />
         {SPLITS.map((each) => (
           <RadioListRow key={each} title={t(SPLIT_TEXTS[each].title)} description={t(SPLIT_TEXTS[each].description)}
-            checked={each === split} onPress={() => choose(MEAL_SPLITS[each])} />
+            checked={each === split} onPress={() => choose(splitAmong(each, meals))} />
         ))}
         <RadioListRow title={t('diary.division.own')} description={t('diary.division.ownHint')}
           checked={shares !== null && split === undefined} onPress={() => {
             setOwnShares(true);
-            onChange(shares ?? MEAL_SPLITS.EVEN);
+            onChange(shares ?? splitAmong('EVEN', meals));
           }} />
       </ListGroup>
       {shares &&
         <ListGroup flush>
-          {DIARY_MEALS.map((meal) => (
-            <ShareRow key={meal} meal={meal} shares={shares} energyKcal={target.energyKcal ?? 0} onChange={(changed) => {
+          {meals.map((meal) => (
+            <ShareRow key={meal} meal={meal} rest={meals.at(-1)!} shares={shares} energyKcal={target.energyKcal ?? 0} onChange={(changed) => {
               setOwnShares(true);
               onChange(changed);
             }} />
@@ -83,24 +87,25 @@ const MealFields = ({target, shares, onChange}: MealProps) => {
 
 interface ShareRowProps {
   meal: DiaryMeal;
+  /** The last one, which takes what the others leave. */
+  rest: DiaryMeal;
   shares: MealShares;
   energyKcal: number;
   onChange: (shares: MealShares) => void;
 }
 
-const ShareRow = ({meal, shares, energyKcal, onChange}: ShareRowProps) => {
+const ShareRow = ({meal, rest, shares, energyKcal, onChange}: ShareRowProps) => {
   const {t} = useTranslation('translation');
   const texts = useDiaryTexts();
   const name = mealTypeLabel(t, meal);
   const share = shareOf(shares, meal);
   const energy = texts.kcal(energyKcal * share / 100);
   const percent = t('diary.division.percent', {percent: share});
-  // The snacks take what the others leave.
-  if (meal === 'SNACK') {
+  if (meal === rest) {
     return <ListRow flush title={name} description={`${percent} · ${t('diary.division.rest')}`} value={energy} />;
   }
-  const less = withShare(shares, meal, -SHARE_STEP);
-  const more = withShare(shares, meal, SHARE_STEP);
+  const less = withShare(shares, meal, -SHARE_STEP, rest);
+  const more = withShare(shares, meal, SHARE_STEP, rest);
   return (
     <View style={styles.stepper}>
       <CountStepper label={`${name} · ${percent}`} value={energy}

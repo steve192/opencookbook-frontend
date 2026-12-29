@@ -18,6 +18,7 @@ import {addDays, daysBetween} from '../../helper/diary/days';
 import {DIARY_MEALS} from '../../helper/diary/entries';
 import {mealTargetOf, targetOn} from '../../helper/diary/targets';
 import {useDiaryDay} from '../../helper/diary/useDiary';
+import {useDiaryMeals} from '../../helper/diary/useDiaryMeals';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {formatWeekdayAndDate, todayKey} from '../../helper/weekplan';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
@@ -78,6 +79,7 @@ export const DiaryScreen = ({navigation, route}: Props) => {
   const date = formatWeekdayAndDate(new XDate(day), texts.locale);
   const relative = [t('diary.day.today'), t('diary.day.yesterday')][daysAgo];
   const target = targetOn(targets, day);
+  const meals = useDiaryMeals();
   const mealEntries = (meal: DiaryMeal) => entries?.filter((entry) => entry.meal === meal) ?? [];
 
   return (
@@ -90,8 +92,8 @@ export const DiaryScreen = ({navigation, route}: Props) => {
         <PageFrame grouped refresh={{refreshing, onRefresh: refresh}}>
           <DaySummary key={day} entries={entries} target={target} />
           <OpenDishes day={day} entries={entries} />
-          {DIARY_MEALS.map((meal) => (
-            <MealGroup key={meal} meal={meal} had={mealEntries(meal)} target={mealTargetOf(target, meal)} onEdit={setEdited}
+          {DIARY_MEALS.filter((meal) => meals.includes(meal) || mealEntries(meal).length > 0).map((meal) => (
+            <MealGroup key={meal} meal={meal} had={mealEntries(meal)} target={mealTargetOf(target, meal, meals)} onEdit={setEdited}
               onAdd={() => navigation.navigate('DiaryAddScreen', {day, meal})} />
           ))}
         </PageFrame> :

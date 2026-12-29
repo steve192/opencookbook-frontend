@@ -2,8 +2,8 @@ import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Text, TextInput} from 'react-native-paper';
 import {DiaryMeal} from '../../api/types/diary';
-import {caloriesEntry, Eaten, isSavable} from '../../helper/diary/entries';
-import {NewDiaryEntry, useDiaryChanges} from '../../helper/diary/useDiary';
+import {caloriesEntry, Eaten, isSavable, NewDiaryEntry} from '../../helper/diary/entries';
+import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {DISH_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {withPortal} from '../../helper/withPortal';
@@ -37,7 +37,7 @@ export const JustCaloriesDialog = withPortal(function JustCaloriesDialog(props: 
     recipeId: props.of?.recipeId ?? null, dishId: props.of?.dishId ?? null, plannedMealId: props.of?.plannedMealId ?? null} : undefined;
 
   const addIt = (added: NewDiaryEntry) => {
-    add(added);
+    add([added], props.of ? undefined : 'told');
     props.onAdded?.();
     props.onClose();
   };
