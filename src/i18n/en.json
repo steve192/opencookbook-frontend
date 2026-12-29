@@ -2411,7 +2411,7 @@
       "saturatedAboveFat": "There can't be more saturated fat than fat.",
       "sugarAboveCarbohydrates": "There can't be more sugar than carbs.",
       "tooMuchAltogether": "Together that's more than 100 g. Check the package again.",
-      "brand": "Brand (optional)"
+      "brand": "Brand"
     },
     "products": {
       "title": "My products",

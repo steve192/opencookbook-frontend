@@ -79,7 +79,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   }));
   const complete = isComplete(values);
   const problem = labelProblem(values, unit);
-  const ready = name.trim() !== '' && (linkedTo !== undefined || (complete && !problem));
+  const ready = (serverWithoutBrands || brand.trim() !== '') && name.trim() !== '' && (linkedTo !== undefined || (complete && !problem));
 
   const failed = (error: unknown) => SnackbarUtil.show({message: t(errorMessageKey(error))});
   const send = (draft: ProductDraft) => {

@@ -2413,7 +2413,7 @@
       "saturatedAboveFat": "Il ne peut pas y avoir plus d’acides gras saturés que de lipides.",
       "sugarAboveCarbohydrates": "Il ne peut pas y avoir plus de sucres que de glucides.",
       "tooMuchAltogether": "Au total, ça fait plus de 100 g. Vérifie sur l’emballage.",
-      "brand": "Marque (facultatif)"
+      "brand": "Marque"
     },
     "products": {
       "title": "Mes produits",

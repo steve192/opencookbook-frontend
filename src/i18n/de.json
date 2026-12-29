@@ -2417,7 +2417,7 @@
       "saturatedAboveFat": "Es können nicht mehr gesättigte Fettsäuren als Fett drin sein.",
       "sugarAboveCarbohydrates": "Es kann nicht mehr Zucker als Kohlenhydrate drin sein.",
       "tooMuchAltogether": "Zusammen sind das mehr als 100 g. Schau noch mal auf die Packung.",
-      "brand": "Marke (optional)"
+      "brand": "Marke"
     },
     "products": {
       "title": "Meine Produkte",
