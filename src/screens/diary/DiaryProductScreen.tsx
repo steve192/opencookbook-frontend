@@ -1,6 +1,6 @@
-import {CommonActions} from '@react-navigation/native';
+import {CommonActions, useFocusEffect} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
@@ -19,6 +19,7 @@ import {foodEntry} from '../../helper/diary/entries';
 import {FoundProduct, productSource} from '../../helper/diary/productSource';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useProductSizes} from '../../helper/diary/useProductSizes';
 import {useScannedProduct} from '../../helper/diary/useScannedProduct';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps, ProductSource, ScanFor} from '../../navigation/NavigationRoutes';
@@ -79,7 +80,8 @@ interface HandedOverProps extends Pick<Props, 'navigation'>, ScanFor {
 }
 
 const HandedOver = ({navigation, barcode, forDish}: HandedOverProps) => {
-  useEffect(() => handOver(navigation, forDish, barcode, 'own'), []);
+  // The product may be known while the question for its sizes still covers this page.
+  useFocusEffect(useCallback(() => handOver(navigation, forDish, barcode, 'own'), []));
   return <LoadingScreen />;
 };
 
@@ -103,13 +105,14 @@ const KnownProduct = ({navigation, place, product, onCorrect}: KnownProductProps
   const {add} = useDiaryChanges();
   const [meal, setMeal] = useState<DiaryMeal>(place.meal);
   const amount = useFoodAmount(product);
+  const openSizes = useProductSizes();
 
   useEffect(() => setAppbarOptions(navigation, {title: texts.addTo(meal)}), [navigation, texts, meal]);
 
   return (
     <Surface style={CentralStyles.screen}>
       <PageFrame>
-        <FoodAmountForm food={product} amount={amount} day={day} meal={meal} />
+        <FoodAmountForm food={product} amount={amount} day={day} meal={meal} onSizes={openSizes(product.diaryFoodId)} />
         <MealChips meal={meal} onChange={setMeal} />
         <View style={styles.origin}>
           {product.origin === 'OPEN_FOOD_FACTS' && <OpenFoodFactsSource />}
@@ -120,7 +123,7 @@ const KnownProduct = ({navigation, place, product, onCorrect}: KnownProductProps
       </PageFrame>
       <ScreenFooter>
         <Button testID='product-add' mode="contained" disabled={!amount.savable} onPress={() => {
-          add([foodEntry(product, amount.amount!, amount.nutrients!, day, meal)], 'told');
+          add([foodEntry(product, amount.counted!, amount.nutrients!, day, meal)], 'told');
           navigation.popTo('DiaryAddScreen', {day, meal: place.meal});
         }}>
           {texts.addTo(meal)}

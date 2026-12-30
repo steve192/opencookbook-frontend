@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {useTranslation} from 'react-i18next';
 import XDate from 'xdate';
-import {DiaryEntry, FoodOrProduct, DiaryMeal, Dish} from '../../api/types/diary';
+import {CountedKind, DiaryEntry, FoodOrProduct, DiaryMeal, Dish} from '../../api/types/diary';
 import {shownLanguage} from '../../i18n/languages';
 import {formatNutrient} from '../nutrition';
 import {EnergyAndMacros} from './macros';
@@ -29,6 +29,14 @@ const UNITS = {GRAM: 'g', MILLILITRE: 'ml'} as const;
 
 export const unitSymbol = (unit: FoodOrProduct['unit']): string => UNITS[unit];
 
+const PIECE_KEYS = {
+  PIECE: 'diary.size.piece',
+  SLICE: 'diary.size.slice',
+  BAR: 'diary.size.bar',
+  PORTION: 'diary.size.portion',
+  PACKAGE: 'diary.size.package',
+} as const satisfies Record<CountedKind, string>;
+
 const ADD_TO_KEYS = {
   BREAKFAST: 'diary.addTo.breakfast',
   LUNCH: 'diary.addTo.lunch',
@@ -47,9 +55,15 @@ export const useDiaryTexts = () => {
       t('diary.portion.servings', {count: Math.max(1, amount), amount: formatServings(amount, locale)});
     const measured = (amount: number, unit: FoodOrProduct['unit']) =>
       `${Math.round(amount).toLocaleString(locale)} ${unitSymbol(unit)}`;
-    const portionOf = ({amount, unit, recipeId, dishId}: Pick<DiaryEntry, 'amount' | 'unit' | 'recipeId' | 'dishId'>) => {
+    // Up to one of them is singular, too.
+    const pieceWord = (kind: CountedKind, count: number) => t(PIECE_KEYS[kind], {count: Math.max(1, count)});
+    const portionOf = ({amount, unit, count, countedAs, recipeId, dishId}:
+        Pick<DiaryEntry, 'amount' | 'unit' | 'count' | 'countedAs' | 'recipeId' | 'dishId'>) => {
       if (amount === null || unit === null) {
         return t('diary.calories.just');
+      }
+      if (count && countedAs) {
+        return `${formatAmount(count, locale)} ${pieceWord(countedAs, count)}`;
       }
       if (unit === 'SERVING') {
         return t('diary.portion.about', {amount: servings(amount)});
@@ -71,6 +85,9 @@ export const useDiaryTexts = () => {
       roughGrams: (value: number) => measured(Math.round(value / 10) * 10, 'GRAM'),
       servingsShort: (amount: number) => formatServings(amount, locale),
       measured,
+      // Sizes of pieces, where half a gram matters.
+      exact: (amount: number, unit: FoodOrProduct['unit']) => `${formatAmount(amount, locale)} ${unitSymbol(unit)}`,
+      pieceWord,
       portionOf,
       addTo: (meal: DiaryMeal) => t(ADD_TO_KEYS[meal]),
       // Nobody has to name what they cook.

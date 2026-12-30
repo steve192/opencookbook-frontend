@@ -22,7 +22,13 @@ describe('diary entries', () => {
   });
 
   it('scale with their amount', () => {
-    expect(withAmount(entry('oats', 200), 150)).toMatchObject({amount: 150, nutrients: {energyKcal: 300, fat: null}});
+    expect(withAmount(entry('oats', 200), {amount: 150})).toMatchObject({amount: 150, nutrients: {energyKcal: 300, fat: null}});
+  });
+
+  it('forget their pieces once they are weighed', () => {
+    const slices = entry('bread', 200, {amount: 200, count: 2, countedAs: 'SLICE'});
+    expect(withAmount(slices, {amount: 300, count: 3, countedAs: 'SLICE'})).toMatchObject({amount: 300, count: 3, nutrients: {energyKcal: 300}});
+    expect(withAmount(slices, {amount: 150})).toMatchObject({amount: 150, count: null, countedAs: null});
   });
 
   it('had again are no longer the planned meal of back then', () => {
@@ -38,11 +44,11 @@ describe('diary entries', () => {
   it('of a product linked to a plain food name the product', () => {
     const food = {catalogueFoodId: 7, diaryFoodId: 9, barcode: '1', name: 'Milk', packageSize: null, unit: 'MILLILITRE' as const,
       nutrients: NO_NUTRIENTS, portions: [], origin: 'MINE' as const, picture: null};
-    expect(foodEntry(food, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK')).toMatchObject({catalogueFoodId: null, diaryFoodId: 9});
-    expect(foodEntry({...food, diaryFoodId: null}, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
+    expect(foodEntry(food, {amount: 200}, NO_NUTRIENTS, '2026-12-28', 'SNACK')).toMatchObject({catalogueFoodId: null, diaryFoodId: 9});
+    expect(foodEntry({...food, diaryFoodId: null}, {amount: 200}, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
         .toMatchObject({catalogueFoodId: 7, diaryFoodId: null});
-    expect(foodEntry(food, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK').openFoodFactsBarcode).toBeNull();
-    expect(foodEntry({...food, catalogueFoodId: null, diaryFoodId: null, origin: 'OPEN_FOOD_FACTS'}, 200, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
+    expect(foodEntry(food, {amount: 200}, NO_NUTRIENTS, '2026-12-28', 'SNACK').openFoodFactsBarcode).toBeNull();
+    expect(foodEntry({...food, catalogueFoodId: null, diaryFoodId: null, origin: 'OPEN_FOOD_FACTS'}, {amount: 200}, NO_NUTRIENTS, '2026-12-28', 'SNACK'))
         .toMatchObject({catalogueFoodId: null, diaryFoodId: null, openFoodFactsBarcode: '1'});
   });
 });

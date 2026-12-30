@@ -173,6 +173,8 @@ export type AppTheme = typeof OwnPaperTheme;
 export const useAppTheme = () => useTheme<AppTheme>();
 
 export const OwnColors = {
+  /** Food in our own drawings, on light and dark alike. */
+  drawnFood: '#f2a33a',
   bluishGrey: '#8f9bb3',
 };
 

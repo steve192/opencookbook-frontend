@@ -63,6 +63,7 @@ export const LINKING_SCREENS = {
       DiaryProductScreen: {path: 'diary/product/:barcode', parse: {forProducts: flag}},
       DiaryPickFoodScreen: 'diary/product/:barcode/food',
       DiaryLabelScreen: {path: 'diary/label', parse: {productId: Number, hasPhoto: flag}},
+      DiaryPortionSizeScreen: {path: 'diary/product-size/:productId', parse: {productId: Number, isNew: flag}},
       DiaryProductsScreen: 'settings/diary/products',
       DiarySettingsScreen: 'settings/diary',
       DiarySetupScreen: 'settings/diary/setup',

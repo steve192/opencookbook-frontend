@@ -11,6 +11,7 @@ import {HintText} from '../../components/QuestionSection';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
 import {formatBarcode} from '../../helper/diary/barcode';
 import {useFoodSearch} from '../../helper/diary/useFoodSearch';
+import {useNewProductSaved} from '../../helper/diary/useProductSizes';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {useDelayed} from '../../helper/useDelayed';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
@@ -24,12 +25,12 @@ export const DiaryPickFoodScreen = ({navigation, route}: Props) => {
   const [typed, setTyped] = useState('');
   const text = useDelayed(typed);
   const {currentData, error} = useFoodSearch(text);
+  const onSaved = useNewProductSaved(navigation);
   const [save, {isLoading: saving}] = useSaveDiaryProductMutation();
 
   const pick = ({name, unit, catalogueFoodId}: FoodOrProduct) => {
     save({barcode, draft: {brand: null, name, unit, packageSize: null, catalogueFoodId: catalogueFoodId!}}).unwrap()
-        // Below is the page of the barcode, which knows it now, or the list of products.
-        .then(() => navigation.goBack())
+        .then(onSaved)
         .catch((error_) => SnackbarUtil.show({message: t(errorMessageKey(error_))}));
   };
 

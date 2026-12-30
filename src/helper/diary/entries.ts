@@ -1,4 +1,4 @@
-import {DiaryEntry, DiaryMeal, FoodOrProduct} from '../../api/types/diary';
+import {CountedKind, DiaryEntry, DiaryMeal, FoodOrProduct} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
 import {DiaryChange} from '../../redux/features/diarySlice';
 import {mealTypeAt} from '../mealTypes';
@@ -60,16 +60,23 @@ export const energyOf = (entries: DiaryEntry[]): number =>
 /** An entry before it has an id. */
 export type NewDiaryEntry = Omit<DiaryEntry, 'id'>;
 
-export const withAmount = <T extends NewDiaryEntry>(entry: T, amount: number): T =>
+/** An amount to save, in grams or millilitres unless it is servings. Weighed without a count. */
+export interface CountedAmount {
+  amount: number;
+  count?: number | null;
+  countedAs?: CountedKind | null;
+}
+
+export const withAmount = <T extends NewDiaryEntry>(entry: T, {amount, count = null, countedAs = null}: CountedAmount): T =>
   entry.amount === null ? entry :
-    {...entry, amount, nutrients: scaleNutrients(entry.nutrients, amount / entry.amount)};
+    {...entry, amount, count, countedAs, nutrients: scaleNutrients(entry.nutrients, amount / entry.amount)};
 
 // For an entry whose values were typed.
 export const withValues = <T extends NewDiaryEntry>(entry: T, values: EnergyAndMacros): T =>
   ({...entry, nutrients: {...entry.nutrients, ...values}});
 
 const NOTHING = {
-  amount: null, unit: null, nutrients: NO_NUTRIENTS, recipeId: null, catalogueFoodId: null, diaryFoodId: null,
+  amount: null, unit: null, count: null, countedAs: null, nutrients: NO_NUTRIENTS, recipeId: null, catalogueFoodId: null, diaryFoodId: null,
   openFoodFactsBarcode: null,
   plannedMealId: null, dishId: null, picture: null,
 };
@@ -87,9 +94,9 @@ export const openFoodFactsBarcode = ({origin, barcode}: Pick<FoodOrProduct, 'ori
 // With its brand, for where there is only one line.
 export const fullName = ({brand, name}: Pick<FoodOrProduct, 'brand' | 'name'>): string => brand ? `${brand} ${name}` : name;
 
-export const foodEntry = (food: FoodOrProduct, amount: number, nutrients: Nutrients, day: string, meal: DiaryMeal):
+export const foodEntry = (food: FoodOrProduct, {amount, count = null, countedAs = null}: CountedAmount, nutrients: Nutrients, day: string, meal: DiaryMeal):
     NewDiaryEntry => ({
-  ...NOTHING, name: fullName(food), day, meal, amount, unit: food.unit, nutrients, picture: food.picture,
+  ...NOTHING, name: fullName(food), day, meal, amount, count, countedAs, unit: food.unit, nutrients, picture: food.picture,
   // A product linked to a plain food is still that product.
   catalogueFoodId: food.diaryFoodId === null ? food.catalogueFoodId : null, diaryFoodId: food.diaryFoodId,
   openFoodFactsBarcode: openFoodFactsBarcode(food),
@@ -136,7 +143,7 @@ export const usualMeal = (day: string, meals: DiaryMeal[]): DiaryMeal =>
 
 /** The server's limits. */
 export const MOST_KCAL = 20_000;
-const MOST_AMOUNT = 100_000;
+export const MOST_AMOUNT = 100_000;
 
 /**
  * @param {object} entry the amount and values of a new or changed entry

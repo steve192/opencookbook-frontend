@@ -39,6 +39,7 @@ describe('linking', () => {
     ['DiaryEarlierScreen', {day: '2026-12-28', meal: 'LUNCH'}],
     ['DiaryLabelScreen', {barcode: '4012345678901', hasPhoto: true}],
     ['DiaryScanScreen', {forProducts: true}],
+    ['DiaryPortionSizeScreen', {productId: 5, isNew: true}],
     ['DiaryProductScreen', {barcode: '4012345678901', forProducts: true}],
     ['DiaryProductScreen', {day: '2026-12-28', meal: 'LUNCH', barcode: '4012345678901', source: 'openFoodFacts'}],
     ['DiaryScanScreen', {forDish: 'CookFreelyScreen-abc'}],

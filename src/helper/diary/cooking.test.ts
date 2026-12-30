@@ -1,10 +1,11 @@
 import {describe, expect, it} from 'vitest';
-import {FoodOrProduct, OpenDish} from '../../api/types/diary';
+import {OpenDish} from '../../api/types/diary';
 import {CookedIngredient, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
 import {
-  addedIn, beingCooked, cookedAt, ingredientChange, isDifferent, missingOf, notCounted, scanSuggestions, withFood, writtenInstead,
+  addedIn, beingCooked, cookedAt, ingredientChange, isDifferent, missingOf, notCounted, scanSuggestions, withFood, withSizes, writtenInstead,
 } from './cooking';
 import {NO_NUTRIENTS} from './entries';
+import {food} from './testDiary';
 
 const LIGHT_MILK: CookedProduct = {id: 5, name: 'Coconut milk light', packageSize: 400, unit: 'MILLILITRE'};
 
@@ -20,11 +21,6 @@ const cooking = (...ingredients: CookedIngredient[]): CookedDish => ({
   id: 1, recipeId: 2, title: 'Curry', cookedOn: '2026-12-28', servings: 4, state: 'COOKING', remembered: false, potId: 3,
   nutrients: NO_NUTRIENTS, ingredients,
 });
-
-const food = (changed: Partial<FoodOrProduct>): FoodOrProduct => ({
-  diaryFoodId: null, catalogueFoodId: 9, name: 'Cream', unit: 'GRAM', nutrients: {...NO_NUTRIENTS, energyKcal: 300},
-  barcode: null, packageSize: null, origin: null, ...changed,
-} as FoodOrProduct);
 
 describe('an ingredient that went in', () => {
   it('is the recipe\'s, however its scaled amount was rounded', () => {
@@ -92,27 +88,34 @@ describe('what is worth scanning', () => {
 
 describe('using something else', () => {
   it('keeps amount and ingredient for a product', () => {
-    expect(withFood(milk, food({diaryFoodId: 5, origin: 'MINE', catalogueFoodId: null, name: LIGHT_MILK.name, unit: 'MILLILITRE'}), 'ml'))
+    expect(withFood(milk, food({diaryFoodId: 5, origin: 'MINE', catalogueFoodId: null, name: LIGHT_MILK.name, unit: 'MILLILITRE'}), 'ml', () => 'pack'))
         .toMatchObject({name: 'coconut milk', product: {id: 5}, amount: 400, unit: 'ml', per100: {energyKcal: 300, unit: 'MILLILITRE'}});
   });
 
   it('takes all of a package that says how much it holds', () => {
-    expect(withFood({...milk, amount: 200}, food({diaryFoodId: 5, origin: 'EVERYBODY', packageSize: 330, unit: 'MILLILITRE'}), 'ml'))
-        .toMatchObject({name: 'coconut milk', amount: 330, unit: 'ml'});
+    expect(withFood({...milk, amount: 200}, food({diaryFoodId: 5, origin: 'EVERYBODY', packageSize: 330, unit: 'MILLILITRE'}), 'ml', () => 'pack'))
+        .toMatchObject({name: 'coconut milk', amount: 1, unit: 'pack'});
   });
 
   it('names a product of Open Food Facts by its barcode', () => {
-    const draft = withFood(milk, food({origin: 'OPEN_FOOD_FACTS', catalogueFoodId: null, barcode: '4012345678901'}), 'g');
+    const draft = withFood(milk, food({origin: 'OPEN_FOOD_FACTS', catalogueFoodId: null, barcode: '4012345678901'}), 'g', () => 'pack');
     expect(ingredientChange(draft, null)).toMatchObject({name: 'coconut milk', diaryFoodId: null, openFoodFactsBarcode: '4012345678901'});
   });
 
   it('takes over the name of another food', () => {
-    expect(withFood({...milk, product: LIGHT_MILK}, food({}), 'g'))
+    expect(withFood({...milk, product: LIGHT_MILK}, food({}), 'g', () => 'pack'))
         .toMatchObject({name: 'Cream', product: null, amount: 400, unit: 'ml'});
   });
 
   it('starts something new without an amount', () => {
-    expect(withFood(undefined, food({}), 'g')).toMatchObject({name: 'Cream', amount: null, unit: 'g'});
+    expect(withFood(undefined, food({}), 'g', () => 'pack')).toMatchObject({name: 'Cream', amount: null, unit: 'g'});
+  });
+
+  it('counts one piece once its product has a size for that', () => {
+    const word = () => 'slice';
+    const sized = food({diaryFoodId: 9, origin: 'MINE', portion: {kind: 'SLICE', amount: 25}});
+    expect(withSizes({...milk, product: LIGHT_MILK}, sized, word)).toMatchObject({name: 'coconut milk', amount: 1, unit: 'slice', product: {id: 9}});
+    expect(withSizes({...milk, product: LIGHT_MILK}, {...sized, portion: {kind: 'WEIGHED', amount: null}}, word)).toMatchObject({amount: 400, unit: 'ml'});
   });
 
   it('is sent with the product\'s id', () => {

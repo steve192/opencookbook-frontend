@@ -5,12 +5,11 @@ import {ResultLine, ResultSection} from '../../../tools/result';
 import {formatTemperature, formatVolume, formatWeight} from '../../../tools/units';
 import {sectorKey} from './TasteChart';
 import {ResultFormat} from '../resultFormat';
-
+import {capitalised} from '../../../helper/capitalised';
 
 const SECONDS: Record<TimeUnit, number> = {seconds: 1, minutes: 60, hours: 3600};
 
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
-const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * How the coffee tool puts its numbers into words, for its questions and its result alike.

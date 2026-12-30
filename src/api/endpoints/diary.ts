@@ -1,10 +1,11 @@
+import type {AppDispatch} from '../../redux/store';
 import {weekKeyOf} from '../../helper/weekplan';
 import {withEntry, withoutEntry} from '../../helper/diary/entries';
 import {addDays} from '../../helper/diary/days';
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {queryString} from '../queryString';
 import {
-  DatedDiaryTarget, DiaryDays, DiaryEntry, FoodOrProduct, ProductDraft, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
+  DatedDiaryTarget, DiaryDays, DiaryEntry, FoodOrProduct, ProductDraft, ProductSizes, DiaryFoodSearch, DiaryHabit, DiaryStatistics, Dish,
   DishChange, OpenDish, ScannedProduct, ServedPlates,
 } from '../types/diary';
 
@@ -36,6 +37,13 @@ const diaryApi = api.injectEndpoints({
           },
           invalidatesTags: (_result, _error, {day}) => [{type: 'Diary', id: weekKeyOf(day)}, ...ENTRIES_CHANGED],
         });
+    // The pages of a barcode show what was saved at once.
+    const showSaved = (product: FoodOrProduct, dispatch: AppDispatch) => {
+      if (product.barcode !== null) {
+        void dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', product.barcode, product));
+        dispatch(diaryApi.util.updateQueryData('getScannedProduct', product.barcode, (scanned) => ({...scanned, own: product})));
+      }
+    };
     return {
       // The week that starts on this Monday, and every target there ever was.
       getDiaryWeek: builder.query<DiaryDays, string>({
@@ -115,13 +123,23 @@ const diaryApi = api.injectEndpoints({
       // A new one, or your own version of a known one.
       saveDiaryProduct: builder.mutation<FoodOrProduct, {barcode: string, draft: ProductDraft}>({
         query: ({barcode, draft}) => ({url: `/diary/foods/barcode/${barcode}`, method: 'PUT', body: draft}),
-        onQueryStarted: ({barcode}, {dispatch, queryFulfilled}) => {
-          queryFulfilled.then(({data}) => {
-            void dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data));
-            dispatch(diaryApi.util.updateQueryData('getScannedProduct', barcode, (scanned) => ({...scanned, own: data})));
-          }, () => undefined);
+        onQueryStarted: (_arg, {dispatch, queryFulfilled}) => {
+          queryFulfilled.then(({data}) => showSaved(data, dispatch), () => undefined);
         },
         invalidatesTags: ['DiaryProduct'],
+      }),
+      getDiaryProductById: builder.query<FoodOrProduct, number>({
+        query: (id) => ({url: `/diary/foods/${id}`}),
+        keepUnusedDataFor: KEEP_BRIEFLY_SECONDS,
+        providesTags: ['DiaryProduct'],
+      }),
+      // The answer may be your own version of a product everybody sees. Dishes count by its pieces, too.
+      setProductSizes: builder.mutation<FoodOrProduct, {id: number, sizes: ProductSizes}>({
+        query: ({id, sizes}) => ({url: `/diary/foods/${id}/sizes`, method: 'PUT', body: sizes}),
+        onQueryStarted: (_arg, {dispatch, queryFulfilled}) => {
+          queryFulfilled.then(({data}) => showSaved(data, dispatch), () => undefined);
+        },
+        invalidatesTags: ['DiaryProduct', 'DiaryDish'],
       }),
       // One without a barcode.
       addDiaryProduct: builder.mutation<FoodOrProduct, ProductDraft>({
@@ -157,6 +175,8 @@ export const {
   useGetDiaryProductQuery,
   useGetScannedProductQuery,
   useSaveDiaryProductMutation,
+  useGetDiaryProductByIdQuery,
+  useSetProductSizesMutation,
   useAddDiaryProductMutation,
   useUpdateDiaryProductMutation,
   useDeleteDiaryProductMutation,

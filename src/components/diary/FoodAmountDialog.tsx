@@ -14,6 +14,9 @@ interface Props {
   food: FoodOrProduct;
   day: string;
   meal: DiaryMeal;
+  /** Hidden while the sizes of the product are on the screen. */
+  visible: boolean;
+  onSizes?: () => void;
   onClose: () => void;
 }
 
@@ -25,17 +28,17 @@ export const FoodAmountDialog = withPortal(function FoodAmountDialog(props: Prop
   const amount = useFoodAmount(props.food);
 
   const addIt = () => {
-    add([foodEntry(props.food, amount.amount!, amount.nutrients!, props.day, meal)], 'told');
+    add([foodEntry(props.food, amount.counted!, amount.nutrients!, props.day, meal)], 'told');
     props.onClose();
   };
 
   return (
-    <Popup testID='food-amount' title={t('diary.portion.howMuch')} onDismiss={props.onClose}
+    <Popup testID='food-amount' visible={props.visible} title={t('diary.portion.howMuch')} onDismiss={props.onClose}
       actions={
         <PopupButton testID='food-amount-add' mode="contained" disabled={!amount.savable} onPress={addIt}>
           {texts.addTo(meal)}
         </PopupButton>}>
-      <FoodAmountForm food={props.food} amount={amount} day={props.day} meal={meal} />
+      <FoodAmountForm food={props.food} amount={amount} day={props.day} meal={meal} onSizes={props.onSizes} />
       <MealChips meal={meal} onChange={setMeal} />
       {props.food.origin === 'OPEN_FOOD_FACTS' && <OpenFoodFactsSource />}
     </Popup>

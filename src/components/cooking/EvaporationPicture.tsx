@@ -8,7 +8,7 @@ import Animated, {
 import Svg, {Path} from 'react-native-svg';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useCountedNumber} from '../../helper/useCountedNumber';
-import {useAppTheme} from '../../styles/CentralStyles';
+import {OwnColors, useAppTheme} from '../../styles/CentralStyles';
 
 /** An example, in grams. */
 const BEFORE = 1900;
@@ -20,7 +20,6 @@ const ROUND_MILLIS = 6500;
 const STEAM_MILLIS = 1300;
 
 const POT_HEIGHT = 44;
-const FOOD_COLOR = '#f2a33a';
 const STEAM_COLOR = '#8fb0c4';
 
 const Steam = () => {
@@ -106,6 +105,6 @@ const styles = StyleSheet.create({
   potRow: {flexDirection: 'row', alignItems: 'flex-start'},
   handle: {width: 9, height: 7, marginTop: 8, borderRadius: 2},
   pot: {width: 78, height: POT_HEIGHT, borderRadius: 9, padding: 4, justifyContent: 'flex-end'},
-  food: {borderRadius: 5, backgroundColor: FOOD_COLOR},
+  food: {borderRadius: 5, backgroundColor: OwnColors.drawnFood},
   display: {width: 92, alignItems: 'center', borderRadius: 6, paddingVertical: 5},
 });

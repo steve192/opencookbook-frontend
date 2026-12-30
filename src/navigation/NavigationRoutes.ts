@@ -93,6 +93,8 @@ export type MainNavigationProps = {
      * the photo left in `labelPhoto`.
      */
     DiaryLabelScreen: { barcode?: string, productId?: number, hasPhoto?: boolean } | undefined
+    /** `isNew` asks for the sizes of a product that was just saved. `askedBy` is where the answer is also waited for. */
+    DiaryPortionSizeScreen: { productId: number, isNew?: boolean, askedBy?: string }
     DiaryProductsScreen: undefined
     DiarySettingsScreen: undefined
     DiarySetupScreen: undefined

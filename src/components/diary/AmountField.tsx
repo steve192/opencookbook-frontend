@@ -4,7 +4,8 @@ import {TextInput} from 'react-native-paper';
 
 interface Props {
   label: string;
-  unit: string;
+  /** Left out for something that is counted. */
+  unit?: string;
   /** As typed. */
   value: string;
   onChange: (text: string) => void;
@@ -16,7 +17,7 @@ interface Props {
 
 // A number, given back as typed. The unit is in the label, as one at the right only shows once something is typed.
 export const AmountField = ({label, unit, value, onChange, wide, autoFocus, testID}: Props) => (
-  <TextInput testID={testID} mode="outlined" style={wide ? styles.wide : styles.field} label={`${label} (${unit})`} value={value} onChangeText={onChange}
+  <TextInput testID={testID} mode="outlined" style={wide ? styles.wide : styles.field} label={unit ? `${label} (${unit})` : label} value={value} onChangeText={onChange}
     keyboardType="decimal-pad" selectTextOnFocus autoFocus={autoFocus} />
 );
 

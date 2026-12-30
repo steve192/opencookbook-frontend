@@ -1,4 +1,4 @@
-import {FoodPicture, FoodUnit} from './diary';
+import {FoodPicture, FoodUnit, UsualPortion} from './diary';
 import {NutritionLineStatus, Nutrients} from './nutrition';
 
 /** KEPT was cooked for later; FINISHED once somebody ate from it. */
@@ -11,6 +11,8 @@ export interface CookedProduct {
   openFoodFactsBarcode?: string | null;
   name: string;
   packageSize: number | null;
+  /** Null where nobody said; servers before level 11 leave it out. */
+  portion?: UsualPortion | null;
   unit: FoodUnit;
 }
 

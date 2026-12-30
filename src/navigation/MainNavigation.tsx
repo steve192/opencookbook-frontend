@@ -32,6 +32,7 @@ import {DiaryScanScreen} from '../screens/diary/DiaryScanScreen';
 import {DiaryProductScreen} from '../screens/diary/DiaryProductScreen';
 import {DiaryPickFoodScreen} from '../screens/diary/DiaryPickFoodScreen';
 import {DiaryLabelScreen} from '../screens/diary/DiaryLabelScreen';
+import {DiaryPortionSizeScreen} from '../screens/diary/DiaryPortionSizeScreen';
 import {DiaryProductsScreen} from '../screens/diary/DiaryProductsScreen';
 import {DiarySettingsScreen} from '../screens/diary/DiarySettingsScreen';
 import {DiarySetupScreen} from '../screens/diary/DiarySetupScreen';
@@ -389,6 +390,7 @@ const MainStackNavigation = () => {
             <MainStack.Screen name="DiaryProductScreen" component={DiaryProductScreen} options={{title: t('diary.product.new')}} />
             <MainStack.Screen name="DiaryPickFoodScreen" component={DiaryPickFoodScreen} options={{title: t('diary.pick.title')}} />
             <MainStack.Screen name="DiaryLabelScreen" component={DiaryLabelScreen} options={{title: t('diary.products.add')}} />
+            <MainStack.Screen name="DiaryPortionSizeScreen" component={DiaryPortionSizeScreen} options={{title: t('diary.size.title')}} />
             <MainStack.Screen name="DiaryProductsScreen" component={DiaryProductsScreen} options={{title: t('diary.products.title')}} />
             <MainStack.Screen name="DiarySettingsScreen" component={DiarySettingsScreen} options={{title: t('diary.title')}} />
             <MainStack.Screen name="DiarySetupScreen" component={DiarySetupScreen} options={{title: t('diary.wizard.title')}} />

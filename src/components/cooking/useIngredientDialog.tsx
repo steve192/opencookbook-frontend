@@ -1,7 +1,9 @@
 import {useIsFocused, useNavigation, useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
+import {FoodOrProduct} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, CookedDish} from '../../api/types/diaryCooking';
+import {useProductSizes} from '../../helper/diary/useProductSizes';
 import {useScannedProduct} from '../../helper/diary/useScannedProduct';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {CookedIngredientDialog} from './CookedIngredientDialog';
@@ -15,6 +17,8 @@ interface Edited {
   step: number | null;
   /** The camera was opened right from the list, so the dialog waits for what it finds. */
   scanning?: boolean;
+  /** The product, once its sizes were changed. */
+  resized?: FoodOrProduct;
 }
 
 /**
@@ -39,6 +43,8 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
       setEdited({step: null});
     }
   }, [product]);
+
+  const openSizes = useProductSizes((resized) => setEdited((current) => current && {...current, resized}));
 
   const close = () => setEdited(undefined);
 
@@ -66,6 +72,8 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
           setEdited({...edited, scanning: false});
         }}
         onScan={openCamera}
+        resized={edited.resized}
+        openSizes={openSizes}
         onSave={save}
         onRemove={ingredient && !isOfRecipe ? () => remove(ingredient.id) : undefined}
         onClose={close} />,
