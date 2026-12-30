@@ -2691,6 +2691,12 @@
       "nothing": "No values found",
       "nothingHint": "Try a little closer and in good light, or type in the values yourself.",
       "again": "Take another photo"
+    },
+    "frontPhoto": {
+      "take": "Photograph the brand and name",
+      "reading": "Reading the brand and name…",
+      "readHint": "Quickly check that the brand and name are right.",
+      "nothing": "We couldn't make out the brand and name. Just type them in."
     }
   }
 }

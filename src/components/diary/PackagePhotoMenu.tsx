@@ -9,8 +9,8 @@ interface Props {
   onPicked: (photoUri: string) => void;
 }
 
-// Lets somebody take or choose a photo of a nutrition table, large enough to read it.
-export const LabelPhotoMenu = ({renderAnchor, onPicked}: Props) => {
+// Lets somebody take or choose a photo of a package, large enough to read its small print.
+export const PackagePhotoMenu = ({renderAnchor, onPicked}: Props) => {
   const {t} = useTranslation('translation');
   return (
     <PhotoSourceMenu renderAnchor={renderAnchor} onChoose={async (source) => {

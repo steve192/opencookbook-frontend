@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {NO_NUTRIENTS} from './entries';
-import {addsUp, isComplete, labelProblem, labelTexts} from './label';
+import {addsUp, isComplete, labelProblem, labelTexts, withoutEmptied} from './label';
 
 const muesli = {energyKcal: 448, fat: 16, saturatedFat: 2, carbohydrates: 61, sugar: 15, fibre: 8, protein: 10, salt: 0.1};
 
@@ -43,6 +43,10 @@ describe('the fields of a label', () => {
 
   it('keep what somebody typed, even nothing', () => {
     expect(labelTexts({fat: '12', salt: ''}, read, 'de')).toMatchObject({fat: '12', salt: '', sugar: '15'});
+  });
+
+  it('somebody emptied are filled by the next photo, the others are not', () => {
+    expect(withoutEmptied({fat: '12', salt: ' ', sugar: ''})).toEqual({fat: '12'});
   });
 
   it('are empty while there is nothing yet', () => {

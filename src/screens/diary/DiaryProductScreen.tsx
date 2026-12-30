@@ -6,7 +6,7 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
 import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
 import {FoodAmountForm, useFoodAmount} from '../../components/diary/FoodAmountForm';
-import {LabelPhotoMenu} from '../../components/diary/LabelPhotoMenu';
+import {PackagePhotoMenu} from '../../components/diary/PackagePhotoMenu';
 import {MealChips} from '../../components/diary/MealChips';
 import {LoadingScreen} from '../../components/LoadingScreen';
 import {OptionCard} from '../../components/OptionCard';
@@ -128,7 +128,10 @@ const UnknownProduct = ({navigation, route}: Props) => {
       <View style={styles.ways}>
         {nutritionLabelScanEnabled ?
           <>
-            <LabelPhotoMenu onPicked={(photo) => {
+            <PackagePhotoMenu onPicked={(photo) => {
+              if (!navigation.isFocused()) {
+                return;
+              }
               holdLabelPhoto(photo);
               go('DiaryLabelScreen', {barcode, hasPhoto: true});
             }} renderAnchor={(open) => (

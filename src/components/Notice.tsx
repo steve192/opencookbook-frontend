@@ -3,15 +3,12 @@ import {StyleSheet, View} from 'react-native';
 import {ActivityIndicator, Icon, Surface, Text} from 'react-native-paper';
 import {useAppTheme} from '../styles/CentralStyles';
 
-interface Props {
-  icon: string;
-  /** Turns in place of the icon while something is under way. */
-  busy?: boolean;
+type Props = ({icon: string; busy?: undefined} | {/** Turns while something is under way. */ busy: true}) & {
   /** A warning is about results that will be poor; information is about something to complete. */
   tone: 'warning' | 'information';
   title?: string;
   children: string;
-}
+};
 
 // A short message above a form: an icon and a sentence on a tinted background.
 export const Notice = (props: Props) => {

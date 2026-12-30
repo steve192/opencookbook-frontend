@@ -1,9 +1,17 @@
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
+import type {ApiRequest, baseQuery} from '../baseQuery';
 import {formImage} from '../formImage';
 import {imageForm, uploadRequest} from '../upload';
 import {BlockAreas} from '../../helper/recipeScanBlocks';
 import {DonatedScan} from '../../helper/recipeDraftHandover';
 import {DetectedPage, ScanJob} from '../types/scan';
+
+type BaseQuery = (request: ApiRequest) => ReturnType<typeof baseQuery>;
+
+const upload = async <T>(send: BaseQuery, url: string, body: FormData) => {
+  const result = await send(uploadRequest(url, body));
+  return result.error ? {error: result.error} : {data: result.data as T};
+};
 
 const scanApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -16,30 +24,30 @@ const scanApi = api.injectEndpoints({
         }
         body.append('payload', payload);
         body.append('trainingConsent', String(trainingConsent));
-        const result = await baseQuery(uploadRequest('/ml/recipe-ocr', body));
-        return result.error ? {error: result.error} : {data: result.data as ScanJob};
+        return upload<ScanJob>(baseQuery, '/ml/recipe-ocr', body);
       },
     }),
     // Shares the daily allowance of recipe scans; the photo is never kept for improving recognition.
     scanIngredients: builder.mutation<ScanJob, string>({
-      queryFn: async (imageUri, _api, _extra, baseQuery) => {
-        const result = await baseQuery(uploadRequest('/ml/ingredient-scan', await imageForm('image', imageUri)));
-        return result.error ? {error: result.error} : {data: result.data as ScanJob};
-      },
+      queryFn: async (imageUri, _api, _extra, baseQuery) => upload<ScanJob>(baseQuery, '/ml/ingredient-scan', await imageForm('image', imageUri)),
     }),
     // Has a daily allowance of its own; the photo is never kept for improving recognition.
     scanNutritionLabel: builder.mutation<ScanJob, string>({
-      queryFn: async (imageUri, _api, _extra, baseQuery) => {
-        const result = await baseQuery(uploadRequest('/ml/nutrition-label', await imageForm('image', imageUri)));
-        return result.error ? {error: result.error} : {data: result.data as ScanJob};
+      queryFn: async (imageUri, _api, _extra, baseQuery) => upload<ScanJob>(baseQuery, '/ml/nutrition-label', await imageForm('image', imageUri)),
+    }),
+    // Shares the allowance of nutrition labels; the photo is never kept either.
+    scanPackageFront: builder.mutation<ScanJob, {photoUri: string, barcode?: string}>({
+      queryFn: async ({photoUri, barcode}, _api, _extra, baseQuery) => {
+        const body = await imageForm('image', photoUri);
+        if (barcode) {
+          body.append('barcode', barcode);
+        }
+        return upload<ScanJob>(baseQuery, '/ml/package-front', body);
       },
     }),
     // Answered at once and costs no allowance, so it is asked for every picture taken.
     detectPageEdges: builder.mutation<DetectedPage, string>({
-      queryFn: async (imageUri, _api, _extra, baseQuery) => {
-        const result = await baseQuery(uploadRequest('/ml/page-edges', await imageForm('image', imageUri)));
-        return result.error ? {error: result.error} : {data: result.data as DetectedPage};
-      },
+      queryFn: async (imageUri, _api, _extra, baseQuery) => upload<DetectedPage>(baseQuery, '/ml/page-edges', await imageForm('image', imageUri)),
     }),
     getScanJob: builder.query<ScanJob, string>({
       query: (jobId) => ({url: `/ml/jobs/${jobId}`}),
@@ -74,6 +82,7 @@ export const {
   useScanRecipeMutation,
   useScanIngredientsMutation,
   useScanNutritionLabelMutation,
+  useScanPackageFrontMutation,
   useDetectPageEdgesMutation,
   useLazyGetScanJobQuery,
   useRefineRecipeScanMutation,

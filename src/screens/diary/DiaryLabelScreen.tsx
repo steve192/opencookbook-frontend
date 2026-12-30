@@ -11,6 +11,7 @@ import {skipToken} from '@reduxjs/toolkit/query';
 import {FoodOrProduct, ProductDraft} from '../../api/types/diary';
 import {AmountField} from '../../components/diary/AmountField';
 import {BrandField} from '../../components/diary/BrandField';
+import {FrontScan} from '../../components/diary/FrontScan';
 import {LabelScanNotice} from '../../components/diary/LabelScanNotice';
 import {LabelValueField} from '../../components/diary/LabelValueField';
 import {LoadingScreen} from '../../components/LoadingScreen';
@@ -19,17 +20,18 @@ import {PageFrame} from '../../components/PageFrame';
 import {HintText} from '../../components/QuestionSection';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {errorMessageKey} from '../../helper/apiErrorMessage';
-import {addsUp, isComplete, LabelKey, labelProblem, LabelTexts, labelTexts, LabelValues, toNutrients} from '../../helper/diary/label';
+import {addsUp, isComplete, LabelKey, labelProblem, LabelTexts, labelTexts, LabelValues, toNutrients, withoutEmptied} from '../../helper/diary/label';
 import {takeLabelPhoto} from '../../helper/diary/labelPhoto';
+import {useFrontScan, useLabelScan} from '../../helper/diary/packageScans';
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
 import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
-import {useLabelScan} from '../../helper/diary/useLabelScan';
 import {useServerWithFirstDiary} from '../../helper/diary/useServerWithFirstDiary';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {PRODUCT_NAME_MAX_LENGTH} from '../../helper/nameLimits';
 import {NUTRIENT_ROWS} from '../../helper/nutrition';
 import {PromptUtil} from '../../helper/Prompt';
 import {typedAmount} from '../../helper/typedNumber';
+import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
 import CentralStyles, {useAppTheme} from '../../styles/CentralStyles';
@@ -63,14 +65,15 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   const online = useIsOnline();
   const {barcode, hasPhoto} = route.params ?? {};
   const serverWithoutBrands = useServerWithFirstDiary();
-  const [brand, setBrand] = useState(known?.brand ?? '');
-  const [name, setName] = useState(known?.name ?? '');
+  const {packageFrontScanEnabled} = useInstanceFeatures();
+  const [typedFront, setTypedFront] = useState<{brand?: string, name?: string}>({});
   const [packageSize, setPackageSize] = useState(known?.packageSize ? String(known.packageSize) : '');
   const [chosenUnit, setChosenUnit] = useState<ProductDraft['unit']>();
   const [linkedTo, setLinkedTo] = useState(known?.catalogueFoodId ?? undefined);
   const [typed, setTyped] = useState<LabelTexts>({});
-  const [photo] = useState(() => hasPhoto ? takeLabelPhoto() : undefined);
-  const {scan, label, read, retry} = useLabelScan(photo);
+  const [firstPhoto] = useState(() => hasPhoto ? takeLabelPhoto() : undefined);
+  const {scan, photo: labelPhoto, result: label, read, retry, cancel} = useLabelScan(() => setTyped(withoutEmptied), firstPhoto);
+  const frontScan = useFrontScan(() => setTypedFront(withoutEmptied), barcode);
   const [saveProduct, savingProduct] = useSaveDiaryProductMutation();
   const [addProduct, adding] = useAddDiaryProductMutation();
   const [updateProduct, updating] = useUpdateDiaryProductMutation();
@@ -78,6 +81,8 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   const busy = savingProduct.isLoading || adding.isLoading || updating.isLoading || deleting.isLoading;
   const own = known?.origin === 'MINE' ? known.diaryFoodId : null;
 
+  const brand = typedFront.brand ?? frontScan.result?.brand ?? known?.brand ?? '';
+  const name = typedFront.name ?? frontScan.result?.name ?? known?.name ?? '';
   const reading = scan.state === 'running';
   const unit = chosenUnit ?? label?.unit ?? known?.unit ?? 'GRAM';
   const texts = labelTexts(typed, reading ? undefined : label?.nutrients ?? known?.nutrients, locale);
@@ -116,10 +121,12 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   return (
     <Surface style={CentralStyles.screen}>
       <PageFrame>
-        <LabelScanNotice scan={scan} label={label} onRetry={retry} onPicked={read} />
-        {!serverWithoutBrands && <BrandField value={brand} onChange={setBrand} />}
+        <LabelScanNotice scan={scan} label={label} photo={labelPhoto} onRetry={retry} onPicked={read} onCancel={cancel} />
+        {packageFrontScanEnabled && !known &&
+          <FrontScan scan={frontScan.scan} front={frontScan.result} onRetry={frontScan.retry} onPicked={frontScan.read} />}
+        {!serverWithoutBrands && <BrandField value={brand} onChange={(text) => setTypedFront({...typedFront, brand: text})} />}
         <TextInput testID='label-name' mode="outlined" label={t('diary.label.name')} value={name} maxLength={PRODUCT_NAME_MAX_LENGTH}
-          onChangeText={setName} />
+          onChangeText={(text) => setTypedFront({...typedFront, name: text})} />
         <View style={styles.package}>
           <AmountField testID='label-package' label={t('diary.label.packageSize')} unit={unitSymbol(unit)} value={packageSize}
             onChange={setPackageSize} />

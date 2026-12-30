@@ -2697,6 +2697,12 @@
       "nothing": "Keine Nährwerte gefunden",
       "nothingHint": "Geh etwas näher ran und achte auf gutes Licht, oder tipp die Werte selbst ein.",
       "again": "Noch mal fotografieren"
+    },
+    "frontPhoto": {
+      "take": "Marke und Name fotografieren",
+      "reading": "Wir lesen Marke und Name …",
+      "readHint": "Schau kurz, ob Marke und Name stimmen.",
+      "nothing": "Wir konnten Marke und Name nicht erkennen. Tipp sie einfach ein."
     }
   }
 }

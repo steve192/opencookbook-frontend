@@ -43,6 +43,8 @@ export interface InstanceInfo {
   ingredientScanEnabled?: boolean;
   /** Whether this instance can read nutrition tables in a photograph. Absent on servers before API level 10. */
   nutritionLabelScanEnabled?: boolean;
+  /** Whether brand and name can be read off the front of a package. Absent on servers before API level 10. */
+  packageFrontScanEnabled?: boolean;
   /** Whether accounts may create api keys. */
   apiKeysEnabled: boolean;
   /** True until an administrator exists; sign ups are refused until then. */

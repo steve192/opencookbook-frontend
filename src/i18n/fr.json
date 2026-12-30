@@ -2693,6 +2693,12 @@
       "nothing": "Aucune valeur trouvée",
       "nothingHint": "Rapproche-toi un peu, avec une bonne lumière, ou saisis les valeurs toi-même.",
       "again": "Reprendre une photo"
+    },
+    "frontPhoto": {
+      "take": "Photographier la marque et le nom",
+      "reading": "On lit la marque et le nom…",
+      "readHint": "Vérifie vite que la marque et le nom sont justes.",
+      "nothing": "On n’a pas réussi à lire la marque et le nom. Saisis-les simplement."
     }
   }
 }

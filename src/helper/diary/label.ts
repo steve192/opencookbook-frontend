@@ -34,6 +34,13 @@ export const labelTexts = (typed: LabelTexts, nutrients: Nutrients | undefined, 
   ...typed,
 });
 
+/**
+ * @param {object} typed what somebody typed into some fields
+ * @return {object} the same without the fields emptied again, for a new photo to fill them
+ */
+export const withoutEmptied = <T extends Record<string, string>>(typed: T): Partial<T> =>
+  Object.fromEntries(Object.entries(typed).filter(([, text]) => text.trim() !== '')) as Partial<T>;
+
 export const isComplete = (values: LabelValues): boolean => MANDATORY.every((key) => values[key] !== undefined);
 
 /**
