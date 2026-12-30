@@ -1,14 +1,29 @@
-import {FoodPicture, FoodUnit} from './diary';
+import {FoodPicture, FoodUnit, UsualPortion} from './diary';
 import {NutritionLineStatus, Nutrients} from './nutrition';
 
 /** KEPT was cooked for later; FINISHED once somebody ate from it. */
 export type DishState = 'COOKING' | 'KEPT' | 'FINISHED';
 
 export interface CookedProduct {
-  id: number;
+  /** Null for one of Open Food Facts, which has its barcode instead. */
+  id: number | null;
+  /** Servers before level 11 leave it out. */
+  openFoodFactsBarcode?: string | null;
   name: string;
   packageSize: number | null;
+  /** Null where nobody said; servers before level 11 leave it out. */
+  portion?: UsualPortion | null;
   unit: FoodUnit;
+}
+
+export interface WrittenIngredient {
+  /** Of the recipe's ingredients. */
+  index: number;
+  name: string;
+  amount: number | null;
+  unit: string | null;
+  /** What that weighs of the recipe's ingredient; null where nobody knows. Servers before level 11 leave it out. */
+  grams?: number | null;
 }
 
 /** What went into a dish. */
@@ -34,8 +49,8 @@ export interface CookedIngredient {
   status: NutritionLineStatus | null;
   /** Whether something noticeable is not counted. */
   warns: boolean;
-  /** What the recipe says for these servings; null for an added one. The index is that of the recipe's ingredients. */
-  written: {index: number, name: string, amount: number | null, unit: string | null} | null;
+  /** What the recipe says for these servings; null for an added one. */
+  written: WrittenIngredient | null;
 }
 
 /** A dish as it is cooked. */
@@ -83,6 +98,7 @@ export interface CookedDishChange extends Partial<Pick<CookedDish, 'title' | 'se
 
 export interface CookedIngredientChange extends Pick<CookedIngredient, 'name' | 'amount' | 'unit' | 'leftOut'> {
   diaryFoodId: number | null;
+  openFoodFactsBarcode: string | null;
   /** Only counts for a new one. */
   step: number | null;
 }

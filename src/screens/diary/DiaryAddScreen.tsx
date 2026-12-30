@@ -1,3 +1,4 @@
+import {useIsFocused} from '@react-navigation/native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
@@ -23,6 +24,7 @@ import {hadAgain, NewDiaryEntry} from '../../helper/diary/entries';
 import {useDiaryChanges, useDiaryDay} from '../../helper/diary/useDiary';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useFoodSearch} from '../../helper/diary/useFoodSearch';
+import {useProductSizes} from '../../helper/diary/useProductSizes';
 import {useTracksCooking} from '../../helper/diary/useTracksCooking';
 import {searchRecipes} from '../../helper/recipeSearch';
 import {useReadableRecipes} from '../../helper/useCookbook';
@@ -92,6 +94,8 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
   useEffect(() => setAppbarOptions(navigation, {title: texts.addTo(meal)}), [navigation, texts, meal]);
 
   const close = () => setAsked(undefined);
+  const openSizes = useProductSizes((food) => setAsked({kind: 'food', food}));
+  const focused = useIsFocused();
 
   return (
     <Surface style={CentralStyles.screen}>
@@ -134,7 +138,8 @@ export const DiaryAddScreen = ({navigation, route}: Props) => {
                 })}
               </ListGroup>}
           </>}
-        {asked?.kind === 'food' && <FoodAmountDialog food={asked.food} day={day} meal={meal} onClose={close} />}
+        {asked?.kind === 'food' &&
+          <FoodAmountDialog food={asked.food} day={day} meal={meal} visible={focused} onSizes={openSizes(asked.food.diaryFoodId)} onClose={close} />}
         {asked?.kind === 'recipe' && <PortionSheet of={asked.of} day={day} meal={meal} onClose={close} />}
         {asked?.kind === 'again' && <EntryDialog entry={asked.entry} onDismiss={close} />}
         {asked?.kind === 'calories' && <JustCaloriesDialog day={day} meal={meal} onClose={close} />}
@@ -151,14 +156,15 @@ interface ResultsProps {
   onAsk: (asked: Asked) => void;
 }
 
-// Your own recipes first, then products, then plain foods.
+// Your own recipes first, then foods.
 const Results = ({text, onAsk}: ResultsProps) => {
   const {t} = useTranslation('translation');
   const readable = useReadableRecipes();
   const recipes = useMemo(() => text === '' ? [] : searchRecipes(readable, text).byName.slice(0, MOST_RECIPES), [readable, text]);
   const search = useFoodSearch(text);
   const foods = search.currentData;
-  const nothing = recipes.length === 0 && foods?.plainFoods.length === 0 && foods.products.length === 0;
+  const nothing = recipes.length === 0 && foods?.plainFoods.length === 0 && foods.products.length === 0 &&
+    !foods.openFoodFacts?.length;
   return (
     <>
       {recipes.length > 0 &&

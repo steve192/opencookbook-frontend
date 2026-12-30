@@ -9,11 +9,11 @@ import {
 } from '../../api/endpoints/diary';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {FoodOrProduct, ProductDraft} from '../../api/types/diary';
-import {AmountField} from '../../components/diary/AmountField';
 import {BrandField} from '../../components/diary/BrandField';
 import {FrontScan} from '../../components/diary/FrontScan';
 import {LabelScanNotice} from '../../components/diary/LabelScanNotice';
 import {LabelValueField} from '../../components/diary/LabelValueField';
+import {PortionSizeRow} from '../../components/diary/PortionSizeRow';
 import {LoadingScreen} from '../../components/LoadingScreen';
 import {Notice} from '../../components/Notice';
 import {PageFrame} from '../../components/PageFrame';
@@ -24,7 +24,8 @@ import {addsUp, isComplete, LabelKey, labelProblem, LabelTexts, labelTexts, Labe
 import {takeLabelPhoto} from '../../helper/diary/labelPhoto';
 import {useFrontScan, useLabelScan} from '../../helper/diary/packageScans';
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
-import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useNewProductSaved, useProductSizes} from '../../helper/diary/useProductSizes';
 import {useServerWithFirstDiary} from '../../helper/diary/useServerWithFirstDiary';
 import {SnackbarUtil} from '../../helper/GlobalSnackbar';
 import {PRODUCT_NAME_MAX_LENGTH} from '../../helper/nameLimits';
@@ -67,7 +68,6 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   const serverWithoutBrands = useServerWithFirstDiary();
   const {packageFrontScanEnabled} = useInstanceFeatures();
   const [typedFront, setTypedFront] = useState<{brand?: string, name?: string}>({});
-  const [packageSize, setPackageSize] = useState(known?.packageSize ? String(known.packageSize) : '');
   const [chosenUnit, setChosenUnit] = useState<ProductDraft['unit']>();
   const [linkedTo, setLinkedTo] = useState(known?.catalogueFoodId ?? undefined);
   const [typed, setTyped] = useState<LabelTexts>({});
@@ -79,6 +79,8 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
   const [updateProduct, updating] = useUpdateDiaryProductMutation();
   const [deleteProduct, deleting] = useDeleteDiaryProductMutation();
   const busy = savingProduct.isLoading || adding.isLoading || updating.isLoading || deleting.isLoading;
+  const onNewSaved = useNewProductSaved(navigation);
+  const openSizes = useProductSizes()(known?.diaryFoodId);
   const own = known?.origin === 'MINE' ? known.diaryFoodId : null;
 
   const brand = typedFront.brand ?? frontScan.result?.brand ?? known?.brand ?? '';
@@ -102,9 +104,9 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
     return own ? updateProduct({id: own, draft}).unwrap() : addProduct(draft).unwrap();
   };
   const save = () => {
-    const draft: ProductDraft = {brand: brand.trim() || null, name: name.trim(), packageSize: typedAmount(packageSize) || null, unit,
+    const draft: ProductDraft = {brand: brand.trim() || null, name: name.trim(), packageSize: known?.packageSize ?? null, unit,
       ...(linkedTo === undefined ? {nutrients: toNutrients(values)} : {catalogueFoodId: linkedTo})};
-    send(draft).then(() => navigation.goBack()).catch(failed);
+    send(draft).then(known ? () => navigation.goBack() : onNewSaved).catch(failed);
   };
 
   const askToDelete = () => PromptUtil.show({
@@ -127,10 +129,7 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
         {!serverWithoutBrands && <BrandField value={brand} onChange={(text) => setTypedFront({...typedFront, brand: text})} />}
         <TextInput testID='label-name' mode="outlined" label={t('diary.label.name')} value={name} maxLength={PRODUCT_NAME_MAX_LENGTH}
           onChangeText={(text) => setTypedFront({...typedFront, name: text})} />
-        <View style={styles.package}>
-          <AmountField testID='label-package' label={t('diary.label.packageSize')} unit={unitSymbol(unit)} value={packageSize}
-            onChange={setPackageSize} />
-        </View>
+        {known && openSizes && <PortionSizeRow product={known} onPress={openSizes} />}
         {linkedTo !== undefined ?
           <View style={styles.linked}>
             <HintText>{t('diary.label.linked')}</HintText>
@@ -167,8 +166,6 @@ const LabelForm = ({navigation, route, known}: Props & {known: FoodOrProduct | u
 };
 
 const styles = StyleSheet.create({
-  // The field grows along a row.
-  package: {flexDirection: 'row'},
   linked: {gap: 4},
   unlink: {alignSelf: 'flex-start'},
 });

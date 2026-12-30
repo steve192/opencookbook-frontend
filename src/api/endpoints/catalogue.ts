@@ -1,6 +1,6 @@
 import {api, KEEP_BRIEFLY_SECONDS} from '../api';
 import {queryString} from '../queryString';
-import {CatalogueFood, SeasonalFood, SoakingFood} from '../types/catalogue';
+import {CatalogueFood, CountUnit, SeasonalFood, SoakingFood} from '../types/catalogue';
 
 const catalogueApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -18,7 +18,10 @@ const catalogueApi = api.injectEndpoints({
     getUnits: builder.query<string[], {lang: string}>({
       query: ({lang}) => ({url: '/catalogue/units' + queryString({lang})}),
     }),
+    getCountUnits: builder.query<CountUnit[], void>({
+      query: () => ({url: '/catalogue/units/count'}),
+    }),
   }),
 });
 
-export const {useSearchCatalogueQuery, useGetSeasonsQuery, useGetSoakingQuery, useGetUnitsQuery} = catalogueApi;
+export const {useSearchCatalogueQuery, useGetCountUnitsQuery, useGetSeasonsQuery, useGetSoakingQuery, useGetUnitsQuery} = catalogueApi;

@@ -1,13 +1,14 @@
 import React, {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {View} from 'react-native';
 import {isSavable, NewDiaryEntry, withAmount, withValues} from '../../helper/diary/entries';
+import {ChosenAmount, countedAmount} from '../../helper/diary/portionSizes';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
-import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
-import {typedAmount} from '../../helper/typedNumber';
+import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {formatAmount} from '../../helper/servings';
 import {withPortal} from '../../helper/withPortal';
 import {Popup, PopupButton} from '../Popup';
-import {AmountField} from './AmountField';
+import {AmountChips} from './AmountChips';
+import {AmountCounter} from './AmountCounter';
 import {EnergyFields, energyFrom, TypedEnergy, typedEnergyOf} from './EnergyFields';
 import {EnergyLine} from './EnergyLine';
 import {MealChips} from './MealChips';
@@ -26,10 +27,14 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
   const texts = useDiaryTexts();
   const {add, save, remove} = useDiaryChanges();
   const {id, ...values} = entry;
+  const {amount, count, countedAs} = entry;
+  // Whatever became of the product, a piece weighs what it did when it was eaten.
+  const sizes = amount && count && countedAs ? [{kind: countedAs, amount: amount / count}] : [];
+  const known: ChosenAmount = sizes.length > 0 ? {kind: countedAs!, typed: formatAmount(count!, texts.locale)} :
+    {kind: null, typed: String(Math.round(amount ?? 0))};
   const [meal, setMeal] = useState(entry.meal);
-  const known = entry.amount ?? 0;
   // Shown rounded, but kept as it is while only the meal is changed.
-  const [typed, setTyped] = useState<string>();
+  const [typed, setTyped] = useState<ChosenAmount>();
   const [typedEnergy, setTypedEnergy] = useState<TypedEnergy>();
   const [servings, setServings] = useState(entry.amount ?? 1);
 
@@ -38,9 +43,11 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
       const energy = typedEnergy ? energyFrom(typedEnergy) : entry.nutrients;
       return energy && withValues(values, energy);
     }
-    const typedOrKnown = typed === undefined ? known : typedAmount(typed);
-    const amount = entry.unit === 'SERVING' ? servings : typedOrKnown;
-    return amount ? withAmount(values, amount) : undefined;
+    if (entry.unit === 'SERVING') {
+      return withAmount(values, {amount: servings});
+    }
+    const counted = typed && countedAmount(typed, sizes);
+    return typed ? counted && withAmount(values, counted) : values;
   };
   const changed = withTyped();
 
@@ -68,10 +75,10 @@ export const EntryDialog = withPortal(function EntryDialog({entry, onDismiss}: P
       {entry.unit === 'SERVING' && <ServingsChoice servings={servings} onChange={setServings} />}
       {entry.unit === null && <EnergyFields typed={typedEnergy ?? typedEnergyOf(entry.nutrients)} onChange={setTypedEnergy} />}
       {(entry.unit === 'GRAM' || entry.unit === 'MILLILITRE') &&
-        <View style={{flexDirection: 'row'}}>
-          <AmountField label={t('diary.portion.howMuch')} unit={unitSymbol(entry.unit)} value={typed ?? String(Math.round(known))}
-            onChange={setTyped} />
-        </View>}
+        <>
+          <AmountCounter testID='diary-entry-amount' amount={typed ?? known} sizes={sizes} unit={entry.unit} onChange={setTyped} />
+          <AmountChips amount={typed ?? known} sizes={sizes} unit={entry.unit} onChange={setTyped} />
+        </>}
       {entry.unit !== null &&
         <EnergyLine nutrients={changed?.nutrients}>
           <MealTargetBar day={entry.day} meal={meal} energyKcal={changed?.nutrients.energyKcal ?? 0} changedId={entry.id} />

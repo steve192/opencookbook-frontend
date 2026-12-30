@@ -3,9 +3,8 @@ import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 import {Button, Divider, Icon, IconButton, Text, TouchableRipple} from 'react-native-paper';
 import {CookedIngredient} from '../../api/types/diaryCooking';
-import {isDifferent, missingOf, writtenInstead} from '../../helper/diary/cooking';
+import {isDifferent, missingOf, usedAmountLabel, writtenInstead} from '../../helper/diary/cooking';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
-import {amountLabel} from '../../helper/servings';
 import {CheckedIngredients} from '../../helper/useCheckedIngredients';
 import {useAppTheme} from '../../styles/CentralStyles';
 import {IngredientRow} from '../IngredientRow';
@@ -52,7 +51,7 @@ const Row = ({ingredient, hasRecipe, tick, onChange, onScan}: RowProps) => {
             marked && {backgroundColor: colors.primaryContainer}]}>
           <View style={styles.amountContent}>
             <Text variant="labelLarge" style={[styles.amountText, marked && {color: colors.onPrimaryContainer}]}>
-              {leftOut ? t('diary.cooking.leftOut') : amountLabel(ingredient, texts.locale) || t('diary.cooking.howMuch')}
+              {leftOut ? t('diary.cooking.leftOut') : usedAmountLabel(ingredient, texts.locale) || t('diary.cooking.howMuch')}
             </Text>
             <Icon source="pencil-outline" size={16} color={marked ? colors.onPrimaryContainer : colors.primaryText} />
           </View>

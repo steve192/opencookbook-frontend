@@ -7,6 +7,24 @@ export type DiaryMeal = Exclude<MealType, 'DESSERT'>;
 
 export type FoodUnit = 'GRAM' | 'MILLILITRE';
 
+/** What people count of a food. */
+export type CountedKind = 'PIECE' | 'SLICE' | 'BAR' | 'PORTION' | 'PACKAGE';
+
+/** WEIGHED: they weigh it every time. */
+export type PortionKind = CountedKind | 'WEIGHED';
+
+/** How people usually have a product. */
+export interface UsualPortion {
+  kind: PortionKind;
+  /** Of one, in the unit of the product; null for PACKAGE and WEIGHED. */
+  amount: number | null;
+}
+
+export interface ProductSizes {
+  packageSize: number | null;
+  portion: UsualPortion | null;
+}
+
 export interface FoodPicture {
   icon: string | null;
   aisle: Aisle;
@@ -22,11 +40,16 @@ export interface DiaryEntry {
   /** Null, like the unit, where only the calories are known. */
   amount: number | null;
   unit: FoodUnit | 'SERVING' | null;
+  /** How many of what `countedAs` says the amount is, null for something weighed; servers before level 11 don't know either. */
+  count?: number | null;
+  countedAs?: CountedKind | null;
   /** Of the whole amount. */
   nutrients: Nutrients;
   recipeId: number | null;
   catalogueFoodId: number | null;
   diaryFoodId: number | null;
+  /** The product of Open Food Facts it was; servers before level 11 leave it out. */
+  openFoodFactsBarcode?: string | null;
   /** The weekplan meal it was. */
   plannedMealId: string | null;
   /** What it was cooked as; null for anything else. */
@@ -145,7 +168,7 @@ export interface ServedPlates {
 export interface FoodOrProduct {
   /** The plain food it is or is linked to. */
   catalogueFoodId: number | null;
-  /** Null for a plain food. */
+  /** Null for a plain food, and for a product of Open Food Facts. */
   diaryFoodId: number | null;
   barcode: string | null;
   /** Null for a plain food, or where nobody said; servers before level 9 leave it out. */
@@ -157,8 +180,12 @@ export interface FoodOrProduct {
   nutrients: Nutrients;
   /** What pieces of it weigh, by unit key. */
   portions: {unitKey: string, grams: number}[];
-  /** Whose entry it is; null for a plain food. */
-  origin: 'MINE' | 'HOUSEHOLD' | 'EVERYBODY' | null;
+  /** Null for a plain food, or where nobody said; servers before level 11 leave it out, like `lastAmount`. */
+  portion?: UsualPortion | null;
+  /** What you weighed the last time you had it; null where you counted it, or never had it. */
+  lastAmount?: number | null;
+  /** Whose entry it is, or where else it is from; null for a plain food. */
+  origin: 'MINE' | 'HOUSEHOLD' | 'EVERYBODY' | 'OPEN_FOOD_FACTS' | null;
   picture: FoodPicture | null;
 }
 
@@ -166,6 +193,7 @@ export interface FoodOrProduct {
 export interface ProductDraft {
   brand: string | null;
   name: string;
+  /** For servers before level 11; later ones keep it with the other sizes. */
   packageSize: number | null;
   unit: FoodUnit;
   catalogueFoodId?: number;
@@ -176,6 +204,14 @@ export interface ProductDraft {
 export interface DiaryFoodSearch {
   plainFoods: FoodOrProduct[];
   products: FoodOrProduct[];
+  /** A list of its own, never mixed with the products; servers before level 11 leave it out. */
+  openFoodFacts?: FoodOrProduct[];
+}
+
+/** What a barcode is, from two sources that stay apart; both null where nobody knows. */
+export interface ScannedProduct {
+  own: FoodOrProduct | null;
+  openFoodFacts: FoodOrProduct | null;
 }
 
 export interface DiaryStatistics {

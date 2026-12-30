@@ -1,8 +1,10 @@
 import {useIsFocused, useNavigation, useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp, NativeStackScreenProps} from '@react-navigation/native-stack';
 import React, {useEffect, useState} from 'react';
+import {FoodOrProduct} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, CookedDish} from '../../api/types/diaryCooking';
-import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
+import {useProductSizes} from '../../helper/diary/useProductSizes';
+import {useScannedProduct} from '../../helper/diary/useScannedProduct';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {CookedIngredientDialog} from './CookedIngredientDialog';
 
@@ -15,6 +17,8 @@ interface Edited {
   step: number | null;
   /** The camera was opened right from the list, so the dialog waits for what it finds. */
   scanning?: boolean;
+  /** The product, once its sizes were changed. */
+  resized?: FoodOrProduct;
 }
 
 /**
@@ -30,8 +34,8 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
   const route = useRoute<NativeStackScreenProps<MainNavigationProps, CookingScreen>['route']>();
   const focused = useIsFocused();
   const [edited, setEdited] = useState<Edited>();
-  const {scannedBarcode} = route.params ?? {};
-  const {product} = useDiaryProduct(scannedBarcode);
+  const {scannedBarcode, scannedSource = 'own'} = route.params ?? {};
+  const {[scannedSource]: product} = useScannedProduct(scannedBarcode);
 
   // The dialog is gone where the page was loaded again while scanning.
   useEffect(() => {
@@ -39,6 +43,8 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
       setEdited({step: null});
     }
   }, [product]);
+
+  const openSizes = useProductSizes((resized) => setEdited((current) => current && {...current, resized}));
 
   const close = () => setEdited(undefined);
 
@@ -62,10 +68,12 @@ export const useIngredientDialog = (save: (id: string, change: CookedIngredientC
     dialog: edited &&
       <CookedIngredientDialog key={ingredient?.id} ingredient={ingredient} step={edited.step} visible={focused && !edited.scanning} scanned={product}
         onScannedTaken={() => {
-          navigation.setParams({scannedBarcode: undefined});
+          navigation.setParams({scannedBarcode: undefined, scannedSource: undefined});
           setEdited({...edited, scanning: false});
         }}
         onScan={openCamera}
+        resized={edited.resized}
+        openSizes={openSizes}
         onSave={save}
         onRemove={ingredient && !isOfRecipe ? () => remove(ingredient.id) : undefined}
         onClose={close} />,

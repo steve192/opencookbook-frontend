@@ -45,6 +45,8 @@ export interface InstanceInfo {
   nutritionLabelScanEnabled?: boolean;
   /** Whether brand and name can be read off the front of a package. Absent on servers before API level 10. */
   packageFrontScanEnabled?: boolean;
+  /** Null while this instance has no data of Open Food Facts. Absent on servers before API level 11. */
+  openFoodFacts?: OpenFoodFactsInfo | null;
   /** Whether accounts may create api keys. */
   apiKeysEnabled: boolean;
   /** True until an administrator exists; sign ups are refused until then. */
@@ -56,6 +58,15 @@ export interface InstanceInfo {
   googleSignIn: GoogleClients | null;
   /** Whether the kitchen tools work without an account. */
   toolsPublic: boolean;
+}
+
+/** Which data of Open Food Facts an instance uses. */
+export interface OpenFoodFactsInfo {
+  /** The day Open Food Facts exported it, yyyy-MM-dd. */
+  exported: string;
+  products: number;
+  /** Where everybody gets the data. */
+  downloadUrl: string;
 }
 
 /** The API levels a server serves; signed in only. */

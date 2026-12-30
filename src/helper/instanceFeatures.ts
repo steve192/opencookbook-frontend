@@ -1,8 +1,8 @@
 import {InstanceInfo} from '../api/types/account';
 
 export type InstanceFeatures = Required<Pick<InstanceInfo, 'sharingEnabled' | 'householdsEnabled' | 'ocrImportEnabled' |
-  'ingredientScanEnabled' | 'nutritionLabelScanEnabled' | 'packageFrontScanEnabled' | 'apiKeysEnabled' |
-  'setupRequired' | 'signupMode' | 'mailEnabled' | 'googleSignIn' | 'toolsPublic'>>;
+  'ingredientScanEnabled' | 'nutritionLabelScanEnabled' | 'packageFrontScanEnabled' | 'openFoodFacts' |
+  'apiKeysEnabled' | 'setupRequired' | 'signupMode' | 'mailEnabled' | 'googleSignIn' | 'toolsPublic'>>;
 
 /**
  * What an instance offers, with what to assume until it has said.
@@ -19,6 +19,7 @@ export const instanceFeatures = (info?: InstanceInfo): InstanceFeatures => ({
   ingredientScanEnabled: info?.ingredientScanEnabled ?? false,
   nutritionLabelScanEnabled: info?.nutritionLabelScanEnabled ?? false,
   packageFrontScanEnabled: info?.packageFrontScanEnabled ?? false,
+  openFoodFacts: info?.openFoodFacts ?? null,
   apiKeysEnabled: info?.apiKeysEnabled ?? false,
   // Assumed set up, open and mailing: what the forms did before the instance said otherwise.
   setupRequired: info?.setupRequired ?? false,
