@@ -1,3 +1,5 @@
+import {FoodOrProduct} from './diary';
+import {Nutrients} from './nutrition';
 import {Ingredient, Recipe} from './recipes';
 
 /** One area of a photograph holding a kind of content, as fractions of the picture. */
@@ -16,6 +18,20 @@ export interface DetectedPage {
   detected: boolean;
 }
 
+/** What a nutrition table says in 100 of the unit. */
+export interface NutritionLabel {
+  /** Null where a value could not be read for sure. */
+  nutrients: Nutrients;
+  /** Null when the table does not say what its 100 are. */
+  unit: FoodOrProduct['unit'] | null;
+}
+
+/** As printed on a package. Null where it could not be read for sure. */
+export interface PackageFront {
+  brand: string | null;
+  name: string | null;
+}
+
 /** What the server says about photographs being read. */
 export interface ScanJob {
   id: string;
@@ -25,6 +41,10 @@ export interface ScanJob {
   recipe?: Recipe;
   /** Those of the cook's own ingredients that were recognised, once an ingredient scan is done. May be none. */
   ingredients?: (Ingredient & {id: number})[];
+  /** What was read off a nutrition table, once a nutrition label scan is done. */
+  nutritionLabel?: NutritionLabel;
+  /** The brand and name of a product, once a scan of the front of its package is done. */
+  packageFront?: PackageFront;
   /** Where each kind of content was found. Either half may be null: none found is an answer. */
   blocks?: {
     ingredients?: RecipeScanBlock[] | null;

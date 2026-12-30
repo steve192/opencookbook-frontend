@@ -2417,10 +2417,13 @@
     },
     "products": {
       "title": "Mes produits",
-      "hint": "Les produits que tu as ajoutés",
       "add": "Ajouter un produit",
       "delete": "Supprimer le produit",
-      "deleteHint": "Les entrées de ton journal sont conservées."
+      "deleteHint": "Les entrées de ton journal sont conservées.",
+      "scanHint": "Pour les produits avec un code-barres",
+      "withoutBarcode": "Ajouter sans code-barres",
+      "withoutBarcodeHint": "Par exemple de la boulangerie ou d’un snack",
+      "mine": "Ajoutés par toi"
     },
     "target": {
       "limits": "Au moins {{lowest}} kcal par jour. En dessous, il faut un suivi médical."
@@ -2677,6 +2680,25 @@
       "saturdaySunday": "Samedi et dimanche",
       "mondayToFriday": "Du lundi au vendredi",
       "extra": "{{percent}} % de plus le week-end"
+    },
+    "labelPhoto": {
+      "take": "Photographier le tableau nutritionnel",
+      "takeHint": "On lit les valeurs pour toi",
+      "type": "Saisir les valeurs toi-même",
+      "typeHint": "Si tu ne peux pas prendre de photo",
+      "reading": "On lit les valeurs…",
+      "readingHint": "En attendant, tu peux déjà saisir la marque et le nom.",
+      "read": "Tout est juste ?",
+      "readHint": "Compare vite les valeurs avec l’emballage.",
+      "nothing": "Aucune valeur trouvée",
+      "nothingHint": "Rapproche-toi un peu, avec une bonne lumière, ou saisis les valeurs toi-même.",
+      "again": "Reprendre une photo"
+    },
+    "frontPhoto": {
+      "take": "Photographier la marque et le nom",
+      "reading": "On lit la marque et le nom…",
+      "readHint": "Vérifie vite que la marque et le nom sont justes.",
+      "nothing": "On n’a pas réussi à lire la marque et le nom. Saisis-les simplement."
     }
   }
 }

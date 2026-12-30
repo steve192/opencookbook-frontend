@@ -27,6 +27,7 @@ export const useScanJob = () => {
   const [fetchScanJob] = useLazyGetScanJobQuery();
   const [cancelScanJob] = useCancelScanJobMutation();
   const running = useRef<{jobId?: string} | undefined>(undefined);
+  const left = useRef(false);
 
   const abandon = () => {
     const jobId = running.current?.jobId;
@@ -36,7 +37,13 @@ export const useScanJob = () => {
     }
   };
 
-  useEffect(() => abandon, []);
+  useEffect(() => {
+    left.current = false;
+    return () => {
+      left.current = true;
+      abandon();
+    };
+  }, []);
 
   const cancel = () => {
     abandon();
@@ -44,6 +51,10 @@ export const useScanJob = () => {
   };
 
   const start = async (submit: () => Promise<ScanJob>): Promise<ScanJob | undefined> => {
+    // A photo takes a while to prepare, and the screen may be gone by then.
+    if (left.current) {
+      return undefined;
+    }
     abandon();
     const attempt: {jobId?: string} = {};
     running.current = attempt;

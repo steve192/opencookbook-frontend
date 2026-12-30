@@ -173,4 +173,13 @@ describe('useScanJob', () => {
     expect(result.current.scan).toEqual(
         {state: 'failed', failure: {messageKey: 'scan.errors.timedOut', retryable: true}});
   });
+
+  it('sends nothing once the screen is gone', async () => {
+    const submit = vi.fn(() => Promise.resolve(job('QUEUED')));
+    const {result, unmount} = renderHook(() => useScanJob());
+    unmount();
+
+    expect(await result.current.start(submit)).toBeUndefined();
+    expect(submit).not.toHaveBeenCalled();
+  });
 });

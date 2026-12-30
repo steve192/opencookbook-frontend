@@ -12,3 +12,7 @@ export const typedAmount = (text: string): number | undefined => {
   const parsed = typedNumber(text);
   return parsed !== undefined && parsed >= 0 ? parsed : undefined;
 };
+
+// A number as somebody would type it, to fill a field with.
+export const textOfNumber = (value: number, locale: string | undefined): string =>
+  value.toLocaleString(locale, {maximumFractionDigits: 3, useGrouping: false});

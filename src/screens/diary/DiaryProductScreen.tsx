@@ -6,6 +6,7 @@ import {StyleSheet, View} from 'react-native';
 import {Button, Surface, Text} from 'react-native-paper';
 import {FoodOrProduct, DiaryMeal} from '../../api/types/diary';
 import {FoodAmountForm, useFoodAmount} from '../../components/diary/FoodAmountForm';
+import {PackagePhotoMenu} from '../../components/diary/PackagePhotoMenu';
 import {MealChips} from '../../components/diary/MealChips';
 import {LoadingScreen} from '../../components/LoadingScreen';
 import {OptionCard} from '../../components/OptionCard';
@@ -15,9 +16,11 @@ import {QueryFallback} from '../../components/QueryFallback';
 import {ScreenFooter} from '../../components/ScreenFooter';
 import {formatBarcode} from '../../helper/diary/barcode';
 import {foodEntry} from '../../helper/diary/entries';
+import {holdLabelPhoto} from '../../helper/diary/labelPhoto';
 import {useDiaryChanges} from '../../helper/diary/useDiary';
 import {useDiaryProduct} from '../../helper/diary/useDiaryProduct';
 import {useDiaryTexts} from '../../helper/diary/useDiaryTexts';
+import {useInstanceFeatures} from '../../helper/useInstanceFeatures';
 import {setAppbarOptions} from '../../navigation/appbarOptions';
 import {MainNavigationProps, ScanFor} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
@@ -33,8 +36,11 @@ export const DiaryProductScreen = (props: Props) => {
     return <UnknownProduct {...props} />;
   }
   if (product) {
-    return 'forDish' in props.route.params ?
-      <HandedOver navigation={props.navigation} barcode={barcode} forDish={props.route.params.forDish} /> :
+    if ('forDish' in props.route.params) {
+      return <HandedOver navigation={props.navigation} barcode={barcode} forDish={props.route.params.forDish} />;
+    }
+    return 'forProducts' in props.route.params ?
+      <Opened navigation={props.navigation} barcode={barcode} /> :
       <KnownProduct {...props} place={props.route.params} product={product} />;
   }
   return <QueryFallback error={error} onRetry={refetch} />;
@@ -50,6 +56,12 @@ const HandedOver = ({navigation, barcode, forDish}: HandedOverProps) => {
     navigation.dispatch({...CommonActions.setParams({scannedBarcode: barcode}), source: forDish});
     navigation.goBack();
   }, []);
+  return <LoadingScreen />;
+};
+
+// Among one's products there is nothing to add to a meal, only values to look at or correct.
+const Opened = ({navigation, barcode}: Omit<HandedOverProps, 'forDish'>) => {
+  useEffect(() => navigation.replace('DiaryLabelScreen', {barcode}), []);
   return <LoadingScreen />;
 };
 
@@ -102,7 +114,10 @@ const KnownProduct = ({navigation, place, product}: KnownProductProps) => {
 
 const UnknownProduct = ({navigation, route}: Props) => {
   const {t} = useTranslation('translation');
+  const {nutritionLabelScanEnabled} = useInstanceFeatures();
   const {barcode} = route.params;
+  // Saving leads back here to add the product to a meal, or else to where it was scanned.
+  const go = 'forProducts' in route.params ? navigation.replace : navigation.navigate;
   return (
     <PageFrame>
       <View style={styles.unknown}>
@@ -111,10 +126,25 @@ const UnknownProduct = ({navigation, route}: Props) => {
         <Text variant="bodyMedium">{t('diary.product.unknownHint')}</Text>
       </View>
       <View style={styles.ways}>
-        <OptionCard icon="text-box-outline" title={t('diary.product.fromPackage')} description={t('diary.product.fromPackageHint')}
-          onPress={() => navigation.navigate('DiaryLabelScreen', {barcode})} />
+        {nutritionLabelScanEnabled ?
+          <>
+            <PackagePhotoMenu onPicked={(photo) => {
+              if (!navigation.isFocused()) {
+                return;
+              }
+              holdLabelPhoto(photo);
+              go('DiaryLabelScreen', {barcode, hasPhoto: true});
+            }} renderAnchor={(open) => (
+              <OptionCard recommended icon="camera" title={t('diary.labelPhoto.take')} description={t('diary.labelPhoto.takeHint')}
+                onPress={open} />
+            )} />
+            <OptionCard icon="pencil" title={t('diary.labelPhoto.type')} description={t('diary.labelPhoto.typeHint')}
+              onPress={() => go('DiaryLabelScreen', {barcode})} />
+          </> :
+          <OptionCard icon="text-box-outline" title={t('diary.product.fromPackage')} description={t('diary.product.fromPackageHint')}
+            onPress={() => go('DiaryLabelScreen', {barcode})} />}
         <OptionCard icon="food-apple-outline" title={t('diary.product.plainFood')} description={t('diary.product.plainFoodHint')}
-          onPress={() => navigation.navigate('DiaryPickFoodScreen', {barcode})} />
+          onPress={() => go('DiaryPickFoodScreen', {barcode})} />
       </View>
     </PageFrame>
   );

@@ -2415,10 +2415,13 @@
     },
     "products": {
       "title": "My products",
-      "hint": "Products you've added yourself",
       "add": "Add a product",
       "delete": "Delete product",
-      "deleteHint": "Your diary entries won't be deleted."
+      "deleteHint": "Your diary entries won't be deleted.",
+      "scanHint": "For products with a barcode",
+      "withoutBarcode": "Add without a barcode",
+      "withoutBarcodeHint": "For example from a bakery or a snack bar",
+      "mine": "Added by you"
     },
     "target": {
       "limits": "At least {{lowest}} kcal a day. You should only eat less under medical supervision."
@@ -2675,6 +2678,25 @@
       "saturdaySunday": "Saturday and Sunday",
       "mondayToFriday": "Monday to Friday",
       "extra": "{{percent}}% more at the weekend"
+    },
+    "labelPhoto": {
+      "take": "Photograph the nutrition table",
+      "takeHint": "We'll read the values for you",
+      "type": "Type it in yourself",
+      "typeHint": "If you can't take a photo right now",
+      "reading": "Reading the values…",
+      "readingHint": "You can enter the brand and name in the meantime.",
+      "read": "Does it all look right?",
+      "readHint": "Quickly compare the values with the package.",
+      "nothing": "No values found",
+      "nothingHint": "Try a little closer and in good light, or type in the values yourself.",
+      "again": "Take another photo"
+    },
+    "frontPhoto": {
+      "take": "Photograph the brand and name",
+      "reading": "Reading the brand and name…",
+      "readHint": "Quickly check that the brand and name are right.",
+      "nothing": "We couldn't make out the brand and name. Just type them in."
     }
   }
 }

@@ -18,7 +18,8 @@ import {BlockAnswer, BlockAreas, buildCorrections, confirmedAreas, hasCorrection
 import {buildScanPayload, Crop, cropFromDetection} from '../../helper/recipeScanCrop';
 import {editedPage, MAX_SCAN_PAGES, pagesOf, scanPagesReducer} from '../../helper/recipeScanPages';
 import {rotationDegrees, Turn} from '../../helper/recipeScanRotation';
-import {jobsAhead, progressMessageKey} from '../../helper/scanJob';
+import {progressMessageKey} from '../../helper/scanJob';
+import {useQueueHint} from '../../helper/useQueueHint';
 import {useScanJob} from '../../helper/useScanJob';
 import {MainNavigationProps} from '../../navigation/NavigationRoutes';
 import {useIsOnline} from '../../offline/useIsOnline';
@@ -36,6 +37,7 @@ type Props = NativeStackScreenProps<MainNavigationProps, 'RecipeScanScreen'>;
  */
 export const RecipeScanScreen = (props: Props) => {
   const {t, i18n} = useTranslation('translation');
+  const queueHint = useQueueHint();
   const insets = useSafeAreaInsets();
 
   const [{pages, editing}, dispatch] = useReducer(scanPagesReducer, props.route.params?.photoUris, pagesOf);
@@ -227,18 +229,14 @@ export const RecipeScanScreen = (props: Props) => {
   );
 
   const renderScanning = (job?: ScanJob) => {
-    const ahead = jobsAhead(job?.status ?? 'QUEUED', job?.queuePosition);
+    const inQueue = queueHint(job);
     return (
       <View style={styles.waiting}>
         <ActivityIndicator size="large" />
         <Text variant="titleMedium" style={styles.waitingTitle}>
           {t(progressMessageKey('screens.recipeScan', job?.status ?? 'QUEUED'))}
         </Text>
-        {ahead !== undefined &&
-          <Text style={styles.hint}>
-            {t('scan.queuedBehind', {count: ahead})}
-          </Text>
-        }
+        {inQueue && <Text style={styles.hint}>{inQueue}</Text>}
         <Text style={styles.hint}>
           {t(job?.readingHandwriting ? 'screens.recipeScan.readingHandwriting' : 'screens.recipeScan.takesAMoment')}
         </Text>

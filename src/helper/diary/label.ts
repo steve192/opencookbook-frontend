@@ -1,11 +1,14 @@
 import {ProductDraft} from '../../api/types/diary';
 import {Nutrients} from '../../api/types/nutrition';
-import {KCAL_PER_GRAM} from '../nutrition';
+import {KCAL_PER_GRAM, NUTRIENT_ROWS} from '../nutrition';
+import {textOfNumber} from '../typedNumber';
 import {NO_NUTRIENTS} from './entries';
 
 export type LabelKey = Exclude<keyof Nutrients, 'energyKj'>;
 
 export type LabelValues = Partial<Record<LabelKey, number>>;
+
+export type LabelTexts = Partial<Record<LabelKey, string>>;
 
 /** Fibre is the only value a label may leave out. */
 const MANDATORY: LabelKey[] = ['energyKcal', 'fat', 'saturatedFat', 'carbohydrates', 'sugar', 'protein', 'salt'];
@@ -16,6 +19,27 @@ const PURE_FAT_KCAL = 900;
 const TOLERATED_DIFFERENCE = 0.2;
 
 export type LabelProblem = 'tooMuchEnergy' | 'saturatedAboveFat' | 'sugarAboveCarbohydrates' | 'tooMuchAltogether';
+
+/**
+ * @param {LabelTexts} typed what somebody typed, which counts more than anything read
+ * @param {Nutrients | undefined} nutrients the values of a photo or of the product so far
+ * @param {string} locale for the decimal mark
+ * @return {LabelTexts} what the fields show
+ */
+export const labelTexts = (typed: LabelTexts, nutrients: Nutrients | undefined, locale: string): LabelTexts => ({
+  ...Object.fromEntries(NUTRIENT_ROWS.map(({key}) => {
+    const value = nutrients?.[key] ?? null;
+    return [key, value === null ? '' : textOfNumber(value, locale)];
+  })),
+  ...typed,
+});
+
+/**
+ * @param {object} typed what somebody typed into some fields
+ * @return {object} the same without the fields emptied again, for a new photo to fill them
+ */
+export const withoutEmptied = <T extends Record<string, string>>(typed: T): Partial<T> =>
+  Object.fromEntries(Object.entries(typed).filter(([, text]) => text.trim() !== '')) as Partial<T>;
 
 export const isComplete = (values: LabelValues): boolean => MANDATORY.every((key) => values[key] !== undefined);
 

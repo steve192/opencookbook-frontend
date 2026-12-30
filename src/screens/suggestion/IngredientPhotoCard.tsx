@@ -3,7 +3,8 @@ import {useTranslation} from 'react-i18next';
 import {Image, StyleSheet, View} from 'react-native';
 import {Button, IconButton, ProgressBar, Surface, Text} from 'react-native-paper';
 import {HintText} from '../../components/QuestionSection';
-import {jobsAhead, progressMessageKey} from '../../helper/scanJob';
+import {progressMessageKey} from '../../helper/scanJob';
+import {useQueueHint} from '../../helper/useQueueHint';
 import {Scan} from '../../helper/useScanJob';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 // How far a photo of ingredients is: being read, read, or why it could not be.
 export const IngredientPhotoCard = ({photoUri, scan, canRetry, onRetry, onRemove}: Props) => {
   const {t} = useTranslation('translation');
+  const queueHint = useQueueHint();
 
   const texts = (): {title: string, hints: string[]} => {
     if (scan.state === 'failed') {
@@ -31,11 +33,11 @@ export const IngredientPhotoCard = ({photoUri, scan, canRetry, onRetry, onRemove
     }
     const job = scan.state === 'running' ? scan.job : undefined;
     const status = job?.status ?? 'QUEUED';
-    const ahead = jobsAhead(status, job?.queuePosition);
+    const inQueue = queueHint(job);
     return {
       title: t(progressMessageKey('screens.suggestion.photo', status)),
       hints: [
-        ...(ahead === undefined ? [] : [t('scan.queuedBehind', {count: ahead})]),
+        ...(inQueue ? [inQueue] : []),
         t('screens.suggestion.photo.readingHint'),
       ],
     };

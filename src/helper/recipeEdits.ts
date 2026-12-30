@@ -3,6 +3,7 @@ import {parseOptionalNumber} from './choices';
 import {moveItem} from './listOrder';
 import {toggledMealType} from './mealTypes';
 import {RecipeSuit} from './recipeSuits';
+import {textOfNumber} from './typedNumber';
 
 /**
  * One recipe being edited, as a value.
@@ -163,7 +164,7 @@ export const unnamedIngredientTexts = (recipe: EditedRecipe): string[] =>
  * @return {string} "1.5", "0.333", or nothing
  */
 export const amountText = (amount: number | null, locale = 'en'): string =>
-  amount ? amount.toLocaleString(locale, {maximumFractionDigits: 3, useGrouping: false}) : '';
+  amount ? textOfNumber(amount, locale) : '';
 
 /**
  * @param {EditedIngredient} row an ingredient row

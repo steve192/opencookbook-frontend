@@ -11,7 +11,7 @@ vi.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: vi.fn(),
 }));
 vi.mock('./GlobalSnackbar', () => ({SnackbarUtil: {show: vi.fn()}}));
-vi.mock('./shrinkPhoto', () => ({shrinkPhoto: vi.fn()}));
+vi.mock('./shrinkPhoto', () => ({shrinkPhoto: vi.fn(), PHOTO_SIZES: {picture: 1600}}));
 
 const t = ((key: string) => key) as unknown as TFunction;
 const picked = {canceled: false, assets: [{uri: 'photo.jpg', width: 1, height: 1}]} as ImagePicker.ImagePickerResult;
@@ -61,6 +61,9 @@ describe('picking a photo', () => {
     vi.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValue(picked);
     vi.mocked(shrinkPhoto).mockResolvedValue('small.jpg');
     expect(await pickShrunkPhoto(t, 'library')).toBe('small.jpg');
+    expect(shrinkPhoto).toHaveBeenLastCalledWith('photo.jpg', 1600);
+    await pickShrunkPhoto(t, 'library', 2600);
+    expect(shrinkPhoto).toHaveBeenLastCalledWith('photo.jpg', 2600);
   });
 
   it('says so when the photo cannot be shrunk', async () => {
