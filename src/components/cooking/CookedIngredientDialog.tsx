@@ -2,13 +2,14 @@ import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Keyboard, StyleSheet, View} from 'react-native';
 import {Button, IconButton, Searchbar, Text, TextInput} from 'react-native-paper';
-import {CountedKind, FoodOrProduct} from '../../api/types/diary';
+import {FoodOrProduct} from '../../api/types/diary';
 import {CookedIngredient, CookedIngredientChange, CookedDish} from '../../api/types/diaryCooking';
 import {newClientId} from '../../helper/clientId';
 import {
-  asWritten, IngredientDraft, ingredientChange, missingOf, sameAmount, withFood, withSizes, writtenInstead,
+  asWritten, chosenFood, IngredientDraft, ingredientChange, missingOf, sameAmount, UnitTexts, withFood, withSizes, writtenInstead,
 } from '../../helper/diary/cooking';
-import {ChosenAmount, sizesOf} from '../../helper/diary/portionSizes';
+import {amountInFood, fitsFood} from '../../helper/diary/countUnits';
+import {ChosenAmount, kindOfUnit, sizesOf} from '../../helper/diary/portionSizes';
 import {unitSymbol, useDiaryTexts} from '../../helper/diary/useDiaryTexts';
 import {useProductSizes} from '../../helper/diary/useProductSizes';
 import {useFoodSearch} from '../../helper/diary/useFoodSearch';
@@ -16,6 +17,7 @@ import {comparableText} from '../../helper/ingredientMatching';
 import {amountLabel} from '../../helper/servings';
 import {INGREDIENT_WORD_MAX_LENGTH} from '../../helper/nameLimits';
 import {typedAmount} from '../../helper/typedNumber';
+import {useCountUnits} from '../../helper/useCountUnits';
 import {useDelayed} from '../../helper/useDelayed';
 import {useSending} from '../../helper/useSending';
 import {useUnitOptions} from '../../helper/useUnitOptions';
@@ -63,6 +65,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
   const {colors} = useAppTheme();
   const texts = useDiaryTexts();
   const unitOptions = useUnitOptions();
+  const countUnits = useCountUnits();
   const [draft, setDraft] = useState<IngredientDraft | undefined>(ingredient);
   const [typed, setTyped] = useState(amountText(ingredient?.amount ?? null, texts.locale));
   const [choosing, setChoosing] = useState(!ingredient);
@@ -88,8 +91,9 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
     Keyboard.dismiss();
     setChoosing(false);
   };
-  const wordOf = (kind: CountedKind) => texts.pieceWord(kind, 1);
-  const choose = (food: FoodOrProduct) => change(withFood(draft, food, unitSymbol(food.unit), wordOf), true);
+  const written = ingredient?.written;
+  const units: UnitTexts = {symbol: unitSymbol, pieceWord: texts.pieceWord, countUnits};
+  const choose = (food: FoodOrProduct) => change(withFood(draft, food, written, units), true);
 
   useEffect(() => {
     if (props.scanned) {
@@ -100,7 +104,7 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
 
   useEffect(() => {
     if (props.resized && draft) {
-      change(withSizes(draft, props.resized, wordOf), true);
+      change(withSizes(draft, props.resized, written, units), true);
     }
   }, [props.resized]);
 
@@ -129,7 +133,6 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
     setChoosing(true);
   };
 
-  const written = ingredient?.written;
   const current = ingredient && {...ingredient, ...draft, leftOut: false};
   const {product, per100} = draft;
   const sizes = product ? sizesOf(product) : [];
@@ -138,16 +141,19 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
     if (unit === unitSymbol(product!.unit)) {
       return {typed, kind: null};
     }
-    const size = sizes.find(({kind}) => unit === texts.pieceWord(kind, 1) || unit === texts.pieceWord(kind, 2));
-    return size && {typed, kind: size.kind};
+    const kind = kindOfUnit(unit, sizes, texts.pieceWord);
+    return kind && {typed, kind};
   };
   const counted = product ? countedLike(draft.unit) : undefined;
   const showsUnit = !counted || byUnit;
   const wayOf = (label: string, way: IngredientDraft, isChosen: boolean): AmountChoice =>
     ({label, isChosen, onChoose: () => change(way, way.product !== product || exchanged)});
+  const food = chosenFood(draft);
+  const writtenAmount = written && (food ? amountInFood(written, food, countUnits) : written);
   const likeWritten: AmountChoice[] = !written ? [] : [
-    ...(written.amount !== null ? [wayOf(t('diary.cooking.amountLikeWritten', {amount: amountLabel(written, texts.locale)}),
-        {...draft, amount: written.amount, unit: written.unit}, sameAmount(draft, written))] : []),
+    ...(writtenAmount && writtenAmount.amount !== null ?
+      [wayOf(t('diary.cooking.amountLikeWritten', {amount: amountLabel(writtenAmount, texts.locale)}),
+          {...draft, amount: writtenAmount.amount, unit: writtenAmount.unit}, sameAmount(draft, writtenAmount))] : []),
     ...(draft.name !== written.name ? [wayOf(t('diary.cooking.likeWritten'), asWritten(written), false)] : []),
   ];
   const otherUnit: AmountChoice = {
@@ -195,7 +201,8 @@ export const CookedIngredientDialog = withPortal(function CookedIngredientDialog
               setTyped(text);
               edit({...draft, amount: typedAmount(text) ?? null});
             }} />
-          <SelectionPopup style={styles.field} label={t('screens.editRecipe.unit')} value={draft.unit ?? ''} options={unitOptions}
+          <SelectionPopup style={styles.field} label={t('screens.editRecipe.unit')} value={draft.unit ?? ''}
+            options={food ? unitOptions.filter(({value}) => fitsFood(value, food, countUnits)) : unitOptions}
             onValueChanged={({value}) => {
               setByUnit(true);
               edit({...draft, unit: value});

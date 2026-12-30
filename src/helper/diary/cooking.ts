@@ -1,8 +1,10 @@
-import {CountedKind, FoodOrProduct, OpenDish} from '../../api/types/diary';
-import {CookedIngredient, CookedIngredientChange, CookedProduct, CookedDish} from '../../api/types/diaryCooking';
+import {CountUnit} from '../../api/types/catalogue';
+import {FoodOrProduct, FoodUnit, OpenDish} from '../../api/types/diary';
+import {CookedIngredient, CookedIngredientChange, CookedProduct, CookedDish, WrittenIngredient} from '../../api/types/diaryCooking';
 import {amountLabel} from '../servings';
+import {Amount, amountInFood, fitsFood} from './countUnits';
 import {fullName, openFoodFactsBarcode} from './entries';
-import {sizesOf} from './portionSizes';
+import {kindOfUnit, PieceWord, SizedFood, sizesOf} from './portionSizes';
 
 /** Amounts of a recipe are scaled, so equal ones may differ in the last digit. */
 const SAME_AMOUNT = 0.001;
@@ -33,11 +35,19 @@ export const addedIn = (dish: CookedDish, step: number): CookedIngredient[] =>
 
 export const usedIngredients = (dish: CookedDish): CookedIngredient[] => dish.ingredients.filter(({leftOut}) => !leftOut);
 
-export const sameAmount = ({amount, unit}: Pick<CookedIngredient, 'amount' | 'unit'>, written: NonNullable<CookedIngredient['written']>): boolean =>
+export const sameAmount = ({amount, unit}: Amount, written: Amount): boolean =>
   (unit ?? '') === (written.unit ?? '') &&
   (amount === null || written.amount === null ?
     amount === written.amount :
     Math.abs(amount - written.amount) <= SAME_AMOUNT * Math.max(amount, written.amount));
+
+/**
+ * @param {Amount} used how much went in
+ * @param {string} locale how a decimal is written
+ * @return {string} "400 g" or "Prise"; empty where only a gram or millilitre waits for its amount
+ */
+export const usedAmountLabel = (used: Amount, locale: string): string =>
+  used.amount === null && (used.unit === 'g' || used.unit === 'ml') ? '' : amountLabel(used, locale);
 
 /**
  * @param {CookedIngredient} ingredient what went in
@@ -98,9 +108,18 @@ export const notCounted = (dish: CookedDish): string[] =>
 export interface IngredientDraft extends Pick<CookedIngredient, 'name' | 'product' | 'amount' | 'unit'> {
   /** Left out where only the server can tell; null where no calories are known. */
   per100?: CookedIngredient['per100'];
+  /** What pieces of a plain food weigh that was just chosen. */
+  portions?: FoodOrProduct['portions'];
 }
 
-export const asWritten = ({name, amount, unit}: NonNullable<CookedIngredient['written']>): IngredientDraft =>
+/** How units are written, and which depend on the food. */
+export interface UnitTexts {
+  symbol: (unit: FoodUnit) => string;
+  pieceWord: PieceWord;
+  countUnits: CountUnit[];
+}
+
+export const asWritten = ({name, amount, unit}: WrittenIngredient): IngredientDraft =>
   ({name, amount, unit, product: null});
 
 const productOf = (food: FoodOrProduct): CookedProduct | null => food.origin === null ? null :
@@ -108,33 +127,56 @@ const productOf = (food: FoodOrProduct): CookedProduct | null => food.origin ===
     portion: food.portion, unit: food.unit};
 
 /**
+ * @param {IngredientDraft} draft an ingredient
+ * @return {SizedFood | undefined} what was chosen for it; undefined for what only the server knows
+ */
+export const chosenFood = ({product, portions, per100}: IngredientDraft): SizedFood & Pick<FoodOrProduct, 'unit'> | undefined =>
+  product ?? (portions && per100 ? {packageSize: null, portions, unit: per100.unit} : undefined);
+
+// What it was, as long as the food can be counted like that; else what it weighed in the recipe, or no amount.
+const amountFor = (draft: IngredientDraft, food: FoodOrProduct, written: WrittenIngredient | null | undefined, units: UnitTexts): Amount => {
+  const isUnmeasured = draft.amount === null && !draft.unit;
+  if (isUnmeasured || fitsFood(draft.unit, food, units.countUnits)) {
+    return {amount: draft.amount, unit: draft.unit};
+  }
+  const times = written?.amount && draft.amount && draft.unit === written.unit ? draft.amount / written.amount : 1;
+  return (written && amountInFood({...written, grams: written.grams && written.grams * times}, food, units.countUnits)) ??
+    {amount: null, unit: units.symbol(food.unit)};
+};
+
+/**
  * @param {IngredientDraft | undefined} draft what it was so far, whose amount stays unless a package says how much it holds
  * @param {FoodOrProduct} food what was chosen instead
- * @param {string} unit the unit of the food
- * @param {Function} wordOf what recipes call one of a kind
+ * @param {WrittenIngredient | null | undefined} written what the recipe says, if it does
+ * @param {UnitTexts} units the words for units
  * @return {IngredientDraft} the food in its place; a product is a kind of the ingredient it is used for
  */
-export const withFood = (draft: IngredientDraft | undefined, food: FoodOrProduct, unit: string,
-    wordOf: (kind: CountedKind) => string): IngredientDraft => {
+export const withFood = (draft: IngredientDraft | undefined, food: FoodOrProduct,
+    written: WrittenIngredient | null | undefined, units: UnitTexts): IngredientDraft => {
   const product = productOf(food);
   const whole = product && sizesOf(product).find(({amount}) => amount === product.packageSize);
   return {
     name: product && draft ? draft.name : fullName(food),
     product,
     per100: {energyKcal: food.nutrients.energyKcal, unit: food.unit},
-    ...(whole ? {amount: 1, unit: wordOf(whole.kind)} : {amount: draft?.amount ?? null, unit: draft ? draft.unit : unit}),
+    ...(product ? {} : {portions: food.portions}),
+    ...(whole ? {amount: 1, unit: units.pieceWord(whole.kind, 1)} :
+      draft ? amountFor(draft, food, written, units) : {amount: null, unit: units.symbol(food.unit)}),
   };
 };
 
 /**
  * @param {IngredientDraft} draft what goes in
  * @param {FoodOrProduct} food its product, whose sizes were just changed
- * @param {Function} wordOf what recipes call one of a kind
- * @return {IngredientDraft} one of its new pieces, or the amount it was where it has none
+ * @param {WrittenIngredient | null | undefined} written what the recipe says, if it does
+ * @param {UnitTexts} units the words for units
+ * @return {IngredientDraft} one of its new pieces, or the amount it was where it counts them already or has none
  */
-export const withSizes = (draft: IngredientDraft, food: FoodOrProduct, wordOf: (kind: CountedKind) => string): IngredientDraft => {
+export const withSizes = (draft: IngredientDraft, food: FoodOrProduct,
+    written: WrittenIngredient | null | undefined, units: UnitTexts): IngredientDraft => {
   const kind = food.portion?.kind;
-  return {...draft, product: productOf(food), ...(kind && kind !== 'WEIGHED' ? {amount: 1, unit: wordOf(kind)} : {})};
+  const isNew = kind && kind !== 'WEIGHED' && kind !== kindOfUnit(draft.unit, sizesOf(food), units.pieceWord);
+  return {...draft, product: productOf(food), ...(isNew ? {amount: 1, unit: units.pieceWord(kind, 1)} : amountFor(draft, food, written, units))};
 };
 
 export const ingredientChange = ({name, product, amount, unit}: IngredientDraft, step: number | null,

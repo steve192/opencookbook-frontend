@@ -193,6 +193,7 @@ export interface FoodOrProduct {
 export interface ProductDraft {
   brand: string | null;
   name: string;
+  /** For servers before level 11; later ones keep it with the other sizes. */
   packageSize: number | null;
   unit: FoodUnit;
   catalogueFoodId?: number;

@@ -979,7 +979,7 @@
     },
     "openFoodFacts": {
       "subtitle": "Product data collected by people all over the world",
-      "intro": "Open Food Facts is a free food database that people all over the world keep up to date. CookPal uses its barcodes, brands, names, package sizes, nutrition values and countries of sale.",
+      "intro": "Open Food Facts is a free food database that people all over the world keep up to date. CookPal uses its barcodes, brands, names, package and serving sizes, nutrition values and countries of sale.",
       "onThisServer": "On this server",
       "products": "{{products}} products",
       "exported": "As of {{date}}",

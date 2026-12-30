@@ -33,7 +33,8 @@ export const PortionSizeLink = ({portion, unit, cooking, onPress}: Props) => {
   return (
     <HintText>
       <Trans t={t} i18nKey={(cooking ? USED : EATEN)[unit]} values={{piece: texts.pieceWord(piece.kind, 1)}} components={{
-        change: <RNText testID='change-size' accessibilityRole="link" onPress={online ? onPress : undefined}
+        change: <RNText testID='change-size' accessibilityRole="link" accessibilityState={{disabled: !online}}
+          onPress={online ? onPress : undefined}
           style={{color: online ? colors.primaryText : colors.onSurfaceVariant, textDecorationLine: online ? 'underline' : 'none'}} />,
       }} />
     </HintText>

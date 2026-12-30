@@ -48,3 +48,14 @@ export interface SoakingFood {
   /** Grams of water a gram soaks up. */
   absorption: number;
 }
+
+/** A unit whose weight depends on the food, like a slice or a can. */
+export interface CountUnit {
+  key: string;
+  /** The unit it is a large or small one of; null for an ordinary one. */
+  sizeOf: string | null;
+  /** Whether one is as big as the package of a product. */
+  isPackage: boolean;
+  /** In every language. */
+  words: string[];
+}

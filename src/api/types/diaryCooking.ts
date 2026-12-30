@@ -16,6 +16,16 @@ export interface CookedProduct {
   unit: FoodUnit;
 }
 
+export interface WrittenIngredient {
+  /** Of the recipe's ingredients. */
+  index: number;
+  name: string;
+  amount: number | null;
+  unit: string | null;
+  /** What that weighs of the recipe's ingredient; null where nobody knows. Servers before level 11 leave it out. */
+  grams?: number | null;
+}
+
 /** What went into a dish. */
 export interface CookedIngredient {
   /** Chosen by the app, so sending one again is harmless. */
@@ -39,8 +49,8 @@ export interface CookedIngredient {
   status: NutritionLineStatus | null;
   /** Whether something noticeable is not counted. */
   warns: boolean;
-  /** What the recipe says for these servings; null for an added one. The index is that of the recipe's ingredients. */
-  written: {index: number, name: string, amount: number | null, unit: string | null} | null;
+  /** What the recipe says for these servings; null for an added one. */
+  written: WrittenIngredient | null;
 }
 
 /** A dish as it is cooked. */

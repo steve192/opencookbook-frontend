@@ -1,3 +1,4 @@
+import {CountUnit} from '../../api/types/catalogue';
 import {DiaryEntry, Dish, DishPot, FoodOrProduct} from '../../api/types/diary';
 import {NO_NUTRIENTS} from './entries';
 
@@ -20,3 +21,11 @@ export const food = (changed: Partial<FoodOrProduct>): FoodOrProduct => ({
   diaryFoodId: null, catalogueFoodId: 9, name: 'Cream', unit: 'GRAM', nutrients: {...NO_NUTRIENTS, energyKcal: 300},
   barcode: null, packageSize: null, origin: null, ...changed,
 } as FoodOrProduct);
+
+export const COUNT_UNITS: CountUnit[] = [
+  {key: 'piece', sizeOf: null, isPackage: false, words: ['Stück', 'piece']},
+  {key: 'piece-small', sizeOf: 'piece', isPackage: false, words: ['kleines Stück']},
+  {key: 'slice', sizeOf: null, isPackage: false, words: ['Scheibe', 'Scheiben', 'slice']},
+  {key: 'can', sizeOf: null, isPackage: true, words: ['Dose', 'Dosen', 'can']},
+  {key: 'pack', sizeOf: null, isPackage: true, words: ['pack', 'Packung']},
+];

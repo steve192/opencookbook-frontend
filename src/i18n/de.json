@@ -979,7 +979,7 @@
     },
     "openFoodFacts": {
       "subtitle": "Produktdaten, die Menschen aus aller Welt zusammentragen",
-      "intro": "Open Food Facts ist eine freie Datenbank für Lebensmittel, die von Menschen aus aller Welt gepflegt wird. CookPal nutzt daraus Barcode, Marke, Name, Packungsgröße, Nährwerte und Verkaufsländer.",
+      "intro": "Open Food Facts ist eine freie Datenbank für Lebensmittel, die von Menschen aus aller Welt gepflegt wird. CookPal nutzt daraus Barcode, Marke, Name, Packungs- und Portionsgröße, Nährwerte und Verkaufsländer.",
       "onThisServer": "Auf diesem Server",
       "products": "{{products}} Produkte",
       "exported": "Stand vom {{date}}",

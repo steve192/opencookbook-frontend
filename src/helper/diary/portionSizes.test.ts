@@ -65,6 +65,11 @@ describe('countedIn', () => {
   it('starts with one of another size', () => {
     expect(countedIn({typed: '3', kind: 'PIECE'}, 'PACKAGE', [PIECE, PACKAGE], 'de')).toEqual({typed: '1', kind: 'PACKAGE'});
   });
+
+  it('changes nothing when somebody taps what they count already', () => {
+    expect(countedIn({typed: '3', kind: 'PIECE'}, 'PIECE', [PIECE], 'de')).toEqual({typed: '3', kind: 'PIECE'});
+    expect(countedIn({typed: '', kind: 'PIECE'}, 'PIECE', [PIECE], 'de')).toEqual({typed: '1', kind: 'PIECE'});
+  });
 });
 
 describe('typedSizes', () => {
@@ -98,6 +103,8 @@ describe('sizesToSave', () => {
   it('keeps the package of what is always different', () => {
     expect(sizesToSave({...NOTHING_TYPED, kind: 'WEIGHED', packageSize: '500'}))
         .toEqual({packageSize: 500, portion: {kind: 'WEIGHED', amount: null}});
+    expect(sizesToSave({...NOTHING_TYPED, kind: 'WEIGHED', packageSize: 'x'}))
+        .toEqual({packageSize: null, portion: {kind: 'WEIGHED', amount: null}});
   });
 
   it('is nothing while no kind is chosen or a size makes no sense', () => {
