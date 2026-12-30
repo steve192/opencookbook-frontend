@@ -117,7 +117,7 @@ const diaryApi = api.injectEndpoints({
         query: ({barcode, draft}) => ({url: `/diary/foods/barcode/${barcode}`, method: 'PUT', body: draft}),
         onQueryStarted: ({barcode}, {dispatch, queryFulfilled}) => {
           queryFulfilled.then(({data}) => {
-            dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data));
+            void dispatch(diaryApi.util.upsertQueryData('getDiaryProduct', barcode, data));
             dispatch(diaryApi.util.updateQueryData('getScannedProduct', barcode, (scanned) => ({...scanned, own: data})));
           }, () => undefined);
         },
