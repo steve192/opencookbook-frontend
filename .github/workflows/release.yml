@@ -362,7 +362,7 @@ jobs:
             ${{ matrix.profile }} "cookpal-${RELEASE_VERSION}.${{ matrix.extension }}"
 
       - name: Attach ${{ matrix.type }} to GitHub release
-        uses: softprops/action-gh-release@v3.1.0
+        uses: softprops/action-gh-release@v3.1.1
         with:
           tag_name: ${{ needs.semantic-preview.outputs.tag }}
           files: cookpal-${{ needs.semantic-preview.outputs.version }}.${{ matrix.extension }}
@@ -379,7 +379,7 @@ jobs:
       contents: write
     steps:
       - name: Append note to GitHub release
-        uses: softprops/action-gh-release@v3.1.0
+        uses: softprops/action-gh-release@v3.1.1
         with:
           tag_name: ${{ needs.semantic-preview.outputs.tag }}
           append_body: true
